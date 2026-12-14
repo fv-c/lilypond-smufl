@@ -3,7 +3,9 @@
 Task 02.01 provides: bounded JSON loading (:mod:`.safejson`), pinned-data
 manifests (:mod:`.manifest`), codepoint policy (:mod:`.codepoints`), the
 standard glyph registry and font-specific optional glyphs (:mod:`.registry`)
-and the offline build (:mod:`.build`). This package never uses the network.
+and the offline build (:mod:`.build`); task 02.02 the typed metadata parser
+(:mod:`.metadata`); task 02.03 the versioned IR (:mod:`.ir`) and the query API
+(:mod:`.query`). This package never uses the network.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

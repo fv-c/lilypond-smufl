@@ -80,7 +80,7 @@ class Registry:
     classes: dict = field(default_factory=dict)         # class -> tuple of names (source order)
     ranges: dict = field(default_factory=dict)          # range -> Range
     _by_codepoint: dict = field(default_factory=dict)   # int -> name
-    _by_alternate: dict = field(default_factory=dict)   # int -> tuple of names
+    _by_alternate: dict = field(default_factory=dict)   # int -> names, in codepoint order
 
     def __contains__(self, name):
         return name in self.glyphs
@@ -115,6 +115,7 @@ class FontGlyphs:
     font_version: str | None
     optional: dict = field(default_factory=dict)        # name -> OptionalGlyph
     implicit: dict = field(default_factory=dict)        # name -> OptionalGlyph
+    declared_at: dict = field(default_factory=dict)     # name -> JSON Pointer of the declaration
     _by_codepoint: dict = field(default_factory=dict)   # int -> name (both kinds)
 
     def glyph(self, name) -> OptionalGlyph | None:
@@ -159,6 +160,11 @@ def build(glyphnames, classes, ranges, smufl_version,
         registry.glyphs[name] = Glyph(glyph.name, glyph.codepoint, glyph.alternate_codepoint,
                                       glyph.description, tuple(sorted(membership.get(name, ()))),
                                       location.get(name))
+    # Glyphs sharing an alternate are listed in codepoint order, not input order,
+    # so that the registry does not depend on the key order of its source (02.03).
+    registry._by_alternate = {
+        value: tuple(sorted(names, key=lambda n: registry.glyphs[n].codepoint))
+        for value, names in registry._by_alternate.items()}
     return registry, diags
 
 
@@ -382,6 +388,7 @@ def _optional(result, registry, name, entry, source, diags):
                           f"{c} is not a standard class; kept as font-specific")
     result.optional[name] = OptionalGlyph(name, value, description, tuple(dict.fromkeys(classes)),
                                           result.font_name)
+    result.declared_at[name] = where
     result._by_codepoint[value] = name
 
 
@@ -439,6 +446,7 @@ def name_with_codepoint(result, registry, name, codepoint, at, source, diags, vi
     if not _font_codepoint(result, registry, value, at, source, diags):
         return None
     result.implicit[name] = OptionalGlyph(name, value, None, (), result.font_name)
+    result.declared_at[name] = at
     result._by_codepoint[value] = name
     diags.warning("implicit-optional-glyph", source, at,
                   f"{name} ({cp.format_(value)}) is named only by {via}, not in optionalGlyphs")

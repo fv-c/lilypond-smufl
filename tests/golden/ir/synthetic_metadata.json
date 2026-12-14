@@ -1,0 +1,54 @@
+{
+ "fontName": "Golden Synthetic",
+ "fontVersion": 1.5,
+ "designSize": 200,
+ "sizeRange": [120, 360],
+ "engravingDefaults": {
+  "textFontFamily": ["Serif X", "serif"],
+  "stemThickness": 0,
+  "beamThickness": 0.5,
+  "legerLineExtension": 0.4000000000000001,
+  "fancyNewThickness": 0.2
+ },
+ "optionalGlyphs": {
+  "noteheadBlackLarge": {"codepoint": "U+F400", "classes": ["noteheads", "goldenOnlyClass"], "description": "Large black notehead"},
+  "gClefLarge": {"codepoint": "U+F401"}
+ },
+ "glyphBBoxes": {
+  "noteheadBlack": {"bBoxSW": [0, -0.5], "bBoxNE": [1.18, 0.5]},
+  "U+E0A2": {"bBoxSW": [0.0, -0.5], "bBoxNE": [1.7, 0.5]},
+  "noteheadBlackLarge": {"bBoxSW": [-0.0, -0.7], "bBoxNE": [1.6, 0.7]},
+  "gClefSmall": {"bBoxSW": [0, -1.5], "bBoxNE": [1.9, 3.1]},
+  "tupletFuture": {"bBoxSW": [0, 0], "bBoxNE": [0.5, 0.75]},
+  "csymMinorSmall.minorsmall": {"bBoxSW": [0, 0], "bBoxNE": [1, 1]},
+  "accidentalSharp": {"bBoxSW": [0, -1.4], "bBoxNE": [0.996, 1.4], "extraField": 1}
+ },
+ "glyphsWithAnchors": {
+  "noteheadBlack": {"stemUpSE": [1.18, 0.168], "stemDownNW": [0.0, -0.168], "mark0": [0.5, 0.5]},
+  "U+E0A2": {"opticalCenter": [0.85, 0]}
+ },
+ "glyphAdvanceWidths": {"noteheadBlack": 1.18, "accidentalSharp": 0.0, "tupletFuture": 0.5},
+ "glyphsWithAlternates": {
+  "gClef": {"alternates": [
+   {"name": "caesuraSingleStroke", "codepoint": "U+F42C"},
+   {"name": "gClefSmall", "codepoint": "U+F472"},
+   {"name": "gClefLarge", "codepoint": "U+F401"}
+  ]},
+  "noteheadBlack": {"alternates": [{"name": "noteheadBlackLarge", "codepoint": "U+F400"}]}
+ },
+ "ligatures": {
+  "accidentalSharpParens": {"codepoint": "U+F5D0", "description": "(#)",
+   "componentGlyphs": ["accidentalParensLeft", "accidentalSharp", "accidentalParensRight"]},
+  "noDescriptionLigature": {"codepoint": "U+F5D1", "componentGlyphs": ["noteheadBlack", "noteheadBlack"]}
+ },
+ "sets": {
+  "ss01": {"type": "noteheadsLarge", "description": "Large noteheads",
+   "glyphs": [
+    {"name": "tupletFutureAlt", "codepoint": "U+F5E0", "alternateFor": "tupletFuture"},
+    {"name": "noteheadBlackLarge", "codepoint": "U+F400", "alternateFor": "noteheadBlack"},
+    {"name": "noteheadHalfLarge", "codepoint": "U+F5E1", "alternateFor": "noteheadHalf", "description": "Large half"}
+   ]},
+  "ss02": {"type": "futureSetType", "glyphs": []}
+ },
+ "futureSection": {"anything": [1, 2.5, "x", null, true], "nested": {"a": {"b": []}}}
+}

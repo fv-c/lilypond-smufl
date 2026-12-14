@@ -139,6 +139,9 @@ class FontMetadata:
     ligatures: dict = field(default_factory=dict)                 # name -> Ligature
     sets: dict = field(default_factory=dict)                      # name -> StyleSet
     extensions: dict = field(default_factory=dict)                # unknown top-level key -> raw JSON
+    # Provenance of glyph keys (02.03): section -> {canonical name: key as written
+    # in the file}, only where they differ (a ``U+XXXX`` key resolved to a name).
+    source_keys: dict = field(default_factory=dict)
 
     def glyph_kind(self, name, registry) -> str:
         """``standard``, ``optional``, ``implicit`` or ``undeclared``."""
@@ -300,6 +303,8 @@ class _Parser:
             self.error("duplicate-glyph", where, f"{name} already given as {seen[name]!r}; entry ignored")
             return None
         seen[name] = key
+        if key != name:
+            self.meta.source_keys.setdefault(section, {})[name] = key
         if self.meta.glyph_kind(name, self.registry) == "undeclared":
             self.warning("undeclared-glyph", where,
                          "neither a standard glyph nor a font-specific glyph; data kept, not resolvable")
@@ -332,6 +337,19 @@ class _Parser:
         self.bboxes(doc)
         self.anchors(doc)
         self.advance_widths(doc)
+        self.prune_source_keys()
+
+    def prune_source_keys(self):
+        """Keep key provenance only for entries that were kept (02.03)."""
+        m = self.meta
+        kept = {"glyphBBoxes": m.bboxes, "glyphsWithAnchors": {**m.anchors, **m.anchor_extensions},
+                "glyphAdvanceWidths": m.advance_widths, "glyphsWithAlternates": m.alternates}
+        for section in list(m.source_keys):
+            keys = {n: k for n, k in m.source_keys[section].items() if n in kept[section]}
+            if keys:
+                m.source_keys[section] = keys
+            else:
+                del m.source_keys[section]
 
     def sizes(self, doc):
         if "designSize" in doc:

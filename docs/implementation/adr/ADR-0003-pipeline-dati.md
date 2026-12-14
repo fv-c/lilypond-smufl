@@ -136,6 +136,29 @@ Non cambiano la decisione; correggono due presupposti smentiti dai dati **[O]**:
 Dettagli in [02.01-registro](../contract/02.01-registro.md) e
 [02.02-parser](../contract/02.02-parser.md).
 
+## Integrazione del task 02.03 (IR)
+
+Non cambia la decisione; ne precisa la pipeline **[O]**:
+
+```
+SMuFL 1.4 + metadata ─▶ registro + parser (02.01–02.02) ─▶ IR smufl-ir 1.0 ─▶ profilo (fase 04)
+                                    ▲                          │
+                                    └──── rilettura IR ────────┘  (stesse regole, forma normale)
+```
+
+1. Tra parser e profilo c'è un **IR versionato** (catalogo e font, provenienza per
+   campo, `formatVersion = [major, minor]`, migrazioni esplicite). Il profilo sarà
+   una proiezione deterministica dell'IR: nessuna regola sui metadata fuori dal core.
+2. **Valutazione C++/Scheme**: scartati parser duplicati, codice generato con le
+   regole e tabelle compilate per font. Confermato il profilo di soli dati letto
+   con `read`; la validazione del profilo nel consumatore va scritta una volta in
+   Scheme guidata da uno schema esportato come dato, e il nativo la richiama via
+   Guile (indicazione per la riserva 1; da decidere in fase 04).
+3. Versioning del profilo (`format` intero) e dell'IR (`[major, minor]`) restano
+   distinti: l'IR è interno al core, il profilo è l'interfaccia con LilyPond.
+
+Dettagli in [02.03-ir](../contract/02.03-ir.md).
+
 ## Test e criteri di revisione
 
 Spike: generazione deterministica, input ostili rifiutati, profili letti su

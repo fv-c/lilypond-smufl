@@ -1,0 +1,29 @@
+{
+ "catalog": {
+  "sha256": "a266a55f6bb39968af3c8a35fcb28b188d44fcb98a06700ee2317c3bd867679e",
+  "size": 526407
+ },
+ "fonts": {
+  "bravura": {
+   "sha256": "a572667162fe1902afb672394b1794a0a1dc17c8fb274b6f75e2bf573190931f",
+   "size": 820372
+  },
+  "leland": {
+   "sha256": "168a177511b7858b100a8e8c0c7e8183b1107f47d9a5a71bc8d775b7c7b264c4",
+   "size": 104666
+  },
+  "petaluma": {
+   "sha256": "fec30fe6e405f75e17485bdfa50c7fdbd05758bace778527a2da6a353f51f8e8",
+   "size": 420230
+  }
+ },
+ "formatVersion": [
+  1,
+  0
+ ],
+ "generator": "smufl_core 0.2.0",
+ "synthetic": {
+  "sha256": "9dc7748b97d23cc18254a0a20772b4afb46995b297cecd945d166ad6cec0ef68",
+  "size": 7998
+ }
+}

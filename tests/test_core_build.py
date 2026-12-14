@@ -47,9 +47,10 @@ class ReproducibleBuildTest(unittest.TestCase):
             outputs.append(out.read_bytes())
         self.assertEqual(len(set(outputs)), 1)
         doc = json.loads(outputs[0])
-        self.assertEqual(doc["counts"], {"glyphs": 2932, "classes": 85, "ranges": 131})
-        self.assertEqual([g["codepoint"] for g in doc["glyphs"]],
-                         sorted(g["codepoint"] for g in doc["glyphs"]))
+        # Since 02.03 the build writes the catalog IR (smufl-ir 1.0), not the 02.01 draft.
+        self.assertEqual((doc["format"], doc["formatVersion"], doc["kind"]), ("smufl-ir", [1, 0], "catalog"))
+        self.assertEqual((len(doc["glyphnames"]), len(doc["classes"]), len(doc["ranges"])), (2932, 85, 131))
+        self.assertEqual(list(doc["glyphnames"]), sorted(doc["glyphnames"]))
         self.assertNotIn(str(ROOT).encode(), outputs[0])
 
     def test_tampered_input_is_refused_and_nothing_written(self):

@@ -406,3 +406,99 @@ Poi gate: core testabile offline, fixture reali con licenze, unit test verdi.
 ### Prossimo task autorizzato
 
 02.03 — Contratto IR e serializzazione, solo su richiesta esplicita. Non avviato.
+
+## Fase 02 / task 02.03 — Contratto IR e serializzazione (2026-12-14)
+
+- **Revisione iniziale/finale:** `35f1795` (fine 02.02, branch `task/02.02-parser`) /
+  commit sul branch `task/02.03-ir` (creato da `35f1795`), non pubblicato. 02.01–02.02 non sono ancora integrati in `main`.
+- **Stato del task:** PASS. La fase 02 **non** è marcata PASS qui: il gate di fase va
+  applicato a parte (vedi "Gate residuo").
+- **Prerequisito:** 02.02 PASS. `git status` pulito all'avvio; 103 test verdi prima di iniziare.
+- **Documenti:** [02.03-ir](contract/02.03-ir.md) (contratto, schema, provenienza,
+  versioni, valutazione C++/Scheme), [02.03-ir-schema.json](contract/02.03-ir-schema.json)
+  (generato).
+
+### File
+
+- Creati: `src/smufl_core/ir.py`, `src/smufl_core/query.py`, `tools/ir_golden.py`,
+  `tests/test_core_ir.py`, `tests/test_core_query.py`, `tests/golden/ir/`
+  (`synthetic_metadata.json`, `synthetic.ir.json`, `digests.json`),
+  `docs/implementation/contract/02.03-ir.md`, `docs/implementation/contract/02.03-ir-schema.json`.
+- Modificati: `src/smufl_core/build.py` (la build scrive il catalogo IR; writer del
+  draft congelato in `serialize_draft0`; `load_catalog`, `font_ir`, `font_ir_from_file`,
+  `write_atomic`), `__main__.py` (`ir-font`, `ir-check`, `ir-schema`, `query`),
+  `__init__.py` (versione 0.2.0), `metadata.py` (`source_keys`), `registry.py`
+  (`declared_at`; alternativi condivisi in ordine di codepoint), `tests/test_core_build.py`
+  (attese sul nuovo formato), `adr/ADR-0003-pipeline-dati.md` (sezione 02.03),
+  `contract/02.01-registro.md`, `contract/02.02-parser.md`, questo registro.
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `python3 -m unittest discover -s tests` (prima di iniziare) | 0 | 103 test OK |
+| `smufl_core build` (codice di 02.02, prima delle modifiche) | 0 | draft 739170 byte, sha256 `4e9474…d1b387` (uguale a 02.01) |
+| round trip di catalogo e 3 font (script di prova) | — | modello e byte identici dopo la rilettura |
+| `python3 -m unittest tests.test_core_ir` (prima esecuzione) | 1 | 2 errori, 2 fallimenti: il fuzz ha trovato un **crash** (`kind` non stringa → `TypeError` in `SCHEMAS.get`), corretto nel codice; 2 aspettative sbagliate nei test (mutazione nulla; IR in realtà valido con `versionType` stringa); documento non ancora scritto |
+| idem (seconda esecuzione) | 1 | 1 aspettativa sbagliata: una `sourceKeys` coerente (U+E0A4 = `noteheadBlack`) è valida; il test ora usa una chiave che risolve a un altro glifo |
+| `python3 -m unittest tests.test_core_query` (prima esecuzione) | 1 | 3 errori nel test: ordine dei context manager (`subTest` assorbiva l'eccezione); `tuplet0` è standard in 1.4 |
+| `python3 tools/ir_golden.py check` / `update` / `check` | 1 / 0 / 0 | golden assenti → generate → OK; contenuto della golden sintetica controllato a mano |
+| `python3 -m unittest discover -s tests` con Python 3.13.0, 3.12.11 e 3.14.3 (inclusi in LilyPond 2.26.0 e 2.27.6) | 0 | **150 test, 150 OK, 0 saltati** (103 precedenti + 47 nuovi) |
+| `smufl_core build --out` (2 volte) | 0 / 0 | catalogo IR 526407 byte, sha256 `a266a55f6bb39968af3c8a35fcb28b188d44fcb98a06700ee2317c3bd867679e`, identici; 1 avviso |
+| `smufl_core ir-font bravura` / `leland` / `petaluma` | 0 / 0 / 0 | 820372 / 104666 / 420230 byte; 47 / 50 / 13 avvisi registrati |
+| `smufl_core ir-check` sui 3 IR / sul draft 0 / su un IR con `kind` alterato | 0 / 0 / 1 | OK / OK "migrated from smufl-registry-draft 0" / `ir-field` |
+| `smufl_core query U+E0A4 --font leland`, `query U+1D1B9`, `query --class noteheadSetDefault`, `query nope` | 0 / 0 / 0 / 1 | JSON con kind, codepoint, classi, intervallo; 2 glifi su U+1D1B9; nome sconosciuto → exit 1 |
+| `smufl_core verify` | 0 | 3 + 6 file |
+| `python3 tools/baseline.py verify` | 0 | 24 output confrontati, 0 problemi |
+
+Nessun download, nessuna rete, nessun font installato, nessun push. Nessun
+artefatto visivo: il task non tocca l'incisione.
+
+### Criteri di accettazione
+
+| Criterio | Evidenza |
+|---|---|
+| Round trip semantico | `RoundTripTest`: catalogo, Bravura, Leland, Petaluma e fixture sintetico → lettura → modello tipizzato uguale e byte uguali; modello uguale a quello del parser 02.02; JSON riformattato o riordinato → stesso IR; fuzz: ogni documento accettato è in forma normale |
+| Ordine stabile | `OrderTest` (chiavi ordinate a ogni livello, liste in ordine semantico, ordine delle chiavi d'ingresso irrilevante); `DeterminismTest` (hash seed, locale, Python di LilyPond 2.26.0/2.27.6) |
+| Golden fixture | `GoldenTest`: IR sintetico completo, digest di catalogo e 3 font, schema esportato; aggiornamento solo con `tools/ir_golden.py update` |
+| Query nome/codepoint/classi | `tests/test_core_query.py`: nome, codepoint int/`U+XXXX`, alternativi condivisi, classi multiple, intervalli; nel font: standard/optional/implicit/undeclared, membri di classe con glifi del font, metriche assenti = `None` |
+| Compatibilità e migrazioni esplicitate | `formatVersion [major, minor]`, regole in 02.03-ir.md; `VersioningTest`: major sconosciuta rifiutata, minor più recente letta con avvisi, campo sconosciuto = errore, migrazione draft 0 senza perdite (SHA-256 del writer congelato invariato), draft rotti rifiutati |
+| Provenienza per campo, assenza ≠ zero, staff space nativi | `ProvenanceTest`, `AbsenceAndUnitsTest` (i puntatori ritrovano ogni bbox/ancora/default nei file versionati; `-0.0` e `0.4000000000000001` conservati) |
+| Diagnostica | `ValidationTest`: schema, regole semantiche di 02.01/02.02, legame al catalogo, forma normale, limiti del loader; `NoCrashTest` (400 mutazioni strutturali, 150 di byte, seme fisso) |
+
+### Decisioni / ADR
+
+1. L'IR conserva la **forma SMuFL** delle sezioni e si rilegge con il registro e il
+   parser esistenti: nessuna regola duplicata. Accettazione solo in **forma normale**.
+2. Provenienza **derivata** dalla posizione (più `sourceKeys`, `declaredAt`,
+   `versionType`), non ripetuta per valore: esatta e compatta.
+3. Glifi `undeclared` **esportati** con i loro dati, `kind = "undeclared"`, non
+   risolvibili per codepoint (chiude il rischio aperto da 02.02).
+4. Font legati al catalogo per hash dei tre file SMuFL, non dei byte del catalogo.
+5. Valutazione C++/Scheme: profilo come proiezione dell'IR, letto con `read`;
+   validazione del profilo da scrivere una volta in Scheme, guidata da uno schema
+   esportato come dato. Registrata in ADR-0003 (sezione 02.03); nessuna nuova ADR,
+   nessuna implementazione di fase 04.
+6. Cambi al modello di 02.01/02.02 (additivi più l'ordine di `by_alternate`) elencati
+   nel contratto, sezione "Versioni, compatibilità e migrazioni".
+
+### Rischi e limitazioni
+
+- Il formato IR è nuovo: nessun consumatore oltre al core; la sua adeguatezza per il
+  profilo si verifica in fase 04.
+- Lo schema esportato usa espressioni regolari Python (`\w` Unicode per classi e
+  intervalli): un consumatore in altro linguaggio deve rispettarne la semantica.
+- `sources.*.path` di un file arbitrario è il solo nome base: due file omonimi si
+  distinguono solo per SHA-256.
+- Python 3.10/3.11 non provati; solo macOS (x86_64 per i Python di LilyPond).
+
+### Gate residuo della fase 02
+
+I tre task (02.01, 02.02, 02.03) sono PASS. Il gate di fase ("core testabile
+offline, fixture reali con licenze e unit test verdi") va applicato e registrato
+esplicitamente, con eventuale revisione umana come per GATE-01, prima di marcare la
+fase 02 PASS. Integrazione in `main` dei branch 02.01–02.03 da autorizzare.
+
+### Prossimo task autorizzato
+
+Nessuno in automatico: gate della fase 02, poi 03.01 solo su richiesta esplicita.

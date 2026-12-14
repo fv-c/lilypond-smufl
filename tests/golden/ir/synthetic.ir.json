@@ -1,0 +1,375 @@
+{
+ "anchorExtensions": {
+  "noteheadBlack": {
+   "mark0": [
+    0.5,
+    0.5
+   ]
+  }
+ },
+ "catalog": {
+  "classes": "6c063a55a60954c98af1fe0339df5bfe35d5fadb72000db73f93e5de7939e8d9",
+  "glyphnames": "1d05352599a20983d1c901635dc75d76f063c0987a7bee65f145325fc3e0d29f",
+  "ranges": "a22be610edadf823de387f4c11716beee0ba2a11534c2bae1897b23fb6869531"
+ },
+ "diagnostics": [
+  {
+   "code": "unknown-field",
+   "message": "unknown engraving default; preserved",
+   "pointer": "/engravingDefaults/fancyNewThickness",
+   "severity": "warning",
+   "source": "synthetic_metadata.json"
+  },
+  {
+   "code": "font-version-number",
+   "message": "fontVersion is a number; kept as its JSON spelling",
+   "pointer": "/fontVersion",
+   "severity": "warning",
+   "source": "synthetic_metadata.json"
+  },
+  {
+   "code": "unknown-field",
+   "message": "unknown top-level field; preserved",
+   "pointer": "/futureSection",
+   "severity": "warning",
+   "source": "synthetic_metadata.json"
+  },
+  {
+   "code": "undeclared-glyph",
+   "message": "neither a standard glyph nor a font-specific glyph; data kept, not resolvable",
+   "pointer": "/glyphAdvanceWidths/tupletFuture",
+   "severity": "warning",
+   "source": "synthetic_metadata.json"
+  },
+  {
+   "code": "unknown-field",
+   "message": "field ignored",
+   "pointer": "/glyphBBoxes/accidentalSharp/extraField",
+   "severity": "warning",
+   "source": "synthetic_metadata.json"
+  },
+  {
+   "code": "noncanonical-name",
+   "message": "not a SMuFL glyph name; entry ignored",
+   "pointer": "/glyphBBoxes/csymMinorSmall.minorsmall",
+   "severity": "warning",
+   "source": "synthetic_metadata.json"
+  },
+  {
+   "code": "undeclared-glyph",
+   "message": "neither a standard glyph nor a font-specific glyph; data kept, not resolvable",
+   "pointer": "/glyphBBoxes/tupletFuture",
+   "severity": "warning",
+   "source": "synthetic_metadata.json"
+  },
+  {
+   "code": "standard-codepoint-mismatch",
+   "message": "caesuraSingleStroke is U+E4D7 in SMuFL 1.4, not U+F42C; entry ignored",
+   "pointer": "/glyphsWithAlternates/gClef/alternates/0",
+   "severity": "warning",
+   "source": "synthetic_metadata.json"
+  },
+  {
+   "code": "implicit-optional-glyph",
+   "message": "gClefSmall (U+F472) is named only by glyphsWithAlternates, not in optionalGlyphs",
+   "pointer": "/glyphsWithAlternates/gClef/alternates/1",
+   "severity": "warning",
+   "source": "synthetic_metadata.json"
+  },
+  {
+   "code": "unknown-anchor",
+   "message": "not a SMuFL anchor; preserved",
+   "pointer": "/glyphsWithAnchors/noteheadBlack/mark0",
+   "severity": "warning",
+   "source": "synthetic_metadata.json"
+  },
+  {
+   "code": "implicit-optional-glyph",
+   "message": "accidentalSharpParens (U+F5D0) is named only by ligatures, not in optionalGlyphs",
+   "pointer": "/ligatures/accidentalSharpParens",
+   "severity": "warning",
+   "source": "synthetic_metadata.json"
+  },
+  {
+   "code": "implicit-optional-glyph",
+   "message": "noDescriptionLigature (U+F5D1) is named only by ligatures, not in optionalGlyphs",
+   "pointer": "/ligatures/noDescriptionLigature",
+   "severity": "warning",
+   "source": "synthetic_metadata.json"
+  },
+  {
+   "code": "unknown-class",
+   "message": "goldenOnlyClass is not a standard class; kept as font-specific",
+   "pointer": "/optionalGlyphs/noteheadBlackLarge/classes",
+   "severity": "warning",
+   "source": "synthetic_metadata.json"
+  },
+  {
+   "code": "unknown-reference",
+   "message": "tupletFuture is not a standard or font-specific glyph; entry ignored",
+   "pointer": "/sets/ss01/glyphs/0/alternateFor",
+   "severity": "warning",
+   "source": "synthetic_metadata.json"
+  },
+  {
+   "code": "implicit-optional-glyph",
+   "message": "noteheadHalfLarge (U+F5E1) is named only by sets/ss01, not in optionalGlyphs",
+   "pointer": "/sets/ss01/glyphs/2",
+   "severity": "warning",
+   "source": "synthetic_metadata.json"
+  },
+  {
+   "code": "unknown-set-type",
+   "message": "'futureSetType' is not a SMuFL 1.4 set type; preserved",
+   "pointer": "/sets/ss02/type",
+   "severity": "warning",
+   "source": "synthetic_metadata.json"
+  }
+ ],
+ "engravingDefaults": {
+  "beamThickness": 0.5,
+  "legerLineExtension": 0.4000000000000001,
+  "stemThickness": 0.0
+ },
+ "engravingExtensions": {
+  "fancyNewThickness": 0.2
+ },
+ "extensions": {
+  "futureSection": {
+   "anything": [
+    1,
+    2.5,
+    "x",
+    null,
+    true
+   ],
+   "nested": {
+    "a": {
+     "b": []
+    }
+   }
+  }
+ },
+ "font": {
+  "designSize": 200,
+  "name": "Golden Synthetic",
+  "sizeRange": [
+   120,
+   360
+  ],
+  "textFontFamily": [
+   "Serif X",
+   "serif"
+  ],
+  "version": "1.5",
+  "versionType": "number"
+ },
+ "fontGlyphs": {
+  "accidentalSharpParens": {
+   "codepoint": "U+F5D0",
+   "declaredAt": "/ligatures/accidentalSharpParens",
+   "kind": "implicit"
+  },
+  "gClefLarge": {
+   "codepoint": "U+F401",
+   "declaredAt": "/optionalGlyphs/gClefLarge",
+   "kind": "optional"
+  },
+  "gClefSmall": {
+   "codepoint": "U+F472",
+   "declaredAt": "/glyphsWithAlternates/gClef/alternates/1",
+   "kind": "implicit"
+  },
+  "noDescriptionLigature": {
+   "codepoint": "U+F5D1",
+   "declaredAt": "/ligatures/noDescriptionLigature",
+   "kind": "implicit"
+  },
+  "noteheadBlackLarge": {
+   "classes": [
+    "noteheads",
+    "goldenOnlyClass"
+   ],
+   "codepoint": "U+F400",
+   "declaredAt": "/optionalGlyphs/noteheadBlackLarge",
+   "description": "Large black notehead",
+   "kind": "optional"
+  },
+  "noteheadHalfLarge": {
+   "codepoint": "U+F5E1",
+   "declaredAt": "/sets/ss01/glyphs/2",
+   "kind": "implicit"
+  }
+ },
+ "format": "smufl-ir",
+ "formatVersion": [
+  1,
+  0
+ ],
+ "generator": "smufl_core 0.2.0",
+ "glyphAdvanceWidths": {
+  "accidentalSharp": 0.0,
+  "noteheadBlack": 1.18,
+  "tupletFuture": 0.5
+ },
+ "glyphBBoxes": {
+  "accidentalSharp": {
+   "bBoxNE": [
+    0.996,
+    1.4
+   ],
+   "bBoxSW": [
+    0.0,
+    -1.4
+   ]
+  },
+  "gClefSmall": {
+   "bBoxNE": [
+    1.9,
+    3.1
+   ],
+   "bBoxSW": [
+    0.0,
+    -1.5
+   ]
+  },
+  "noteheadBlack": {
+   "bBoxNE": [
+    1.18,
+    0.5
+   ],
+   "bBoxSW": [
+    0.0,
+    -0.5
+   ]
+  },
+  "noteheadBlackLarge": {
+   "bBoxNE": [
+    1.6,
+    0.7
+   ],
+   "bBoxSW": [
+    -0.0,
+    -0.7
+   ]
+  },
+  "noteheadWhole": {
+   "bBoxNE": [
+    1.7,
+    0.5
+   ],
+   "bBoxSW": [
+    0.0,
+    -0.5
+   ]
+  },
+  "tupletFuture": {
+   "bBoxNE": [
+    0.5,
+    0.75
+   ],
+   "bBoxSW": [
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "glyphsWithAlternates": {
+  "gClef": {
+   "alternates": [
+    {
+     "codepoint": "U+F472",
+     "name": "gClefSmall"
+    },
+    {
+     "codepoint": "U+F401",
+     "name": "gClefLarge"
+    }
+   ]
+  },
+  "noteheadBlack": {
+   "alternates": [
+    {
+     "codepoint": "U+F400",
+     "name": "noteheadBlackLarge"
+    }
+   ]
+  }
+ },
+ "glyphsWithAnchors": {
+  "noteheadBlack": {
+   "stemDownNW": [
+    0.0,
+    -0.168
+   ],
+   "stemUpSE": [
+    1.18,
+    0.168
+   ]
+  },
+  "noteheadWhole": {
+   "opticalCenter": [
+    0.85,
+    0.0
+   ]
+  }
+ },
+ "kind": "font",
+ "ligatures": {
+  "accidentalSharpParens": {
+   "codepoint": "U+F5D0",
+   "componentGlyphs": [
+    "accidentalParensLeft",
+    "accidentalSharp",
+    "accidentalParensRight"
+   ],
+   "description": "(#)"
+  },
+  "noDescriptionLigature": {
+   "codepoint": "U+F5D1",
+   "componentGlyphs": [
+    "noteheadBlack",
+    "noteheadBlack"
+   ]
+  }
+ },
+ "sets": {
+  "ss01": {
+   "description": "Large noteheads",
+   "glyphs": [
+    {
+     "alternateFor": "noteheadBlack",
+     "codepoint": "U+F400",
+     "name": "noteheadBlackLarge"
+    },
+    {
+     "alternateFor": "noteheadHalf",
+     "codepoint": "U+F5E1",
+     "description": "Large half",
+     "name": "noteheadHalfLarge"
+    }
+   ],
+   "type": "noteheadsLarge"
+  },
+  "ss02": {
+   "glyphs": [],
+   "type": "futureSetType"
+  }
+ },
+ "smuflVersion": "1.4",
+ "sourceKeys": {
+  "glyphBBoxes": {
+   "noteheadWhole": "U+E0A2"
+  },
+  "glyphsWithAnchors": {
+   "noteheadWhole": "U+E0A2"
+  }
+ },
+ "sources": {
+  "metadata": {
+   "path": "synthetic_metadata.json",
+   "sha256": "eae4e0ff70dd06191f331d9ac627b8ff6fbd067bd4bac49c01dc7c1560d03f53",
+   "size": 2390
+  }
+ }
+}

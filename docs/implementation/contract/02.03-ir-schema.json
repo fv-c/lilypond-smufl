@@ -1,0 +1,953 @@
+{
+ "format": "smufl-ir",
+ "formatVersion": [
+  1,
+  0
+ ],
+ "kinds": {
+  "catalog": {
+   "fields": {
+    "classes": {
+     "keys": {
+      "maxLength": 64,
+      "pattern": "group-name",
+      "type": "string"
+     },
+     "maxEntries": 65536,
+     "type": "map",
+     "values": {
+      "items": {
+       "maxLength": 64,
+       "pattern": "glyph-name",
+       "type": "string"
+      },
+      "maxItems": 65536,
+      "minItems": 0,
+      "type": "list"
+     }
+    },
+    "diagnostics": {
+     "items": {
+      "fields": {
+       "code": {
+        "maxLength": 64,
+        "pattern": "diagnostic-code",
+        "type": "string"
+       },
+       "message": {
+        "maxLength": 4096,
+        "type": "string"
+       },
+       "pointer": {
+        "maxLength": 4096,
+        "pattern": "json-pointer",
+        "type": "string"
+       },
+       "severity": {
+        "type": "enum",
+        "values": [
+         "warning"
+        ]
+       },
+       "source": {
+        "maxLength": 4096,
+        "type": "string"
+       }
+      },
+      "required": [
+       "code",
+       "message",
+       "pointer",
+       "severity",
+       "source"
+      ],
+      "type": "object"
+     },
+     "maxItems": 1000000,
+     "minItems": 0,
+     "type": "list"
+    },
+    "format": {
+     "type": "const",
+     "value": "smufl-ir"
+    },
+    "formatVersion": {
+     "items": {
+      "maximum": 65536,
+      "minimum": 0,
+      "type": "integer"
+     },
+     "maxItems": 2,
+     "minItems": 2,
+     "type": "list"
+    },
+    "generator": {
+     "maxLength": 256,
+     "type": "string"
+    },
+    "glyphnames": {
+     "keys": {
+      "maxLength": 64,
+      "pattern": "glyph-name",
+      "type": "string"
+     },
+     "maxEntries": 65536,
+     "type": "map",
+     "values": {
+      "fields": {
+       "alternateCodepoint": {
+        "maxLength": 8,
+        "pattern": "codepoint",
+        "type": "string"
+       },
+       "codepoint": {
+        "maxLength": 8,
+        "pattern": "codepoint",
+        "type": "string"
+       },
+       "description": {
+        "maxLength": 4096,
+        "type": "string"
+       }
+      },
+      "required": [
+       "codepoint",
+       "description"
+      ],
+      "type": "object"
+     }
+    },
+    "kind": {
+     "type": "const",
+     "value": "catalog"
+    },
+    "origin": {
+     "fields": {
+      "commit": {
+       "maxLength": 40,
+       "pattern": "commit",
+       "type": "string"
+      },
+      "license": {
+       "fields": {
+        "attribution": {
+         "maxLength": 4096,
+         "type": "string"
+        },
+        "id": {
+         "maxLength": 256,
+         "type": "string"
+        }
+       },
+       "required": [
+        "id"
+       ],
+       "type": "object"
+      },
+      "repository": {
+       "maxLength": 2048,
+       "type": "string"
+      },
+      "tag": {
+       "maxLength": 256,
+       "type": "string"
+      }
+     },
+     "required": [
+      "commit"
+     ],
+     "type": "object"
+    },
+    "ranges": {
+     "keys": {
+      "maxLength": 64,
+      "pattern": "group-name",
+      "type": "string"
+     },
+     "maxEntries": 65536,
+     "type": "map",
+     "values": {
+      "fields": {
+       "description": {
+        "maxLength": 4096,
+        "type": "string"
+       },
+       "glyphs": {
+        "items": {
+         "maxLength": 64,
+         "pattern": "glyph-name",
+         "type": "string"
+        },
+        "maxItems": 65536,
+        "minItems": 0,
+        "type": "list"
+       },
+       "range_end": {
+        "maxLength": 8,
+        "pattern": "codepoint",
+        "type": "string"
+       },
+       "range_start": {
+        "maxLength": 8,
+        "pattern": "codepoint",
+        "type": "string"
+       }
+      },
+      "required": [
+       "description",
+       "glyphs",
+       "range_end",
+       "range_start"
+      ],
+      "type": "object"
+     }
+    },
+    "smuflVersion": {
+     "maxLength": 16,
+     "pattern": "smufl-version",
+     "type": "string"
+    },
+    "sources": {
+     "fields": {
+      "classes": {
+       "fields": {
+        "path": {
+         "maxLength": 512,
+         "pattern": "source-path",
+         "type": "string"
+        },
+        "sha256": {
+         "maxLength": 64,
+         "pattern": "sha256",
+         "type": "string"
+        },
+        "size": {
+         "maximum": 1099511627776,
+         "minimum": 0,
+         "type": "integer"
+        },
+        "url": {
+         "maxLength": 2048,
+         "pattern": "url",
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "sha256",
+        "size"
+       ],
+       "type": "object"
+      },
+      "glyphnames": {
+       "fields": {
+        "path": {
+         "maxLength": 512,
+         "pattern": "source-path",
+         "type": "string"
+        },
+        "sha256": {
+         "maxLength": 64,
+         "pattern": "sha256",
+         "type": "string"
+        },
+        "size": {
+         "maximum": 1099511627776,
+         "minimum": 0,
+         "type": "integer"
+        },
+        "url": {
+         "maxLength": 2048,
+         "pattern": "url",
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "sha256",
+        "size"
+       ],
+       "type": "object"
+      },
+      "ranges": {
+       "fields": {
+        "path": {
+         "maxLength": 512,
+         "pattern": "source-path",
+         "type": "string"
+        },
+        "sha256": {
+         "maxLength": 64,
+         "pattern": "sha256",
+         "type": "string"
+        },
+        "size": {
+         "maximum": 1099511627776,
+         "minimum": 0,
+         "type": "integer"
+        },
+        "url": {
+         "maxLength": 2048,
+         "pattern": "url",
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "sha256",
+        "size"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "classes",
+      "glyphnames",
+      "ranges"
+     ],
+     "type": "object"
+    }
+   },
+   "required": [
+    "classes",
+    "diagnostics",
+    "format",
+    "formatVersion",
+    "generator",
+    "glyphnames",
+    "kind",
+    "ranges",
+    "smuflVersion",
+    "sources"
+   ],
+   "type": "object"
+  },
+  "font": {
+   "fields": {
+    "anchorExtensions": {
+     "keys": {
+      "maxLength": 64,
+      "pattern": "glyph-name",
+      "type": "string"
+     },
+     "maxEntries": 65536,
+     "type": "map",
+     "values": {
+      "keys": {
+       "maxLength": 64,
+       "pattern": "glyph-name",
+       "type": "string"
+      },
+      "maxEntries": 64,
+      "type": "map",
+      "values": {
+       "items": {
+        "type": "number"
+       },
+       "maxItems": 2,
+       "minItems": 2,
+       "type": "list"
+      }
+     }
+    },
+    "catalog": {
+     "fields": {
+      "classes": {
+       "maxLength": 64,
+       "pattern": "sha256",
+       "type": "string"
+      },
+      "glyphnames": {
+       "maxLength": 64,
+       "pattern": "sha256",
+       "type": "string"
+      },
+      "ranges": {
+       "maxLength": 64,
+       "pattern": "sha256",
+       "type": "string"
+      }
+     },
+     "required": [
+      "classes",
+      "glyphnames",
+      "ranges"
+     ],
+     "type": "object"
+    },
+    "diagnostics": {
+     "items": {
+      "fields": {
+       "code": {
+        "maxLength": 64,
+        "pattern": "diagnostic-code",
+        "type": "string"
+       },
+       "message": {
+        "maxLength": 4096,
+        "type": "string"
+       },
+       "pointer": {
+        "maxLength": 4096,
+        "pattern": "json-pointer",
+        "type": "string"
+       },
+       "severity": {
+        "type": "enum",
+        "values": [
+         "warning"
+        ]
+       },
+       "source": {
+        "maxLength": 4096,
+        "type": "string"
+       }
+      },
+      "required": [
+       "code",
+       "message",
+       "pointer",
+       "severity",
+       "source"
+      ],
+      "type": "object"
+     },
+     "maxItems": 1000000,
+     "minItems": 0,
+     "type": "list"
+    },
+    "engravingDefaults": {
+     "keys": {
+      "maxLength": 64,
+      "pattern": "field-name",
+      "type": "string"
+     },
+     "maxEntries": 256,
+     "type": "map",
+     "values": {
+      "type": "number"
+     }
+    },
+    "engravingExtensions": {
+     "keys": {
+      "maxLength": 64,
+      "pattern": "field-name",
+      "type": "string"
+     },
+     "maxEntries": 256,
+     "type": "map",
+     "values": {
+      "type": "number"
+     }
+    },
+    "extensions": {
+     "keys": {
+      "maxLength": 4096,
+      "type": "string"
+     },
+     "maxEntries": 65536,
+     "type": "map",
+     "values": {
+      "type": "any"
+     }
+    },
+    "font": {
+     "fields": {
+      "designSize": {
+       "maximum": 100000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      "name": {
+       "maxLength": 256,
+       "type": "string"
+      },
+      "sizeRange": {
+       "items": {
+        "maximum": 100000,
+        "minimum": 1,
+        "type": "integer"
+       },
+       "maxItems": 2,
+       "minItems": 2,
+       "type": "list"
+      },
+      "textFontFamily": {
+       "items": {
+        "maxLength": 256,
+        "type": "string"
+       },
+       "maxItems": 16,
+       "minItems": 1,
+       "type": "list"
+      },
+      "version": {
+       "maxLength": 256,
+       "type": "string"
+      },
+      "versionType": {
+       "type": "enum",
+       "values": [
+        "number",
+        "string"
+       ]
+      }
+     },
+     "required": [
+      "name",
+      "version",
+      "versionType"
+     ],
+     "type": "object"
+    },
+    "fontGlyphs": {
+     "keys": {
+      "maxLength": 64,
+      "pattern": "glyph-name",
+      "type": "string"
+     },
+     "maxEntries": 65536,
+     "type": "map",
+     "values": {
+      "fields": {
+       "classes": {
+        "items": {
+         "maxLength": 64,
+         "pattern": "group-name",
+         "type": "string"
+        },
+        "maxItems": 256,
+        "minItems": 1,
+        "type": "list"
+       },
+       "codepoint": {
+        "maxLength": 8,
+        "pattern": "codepoint",
+        "type": "string"
+       },
+       "declaredAt": {
+        "maxLength": 4096,
+        "pattern": "json-pointer",
+        "type": "string"
+       },
+       "description": {
+        "maxLength": 4096,
+        "type": "string"
+       },
+       "kind": {
+        "type": "enum",
+        "values": [
+         "optional",
+         "implicit"
+        ]
+       }
+      },
+      "required": [
+       "codepoint",
+       "declaredAt",
+       "kind"
+      ],
+      "type": "object"
+     }
+    },
+    "format": {
+     "type": "const",
+     "value": "smufl-ir"
+    },
+    "formatVersion": {
+     "items": {
+      "maximum": 65536,
+      "minimum": 0,
+      "type": "integer"
+     },
+     "maxItems": 2,
+     "minItems": 2,
+     "type": "list"
+    },
+    "generator": {
+     "maxLength": 256,
+     "type": "string"
+    },
+    "glyphAdvanceWidths": {
+     "keys": {
+      "maxLength": 64,
+      "pattern": "glyph-name",
+      "type": "string"
+     },
+     "maxEntries": 65536,
+     "type": "map",
+     "values": {
+      "type": "number"
+     }
+    },
+    "glyphBBoxes": {
+     "keys": {
+      "maxLength": 64,
+      "pattern": "glyph-name",
+      "type": "string"
+     },
+     "maxEntries": 65536,
+     "type": "map",
+     "values": {
+      "fields": {
+       "bBoxNE": {
+        "items": {
+         "type": "number"
+        },
+        "maxItems": 2,
+        "minItems": 2,
+        "type": "list"
+       },
+       "bBoxSW": {
+        "items": {
+         "type": "number"
+        },
+        "maxItems": 2,
+        "minItems": 2,
+        "type": "list"
+       }
+      },
+      "required": [
+       "bBoxNE",
+       "bBoxSW"
+      ],
+      "type": "object"
+     }
+    },
+    "glyphsWithAlternates": {
+     "keys": {
+      "maxLength": 64,
+      "pattern": "glyph-name",
+      "type": "string"
+     },
+     "maxEntries": 65536,
+     "type": "map",
+     "values": {
+      "fields": {
+       "alternates": {
+        "items": {
+         "fields": {
+          "codepoint": {
+           "maxLength": 8,
+           "pattern": "codepoint",
+           "type": "string"
+          },
+          "name": {
+           "maxLength": 64,
+           "pattern": "glyph-name",
+           "type": "string"
+          }
+         },
+         "required": [
+          "codepoint",
+          "name"
+         ],
+         "type": "object"
+        },
+        "maxItems": 65536,
+        "minItems": 1,
+        "type": "list"
+       }
+      },
+      "required": [
+       "alternates"
+      ],
+      "type": "object"
+     }
+    },
+    "glyphsWithAnchors": {
+     "keys": {
+      "maxLength": 64,
+      "pattern": "glyph-name",
+      "type": "string"
+     },
+     "maxEntries": 65536,
+     "type": "map",
+     "values": {
+      "keys": {
+       "maxLength": 64,
+       "pattern": "glyph-name",
+       "type": "string"
+      },
+      "maxEntries": 64,
+      "type": "map",
+      "values": {
+       "items": {
+        "type": "number"
+       },
+       "maxItems": 2,
+       "minItems": 2,
+       "type": "list"
+      }
+     }
+    },
+    "kind": {
+     "type": "const",
+     "value": "font"
+    },
+    "ligatures": {
+     "keys": {
+      "maxLength": 64,
+      "pattern": "glyph-name",
+      "type": "string"
+     },
+     "maxEntries": 65536,
+     "type": "map",
+     "values": {
+      "fields": {
+       "codepoint": {
+        "maxLength": 8,
+        "pattern": "codepoint",
+        "type": "string"
+       },
+       "componentGlyphs": {
+        "items": {
+         "maxLength": 64,
+         "pattern": "glyph-name",
+         "type": "string"
+        },
+        "maxItems": 32,
+        "minItems": 2,
+        "type": "list"
+       },
+       "description": {
+        "maxLength": 256,
+        "type": "string"
+       }
+      },
+      "required": [
+       "codepoint",
+       "componentGlyphs"
+      ],
+      "type": "object"
+     }
+    },
+    "origin": {
+     "fields": {
+      "commit": {
+       "maxLength": 40,
+       "pattern": "commit",
+       "type": "string"
+      },
+      "license": {
+       "fields": {
+        "file": {
+         "maxLength": 512,
+         "pattern": "relative-path",
+         "type": "string"
+        },
+        "id": {
+         "maxLength": 256,
+         "type": "string"
+        }
+       },
+       "required": [
+        "id"
+       ],
+       "type": "object"
+      },
+      "repository": {
+       "maxLength": 2048,
+       "type": "string"
+      }
+     },
+     "required": [],
+     "type": "object"
+    },
+    "sets": {
+     "keys": {
+      "maxLength": 64,
+      "pattern": "group-name",
+      "type": "string"
+     },
+     "maxEntries": 65536,
+     "type": "map",
+     "values": {
+      "fields": {
+       "description": {
+        "maxLength": 256,
+        "type": "string"
+       },
+       "glyphs": {
+        "items": {
+         "fields": {
+          "alternateFor": {
+           "maxLength": 64,
+           "pattern": "glyph-name",
+           "type": "string"
+          },
+          "codepoint": {
+           "maxLength": 8,
+           "pattern": "codepoint",
+           "type": "string"
+          },
+          "description": {
+           "maxLength": 256,
+           "type": "string"
+          },
+          "name": {
+           "maxLength": 64,
+           "pattern": "glyph-name",
+           "type": "string"
+          }
+         },
+         "required": [
+          "alternateFor",
+          "codepoint",
+          "name"
+         ],
+         "type": "object"
+        },
+        "maxItems": 65536,
+        "minItems": 0,
+        "type": "list"
+       },
+       "type": {
+        "maxLength": 256,
+        "type": "string"
+       }
+      },
+      "required": [
+       "glyphs"
+      ],
+      "type": "object"
+     }
+    },
+    "smuflVersion": {
+     "maxLength": 16,
+     "pattern": "smufl-version",
+     "type": "string"
+    },
+    "sourceKeys": {
+     "keys": {
+      "maxLength": 64,
+      "pattern": "field-name",
+      "type": "string"
+     },
+     "maxEntries": 65536,
+     "type": "map",
+     "values": {
+      "keys": {
+       "maxLength": 64,
+       "pattern": "glyph-name",
+       "type": "string"
+      },
+      "maxEntries": 65536,
+      "type": "map",
+      "values": {
+       "maxLength": 64,
+       "type": "string"
+      }
+     }
+    },
+    "sources": {
+     "fields": {
+      "license": {
+       "fields": {
+        "path": {
+         "maxLength": 512,
+         "pattern": "source-path",
+         "type": "string"
+        },
+        "sha256": {
+         "maxLength": 64,
+         "pattern": "sha256",
+         "type": "string"
+        },
+        "size": {
+         "maximum": 1099511627776,
+         "minimum": 0,
+         "type": "integer"
+        },
+        "url": {
+         "maxLength": 2048,
+         "pattern": "url",
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "sha256",
+        "size"
+       ],
+       "type": "object"
+      },
+      "metadata": {
+       "fields": {
+        "path": {
+         "maxLength": 512,
+         "pattern": "source-path",
+         "type": "string"
+        },
+        "sha256": {
+         "maxLength": 64,
+         "pattern": "sha256",
+         "type": "string"
+        },
+        "size": {
+         "maximum": 1099511627776,
+         "minimum": 0,
+         "type": "integer"
+        },
+        "url": {
+         "maxLength": 2048,
+         "pattern": "url",
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "sha256",
+        "size"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "metadata"
+     ],
+     "type": "object"
+    }
+   },
+   "required": [
+    "anchorExtensions",
+    "catalog",
+    "diagnostics",
+    "engravingDefaults",
+    "engravingExtensions",
+    "extensions",
+    "font",
+    "fontGlyphs",
+    "format",
+    "formatVersion",
+    "generator",
+    "glyphAdvanceWidths",
+    "glyphBBoxes",
+    "glyphsWithAlternates",
+    "glyphsWithAnchors",
+    "kind",
+    "ligatures",
+    "sets",
+    "smuflVersion",
+    "sourceKeys",
+    "sources"
+   ],
+   "type": "object"
+  }
+ },
+ "patterns": {
+  "codepoint": "U\\+[0-9A-F]{4,6}",
+  "commit": "[0-9a-f]{40}",
+  "diagnostic-code": "[a-z][a-z0-9-]{0,63}",
+  "field-name": "[A-Za-z][A-Za-z0-9]{0,63}",
+  "glyph-name": "[A-Za-z0-9]{1,64}",
+  "group-name": "\\w{1,64}",
+  "json-pointer": "(/[^/]*)*",
+  "relative-path": "[A-Za-z0-9._/-]{1,512}",
+  "sha256": "[0-9a-f]{64}",
+  "smufl-version": "\\d+\\.\\d+",
+  "source-path": "[^\\x00-\\x1f\\x7f\\\\/][^\\x00-\\x1f\\x7f\\\\]{0,511}",
+  "url": "https://[A-Za-z0-9.-]+/[A-Za-z0-9._~/%-]+"
+ },
+ "rules": "Structural schema only. Semantic rules are those of the SMuFL registry builder and metadata parser applied to the content sections; a document must be in normal form (see 02.03-ir.md)."
+}
