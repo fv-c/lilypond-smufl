@@ -1,0 +1,5 @@
+$ <repo>/.cache/lilypond/2.26.0/darwin-x86_64/lilypond-2.26.0/bin/lilypond --pdf -dno-point-and-click -I <repo>/.cache/eco/lyp-smufl -o lyp-smufl lyp-smufl.ly
+Processing `lyp-smufl.ly'
+Parsing...
+fatal error: Not a markup command: smuflglyph
+exit=1

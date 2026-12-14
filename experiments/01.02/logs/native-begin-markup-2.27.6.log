@@ -1,0 +1,5 @@
+$ <repo>/.cache/lilypond/2.27.6/darwin-x86_64/lilypond-2.27.6/bin/lilypond --pdf -dno-point-and-click -o native-begin-markup native-begin-markup.ly
+Processing `native-begin-markup.ly'
+Parsing...
+fatal error: Not a markup command: probe
+exit=1

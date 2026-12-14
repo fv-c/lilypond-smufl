@@ -1,0 +1,278 @@
+{
+ "schemaVersion": 1,
+ "entries": [
+  {
+   "stage": "config",
+   "file": "ly/paper-defaults-init.ly",
+   "symbol": "property-defaults.fonts.music",
+   "match": "property-defaults.fonts.music",
+   "role": "default `\"emmentaler\"`: nome base del font musicale"
+  },
+  {
+   "stage": "config",
+   "file": "lily/font-config.cc",
+   "symbol": "make_font_config",
+   "match": "make_font_config (bool emmentaler)",
+   "role": "due configurazioni fontconfig: generale e solo-Emmentaler"
+  },
+  {
+   "stage": "config",
+   "file": "lily/font-config-scheme.cc",
+   "symbol": "ly:font-config-add-directory",
+   "match": "ly:font-config-add-directory",
+   "role": "registra font per Pango (testo), non per i font musicali"
+  },
+  {
+   "stage": "selezione",
+   "file": "lily/font-interface.cc",
+   "symbol": "Font_interface::get_default_font",
+   "match": "Font_interface::get_default_font",
+   "role": "catena `font-family music` + `font-encoding fetaMusic`; memorizza nella proprietà `font`"
+  },
+  {
+   "stage": "selezione",
+   "file": "lily/font-select.cc",
+   "symbol": "select_font",
+   "match": "select_font (Output_def",
+   "role": "nome = `<fonts.FAMILY>-<design size>` o `-brace`; encoding ammessi: fetaMusic, fetaBraces, fetaText, latin1"
+  },
+  {
+   "stage": "selezione",
+   "file": "lily/font-select.cc",
+   "symbol": "best_rounded_design_size",
+   "match": "best_rounded_design_size (Real",
+   "role": "sceglie il file per dimensione"
+  },
+  {
+   "stage": "selezione",
+   "file": "scm/lily-library.scm",
+   "symbol": "feta-design-size-mapping",
+   "match": "define-public feta-design-size-mapping",
+   "role": "8 design size fissi (11…26)"
+  },
+  {
+   "stage": "scaling",
+   "file": "lily/paper-def.cc",
+   "symbol": "find_scaled_font",
+   "match": "find_scaled_font (Output_def",
+   "role": "cache `scaled-fonts` per layout; `Modified_font_metric`"
+  },
+  {
+   "stage": "scaling",
+   "file": "lily/modified-font-metric.cc",
+   "symbol": "Modified_font_metric::get_indexed_char_dimensions",
+   "match": "Modified_font_metric::get_indexed_char_dimensions",
+   "role": "scala bbox"
+  },
+  {
+   "stage": "scaling",
+   "file": "lily/modified-font-metric.cc",
+   "symbol": "Modified_font_metric::attachment_point",
+   "match": "Modified_font_metric::attachment_point",
+   "role": "scala attachment"
+  },
+  {
+   "stage": "caricamento",
+   "file": "lily/all-font-metrics.cc",
+   "symbol": "All_font_metrics::find_otf_font",
+   "match": "All_font_metrics::find_otf_font",
+   "role": "cerca solo `<nome>.otf` nel search path di LilyPond; cache `otf_dict_`"
+  },
+  {
+   "stage": "caricamento",
+   "file": "lily/open-type-font.cc",
+   "symbol": "Open_type_font::Open_type_font",
+   "match": "Open_type_font::Open_type_font (const",
+   "role": "legge le tabelle `LILC` e `LILY`"
+  },
+  {
+   "stage": "caricamento",
+   "file": "lily/open-type-font.cc",
+   "symbol": "load_scheme_table",
+   "match": "load_scheme_table (const char",
+   "role": "inflate e poi `scm_eval_string`: il font esegue codice Scheme"
+  },
+  {
+   "stage": "metriche",
+   "file": "lily/open-type-font.cc",
+   "symbol": "Open_type_font::design_size",
+   "match": "Open_type_font::design_size () const",
+   "role": "unica chiave di `LILY` letta: `design_size` (default 1)"
+  },
+  {
+   "stage": "metriche",
+   "file": "lily/open-type-font.cc",
+   "symbol": "Open_type_font::get_indexed_char_dimensions",
+   "match": "Open_type_font::get_indexed_char_dimensions",
+   "role": "`LILC.bbox`; se manca, bbox FreeType scalata con unitsPerEM"
+  },
+  {
+   "stage": "metriche",
+   "file": "lily/open-type-font.cc",
+   "symbol": "Open_type_font::attachment_point",
+   "match": "Open_type_font::attachment_point (const",
+   "role": "`LILC.attachment` e `attachment-down`"
+  },
+  {
+   "stage": "metriche",
+   "file": "lily/open-type-font.cc",
+   "symbol": "Open_type_font::ledger_shortening_range",
+   "match": "Open_type_font::ledger_shortening_range",
+   "role": "`LILC.ledger-shortening-range`"
+  },
+  {
+   "stage": "lookup",
+   "file": "lily/font-metric.cc",
+   "symbol": "Font_metric::find_by_name",
+   "match": "Font_metric::find_by_name",
+   "role": "`-`→`M`, nome glifo → stencil `named-glyph`; stencil vuoto se assente"
+  },
+  {
+   "stage": "lookup",
+   "file": "lily/open-type-font.cc",
+   "symbol": "Open_type_font::name_to_index",
+   "match": "Open_type_font::name_to_index",
+   "role": "`FT_Get_Name_Index` sul nome PostScript del glifo"
+  },
+  {
+   "stage": "lookup",
+   "file": "lily/font-metric-scheme.cc",
+   "symbol": "ly:font-get-glyph",
+   "match": "ly_font_get_glyph",
+   "role": "ingresso Scheme a `find_by_name`"
+  },
+  {
+   "stage": "call site",
+   "file": "lily/note-head.cc",
+   "symbol": "Note_head::get_stem_attachment",
+   "match": "Note_head::get_stem_attachment",
+   "role": "unico chiamante di `attachment_point`"
+  },
+  {
+   "stage": "call site",
+   "file": "lily/note-head.cc",
+   "symbol": "internal_print / Note_head::select_glyph",
+   "match": "noteheads.",
+   "role": "nomi `noteheads.{s,u,d}…`"
+  },
+  {
+   "stage": "call site",
+   "file": "lily/ledger-line-spanner.cc",
+   "symbol": "Ledger_line_spanner::print",
+   "match": "ledger_shortening_range (glyph)",
+   "role": "unico chiamante di `ledger_shortening_range`"
+  },
+  {
+   "stage": "call site",
+   "file": "lily/accidental.cc",
+   "symbol": "Accidental_interface::print",
+   "match": "accidentals.leftparen",
+   "role": "nomi `accidentals.*`"
+  },
+  {
+   "stage": "call site",
+   "file": "lily/key-signature-interface.cc",
+   "symbol": "Key_signature_interface::print",
+   "match": "find_by_name (glyph_name)",
+   "role": "armature"
+  },
+  {
+   "stage": "call site",
+   "file": "lily/clef.cc",
+   "symbol": "Clef::print",
+   "match": "find_by_name (glyph)",
+   "role": "`glyph-name` → font"
+  },
+  {
+   "stage": "call site",
+   "file": "lily/flag.cc",
+   "symbol": "Flag::print",
+   "match": "find_by_name (font_char)",
+   "role": "code e tagli"
+  },
+  {
+   "stage": "call site",
+   "file": "lily/rest.cc",
+   "symbol": "Rest::brew_internal_stencil",
+   "match": "find_by_name (font_char)",
+   "role": "pause"
+  },
+  {
+   "stage": "call site",
+   "file": "lily/system-start-delimiter.cc",
+   "symbol": "System_start_delimiter::staff_bracket",
+   "match": "brackettips.down",
+   "role": "parentesi quadre"
+  },
+  {
+   "stage": "call site",
+   "file": "lily/system-start-delimiter.cc",
+   "symbol": "System_start_delimiter::staff_brace",
+   "match": "System_start_delimiter::staff_brace",
+   "role": "graffa via `\\left-brace`"
+  },
+  {
+   "stage": "call site",
+   "file": "scm/define-markup-commands.scm",
+   "symbol": "left-brace",
+   "match": "(string-append \"brace\"",
+   "role": "ricerca binaria su `brace<N>`, usa `ly:otf-glyph-count`"
+  },
+  {
+   "stage": "testo",
+   "file": "lily/pango-font.cc",
+   "symbol": "Pango_font::pango_item_string_stencil",
+   "match": "pango_item_string_stencil",
+   "role": "testo per codepoint → stencil `glyph-string` (via usata dagli adapter)"
+  },
+  {
+   "stage": "skyline",
+   "file": "lily/stencil-integral.cc",
+   "symbol": "named-glyph (skyline)",
+   "match": "ly_symbol2scm (\"named-glyph\")",
+   "role": "contorno reale del glifo per collisioni"
+  },
+  {
+   "stage": "backend",
+   "file": "lily/cairo.cc",
+   "symbol": "Cairo_outputter::show_named_glyph",
+   "match": "Cairo_outputter::show_named_glyph",
+   "role": "richiede `Open_type_font`; indice da nome"
+  },
+  {
+   "stage": "backend",
+   "file": "scm/output-ps.scm",
+   "symbol": "named-glyph",
+   "match": "define (named-glyph",
+   "role": "PostScript"
+  },
+  {
+   "stage": "backend",
+   "file": "scm/output-svg.scm",
+   "symbol": "music-string-to-path",
+   "match": "define (music-string-to-path",
+   "role": "richiede un file `<font>-<size>.svg` accanto al font"
+  },
+  {
+   "stage": "backend",
+   "file": "scm/output-svg.scm",
+   "symbol": "glyph-string",
+   "match": "define (glyph-string",
+   "role": "converte in tracciati i glifi di `<font>.svg` (se il file manca: warning)"
+  },
+  {
+   "stage": "testo",
+   "file": "lily/pango-font.cc",
+   "symbol": "utf-8-string",
+   "match": "ly_symbol2scm (\"utf-8-string\")",
+   "role": "scorciatoia per i backend che usano Pango"
+  },
+  {
+   "stage": "backend",
+   "file": "scm/output-svg.scm",
+   "symbol": "utf-8-string",
+   "match": "define (utf-8-string",
+   "role": "emette `<tspan>` con font-family: il font **non** è incorporato"
+  }
+ ]
+}

@@ -69,3 +69,64 @@ installazione di sistema, nessun push.
 ### Prossimo task autorizzato
 
 01.02 — Audit ecosistema e sorgenti (non avviato).
+
+## Fase 01 / task 01.02 — Audit ecosistema e sorgenti (2026-12-14)
+
+- **Revisione iniziale/finale:** `528e480` / commit sul branch `task/01.02-audit`, non pubblicato.
+- **Stato del task:** PASS. La fase 01 **non** è PASS: resta 01.03.
+- **Prerequisito:** 01.01 PASS.
+- **Documenti:** [ecosistema](audit/01.02-ecosystem.md), [font e call graph](audit/01.02-lilypond-fonts.md).
+
+### File
+
+- Creati: `audit/sources.json`, `audit/callgraph.json`, `tools/callgraph.py`,
+  `experiments/01.02/` (`run.py`, `cases/`, `logs/`, `results.json`),
+  `docs/implementation/audit/`, `tests/test_audit.py`.
+- Modificati: questo registro.
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `gh api` (metadati, issue, release), API GitLab | 0 | dati in `01.02-ecosystem.md` |
+| `git clone` di 10 repository, `curl` di font e metadata | 0 | pin e SHA-256 in `audit/sources.json` |
+| `experiments/01.02/run.py fetch` | 0 | checksum e HEAD coerenti |
+| `experiments/01.02/run.py run` (finale) | 0 | 16 casi × 2 versioni; 11 casi compilano, 5 falliscono (riportati) |
+| `tools/callgraph.py check` | 0 | 39 voci presenti in entrambe le revisioni |
+| `python3 -m unittest discover -s tests` | 0 | 17 test, 17 OK |
+
+Esecuzioni intermedie corrette, per errori dell'harness e non delle librerie:
+Esmuflily con rigenerazione dei metadata scriveva nella propria cartella
+(bloccata dalla sandbox → ora usa una copia); il caso SVG di `bmusicfonts`
+usciva 71 perché la copia privata di LilyPond veniva rimossa troppo presto.
+
+Controllo visivo: rasterizzate le uscite PDF dei casi riusciti su entrambe le
+versioni. `lilysmufl-nhthn` è illeggibile nonostante exit 0.
+
+Download: repository e font in `.cache/` (ignorata da git). Nessun font
+installato nel sistema, nessun font o sorgente di terzi aggiunto al repository.
+
+### Risultati principali (dettagli nei documenti)
+
+1. Esmuflily + Ekmelily sono l'unica via mantenuta e provata con più font.
+2. Un OTF SMuFL non può essere usato come font musicale nativo di LilyPond.
+3. Il motore legge dai font solo `bbox`, attachment, ledger shortening e `design_size`.
+4. Esmuflily usa `primitive-eval` su tabelle e LilyPond usa `scm_eval_string`
+   sulle tabelle dei font: punti da affrontare nelle ADR.
+5. Con adapter l'SVG non incorpora il font.
+
+### ADR / deviazioni
+
+Nessuna ADR (task 01.03). La scelta riuso/riscrittura non è presa.
+
+### Rischi e limitazioni
+
+- Prove solo su macOS x86_64/Rosetta e su un corpus di poche battute.
+- Percussioni, intavolature, microtoni, legature, code, travi, graffe non provati.
+- Licenza dei JSON di `emmentaler-bravura` da chiarire prima di un riuso.
+- Commenti della MR upstream !701 e mailing list non esaminati.
+- Percorso nativo analizzato solo leggendo il codice (build bloccata).
+
+### Prossimo task autorizzato
+
+01.03 — Decisioni e contratto di progetto (non avviato).

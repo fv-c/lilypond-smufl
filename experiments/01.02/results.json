@@ -1,0 +1,450 @@
+[
+  {
+    "case": "bmusicfonts-datadir",
+    "version": "2.26.0",
+    "exitCode": 0,
+    "pdf": true,
+    "warnings": 1,
+    "embeddedFonts": [
+      "BMusicFont-20",
+      "Bravura"
+    ],
+    "svg": {
+      "exitCode": 0,
+      "textElements": 19,
+      "fontFamilies": [
+        "Bravura"
+      ],
+      "embedsFont": false,
+      "warnings": 15
+    },
+    "firstError": null
+  },
+  {
+    "case": "bmusicfonts-datadir",
+    "version": "2.27.6",
+    "exitCode": 0,
+    "pdf": true,
+    "warnings": 1,
+    "embeddedFonts": [
+      "BMusicFont-20",
+      "Bravura"
+    ],
+    "svg": {
+      "exitCode": 0,
+      "textElements": 19,
+      "fontFamilies": [
+        "Bravura"
+      ],
+      "embedsFont": false,
+      "warnings": 15
+    },
+    "firstError": null
+  },
+  {
+    "case": "bmusicfonts-legacy",
+    "version": "2.26.0",
+    "exitCode": 1,
+    "pdf": true,
+    "warnings": 1,
+    "embeddedFonts": [
+      "Bravura",
+      "C059-Roman",
+      "Emmentaler-20"
+    ],
+    "svg": null,
+    "firstError": "bmusicfonts-legacy.ly:4:4: error: Guile signaled an error for the expression beginning here"
+  },
+  {
+    "case": "bmusicfonts-legacy",
+    "version": "2.27.6",
+    "exitCode": 1,
+    "pdf": true,
+    "warnings": 1,
+    "embeddedFonts": [
+      "Bravura",
+      "C059-Roman",
+      "Emmentaler-20"
+    ],
+    "svg": null,
+    "firstError": "bmusicfonts-legacy.ly:4:4: error: Guile signaled an error for the expression beginning here"
+  },
+  {
+    "case": "cosmufl-bravura",
+    "version": "2.26.0",
+    "exitCode": 0,
+    "pdf": true,
+    "warnings": 0,
+    "embeddedFonts": [
+      "Bravura"
+    ],
+    "svg": {
+      "exitCode": 0,
+      "textElements": 27,
+      "fontFamilies": [
+        "Bravura"
+      ],
+      "embedsFont": false,
+      "warnings": 6
+    },
+    "firstError": null
+  },
+  {
+    "case": "cosmufl-bravura",
+    "version": "2.27.6",
+    "exitCode": 0,
+    "pdf": true,
+    "warnings": 0,
+    "embeddedFonts": [
+      "Bravura"
+    ],
+    "svg": {
+      "exitCode": 0,
+      "textElements": 27,
+      "fontFamilies": [
+        "Bravura"
+      ],
+      "embedsFont": false,
+      "warnings": 6
+    },
+    "firstError": null
+  },
+  {
+    "case": "ekmelily-bravura",
+    "version": "2.26.0",
+    "exitCode": 0,
+    "pdf": true,
+    "warnings": 0,
+    "embeddedFonts": [
+      "Bravura",
+      "Emmentaler-20"
+    ],
+    "svg": null,
+    "firstError": null
+  },
+  {
+    "case": "ekmelily-bravura",
+    "version": "2.27.6",
+    "exitCode": 0,
+    "pdf": true,
+    "warnings": 0,
+    "embeddedFonts": [
+      "Bravura",
+      "Emmentaler-20"
+    ],
+    "svg": null,
+    "firstError": null
+  },
+  {
+    "case": "esmuflily-bravura-json",
+    "version": "2.26.0",
+    "exitCode": 0,
+    "pdf": true,
+    "warnings": 0,
+    "embeddedFonts": [
+      "Bravura",
+      "Emmentaler-20"
+    ],
+    "svg": null,
+    "firstError": null
+  },
+  {
+    "case": "esmuflily-bravura-json",
+    "version": "2.27.6",
+    "exitCode": 0,
+    "pdf": true,
+    "warnings": 0,
+    "embeddedFonts": [
+      "Bravura",
+      "Emmentaler-20"
+    ],
+    "svg": null,
+    "firstError": null
+  },
+  {
+    "case": "esmuflily-bravura",
+    "version": "2.26.0",
+    "exitCode": 0,
+    "pdf": true,
+    "warnings": 0,
+    "embeddedFonts": [
+      "Bravura",
+      "Emmentaler-20"
+    ],
+    "svg": {
+      "exitCode": 0,
+      "textElements": 19,
+      "fontFamilies": [
+        "Bravura"
+      ],
+      "embedsFont": false,
+      "warnings": 6
+    },
+    "firstError": null
+  },
+  {
+    "case": "esmuflily-bravura",
+    "version": "2.27.6",
+    "exitCode": 0,
+    "pdf": true,
+    "warnings": 0,
+    "embeddedFonts": [
+      "Bravura",
+      "Emmentaler-20"
+    ],
+    "svg": {
+      "exitCode": 0,
+      "textElements": 19,
+      "fontFamilies": [
+        "Bravura"
+      ],
+      "embedsFont": false,
+      "warnings": 6
+    },
+    "firstError": null
+  },
+  {
+    "case": "esmuflily-ekmelos",
+    "version": "2.26.0",
+    "exitCode": 0,
+    "pdf": true,
+    "warnings": 0,
+    "embeddedFonts": [
+      "Ekmelos",
+      "Emmentaler-20"
+    ],
+    "svg": null,
+    "firstError": null
+  },
+  {
+    "case": "esmuflily-ekmelos",
+    "version": "2.27.6",
+    "exitCode": 0,
+    "pdf": true,
+    "warnings": 0,
+    "embeddedFonts": [
+      "Ekmelos",
+      "Emmentaler-20"
+    ],
+    "svg": null,
+    "firstError": null
+  },
+  {
+    "case": "esmuflily-leland",
+    "version": "2.26.0",
+    "exitCode": 0,
+    "pdf": true,
+    "warnings": 0,
+    "embeddedFonts": [
+      "Emmentaler-20",
+      "Leland"
+    ],
+    "svg": null,
+    "firstError": null
+  },
+  {
+    "case": "esmuflily-leland",
+    "version": "2.27.6",
+    "exitCode": 0,
+    "pdf": true,
+    "warnings": 0,
+    "embeddedFonts": [
+      "Emmentaler-20",
+      "Leland"
+    ],
+    "svg": null,
+    "firstError": null
+  },
+  {
+    "case": "esmuflily-petaluma",
+    "version": "2.26.0",
+    "exitCode": 0,
+    "pdf": true,
+    "warnings": 0,
+    "embeddedFonts": [
+      "Emmentaler-20",
+      "Petaluma"
+    ],
+    "svg": null,
+    "firstError": null
+  },
+  {
+    "case": "esmuflily-petaluma",
+    "version": "2.27.6",
+    "exitCode": 0,
+    "pdf": true,
+    "warnings": 0,
+    "embeddedFonts": [
+      "Emmentaler-20",
+      "Petaluma"
+    ],
+    "svg": null,
+    "firstError": null
+  },
+  {
+    "case": "lilysmufl-nhthn",
+    "version": "2.26.0",
+    "exitCode": 0,
+    "pdf": true,
+    "warnings": 2,
+    "embeddedFonts": [
+      "Bravura",
+      "Emmentaler-20"
+    ],
+    "svg": null,
+    "firstError": null
+  },
+  {
+    "case": "lilysmufl-nhthn",
+    "version": "2.27.6",
+    "exitCode": 0,
+    "pdf": true,
+    "warnings": 2,
+    "embeddedFonts": [
+      "Bravura",
+      "Emmentaler-20"
+    ],
+    "svg": null,
+    "firstError": null
+  },
+  {
+    "case": "lilysmufl-openlilylib",
+    "version": "2.26.0",
+    "exitCode": 0,
+    "pdf": true,
+    "warnings": 1,
+    "embeddedFonts": [
+      "Bravura"
+    ],
+    "svg": null,
+    "firstError": null
+  },
+  {
+    "case": "lilysmufl-openlilylib",
+    "version": "2.27.6",
+    "exitCode": 0,
+    "pdf": true,
+    "warnings": 1,
+    "embeddedFonts": [
+      "Bravura"
+    ],
+    "svg": null,
+    "firstError": null
+  },
+  {
+    "case": "lyp-smufl",
+    "version": "2.26.0",
+    "exitCode": 1,
+    "pdf": false,
+    "warnings": 0,
+    "embeddedFonts": [],
+    "svg": null,
+    "firstError": "fatal error: Not a markup command: smuflglyph"
+  },
+  {
+    "case": "lyp-smufl",
+    "version": "2.27.6",
+    "exitCode": 1,
+    "pdf": false,
+    "warnings": 0,
+    "embeddedFonts": [],
+    "svg": null,
+    "firstError": "fatal error: Not a markup command: smuflglyph"
+  },
+  {
+    "case": "native-begin-markup",
+    "version": "2.26.0",
+    "exitCode": 1,
+    "pdf": false,
+    "warnings": 0,
+    "embeddedFonts": [],
+    "svg": null,
+    "firstError": "fatal error: Not a markup command: probe"
+  },
+  {
+    "case": "native-begin-markup",
+    "version": "2.27.6",
+    "exitCode": 1,
+    "pdf": false,
+    "warnings": 0,
+    "embeddedFonts": [],
+    "svg": null,
+    "firstError": "fatal error: Not a markup command: probe"
+  },
+  {
+    "case": "native-emmentaler",
+    "version": "2.26.0",
+    "exitCode": 0,
+    "pdf": true,
+    "warnings": 0,
+    "embeddedFonts": [
+      "Emmentaler-20"
+    ],
+    "svg": {
+      "exitCode": 0,
+      "textElements": 0,
+      "fontFamilies": [],
+      "embedsFont": false,
+      "warnings": 0
+    },
+    "firstError": null
+  },
+  {
+    "case": "native-emmentaler",
+    "version": "2.27.6",
+    "exitCode": 0,
+    "pdf": true,
+    "warnings": 0,
+    "embeddedFonts": [
+      "Emmentaler-20"
+    ],
+    "svg": {
+      "exitCode": 0,
+      "textElements": 0,
+      "fontFamilies": [],
+      "embedsFont": false,
+      "warnings": 0
+    },
+    "firstError": null
+  },
+  {
+    "case": "native-fonts-music-bravura",
+    "version": "2.26.0",
+    "exitCode": 1,
+    "pdf": false,
+    "warnings": 0,
+    "embeddedFonts": [],
+    "svg": null,
+    "firstError": "2.26.0/share/lilypond/2.26.0/scm:<repo>/.cache/lilypond/2.26.0/darwin-x86_64/lilypond-2.26.0/share/lilypond/2.26.0/fonts/otf/:<repo>/.cache/lilypond/2.26.0/darwin-x86_64/lilypond-2.26.0/share/lilypond/2.26.0/fonts/svg/:)"
+  },
+  {
+    "case": "native-fonts-music-bravura",
+    "version": "2.27.6",
+    "exitCode": 1,
+    "pdf": false,
+    "warnings": 0,
+    "embeddedFonts": [],
+    "svg": null,
+    "firstError": "2.27.6/share/lilypond/2.27.6/scm:<repo>/.cache/lilypond/2.27.6/darwin-x86_64/lilypond-2.27.6/share/lilypond/2.27.6/fonts/otf/:<repo>/.cache/lilypond/2.27.6/darwin-x86_64/lilypond-2.27.6/share/lilypond/2.27.6/fonts/svg/:)"
+  },
+  {
+    "case": "smufl-example",
+    "version": "2.26.0",
+    "exitCode": 1,
+    "pdf": false,
+    "warnings": 0,
+    "embeddedFonts": [],
+    "svg": null,
+    "firstError": "fatal error: Not a markup command: smuflglyph"
+  },
+  {
+    "case": "smufl-example",
+    "version": "2.27.6",
+    "exitCode": 1,
+    "pdf": false,
+    "warnings": 0,
+    "embeddedFonts": [],
+    "svg": null,
+    "firstError": "fatal error: Not a markup command: smuflglyph"
+  }
+]

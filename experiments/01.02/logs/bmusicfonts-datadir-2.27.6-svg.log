@@ -1,0 +1,25 @@
+$ <repo>/.cache/exp-01.02/2.27.6/bmusicfonts-datadir/lilypond/bin/lilypond --svg -dno-point-and-click -I <repo>/.cache/eco/bmusicfonts -o bmusicfonts-datadir bmusicfonts-datadir.ly
+Processing `bmusicfonts-datadir.ly'
+Parsing...
+Interpreting music...
+Preprocessing graphical objects...
+warning: the grob property 'fraction' is deprecated; use 'time-signature'
+Finding the ideal number of pages...
+Fitting music on 1 page...
+Drawing systems...
+warning: cannot find SVG font #f
+warning: cannot find SVG font #f
+warning: cannot find SVG font #f
+warning: cannot find SVG font #f
+warning: cannot find SVG font #f
+warning: cannot find SVG font #f
+warning: cannot find SVG font #f
+warning: cannot find SVG font #f
+warning: cannot find SVG font #f
+warning: cannot find SVG font #f
+warning: cannot find SVG font #f
+warning: cannot find SVG font #f
+warning: cannot find SVG font #f
+warning: cannot find SVG font #f
+Success: compilation successfully completed
+exit=0

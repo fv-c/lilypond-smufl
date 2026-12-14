@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "repositories": {
+    "esmuflily": {
+      "url": "https://github.com/tr-igem/esmuflily.git",
+      "commit": "6f062bb5ceac2c03e47f4e8a797fa754fa86eb99"
+    },
+    "ekmelily": {
+      "url": "https://github.com/tr-igem/ekmelily.git",
+      "commit": "75382327ea5211e5370a0b1ca5fc21dbdde81e0f"
+    },
+    "ekmelos": {
+      "url": "https://github.com/tr-igem/ekmelos.git",
+      "commit": "468baffe4fbb3d8b75f7f2c167bbbc58f4ad400d"
+    },
+    "openlilylib-snippets": {
+      "url": "https://github.com/openlilylib/snippets.git",
+      "commit": "63858cdaf121935a6a2d835058bf24e2cea81a5a"
+    },
+    "openlilylib": {
+      "url": "https://github.com/openlilylib/openlilylib.git",
+      "commit": "3d6a145ab094a1d6e7f3c52e0a7f44da9dd56a34"
+    },
+    "lyp-smufl": {
+      "url": "https://github.com/lyp-packages/smufl.git",
+      "commit": "af80bfab4daf02112324ccf1018f9b0611a34682"
+    },
+    "lilysmufl": {
+      "url": "https://github.com/nhthn/lilysmufl.git",
+      "commit": "b6dfcf467bcbdfd2f8ef4b5a97c87263ced0f2cb"
+    },
+    "smufl-example": {
+      "url": "https://github.com/JordanHendersonMusic/lilypond-smufl-example.git",
+      "commit": "71561cd6c6f95883dddf6490ddf2bc8cf75014cf"
+    },
+    "bmusicfonts": {
+      "url": "https://github.com/dbenjaminmiller/bmusicfonts.git",
+      "commit": "f7bc97083bdff5e0c93b7cf240f8096124864b4b"
+    },
+    "emmentaler-bravura": {
+      "url": "https://github.com/WolfGangsta/emmentaler-bravura.git",
+      "commit": "0db69a3c6295554d87d4db0517544142970b6a0c"
+    }
+  },
+  "files": {
+    "otf/Bravura.otf": {
+      "url": "https://raw.githubusercontent.com/steinbergmedia/bravura/37b194378b710cc40e406ab6c4b07608bb9548ae/redist/otf/Bravura.otf",
+      "sha256": "cdf0f893ee1fdb64b7f6713d71ee0dcfc349c0ac01429a8e451b01a9e79f5f3b"
+    },
+    "meta/Bravura/bravura_metadata.json": {
+      "url": "https://raw.githubusercontent.com/steinbergmedia/bravura/37b194378b710cc40e406ab6c4b07608bb9548ae/redist/Bravura.json",
+      "sha256": "489fb4d734fc0b72a3cc601b50ebdf0bf8c57802ab9893e52ce030b86bf2ce11"
+    },
+    "otf/Petaluma.otf": {
+      "url": "https://raw.githubusercontent.com/steinbergmedia/petaluma/95d295f722128cfc8521c2899366615732896373/redist/otf/Petaluma.otf",
+      "sha256": "33e43610a2a753985b19a9e7bd83dd93aa789f749db7dbed84d3b7f75348d993"
+    },
+    "meta/Petaluma/petaluma_metadata.json": {
+      "url": "https://raw.githubusercontent.com/steinbergmedia/petaluma/95d295f722128cfc8521c2899366615732896373/redist/petaluma_metadata.json",
+      "sha256": "5f8e67c8b6e2a9d6f16f933307903149957a9335b8b1577f056daa9564f7bed1"
+    },
+    "otf/Leland.otf": {
+      "url": "https://raw.githubusercontent.com/MuseScoreFonts/Leland/d91cf5d21045e2c294541676ad386b7ffb4ac881/Leland.otf",
+      "sha256": "293788a40584b1908e3a0f219833f6a13e9a1aaf671e08fd26ad18fad2631b35"
+    },
+    "meta/Leland/leland_metadata.json": {
+      "url": "https://raw.githubusercontent.com/MuseScoreFonts/Leland/d91cf5d21045e2c294541676ad386b7ffb4ac881/leland_metadata.json",
+      "sha256": "41a3dcd41aac3e0512aaceacec6147a4fcb8bae6002bbab6c1055987c5f84f79"
+    },
+    "otf/Ekmelos.otf": {
+      "from": "ekmelos:fonts/otf/Ekmelos.otf",
+      "sha256": "de28b94060ac8dbe2162ccd8051286be2305a5d1bc53ba176487475b5e1ef8cf"
+    },
+    "meta/Ekmelos/ekmelos_metadata.json": {
+      "from": "ekmelos:metadata/ekmelos.json",
+      "sha256": "d19e0434bd59d09775ede206bf5860250b48912c73ce4a610cc90869d2fe25ae"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+$ <repo>/.cache/lilypond/2.27.6/darwin-x86_64/lilypond-2.27.6/bin/lilypond --pdf -dno-point-and-click -o native-fonts-music-bravura native-fonts-music-bravura.ly
+Processing `native-fonts-music-bravura.ly'
+Parsing...
+Interpreting music...
+fatal error: cannot find font 'Bravura-20' (search path: <repo>/.cache/lilypond/2.27.6/darwin-x86_64/lilypond-2.27.6/share/lilypond/2.27.6/ly:<repo>/.cache/lilypond/2.27.6/darwin-x86_64/lilypond-2.27.6/share/lilypond/2.27.6/ps:<repo>/.cache/lilypond/2.27.6/darwin-x86_64/lilypond-2.27.6/share/lilypond/2.27.6/scm:<repo>/.cache/lilypond/2.27.6/darwin-x86_64/lilypond-2.27.6/share/lilypond/2.27.6/fonts/otf/:<repo>/.cache/lilypond/2.27.6/darwin-x86_64/lilypond-2.27.6/share/lilypond/2.27.6/fonts/svg/:)
+exit=1
