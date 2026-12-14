@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "lilypond": {
+    "repository": "https://gitlab.com/lilypond/lilypond.git",
+    "releases": {
+      "2.26.0": {
+        "role": "stable",
+        "tag": "v2.26.0",
+        "commit": "3596756be0fac1f81066a99d2054329212172b2d",
+        "packages": {
+          "darwin-arm64": {
+            "file": "lilypond-2.26.0-darwin-arm64.tar.gz",
+            "size": 40823655,
+            "sha256": "18ffc454fef3753c26a015d95a3c232f89b22f052b897c046e0198740a1221be"
+          },
+          "darwin-x86_64": {
+            "file": "lilypond-2.26.0-darwin-x86_64.tar.gz",
+            "size": 41539857,
+            "sha256": "6dcbca34b13ad6d4ba3606a0b48edd02688284fcd52e9c00141242df1996a148"
+          }
+        }
+      },
+      "2.27.6": {
+        "role": "development",
+        "tag": "v2.27.6",
+        "commit": "f9a83be081ad7e6b9f94eca3417161c0bded9fbe",
+        "packages": {
+          "darwin-arm64": {
+            "file": "lilypond-2.27.6-darwin-arm64.tar.gz",
+            "size": 41153838,
+            "sha256": "34829fbc5b819f4950da62aac19e8c1d7d87d3f00850d989a603fc8715a2d1eb"
+          },
+          "darwin-x86_64": {
+            "file": "lilypond-2.27.6-darwin-x86_64.tar.gz",
+            "size": 41943570,
+            "sha256": "9386c3e45317d8b02a676f3651627bf4b5fa3f10099ccb8f8cf19917536e955b"
+          }
+        }
+      }
+    },
+    "observedRefs": {
+      "note": "Recorded for reference only, not built or tested",
+      "stable/2.26": "a637a269968247fd4874bc96d160c5002adeaf67",
+      "stable/2.24 (v2.24.4)": "b7908403efe0761cec86c94db0c529db031246a0",
+      "master": "f71b0132409cf02fd7366901770de81cb482015d"
+    },
+    "packagePlatform": {
+      "darwin-arm64": "darwin-x86_64"
+    },
+    "packagePlatformReason": "arm64 builds declare minos 26.0 (2.26.0) and 15.0 (2.27.6), newer than the baseline host (macOS 14.8.9); x86_64 builds run under Rosetta 2"
+  },
+  "smufl": {
+    "version": "1.4",
+    "status": "not yet pinned by revision or data hash"
+  }
+}

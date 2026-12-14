@@ -1,0 +1,223 @@
+$ ./autogen.sh --noconfigure
+Running autoconf in '<repo>/.cache/build/2.27.6' ...
+You can now run './configure [...]'
+exit=0
+$ ../configure --disable-documentation
+checking build system type... aarch64-apple-darwin23.6.0
+checking host system type... aarch64-apple-darwin23.6.0
+checking for gmake... no
+checking for make... make
+checking make version... 3.81
+checking for find... find
+checking for tar... tar
+checking for gcc... gcc
+checking whether the C compiler works... yes
+checking for C compiler default output file name... a.out
+checking for suffix of executables... 
+checking whether we are cross compiling... no
+checking for suffix of object files... o
+checking whether the compiler supports GNU C... yes
+checking whether gcc accepts -g... yes
+checking for gcc option to enable C11 features... none needed
+checking for stdio.h... yes
+checking for stdlib.h... yes
+checking for string.h... yes
+checking for inttypes.h... yes
+checking for stdint.h... yes
+checking for strings.h... yes
+checking for sys/stat.h... yes
+checking for sys/types.h... yes
+checking for unistd.h... yes
+checking for wchar.h... yes
+checking for minix/config.h... no
+checking whether it is safe to define __EXTENSIONS__... yes
+checking whether _XOPEN_SOURCE should be defined... no
+checking whether compiler understands -pipe... yes
+checking for python... python3
+checking python3 version... 3.13.0
+checking for python3... /Library/Frameworks/Python.framework/Versions/3.13/bin/python3
+checking for g++... g++
+checking whether the compiler supports GNU C++... yes
+checking whether g++ accepts -g... yes
+checking for g++ option to enable C++11 features... -std=gnu++11
+checking for ar... ar
+checking for ranlib... ranlib
+checking for bison... bison
+checking bison version... 2.3
+checking for flex... /usr/bin/flex
+checking for FlexLexer.h... yes
+checking for yyFlexLexer.yypop_buffer_state ()... yes
+checking for gettext in -lintl... no
+checking for gettext... no
+checking for msgfmt... /opt/homebrew/bin/msgfmt
+checking for mf-nowin... mf-nowin
+checking for mpost... mpost
+checking mpost version... 2.10
+checking for kpsewhich... kpsewhich
+checking for metapost required files... yes
+checking for pkg-config... /opt/homebrew/bin/pkg-config
+checking pkg-config is at least version 0.9.0... yes
+checking for guile-3.0 >= 3.0.7... yes
+checking whether g++ -std=gnu++11 supports -Werror=unknown-warning-option... yes
+checking whether g++ -std=gnu++11 supports -Wc++20-extensions... yes
+checking for bdw-gc... yes
+checking for usable C++ demangler... yes
+checking for fontforge... no
+checking for t1asm... /Library/TeX/texbin/t1asm
+checking for grp.h... yes
+checking for pwd.h... yes
+checking for sys/stat.h... (cached) yes
+checking for chroot... yes
+checking for gettext... (cached) no
+checking for fontconfig >= 2.13... yes
+checking for freetype2 >= 2.10... yes
+checking for glib-2.0 >= 2.64... yes
+checking for gobject-2.0 >= 2.64... yes
+checking for pangoft2 >= 1.44.5... yes
+checking for cairo >= 1.16... yes
+checking for zlib... yes
+checking for some flavor of Windows... no
+checking for aarch64-apple-darwin23.6.0-windres... no
+checking for windres... no
+checking for perl... /usr/bin/perl
+checking for gs... gs
+checking for gs... /opt/homebrew/bin/gs
+checking /opt/homebrew/bin/gs version... 10.07.0
+checking for extractpdfmark... no
+checking for gs... gs
+checking gs version... 10.07.0
+checking for texi2any... no
+checking for dblatex... no
+checking for bibtex... bibtex
+checking for xelatex... xelatex
+checking for xetex... xetex
+checking for texi2pdf... no
+checking for texindex... no
+checking for epsf.tex... /usr/local/texlive/2024/texmf-dist/tex/generic/epsf/epsf.tex
+checking for pltotf... pltotf
+checking for TeX fontinst package support... yes
+checking for lmodern Type1 fonts... yes
+checking for Cyrillic characters support in TeX... yes
+checking for convert... convert
+checking for rsync... rsync
+configure: creating ./config.status
+config.status: creating config.make
+config.status: creating config.hh
+
+WARNING: Please consider installing optional programs or files:  extractpdfmark (Using GhostScript >= 9.20 together with extractpdfmark can significantly reduce the size of the final PDF files.) texi2any dblatex texi2pdf texindex
+
+ERROR: Please install required programs:  make >= 4.2 (installed: 3.81) bison >= 2.4.1 (installed: 2.3) fontforge
+
+See INSTALL.txt for more information on how to build LilyPond
+exit=1
+
+# retry with the already-installed keg-only bison first on PATH
+$ PATH=/opt/homebrew/opt/bison/bin:$PATH ../configure --disable-documentation
+checking build system type... aarch64-apple-darwin23.6.0
+checking host system type... aarch64-apple-darwin23.6.0
+checking for gmake... no
+checking for make... make
+checking make version... 3.81
+checking for find... find
+checking for tar... tar
+checking for gcc... gcc
+checking whether the C compiler works... yes
+checking for C compiler default output file name... a.out
+checking for suffix of executables... 
+checking whether we are cross compiling... no
+checking for suffix of object files... o
+checking whether the compiler supports GNU C... yes
+checking whether gcc accepts -g... yes
+checking for gcc option to enable C11 features... none needed
+checking for stdio.h... yes
+checking for stdlib.h... yes
+checking for string.h... yes
+checking for inttypes.h... yes
+checking for stdint.h... yes
+checking for strings.h... yes
+checking for sys/stat.h... yes
+checking for sys/types.h... yes
+checking for unistd.h... yes
+checking for wchar.h... yes
+checking for minix/config.h... no
+checking whether it is safe to define __EXTENSIONS__... yes
+checking whether _XOPEN_SOURCE should be defined... no
+checking whether compiler understands -pipe... yes
+checking for python... python3
+checking python3 version... 3.13.0
+checking for python3... /Library/Frameworks/Python.framework/Versions/3.13/bin/python3
+checking for g++... g++
+checking whether the compiler supports GNU C++... yes
+checking whether g++ accepts -g... yes
+checking for g++ option to enable C++11 features... -std=gnu++11
+checking for ar... ar
+checking for ranlib... ranlib
+checking for bison... bison
+checking bison version... 3.8.2
+checking for flex... /usr/bin/flex
+checking for FlexLexer.h... yes
+checking for yyFlexLexer.yypop_buffer_state ()... yes
+checking for gettext in -lintl... no
+checking for gettext... no
+checking for msgfmt... /opt/homebrew/bin/msgfmt
+checking for mf-nowin... mf-nowin
+checking for mpost... mpost
+checking mpost version... 2.10
+checking for kpsewhich... kpsewhich
+checking for metapost required files... yes
+checking for pkg-config... /opt/homebrew/bin/pkg-config
+checking pkg-config is at least version 0.9.0... yes
+checking for guile-3.0 >= 3.0.7... yes
+checking whether g++ -std=gnu++11 supports -Werror=unknown-warning-option... yes
+checking whether g++ -std=gnu++11 supports -Wc++20-extensions... yes
+checking for bdw-gc... yes
+checking for usable C++ demangler... yes
+checking for fontforge... no
+checking for t1asm... /Library/TeX/texbin/t1asm
+checking for grp.h... yes
+checking for pwd.h... yes
+checking for sys/stat.h... (cached) yes
+checking for chroot... yes
+checking for gettext... (cached) no
+checking for fontconfig >= 2.13... yes
+checking for freetype2 >= 2.10... yes
+checking for glib-2.0 >= 2.64... yes
+checking for gobject-2.0 >= 2.64... yes
+checking for pangoft2 >= 1.44.5... yes
+checking for cairo >= 1.16... yes
+checking for zlib... yes
+checking for some flavor of Windows... no
+checking for aarch64-apple-darwin23.6.0-windres... no
+checking for windres... no
+checking for perl... /usr/bin/perl
+checking for gs... gs
+checking for gs... /opt/homebrew/bin/gs
+checking /opt/homebrew/bin/gs version... 10.07.0
+checking for extractpdfmark... no
+checking for gs... gs
+checking gs version... 10.07.0
+checking for texi2any... no
+checking for dblatex... no
+checking for bibtex... bibtex
+checking for xelatex... xelatex
+checking for xetex... xetex
+checking for texi2pdf... no
+checking for texindex... no
+checking for epsf.tex... /usr/local/texlive/2024/texmf-dist/tex/generic/epsf/epsf.tex
+checking for pltotf... pltotf
+checking for TeX fontinst package support... yes
+checking for lmodern Type1 fonts... yes
+checking for Cyrillic characters support in TeX... yes
+checking for convert... convert
+checking for rsync... rsync
+configure: creating ./config.status
+config.status: creating config.make
+config.status: creating config.hh
+config.status: config.hh is unchanged
+
+WARNING: Please consider installing optional programs or files:  extractpdfmark (Using GhostScript >= 9.20 together with extractpdfmark can significantly reduce the size of the final PDF files.) texi2any dblatex texi2pdf texindex
+
+ERROR: Please install required programs:  make >= 4.2 (installed: 3.81) fontforge
+
+See INSTALL.txt for more information on how to build LilyPond
+exit=1
