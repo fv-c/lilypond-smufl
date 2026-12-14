@@ -602,7 +602,8 @@ Decisione: il job `core` su macOS esegue solo **Python 3.10 e 3.14** (estremi
 dell'intervallo dichiarato); Ubuntu e Windows restano su tutte e cinque le versioni.
 Ogni sistema e ogni versione restano verificati; si perdono le combinazioni macOS ×
 3.11–3.13, già risultate verdi in run 49274366055 e 49279595407. Il job `lilypond`
-(macOS Intel) resta invariato. 11 job `core` + 1 `lilypond` = 12 job per run.
+(macOS Intel) resta invariato. 12 job `core` + 1 `lilypond` = 13 job per run;
+run 49284533447 su `f0e0c6e`: 13/13 success al primo tentativo.
 
 ### Criteri
 
