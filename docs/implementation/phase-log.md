@@ -664,3 +664,103 @@ success). La CI non verifica più arm64 a ogni commit: rischio registrato sotto.
 ### Prossimo task autorizzato
 
 03.01, solo su richiesta esplicita. Non avviato.
+
+## Fase 03 / task 03.01 — Inventario richieste LilyPond (2026-12-14)
+
+- **Revisione iniziale/finale:** `9b5ad22` su `main` / commit `e12f1e7`, `45d23fa` e
+  questo registro sul branch `task/03.01-inventory`, non pubblicato.
+- **Stato del task:** PASS. La fase 03 **non** è PASS: restano 03.02 e 03.03.
+- **Prerequisiti:** fasi 01 e 02 PASS (GATE-01, GATE-02). `git status` pulito
+  all'avvio; nessuna istruzione locale nuova; 180 test verdi prima di iniziare.
+- **Documento:** [03.01-inventario](contract/03.01-inventario.md) (input, metodo,
+  denominatore, risultati, limiti).
+
+### File
+
+- Creati: `src/smufl_core/otf.py`, `tools/lily_inventory.py`,
+  `data/mapping/lilypond-requests.json` (catalogo curato),
+  `data/mapping/lilypond-inventory.json` (generato), `tests/test_core_otf.py`,
+  `tests/test_lily_inventory.py`, `docs/implementation/contract/03.01-inventario.md`.
+- Modificati: questo registro. Nessuna modifica a codice, dati o test delle fasi 01–02.
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `python3 -m unittest discover -s tests` (prima di iniziare) | 0 | 180 test OK |
+| fontTools 4.55.3 (solo esplorazione e oracolo, non dipendenza) su `emmentaler-*.otf` | — | 664 glifi in 2.26.0, 668 in 2.27.6; 8 design size con lo stesso insieme di nomi; GSUB `cv47`, `dlig`, `ss01`, `tnum` |
+| confronto `otf.read` / fontTools su 74 font di `.cache` (Emmentaler, font di testo, SMuFL) | — | nomi e `cmap` identici su tutti; Petaluma: un tag di feature nullo → ora avviso `invalid-feature-tag` |
+| `tools/lily_inventory.py generate` (prima esecuzione) | 1 | 76 letterali non coperti: parole isolate (`"ties"`, `"scripts"`, `"brace"` …) → regola ristretta a `<famiglia>.`/`~`; chiavi senza glifo in `c0-pitch-alist` e nella tabella turca → `dead-reference`; ancora di `flag-styles` non univoca → corretta |
+| idem (esecuzioni 2–4) | 1 | 11, poi 2 glifi `scripts.*` senza famiglia: comandi gregoriani definiti fuori da `script-init.ly`, spaziatura `("espr" .  "espr")` → lettura corretta; glifi senza comando documentato → regole esplicite con nota |
+| idem (esecuzione 5) | 0 | ma `noteheads.sflexa` "mancante": `"flexa"` è un segnale per la flexa geometrica → esclusione dichiarata nel catalogo |
+| ispezione dell'uscita | — | via testo con `cmap` completa: Emmentaler mappa ogni glifo in area privata → testo utente limitato ai codepoint fuori PUA; `\musicglyph` registrato una volta (`universalRequests`), non su ogni glifo; una frase non verificata in due `openReason` rimossa |
+| `python3 tools/lily_inventory.py generate` (finale) / `check` | 0 / 0 | 575980 byte, sha256 `0abdfadef0c9db86a4be7ad2582531218f91a747627475f0317dc32f87d2e5cd`, identico |
+| `generate` con `PYTHONHASHSEED` 0 e 4242 (test) | 0 | byte identici |
+| `libexec/python3.14` di LilyPond 2.26.0 e 2.27.6: `unittest tests.test_core_otf tests.test_lily_inventory`; `lily_inventory.py check` | 0 / 0 | 26 test, 25 OK, 1 saltato (fontTools assente); inventario identico |
+| `python3 -m unittest discover -s tests -v` (Python 3.13.0) | 0 | **206 test, 206 OK, 0 saltati** (180 precedenti + 26 nuovi) |
+| clone pulito del branch senza `.cache`: unittest; `lily_inventory.py check` | 0 / 3 | 206 test: 194 OK, 12 saltati con motivo (7 precedenti + 5 nuovi: oracolo fontTools, 4 di rigenerazione); `check` → "unavailable", exit 3 come documentato |
+| `python3 tools/baseline.py verify` | 0 | 24 output confrontati, 0 problemi |
+| `PYTHONPATH=src python3 -m smufl_core verify`; `tools/ir_golden.py check` | 0 / 0 | 3 + 6 file OK; golden OK |
+
+Nessun download, nessun font installato o versionato, nessun push. Nessun
+artefatto visivo: il task non disegna nulla.
+
+### Criteri di accettazione
+
+| Criterio | Evidenza |
+|---|---|
+| Inventario riproducibile | input fissati per commit (HEAD verificato, working tree pulito) e SHA-256 dei font; `check` byte per byte; indipendente dal seed di hash e dall'interprete (Python di LilyPond); catalogo legato per SHA-256 (`test_header_and_catalog_binding`) |
+| Nomi realmente presenti nei font e nei call site | glifi dal `charset` CFF dei font dei binari fissati; letterali da tutti i file `lily/`, `scm/`, `ly/` dell'ambito; ogni letterale con aspetto di nome coperto o la generazione fallisce (`test_uncovered_literal_is_reported`, `test_stale_catalog_is_reported`) |
+| Statiche / dinamiche / varianti di dimensione / geometrici distinti | `requests[].origin`/`kind` (statiche da scansione, 30 siti dinamici e testuali del catalogo), domini `values`/`extract`/`pattern`/`any`/`text`; varianti: 8 design size, serie `brace` (576), `_change` (da `Clef::calc_glyph_name`), GSUB; 26 elementi geometrici con funzione d'origine verificata |
+| Catalogo per famiglia | 9 famiglie (teste, code, chiavi, alterazioni, pause, articolazioni, dinamiche, ornamenti, simboli speciali), tutte non vuote; regole ordinate, nessun ripiego implicito (`test_every_family_catalogued`) |
+| Font/revisione, origine, contesti | `versions.*.fonts` (file, SHA-256, glifi), commit e pacchetto; righe per versione; contesto = definizione contenitore o contesti del catalogo |
+| Denominatore di copertura | **690** (2.26.0) = 663 glifi + 1 serie + 26 geometrici; **694** (2.27.6) = 667 + 1 + 26; `test_denominator` |
+| Lista richieste dinamiche non risolte | `unresolved`: 22 siti a dominio aperto (per versione, con motivo), 7 riferimenti morti; nessun glifo richiesto mancante oltre a questi (`test_unresolved_list`) |
+| Nessun mapping dedotto dal solo nome | nessun nome SMuFL 1.4 tra glifi e risolti, nessuna chiave `smufl`/`mapping`/`target` (`test_no_smufl_mapping`); famiglie e varianti da evidenze del sorgente o del font, ognuna con nota |
+
+### Risultati principali
+
+1. Raggiungibilità in 2.27.6: 110 static, 145 enumerated, 339 pattern, 56 text, 17 solo
+   `\musicglyph` (2.26.0: 96 / 145 / 340 / 55 / 27).
+2. 476 glifi cambiano codepoint PUA tra 2.26.0 e 2.27.6: il codepoint di Emmentaler
+   non è una chiave per il mapping.
+3. 7 riferimenti morti nei sorgenti di LilyPond (`clefs.petrucci.f2…f5/g1/g2` in
+   `c0-pitch-alist`, `accidentals.slashslashslash.stemstem` nella tabella turca).
+4. Teste Medicaea e Hufnagel, `pedal.P/e/d/M`, 4 glifi `accordion.*` e 2 script
+   antichi non hanno richieste interne.
+
+### Decisioni / ADR
+
+1. Inventario e catalogo in `data/mapping/` (ADR-0002: dati della fase 03). Il file
+   generato è versionato con un test che lo rigenera e confronta byte per byte, come
+   ADR-0002 richiede per i file generati.
+2. Lettore OTF nel core (`smufl_core.otf`) e non in `tools/`: legge input non fidati
+   e servirà alla verifica contro la `cmap` (03.03, fase 04). Sola libreria standard
+   (ADR-0006); fontTools solo come oracolo opzionale nei test.
+3. Domini aperti dichiarati, non chiusi a forza: 03.02 deve gestire per costruzione
+   (direzione, durata, stile) i siti `pattern`, come chiede il macro-prompt.
+4. Nessuna nuova ADR.
+
+### Rischi e limitazioni
+
+- La rigenerazione richiede i cloni sorgente in `.cache`: in CI i 4 test di
+  rigenerazione e l'oracolo fontTools sono saltati (come i 3 test dei cloni
+  dell'audit già registrati in GATE-02); verificati solo in locale.
+- Analisi statica: raggiungibile ≠ usato; i domini `pattern` sono limiti superiori;
+  contesti del catalogo letti dal codice, non provati in esecuzione.
+- I letterali statici includono chiavi di tabelle (padding, aggiustamenti).
+- Lexer euristico (niente `#;`, stringhe grezze C++, `;` dentro Scheme in `.ly`):
+  un caso non gestito produce un letterale non coperto, non un'omissione silenziosa.
+- Famiglie degli script dalla documentazione inglese della stessa revisione.
+- Solo font dei pacchetti `darwin-x86_64`; 2.24 non valutato; solo macOS.
+
+### Gate residuo della fase 03
+
+03.02 (mapping semantico versionato con stati exact/contextual/composite/geometric/
+fallback/unsupported e matrice per famiglia) e 03.03 (resolver, policy, report con
+numeratore su questo denominatore). Poi gate: mapping verificato del corpus
+essenziale, stato esplicito per tutti i 690/694 elementi inventariati.
+
+### Prossimo task autorizzato
+
+03.02 — Mapping semantico e strategie, solo su richiesta esplicita. Non avviato.
