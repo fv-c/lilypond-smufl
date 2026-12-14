@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "note": "Esempio strutturale, non mapping verificato: sostituire dopo audit",
+  "entries": [
+    {
+      "lilypondName": "EXAMPLE_ONLY",
+      "strategy": "unsupported",
+      "smuflNames": [],
+      "context": {},
+      "reason": "placeholder non operativo",
+      "sourceRefs": []
+    }
+  ]
+}
