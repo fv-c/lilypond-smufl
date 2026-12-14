@@ -754,6 +754,17 @@ artefatto visivo: il task non disegna nulla.
 - Famiglie degli script dalla documentazione inglese della stessa revisione.
 - Solo font dei pacchetti `darwin-x86_64`; 2.24 non valutato; solo macOS.
 
+### Integrazione e CI
+
+`main` (`9b5ad22`) era antenato della punta di `task/03.01-inventory`: integrazione con
+`git merge --ff-only` e `git push` (`9b5ad22..3bfd49e`), senza force push né reset.
+Run CI 49376994207 su `3bfd49e`: **13/13 success** al primo tentativo. 12 job `core`
+(Ubuntu 24.04 e Windows 2025 × Python 3.10–3.14, macOS 15 Intel × 3.10 e 3.14): 206
+test, 0 falliti, 12 saltati ciascuno, come nel clone pulito (i 5 nuovi saltati: oracolo
+fontTools e 4 test di rigenerazione, senza sorgenti LilyPond né fontTools in CI). Job
+`lilypond` (macOS 15 Intel, `SMUFL_REQUIRE_LILYPOND=1`): 4 test, 4 OK. Il commit che
+registra questo esito modifica solo Markdown.
+
 ### Gate residuo della fase 03
 
 03.02 (mapping semantico versionato con stati exact/contextual/composite/geometric/
