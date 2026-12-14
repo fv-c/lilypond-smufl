@@ -1,7 +1,17 @@
 # ADR-0005 — Percorso nativo e strategia upstream
 
-Stato: proposto (task 01.03, 2026-12-14). **Non verificabile** finché la build
-da sorgente è bloccata (01.01).
+Stato: accettato come direzione **provvisoria** (GATE-01, 2026-12-14). Proposto in 01.03.
+**Non verificabile** finché la build da sorgente è bloccata (01.01).
+
+## Esito del GATE-01
+
+- La revisione tecnica approva la *direzione* (provider `Font_metric` opt-in, profilo v1
+  letto senza valutazione, patch separabili), non un progetto di dettaglio: nomi,
+  punti di selezione e impatto sui backend restano da decidere in fase 09 con una
+  ADR che sostituisce o completa questa.
+- **La build da sorgente di LilyPond è prerequisito bloccante della fase 09**, non
+  della fase 02 né delle fasi 02–08 (core e adapter non la richiedono). Se alla
+  fase 09 la build non è disponibile, la fase 09 va marcata BLOCKED.
 
 ## Contesto e vincoli
 

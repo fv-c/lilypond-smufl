@@ -1,6 +1,6 @@
 # ADR-0003 — Pipeline dei dati e contratto dati versionato
 
-Stato: proposto (task 01.03, 2026-12-14).
+Stato: accettato con riserve (GATE-01, 2026-12-14; vedi "Riserve del GATE-01"). Proposto in 01.03.
 
 ## Contesto e vincoli
 
@@ -87,6 +87,29 @@ mapping (data/mapping)┘   validazione e normalizzazione ─▶ mapping.smufl.s
 - Sicurezza: nessun `eval` nel percorso dei dati; il nativo non introduce tabelle
   valutate come codice.
 - Compatibilità: il formato è indipendente dalla versione di LilyPond.
+
+## Riserve del GATE-01
+
+La revisione tecnica accetta la pipeline con due riserve, da sciogliere con test
+prima che il formato v1 sia dichiarato stabile (fine fase 04):
+
+1. **Validazione strutturale delle S-expression.** Lo spike valida solo i campi che
+   usa. Il consumatore definitivo deve avere uno schema completo del formato v1
+   (campi ammessi, obbligatori, tipi, arità, duplicati, ordine irrilevante o no),
+   rifiutare campi sconosciuti dove il formato non li dichiara estensibili, e
+   applicare la stessa validazione nell'adapter e nel nativo (una sola specifica,
+   test condivisi sul corpus ostile).
+2. **Limiti di risorse alla lettura.** Oggi c'è solo il limite di dimensione del
+   file (4 MiB). Mancano limiti sulla profondità di annidamento, sul numero di
+   nodi e di glifi, sulla lunghezza di stringhe e simboli, sulla grandezza dei
+   numeri (bignum, razionali) e sul costo del `read` di Guile stesso (ricorsione
+   su liste profonde, interning dei simboli). Questi limiti vanno definiti,
+   misurati con input ostili e applicati prima o durante la lettura, non solo
+   dopo. Va anche verificato che nessun codice carichi estensioni del lettore
+   (`read-hash-extend`) o riattivi `read-eval?`.
+
+Finché le riserve sono aperte, il formato v1 resta **provvisorio** e i profili non
+vanno considerati input sicuri da fonti arbitrarie.
 
 ## Test e criteri di revisione
 

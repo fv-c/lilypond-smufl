@@ -1,6 +1,6 @@
 # ADR-0001 — Riuso vs riscrittura
 
-Stato: proposto (task 01.03, 2026-12-14). Da approvare al gate della fase 01.
+Stato: accettato (GATE-01, 2026-12-14). Proposto in 01.03.
 
 ## Contesto e vincoli
 

@@ -1,6 +1,6 @@
 # ADR-0004 — Strategia dell'adapter per LilyPond non modificato
 
-Stato: proposto (task 01.03, 2026-12-14).
+Stato: accettato (GATE-01, 2026-12-14). Proposto in 01.03.
 
 ## Contesto e vincoli
 

@@ -14,3 +14,36 @@
 | 10 | Native Engraving Integration | M3 | M3: supporto nativo opt-in verificato, patch separabili e compatibilità legacy dimostrata; full regression report richiesto. |
 | 11 | Conformance & Regression Testing | M4 | Conformità dichiarata limitatamente alla matrice, CI e regressioni verdi per piattaforme promesse. |
 | 12 | Distribution & Upstream | M4 | M4: release candidate riproducibile e mantenibile, pronta per revisione umana e proposta upstream, non dichiarata pubblicata. |
+
+## Aggiornamento 01.03 (2026-12-14)
+
+Le fasi e i gate sopra restano invariati. Le ADR 0001–0006
+(`docs/implementation/adr/`) e il contratto
+(`docs/implementation/contract/01.03-contratto.md`) precisano come raggiungerli.
+
+| Fase | Precisazione | Fonte |
+|---|---|---|
+| 02 | core in Python ≥ 3.10, sola libreria standard, in `src/smufl_core`; SMuFL 1.4 fissato in `data/smufl/pins.json`; fixture solo con licenza registrata | ADR-0003, 0006 |
+| 03 | mapping come sorgente unica in `data/mapping/`, ogni elemento con stato L0–L3 e semantica separata | ADR-0003, contratto §4 |
+| 04 | profilo S-expression formato 1; verifica dei glifi contro la `cmap` del font senza nuove dipendenze (ADR da scrivere) | ADR-0003 |
+| 05 | adapter Scheme guidato dal profilo (no conversione di font, no Esmuflily a runtime); modulo di compatibilità 2.26/2.27; prova di 2.24 | ADR-0004, 0006 |
+| 06 | estensioni e ancore dai metadata (Pango dà l'avanzamento in X) | spike 01.03 |
+| 07 | test obbligatorio della precedenza tra override utente e adapter | contratto §3 |
+| 08 | Esmuflily/Ekmelily come oracoli di confronto sul corpus | ADR-0001 |
+| 09–10 | provider `Font_metric` SMuFL opt-in, patch separabili; **prerequisito: build da sorgente funzionante** (oggi bloccata) e autorizzazione prima di qualsiasi contatto upstream | ADR-0005 |
+| 11 | metriche M1–M10 del contratto come base della matrice di conformità | contratto §6 |
+
+Rischio principale aggiunto: la build da sorgente bloccata (01.01) non ferma M1–M2
+ma è bloccante per M3; va risolta prima della fase 09.
+
+## GATE-01 (2026-12-14)
+
+Revisione tecnica esterna: PASS condizionato della fase 01, condizioni soddisfatte
+nel task straordinario GATE-01 (vedi `phase-log.md`). Gate invariati.
+
+- ADR 0001–0006 accettate; **ADR-0003 con riserve** (validazione strutturale
+  completa e limiti di risorse alla lettura delle S-expression, da chiudere entro
+  la fase 04 prima di dichiarare stabile il formato v1); **ADR-0005 provvisoria**.
+- **La build da sorgente di LilyPond è prerequisito bloccante della fase 09.**
+  Non blocca la fase 02 né le fasi 02–08. Se alla fase 09 non è disponibile, la
+  fase 09 va marcata BLOCKED.

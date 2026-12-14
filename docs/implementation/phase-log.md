@@ -201,3 +201,42 @@ l'approvazione la fase 01 può essere marcata PASS.
 ### Prossimo task autorizzato
 
 Nessuno in automatico: revisione del gate della fase 01, poi 02.01.
+
+## Fase 01 / GATE-01 — Gate di fase (task straordinario, 2026-12-14)
+
+- **Origine:** revisione tecnica esterna, PASS condizionato della fase 01.
+- **Revisione iniziale:** `0bd3452` (fine 01.03). **Revisione verificata:** `9e7fa9d`
+  (pacchetto originale versionato; codice, test e dati identici a `0bd3452`).
+  Il commit GATE-01 che segue modifica solo Markdown.
+- **Stato della fase 01: PASS.** Le condizioni della revisione sono soddisfatte (sotto).
+  La fase 02 **non** è avviata.
+
+### Condizioni e esiti
+
+| # | Condizione | Esito |
+|---|---|---|
+| 1 | Pacchetto implementativo originale versionato | `9e7fa9d`: AGENT_CONTRACT, FONTI, README, ROADMAP (testo originale), 3 template, 12 macro-prompt, 36 prompt operativi = 55 file. L'aggiornamento 01.03 della roadmap è nel commit GATE-01, separato dal testo originale. Supera la nota di 01.03 "file non versionato". |
+| 2 | Approvazione tecnica delle ADR 0001–0006 | registrata nello stato di ogni ADR e in `adr/README.md`; ADR-0003 **con riserve** (validazione strutturale, limiti di risorse delle S-expression, sezione "Riserve del GATE-01"); ADR-0005 **provvisoria** |
+| 3 | Build da sorgente come prerequisito bloccante della fase 09, non della 02 | ADR-0005 "Esito del GATE-01", `ROADMAP.md` sezione GATE-01 |
+| 4 | Suite di test e verifica della baseline | vedi comandi |
+| 5 | Phase-log con esiti e revisione verificata | questa voce |
+| 6 | Integrazione in `main` per fast-forward, senza operazioni distruttive | `main` (`864405c`) è antenato diretto della punta: `git merge --ff-only` e `git push` dopo questo commit; esito nel riepilogo del task |
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `git fetch origin`; `git log --graph --all` | 0 | storia lineare `864405c → 528e480 → 27e14c2 → 0bd3452`; `origin/main` = `864405c` |
+| `find docs/implementation/{macro,operativi} -name '*.md' \| wc -l` | 0 | 12 e 36 |
+| `python3 -m unittest discover -s tests -v` | 0 | 28 test, 28 OK, 0 saltati |
+| `python3 tools/baseline.py verify` | 0 | 24 output confrontati, 0 differenze |
+
+### Riserve aperte (non bloccanti per la fase 02)
+
+- ADR-0003: schema completo e limiti di risorse del formato v1 entro la fase 04.
+- ADR-0005: provvisoria; build da sorgente bloccante per la fase 09.
+- Restano validi i rischi registrati in 01.01–01.03 (piattaforme, 2.24, corpus).
+
+### Prossimo task autorizzato
+
+02.01, solo su richiesta esplicita. Non avviato.
