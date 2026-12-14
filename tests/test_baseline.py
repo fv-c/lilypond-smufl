@@ -1,6 +1,7 @@
 """Checks for the task 01.01 baseline. Run: python3 -m unittest discover -s tests -v"""
 
 import importlib.util
+import os
 import re
 import subprocess
 import sys
@@ -16,6 +17,9 @@ spec.loader.exec_module(baseline)
 
 HAVE_BINARIES = all(baseline.binary(v).exists() for v in baseline.pins())
 NO_BINARIES = "pinned binaries missing: run `python3 tools/baseline.py fetch`"
+# Set in the CI job that fetches the binaries: there a missing binary is a
+# failure, not a skip (GATE-02).
+REQUIRE_BINARIES = os.environ.get("SMUFL_REQUIRE_LILYPOND") == "1"
 
 
 def cli(*args):
@@ -88,7 +92,7 @@ class Guards(unittest.TestCase):
         self.assertIn("--force", result.stderr)
 
 
-@unittest.skipUnless(HAVE_BINARIES, NO_BINARIES)
+@unittest.skipUnless(HAVE_BINARIES or REQUIRE_BINARIES, NO_BINARIES)
 class LiveSmoke(unittest.TestCase):
     def test_rerender_matches_baseline(self):
         result = cli("verify")

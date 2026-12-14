@@ -1,0 +1,3 @@
+# Byte-exact checkout on every platform: pinned data, goldens and baseline
+# outputs are verified by SHA-256, so no end-of-line conversion (GATE-02).
+* -text

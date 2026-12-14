@@ -90,6 +90,8 @@ class LilyPondPythonTest(unittest.TestCase):
     def test_same_output_with_bundled_python(self):
         pythons = sorted((ROOT / ".cache" / "lilypond").glob("*/*/lilypond-*/libexec/python3*"))
         if not pythons:
+            if os.environ.get("SMUFL_REQUIRE_LILYPOND") == "1":
+                self.fail("SMUFL_REQUIRE_LILYPOND=1 but no pinned LilyPond binaries in .cache")
             self.skipTest("no pinned LilyPond binaries in .cache (run tools/baseline.py fetch)")
         tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, tmp)

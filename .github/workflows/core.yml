@@ -1,0 +1,141 @@
+# Validation of the SMuFL core (GATE-02).
+#
+# core:     every OS x every Python the core declares; no LilyPond needed. Tests
+#           that need the pinned LilyPond binaries skip here with their reason.
+# lilypond: fetches the pinned official LilyPond binaries (verified by SHA-256)
+#           and runs the tests that need them with SMUFL_REQUIRE_LILYPOND=1, so
+#           a missing binary fails instead of skipping. Only darwin-x86_64
+#           packages are pinned (baseline/pins.json), hence a macOS Intel runner.
+#
+# Actions are pinned to the commits of their release tags (verified signatures):
+#   actions/checkout     v7.0.1  3d3c42e5aac5ba805825da76410c181273ba90b1
+#   actions/setup-python v7.1.0  6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+
+name: core
+
+on:
+  push:
+    branches: [main, "task/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: core-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  PYTHONPATH: src
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  core:
+    name: core (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Interpreter
+        run: python -c "import platform, sys; print(sys.version); print(platform.platform())"
+
+      - name: Unit tests
+        run: |
+          python -m unittest discover -s tests -v 2>&1 | tee "$RUNNER_TEMP/tests.log"
+          echo "Skipped tests and reasons:"
+          grep -E "skipped '" "$RUNNER_TEMP/tests.log" || echo "(none)"
+
+      - name: Verify the hashes of the versioned data
+        run: python -m smufl_core verify
+
+      - name: Offline build of the catalog IR
+        run: |
+          python -m smufl_core build --out "$RUNNER_TEMP/catalog.ir.json"
+          python -m smufl_core ir-check "$RUNNER_TEMP/catalog.ir.json"
+
+      - name: Font IRs of Bravura, Leland and Petaluma, read back
+        run: |
+          for font in bravura leland petaluma; do
+            python -m smufl_core ir-font "$font" --catalog "$RUNNER_TEMP/catalog.ir.json" \
+              --out "$RUNNER_TEMP/$font.ir.json"
+            python -m smufl_core ir-check "$RUNNER_TEMP/$font.ir.json" --catalog "$RUNNER_TEMP/catalog.ir.json"
+          done
+
+      - name: Golden fixtures
+        run: python tools/ir_golden.py check
+
+      - name: Exported IR schema
+        run: |
+          python -m smufl_core ir-schema --out "$RUNNER_TEMP/schema.json"
+          cmp "$RUNNER_TEMP/schema.json" docs/implementation/contract/02.03-ir-schema.json
+
+      - name: Reproducibility (hash seeds, and the same bytes as on every other platform)
+        run: |
+          for seed in 0 4242; do
+            mkdir -p "$RUNNER_TEMP/seed$seed"
+            PYTHONHASHSEED=$seed python -m smufl_core build --out "$RUNNER_TEMP/seed$seed/catalog.ir.json"
+            cmp "$RUNNER_TEMP/seed$seed/catalog.ir.json" "$RUNNER_TEMP/catalog.ir.json"
+            for font in bravura leland petaluma; do
+              PYTHONHASHSEED=$seed python -m smufl_core ir-font "$font" --out "$RUNNER_TEMP/seed$seed/$font.ir.json"
+              cmp "$RUNNER_TEMP/seed$seed/$font.ir.json" "$RUNNER_TEMP/$font.ir.json"
+            done
+          done
+          python - "$RUNNER_TEMP" <<'EOF'
+          import hashlib, json, sys
+          from pathlib import Path
+          out = Path(sys.argv[1])
+          golden = json.loads(Path("tests/golden/ir/digests.json").read_text(encoding="utf-8"))
+          expected = {"catalog": golden["catalog"], **golden["fonts"]}
+          for name, digest in sorted(expected.items()):
+              data = (out / f"{name}.ir.json").read_bytes()
+              got = {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
+              print(name, got["sha256"], "OK" if got == digest else "DIFFERS")
+              if got != digest:
+                  sys.exit(f"{name}: {got} != {digest}")
+          EOF
+
+  lilypond:
+    name: LilyPond binaries (macOS x86_64)
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    env:
+      SMUFL_REQUIRE_LILYPOND: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Fetch the pinned LilyPond binaries (SHA-256 verified)
+        run: python tools/baseline.py fetch
+
+      - name: Tests that need the binaries (fail, never skip)
+        run: |
+          python -m unittest -v \
+            tests.test_core_build.LilyPondPythonTest \
+            tests.test_core_ir.DeterminismTest.test_bundled_lilypond_python \
+            tests.test_baseline.LiveSmoke
