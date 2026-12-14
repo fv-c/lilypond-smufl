@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "kind": "font-metadata",
+  "note": "Metadata di font SMuFL versionati come fixture (task 02.01), separati dal registro standard di data/smufl/. Sono dati non fidati: i glifi opzionali e font-specific non entrano mai nel registro standard. Nessun file di font (OTF/TTF/WOFF) è versionato.",
+  "fonts": [
+    {
+      "id": "bravura",
+      "fontName": "Bravura",
+      "fontVersion": "1.482",
+      "source": {
+        "repository": "https://github.com/steinbergmedia/bravura.git",
+        "commit": "37b194378b710cc40e406ab6c4b07608bb9548ae"
+      },
+      "license": {
+        "id": "OFL-1.1",
+        "reservedFontName": "Bravura",
+        "file": "bravura/OFL.txt"
+      },
+      "files": [
+        {
+          "id": "metadata",
+          "path": "bravura/bravura_metadata.json",
+          "url": "https://raw.githubusercontent.com/steinbergmedia/bravura/37b194378b710cc40e406ab6c4b07608bb9548ae/redist/Bravura.json",
+          "sha256": "489fb4d734fc0b72a3cc601b50ebdf0bf8c57802ab9893e52ce030b86bf2ce11",
+          "size": 1256995
+        },
+        {
+          "id": "license",
+          "path": "bravura/OFL.txt",
+          "url": "https://raw.githubusercontent.com/steinbergmedia/bravura/37b194378b710cc40e406ab6c4b07608bb9548ae/redist/OFL.txt",
+          "sha256": "c24929be7028026a65ee8894da1e3c36d2a4ccce0548d9ba8ba64509f46319ee",
+          "size": 4420
+        }
+      ]
+    },
+    {
+      "id": "leland",
+      "fontName": "Leland",
+      "fontVersion": "0.80",
+      "source": {
+        "repository": "https://github.com/MuseScoreFonts/Leland.git",
+        "commit": "d91cf5d21045e2c294541676ad386b7ffb4ac881"
+      },
+      "license": {
+        "id": "OFL-1.1",
+        "reservedFontName": "Leland",
+        "file": "leland/LICENSE.txt"
+      },
+      "files": [
+        {
+          "id": "metadata",
+          "path": "leland/leland_metadata.json",
+          "url": "https://raw.githubusercontent.com/MuseScoreFonts/Leland/d91cf5d21045e2c294541676ad386b7ffb4ac881/leland_metadata.json",
+          "sha256": "41a3dcd41aac3e0512aaceacec6147a4fcb8bae6002bbab6c1055987c5f84f79",
+          "size": 150602
+        },
+        {
+          "id": "license",
+          "path": "leland/LICENSE.txt",
+          "url": "https://raw.githubusercontent.com/MuseScoreFonts/Leland/d91cf5d21045e2c294541676ad386b7ffb4ac881/LICENSE.txt",
+          "sha256": "5267f6c8e8bac5b78ac024be1bc6e325eb3621485647902fb684cc41e22ffc11",
+          "size": 4400
+        }
+      ]
+    }
+  ]
+}

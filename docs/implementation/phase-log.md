@@ -240,3 +240,90 @@ Nessuno in automatico: revisione del gate della fase 01, poi 02.01.
 ### Prossimo task autorizzato
 
 02.01, solo su richiesta esplicita. Non avviato.
+
+## Fase 02 / task 02.01 — Acquisizione dati e registro (2026-12-14)
+
+- **Revisione iniziale/finale:** `ba67d04` su `main` / commit sul branch `task/02.01-registry`, non pubblicato.
+- **Stato del task:** PASS. La fase 02 **non** è PASS: restano 02.02 e 02.03.
+- **Prerequisito:** fase 01 PASS (GATE-01). `git status` pulito all'avvio; nessuna
+  istruzione locale nuova.
+- **Documento:** [02.01-registro](contract/02.01-registro.md) (dati, licenze, regole, diagnostiche).
+
+### File
+
+- Creati: `src/smufl_core/` (`__init__`, `__main__`, `diagnostics`, `safejson`,
+  `codepoints`, `manifest`, `registry`, `build`), `tools/smufl_fetch.py`,
+  `data/smufl/manifest.json`, `data/smufl/1.4/` (3 JSON SMuFL + `NOTICE.md`),
+  `data/fonts/manifest.json`, `data/fonts/{bravura,leland}/` (metadata + licenza OFL),
+  `tests/test_core_{safejson,manifest,registry,build}.py`,
+  `docs/implementation/contract/02.01-registro.md`.
+- Modificati: `docs/implementation/adr/ADR-0003-pipeline-dati.md` (sezione
+  "Correzioni da evidenze del task 02.01"), questo registro.
+- Invariati: `data/smufl/pins.json` (evidenza 01.03; un test verifica che concordi).
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `curl` di W3C FSA (`/community/about/agreements/final/`) | 0 | §2.1 consente riproduzione e distribuzione, §2.2 chiede attribuzione con nome e versione |
+| `curl -L` degli URL di licenza Bravura/Leland | 0 / 404 | `redist/OFL.txt` (Bravura) e `LICENSE.txt` (Leland) uguali alle copie di 01.02; `OFL.txt` alla radice: 404, non usati |
+| `python3 -m unittest` (prima esecuzione) | 1 | 81 test, 1 fallito: chiavi duplicate dentro un valore poi sovrascritto non riportate; loader corretto |
+| `libexec/python3.14 -m unittest` (LilyPond 2.26.0) | 1 | `ModuleNotFoundError: unicodedata`; dipendenza rimossa |
+| `python3 tools/smufl_fetch.py --dest <scratch>` | 0 | 8 file scaricati: hash, dimensioni e contenuto uguali alle copie versionate |
+| `PYTHONPATH=src python3 -m smufl_core verify` | 0 | 3 + 4 file verificati |
+| `PYTHONPATH=src python3 -m smufl_core build --out …` (2 volte) | 0 / 0 | 739170 byte, sha256 `4e9474720d1c1aa5c82a292ead7ff68371be2dfeaf6adedd83ecfd5385d1b387`, identici; 1 avviso |
+| `… smufl_core font bravura` / `font leland` / `font nope` | 0 / 0 / 2 | vedi esiti |
+| `python3 -m unittest discover -s tests` con Python 3.13.0, 3.12.11, 3.14.3 (LilyPond 2.26.0 e 2.27.6) | 0 | 82 test, 82 OK, 0 saltati (28 precedenti + 54 nuovi) |
+| `python3 tools/baseline.py verify` | 0 | 24 output confrontati, 0 differenze |
+
+Download: solo i file del manifest (in una directory temporanea) e le pagine di
+licenza. Nessun font installato o versionato, nessun push.
+
+### Criteri di accettazione
+
+| Criterio | Evidenza |
+|---|---|
+| Build offline riproducibile da input fissati | `smufl_core build` legge solo file con hash; `test_same_bytes_across_hash_seeds_and_locales`, `test_same_output_with_bundled_python`; input alterato → exit 1 e nessun file scritto; core senza moduli di rete (test AST) |
+| Duplicati e codepoint non validi diagnosticati | codici `duplicate-key`, `duplicate-codepoint`, `duplicate-alternate-codepoint`, `duplicate-class-member`, `glyph-in-multiple-ranges`, `invalid-codepoint`, `codepoint-outside-standard-range`, `invalid-alternate-codepoint`, … con puntatore; test sintetici e il caso reale U+1D1B9 |
+| Test su classi multiple e glifi opzionali | `test_multiple_classes` (1111 glifi reali), `OptionalGlyphTest`, `test_bravura_optional_glyphs`, `test_leland_optional_glyphs` |
+
+### Esiti sui dati reali
+
+SMuFL 1.4: 2932 glifi, 85 classi, 131 intervalli, 0 errori, 1 avviso (U+1D1B9
+alternativo di due glifi). Bravura: 527/528 opzionali (`caesuraSingleStroke` ora
+standard, ignorato), 8 nomi `tuplet*` non dichiarati. Leland: 1 opzionale, 66 nomi
+usati ma né standard 1.4 né dichiarati.
+
+### Decisioni / ADR
+
+1. Dati SMuFL e due fixture di metadata **versionati** in `data/` (prima solo in
+   `.cache/`): servono test offline da un clone pulito; licenze FSA e OFL lo
+   consentono; attribuzioni e testi di licenza inclusi.
+2. Fetch in `tools/` (curl, HTTPS, nessuna shell), mai dentro il core e mai in
+   scrittura su `data/`.
+3. Glifi opzionali in uno spazio dei nomi separato; lo standard vince sui conflitti.
+4. ADR-0003 corretta su due presupposti smentiti (nomi; `unicodedata` assente nel
+   Python di LilyPond). Nessuna nuova ADR.
+5. Uscita della build in formato provvisorio `smufl-registry-draft` v0, non
+   versionata nel repository: il contratto IR è 02.03.
+
+### Rischi e limitazioni
+
+- Python 3.10 e 3.11 non disponibili sull'host: minimo dichiarato non provato
+  (provati 3.12, 3.13, 3.14). Solo macOS.
+- Metadata di Petaluma ed Ekmelos non versionati (licenza dei metadata Ekmelos
+  non verificata); validazione completa dei metadata rinviata a 02.02.
+- I nomi `undeclared-glyph` di Leland/Bravura sembrano di versioni SMuFL successive
+  alla 1.4: non verificato; la baseline resta 1.4.
+- Il formato profilo v1 deve ancora rappresentare nomi che iniziano con cifra e
+  nomi non ASCII (ADR-0003).
+- Bravura metadata (1,2 MiB) aumenta il repository; accettato come fixture reale.
+
+### Gate residuo della fase 02
+
+02.02 (parser e validazione dei metadata) e 02.03 (IR versionato, serializzazione,
+golden fixture). Poi gate: core testabile offline, fixture reali con licenze, unit test verdi.
+
+### Prossimo task autorizzato
+
+02.02 — Parser e validazione, solo su richiesta esplicita. Non avviato.

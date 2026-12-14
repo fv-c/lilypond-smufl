@@ -111,6 +111,23 @@ prima che il formato v1 sia dichiarato stabile (fine fase 04):
 Finché le riserve sono aperte, il formato v1 resta **provvisorio** e i profili non
 vanno considerati input sicuri da fonti arbitrarie.
 
+## Correzioni da evidenze del task 02.01
+
+Non cambiano la decisione; correggono due presupposti smentiti dai dati **[O]**:
+
+1. **Nomi.** Il vincolo `[A-Za-z][A-Za-z0-9]{0,63}` è errato: SMuFL 1.4 ha glifi
+   che iniziano con una cifra (`4stringTabClef`, `6stringTabClef`), classi con
+   `_` (`tf_ornaments`) e un intervallo con lettera non ASCII (`kodályHandSigns`).
+   Vale ora: glifi `[A-Za-z0-9]{1,64}`; classi e intervalli 1–64 caratteri `\w`
+   Unicode. Il formato profilo v1 dovrà rappresentare questi nomi (simboli Scheme
+   che iniziano con una cifra, o stringhe): da fissare in 02.03/fase 04.
+2. **Python di LilyPond.** Il Python 3.14.3 incluso nei binari macOS 2.26.0 e
+   2.27.6 **non ha il modulo `unicodedata`**. Il core non lo usa e un test esegue
+   la build con quegli interpreti; altri moduli della libreria standard potrebbero
+   mancare: ogni import nuovo va provato con il Python incluso.
+
+Dettagli in [02.01-registro](../contract/02.01-registro.md).
+
 ## Test e criteri di revisione
 
 Spike: generazione deterministica, input ostili rifiutati, profili letti su

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "kind": "smufl-spec",
+  "note": "Registro standard SMuFL (task 02.01). I file sono versionati in data/smufl/1.4/ e verificati offline con questi hash; tools/smufl_fetch.py li riscarica solo su richiesta esplicita. data/smufl/pins.json resta l'evidenza di 01.03 e deve concordare con questo manifest.",
+  "smuflVersion": "1.4",
+  "source": {
+    "repository": "https://github.com/w3c-cg/smufl.git",
+    "tag": "v1.4",
+    "commit": "753f551ca6f96bf24ba38aa2d8a317e706238c51"
+  },
+  "license": {
+    "id": "W3C-FSA",
+    "name": "W3C Community Final Specification Agreement",
+    "url": "https://www.w3.org/community/about/agreements/final/",
+    "notice": "1.4/NOTICE.md",
+    "attribution": "Copyright © 2021 the Contributors to the Standard Music Font Layout Specification, published by the W3C Music Notation Community Group under the W3C Community Final Specification Agreement (FSA). Standard Music Font Layout (SMuFL) 1.4."
+  },
+  "references": [
+    {
+      "id": "license-page",
+      "url": "https://raw.githubusercontent.com/w3c-cg/smufl/753f551ca6f96bf24ba38aa2d8a317e706238c51/releases/1.4/preamble/license.html",
+      "sha256": "c25d8b069adb42bc8695e0caa3e8456b59fa91978806884b5520cc840f3992fc",
+      "size": 65332
+    }
+  ],
+  "files": [
+    {
+      "id": "glyphnames",
+      "path": "1.4/metadata/glyphnames.json",
+      "url": "https://raw.githubusercontent.com/w3c-cg/smufl/753f551ca6f96bf24ba38aa2d8a317e706238c51/metadata/glyphnames.json",
+      "sha256": "1d05352599a20983d1c901635dc75d76f063c0987a7bee65f145325fc3e0d29f",
+      "size": 301683
+    },
+    {
+      "id": "classes",
+      "path": "1.4/metadata/classes.json",
+      "url": "https://raw.githubusercontent.com/w3c-cg/smufl/753f551ca6f96bf24ba38aa2d8a317e706238c51/metadata/classes.json",
+      "sha256": "6c063a55a60954c98af1fe0339df5bfe35d5fadb72000db73f93e5de7939e8d9",
+      "size": 104517
+    },
+    {
+      "id": "ranges",
+      "path": "1.4/metadata/ranges.json",
+      "url": "https://raw.githubusercontent.com/w3c-cg/smufl/753f551ca6f96bf24ba38aa2d8a317e706238c51/metadata/ranges.json",
+      "sha256": "a22be610edadf823de387f4c11716beee0ba2a11534c2bae1897b23fb6869531",
+      "size": 98796
+    }
+  ]
+}
