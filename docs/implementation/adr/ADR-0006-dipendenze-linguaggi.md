@@ -56,3 +56,14 @@ sviluppo fissato, 2.24 valutato a parte.
 Un test della fase 02 verifica che `src/` importi solo moduli della libreria
 standard. Rivedere se un requisito (es. lettura `cmap`, fase 04) non è
 soddisfacibile senza dipendenze: in tal caso nuova ADR con valutazione upstream.
+
+## Integrazione del GATE-02 (2026-12-14)
+
+Non cambia la decisione. Il **core** (`src/smufl_core`, solo libreria standard) è
+verificato in CI (`.github/workflows/core.yml`) su Ubuntu, macOS e Windows con
+Python 3.10, 3.11, 3.12, 3.13 e 3.14: il minimo dichiarato (3.10) è ora provato.
+I test che richiedono i binari LilyPond girano in un job macOS x86_64 separato,
+che li rende obbligatori (`SMUFL_REQUIRE_LILYPOND=1`). Questo **non** estende il
+supporto dell'adapter o di LilyPond a Linux/Windows: per LilyPond restano fissati
+solo i pacchetti darwin (`baseline/pins.json`) e la dichiarazione delle piattaforme
+resta al gate della fase 11.

@@ -502,3 +502,133 @@ fase 02 PASS. Integrazione in `main` dei branch 02.01–02.03 da autorizzare.
 ### Prossimo task autorizzato
 
 Nessuno in automatico: gate della fase 02, poi 03.01 solo su richiesta esplicita.
+
+## Fase 02 / GATE-02 — Consolidamento, validazione e integrazione dello SMuFL Core (2026-12-14)
+
+- **Origine:** revisione di fase, esito PARZIALE sulla revisione
+  `ba8e7d1658ee0b7a8f6297f5787cc3aa5d72db89` (`task/02.03-ir`).
+- **Revisione verificata:** `097499b` (codice, test, CI). Il commit GATE-02 che segue
+  modifica solo Markdown.
+- **Stato della fase 02: PASS.** Tutti i criteri obbligatori sono soddisfatti (sotto).
+  La fase 03 **non** è avviata.
+- I tre task non sono stati reimplementati; il formato `smufl-ir` 1.0 non cambia.
+
+### Commit
+
+| Commit | Contenuto |
+|---|---|
+| `78c7dae` | correzioni 2.1–2.4 del core e del fetcher, 30 test nuovi (`tests/test_core_hardening.py`) |
+| `ffa836c` | lettura dei file di testo in UTF-8 esplicito in test e strumenti (Windows) |
+| `097499b` | workflow CI `core`, `.gitattributes` (checkout byte-esatto), test LilyPond obbligatori con `SMUFL_REQUIRE_LILYPOND=1` |
+
+### Criticità corrette
+
+| Area | Difetto dimostrato | Correzione |
+|---|---|---|
+| 2.1 letture | `read_bytes()` senza limite prima di controllare la dimensione (manifest, metadata, IR, fixture); FIFO/dispositivi aperti (blocco o lettura infinita) | `safejson.read_bounded`: `stat` prima di aprire, solo file regolari, `fstat` dopo l'apertura, al più limite + 1 byte; fixture lette con limite = dimensione del manifest, sugli stessi byte del controllo SHA-256 |
+| 2.1 CLI | traceback per file assenti, directory, `--out` non scrivibile, id di font ignoto, codepoint malformato, IR di tipo sbagliato | diagnostiche strutturate (exit 1) o errori d'uso (exit 2), mai traceback; nessun file scritto in caso d'errore |
+| 2.2 manifest | `KeyError` se mancano gli id `glyphnames`/`classes`/`ranges`; `TypeError` con `kind` non stringa; `references` usate dal fetcher non validate; `schemaVersion: true` accettato; percorsi duplicati per maiuscole; link simbolici seguiti | id obbligatori e unici, `references` validate (id, URL https, SHA-256, dimensione), `schemaVersion` intero, `duplicate-path` senza distinzione di maiuscole, link e loop rifiutati (`unsafe-path`) |
+| 2.2 coerenza | nome e versione del font nei metadata non confrontati col manifest | `manifest-mismatch` in `load_font`, `load_font_metadata`, `font_ir` |
+| 2.2 fetcher | destinazioni non controllate (anche dentro `data/`), file `.part` parziali lasciati, traceback se `curl` fallisce | destinazioni confinate in `--dest`, `data/` rifiutata (exit 2), temporaneo esclusivo rimosso in ogni caso, `FetchError` |
+| 2.3 Unicode | surrogati UTF-16 isolati (anche escape JSON) accettati in valori e chiavi; non codificabili in UTF-8 all'uscita | `invalid-unicode` fatale con JSON Pointer stampabile, anche in chiavi duplicate e valori sovrascritti; coppie valide conservate; nessuna dipendenza da `unicodedata` |
+| 2.4 scritture | temporaneo `<out>.tmp` prevedibile (un link in quel nome veniva seguito), non rimosso in caso d'errore; scrittura possibile dentro `data/` | `mkstemp` nella directory di destinazione, `os.replace`, pulizia, `unsafe-output`/`unwritable-output` |
+| 2.4 schema/lettore | la CLI poteva scrivere un IR che il lettore rifiuta (es. > 256 `engravingDefaults`, ammessi dal parser 02.02) | `ir.serialize_checked`: rilettura prima della scrittura; limiti dell'IR 1.0 invariati |
+| 2.4 provenienza | indice di un membro di classe calcolato sulla lista depurata dai duplicati, non sulla sorgente | indice ricostruito dagli avvisi `duplicate-class-member` registrati |
+| portabilità | `read_text()` senza codifica: cp1252 su Windows | `encoding="utf-8"` ovunque; `.gitattributes` `* -text` |
+
+Verificati senza difetti: determinismo (seed di hash, piattaforme), assenza di
+accesso implicito alla rete nel core (test AST invariato), migrazione
+`smufl-registry-draft` 0 → 1.0, integrità del binding font–catalogo.
+
+### Comandi eseguiti (locale, macOS arm64, Python 3.13.0)
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `python3 -m unittest discover -s tests -v` | 0 | 180 test: 180 OK, 0 falliti, 0 saltati (150 precedenti + 30 nuovi) |
+| `PYTHONPATH=src python3 -m smufl_core verify` | 0 | manifest SMuFL 3 file OK, font 6 file OK |
+| `PYTHONPATH=src python3 -m smufl_core build --out /tmp/catalog.ir.json` | 0 | 526407 byte, sha256 `a266a55f…679e`, 1 avviso |
+| `python3 tools/ir_golden.py check` | 0 | goldens OK (non modificati) |
+| `python3 tools/baseline.py verify` | 0 | 24 output confrontati, 0 differenze |
+| `ir-font {bravura,leland,petaluma}` + `ir-check` | 0 | vedi hash; rilettura OK |
+| `SMUFL_REQUIRE_LILYPOND=1 python3 -m unittest` (4 test dei binari) | 0 | 4 OK, include Python di LilyPond 3.14.3 |
+| clone pulito senza `.cache`, offline: unittest, `verify`, `build`, golden | 0 | 180 test: 173 OK, 7 saltati con motivo; catalogo identico |
+| `python3 tools/smufl_fetch.py --dest <scratch>` | 0 | 10 file OK (rete: GitHub, unico accesso dichiarato) |
+| `python3 tools/smufl_fetch.py --dest data/tmp` | 2 | rifiutato, nulla scritto |
+
+I 7 test saltati nel clone pulito e in CI: 4 richiedono i binari LilyPond
+(`LiveSmoke` ×2, `LilyPondPythonTest`, `test_bundled_lilypond_python`), eseguiti
+obbligatoriamente nel job `lilypond`; 3 richiedono i cloni sorgente dell'audit della
+fase 01 (`CallGraph`, `PinnedSources`, `SourceClones`), eseguiti in locale.
+
+### Artefatti (identici in locale e su tutte le 15 combinazioni della CI)
+
+| Artefatto | Byte | SHA-256 | Avvisi |
+|---|---|---|---|
+| catalogo IR | 526407 | `a266a55f6bb39968af3c8a35fcb28b188d44fcb98a06700ee2317c3bd867679e` | 1 |
+| Bravura IR | 820372 | `a572667162fe1902afb672394b1794a0a1dc17c8fb274b6f75e2bf573190931f` | 47 |
+| Leland IR | 104666 | `168a177511b7858b100a8e8c0c7e8183b1107f47d9a5a71bc8d775b7c7b264c4` | 50 |
+| Petaluma IR | 420230 | `fec30fe6e405f75e17485bdfa50c7fdbd05758bace778527a2da6a353f51f8e8` | 13 |
+
+Golden fixture, digest (`tests/golden/ir/digests.json`) e schema esportato
+(`02.03-ir-schema.json`) invariati.
+
+### CI (`.github/workflows/core.yml`, run 49274366055 su `097499b`)
+
+- Action ufficiali fissate al commit dei tag, firma verificata:
+  `actions/checkout` v7.0.1 `3d3c42e5…`, `actions/setup-python` v7.1.0 `6d4fd22b…`.
+  `permissions: contents: read`, `persist-credentials: false`, timeout 20/45 min.
+- **Job `core`**: Ubuntu 24.04, macOS 15 (arm64), Windows 2025 × Python 3.10, 3.11,
+  3.12, 3.13, 3.14 = 15 job, tutti **success**: 180 test, 0 falliti, 7 saltati
+  ciascuno; `verify`, build offline del catalogo, IR dei tre font riletti, golden,
+  schema esportato identico, riproducibilità con `PYTHONHASHSEED` 0 e 4242, 4 digest
+  identici ai registrati.
+- **Job `lilypond`** (macOS 15 Intel, `SMUFL_REQUIRE_LILYPOND=1`): binari 2.26.0 e
+  2.27.6 scaricati e verificati per SHA-256; 4 test, 4 OK, incluso il re-render dei
+  24 output della baseline. Un binario mancante qui fallisce, non salta.
+- Tentativo 1: 13 job success, 3 job macOS arm64 (3.12, 3.13, 3.14) **cancellati da
+  GitHub senza essere avviati** ("not acquired by Runner … capacity constraints").
+  Tentativo 2 (`gh run rerun --failed`, stesso commit): i 3 job success. Run
+  conclusa **success**, 16/16.
+
+### Criteri
+
+| Criterio | Esito |
+|---|---|
+| 150 test precedenti verdi, nuovi test verdi | sì: 180/180 in locale, 180 (7 saltati con motivo) in 15 job CI |
+| nessuna regressione sui 24 artefatti della baseline | sì: locale e job `lilypond` |
+| hash golden invariati | sì |
+| funziona offline da checkout pulito | sì |
+| input invalidi → diagnostiche controllate | sì (test di regressione anche CLI) |
+| nessuna regressione dei contratti 02.01/02.02/02.03 | sì; contratti aggiornati con sezione "Correzioni del GATE-02" |
+| CI verde | sì (run 49274366055, tentativo 2) |
+| test, baseline, golden non modificati per ottenere esiti positivi | sì: i test esistenti cambiano solo per la codifica UTF-8 e per rendere obbligatori i test LilyPond sotto `SMUFL_REQUIRE_LILYPOND=1` |
+
+### Rischi residui
+
+- **Capacità dei runner macOS arm64 di GitHub:** job cancellati in coda (tentativo 1).
+  Non è un difetto del codice; può ripetersi e richiedere un nuovo tentativo.
+- **Binari LilyPond solo darwin-x86_64** (`baseline/pins.json`): il job `lilypond`
+  usa macOS Intel; su arm64 serve Rosetta. Linux/Windows per l'adapter restano da
+  dichiarare (fase 11); la CI del core su quei sistemi non estende quel supporto.
+- `baseline.py verify` confronta output che dipendono dai font dell'host: stabile su
+  questa macchina e su `macos-15-intel`, non garantito altrove.
+- Il fetcher (rete) è verificato una volta in locale; non gira in CI (dati versionati).
+- I limiti dell'IR 1.0 restano più stretti di quelli del parser 02.02: il caso è
+  rifiutato prima della scrittura, non supportato. Modificarlo è materia di un IR 1.1.
+- Non eseguito: Python 3.10 e 3.11 in locale (assenti; verificati solo in CI).
+
+### Riserve del GATE-01 (invariate)
+
+- ADR-0003 con riserve: schema completo e limiti di risorse del formato v1 entro la fase 04.
+- ADR-0005 provvisoria; **la build di LilyPond da sorgente è prerequisito bloccante
+  della fase 09.**
+
+### Integrazione
+
+`main` (`ba67d04`) è antenato della punta di `task/02.03-ir`: integrazione con
+`git merge --ff-only` e `git push`, senza force push né reset. L'esito della CI su
+`main` è riportato nel riepilogo del gate.
+
+### Prossimo task autorizzato
+
+03.01, solo su richiesta esplicita. Non avviato.

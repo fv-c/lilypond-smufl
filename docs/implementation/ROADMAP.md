@@ -47,3 +47,16 @@ nel task straordinario GATE-01 (vedi `phase-log.md`). Gate invariati.
 - **La build da sorgente di LilyPond è prerequisito bloccante della fase 09.**
   Non blocca la fase 02 né le fasi 02–08. Se alla fase 09 non è disponibile, la
   fase 09 va marcata BLOCKED.
+
+## GATE-02 (2026-12-14)
+
+**Fase 02 PASS** (vedi `phase-log.md`, voce GATE-02). Gate invariati.
+
+- Core consolidato: letture limitate, manifest validati per intero, surrogati isolati
+  rifiutati, scritture atomiche sicure, nessun IR illeggibile scritto. Formato
+  `smufl-ir` 1.0, golden e digest invariati.
+- CI `core` (Ubuntu, macOS, Windows × Python 3.10–3.14) e job `lilypond` (macOS
+  Intel, binari obbligatori) verdi.
+- Riserve del GATE-01 invariate: ADR-0003 con riserve (entro la fase 04),
+  ADR-0005 provvisoria, **build da sorgente bloccante per la fase 09**.
+- Prossimo: fase 03 (03.01), solo su richiesta esplicita.
