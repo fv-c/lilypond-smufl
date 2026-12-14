@@ -1,0 +1,28 @@
+$ <repo>/.cache/lilypond/2.26.0/darwin-x86_64/lilypond-2.26.0/bin/lilypond --pdf -dno-point-and-click -o hostile-types hostile-types.ly
+Processing `hostile-types.ly'
+Parsing...
+warning: smufl-spike: invalid profile, staying on Emmentaler
+SPIKE rejected profile
+Interpreting music...[8]
+Preprocessing graphical objects...
+SPIKE notehead-glyph-name 2.26.0 unset
+SPIKE fallback NoteHead noteheads.s2 unmapped
+SPIKE fallback Clef clefs.F_change unmapped
+SPIKE fallback Clef clefs.G_change unmapped
+SPIKE fallback Clef clefs.G unmapped
+SPIKE fallback NoteHead noteheads.s0 unmapped
+SPIKE fallback NoteHead noteheads.s1 unmapped
+SPIKE fallback Accidental accidentals.sharp unmapped
+SPIKE fallback Accidental accidentals.flat unmapped
+SPIKE fallback Accidental accidentals.natural unmapped
+SPIKE fallback Clef clefs.F unmapped
+Finding the ideal number of pages...
+Fitting music on 1 page...
+Drawing systems...
+SPIKE fallback Rest rests.1 unmapped
+SPIKE fallback Rest rests.3 unmapped
+SPIKE fallback Rest rests.2 unmapped
+SPIKE fallback Rest rests.0 unmapped
+Converting to `hostile-types.pdf'...
+Success: compilation successfully completed
+exit=0

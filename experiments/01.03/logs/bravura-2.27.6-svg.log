@@ -1,0 +1,33 @@
+$ <repo>/.cache/lilypond/2.27.6/darwin-x86_64/lilypond-2.27.6/bin/lilypond --svg -dno-point-and-click -o bravura bravura.ly
+Processing `bravura.ly'
+Parsing...
+SPIKE loaded Bravura glyphs 14 missing 0
+Interpreting music...[8]
+Preprocessing graphical objects...
+SPIKE engraving-default staffLineThickness 0.13 thickness 1.3
+SPIKE engraving-default stemThickness 0.12 thickness 1.2
+SPIKE notehead-glyph-name 2.27.6 noteheads.s2
+SPIKE glyph NoteHead noteheads.s2 noteheadBlack pango-x=0.0,1.195 pango-y=-0.5,0.5 meta-x=0.0,1.18 meta-y=-0.5,0.5 emmentaler-x=-0.0,1.304 emmentaler-y=-0.545,0.545
+SPIKE glyph Clef clefs.F_change fClefChange pango-x=0.0,1.844 pango-y=-1.656,0.68 meta-x=-0.06,1.852 meta-y=-1.656,0.68 emmentaler-x=-0.0,2.147 emmentaler-y=-2.0,0.8
+SPIKE glyph Clef clefs.G_change gClefChange pango-x=0.0,1.775 pango-y=-1.82,2.828 meta-x=0.0,1.76 meta-y=-1.82,2.828 emmentaler-x=-0.0,2.052 emmentaler-y=-2.04,3.967
+SPIKE glyph Clef clefs.G gClef pango-x=0.0,2.697 pango-y=-2.632,4.392 meta-x=0.0,2.684 meta-y=-2.632,4.392 emmentaler-x=-0.0,2.565 emmentaler-y=-2.55,4.8
+SPIKE stem-attachment noteheadBlack down smufl=-1.0,-0.336 emmentaler=-1.0,-0.342
+SPIKE notehead-glyph-name 2.27.6 noteheads.s0
+SPIKE glyph NoteHead noteheads.s0 noteheadWhole pango-x=0.0,1.673 pango-y=-0.5,0.5 meta-x=0.0,1.688 meta-y=-0.5,0.5 emmentaler-x=-0.0,1.962 emmentaler-y=-0.545,0.545
+SPIKE notehead-glyph-name 2.27.6 noteheads.s1
+SPIKE glyph NoteHead noteheads.s1 noteheadHalf pango-x=0.0,1.195 pango-y=-0.5,0.5 meta-x=0.0,1.18 meta-y=-0.5,0.5 emmentaler-x=-0.0,1.377 emmentaler-y=-0.545,0.545
+SPIKE stem-attachment noteheadHalf up smufl=1.0,0.336 emmentaler=1.0,0.475
+SPIKE stem-attachment noteheadBlack up smufl=1.0,0.336 emmentaler=1.0,0.342
+SPIKE glyph Accidental accidentals.sharp accidentalSharp pango-x=0.0,0.99 pango-y=-1.392,1.4 meta-x=0.0,0.996 meta-y=-1.392,1.4 emmentaler-x=-0.0,1.1 emmentaler-y=-1.5,1.5
+SPIKE glyph Accidental accidentals.flat accidentalFlat pango-x=0.0,0.888 pango-y=-0.7,1.756 meta-x=0.0,0.904 meta-y=-0.7,1.756 emmentaler-x=-0.12,0.8 emmentaler-y=-0.63,1.83
+SPIKE glyph Accidental accidentals.natural accidentalNatural pango-x=0.0,0.683 pango-y=-1.34,1.364 meta-x=0.0,0.672 meta-y=-1.34,1.364 emmentaler-x=-0.0,0.667 emmentaler-y=-1.5,1.5
+SPIKE glyph Clef clefs.F fClef pango-x=0.0,2.731 pango-y=-2.54,1.048 meta-x=-0.02,2.736 meta-y=-2.54,1.048 emmentaler-x=-0.0,2.683 emmentaler-y=-2.5,1.0
+Finding the ideal number of pages...
+Fitting music on 1 page...
+Drawing systems...
+SPIKE glyph Rest rests.1 restHalf pango-x=0.0,1.127 pango-y=-0.008,0.568 meta-x=0.0,1.128 meta-y=-0.008,0.568 emmentaler-x=-0.0,1.5 emmentaler-y=-0.0,0.625
+SPIKE glyph Rest rests.3 rest8th pango-x=0.0,0.99 pango-y=-1.004,0.696 meta-x=0.0,0.988 meta-y=-1.004,0.696 emmentaler-x=-0.0,1.0 emmentaler-y=-1.05,0.82
+SPIKE glyph Rest rests.2 restQuarter pango-x=0.0,1.093 pango-y=-1.5,1.492 meta-x=0.004,1.08 meta-y=-1.5,1.492 emmentaler-x=-0.0,0.95 emmentaler-y=-1.25,1.562
+SPIKE glyph Rest rests.0 restWhole pango-x=0.0,1.127 pango-y=-0.54,0.036 meta-x=0.0,1.128 meta-y=-0.54,0.036 emmentaler-x=-0.0,1.5 emmentaler-y=-0.625,0.0
+Success: compilation successfully completed
+exit=0

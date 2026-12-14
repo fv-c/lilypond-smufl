@@ -130,3 +130,74 @@ Nessuna ADR (task 01.03). La scelta riuso/riscrittura non è presa.
 ### Prossimo task autorizzato
 
 01.03 — Decisioni e contratto di progetto (non avviato).
+
+## Fase 01 / task 01.03 — Decisioni e contratto di progetto (2026-12-14)
+
+- **Revisione iniziale/finale:** `27e14c2` / commit sul branch `task/01.03-decisions`, non pubblicato.
+- **Stato del task:** PASS. La fase 01 **non** è marcata PASS: il gate richiede
+  l'approvazione tecnica delle ADR (stato "proposto") da parte di un revisore umano.
+- **Prerequisito:** 01.02 PASS.
+- **Documenti:** [ADR 0001–0006](adr/README.md), [contratto](contract/01.03-contratto.md),
+  [spike](audit/01.03-spike.md).
+
+### File
+
+- Creati: `docs/implementation/adr/` (README + 6 ADR), `docs/implementation/contract/01.03-contratto.md`,
+  `docs/implementation/audit/01.03-spike.md`, `data/smufl/pins.json`,
+  `experiments/01.03/` (`gen_profile.py`, `smufl-spike.ily`, `mapping.json`, `run.py`,
+  `cases/`, `logs/`, `results.json`), `tests/test_spike.py`.
+- Modificati: questo registro; `docs/implementation/ROADMAP.md` (sezione aggiunta,
+  nessun gate rimosso; il file non è versionato, come il resto del pacchetto di prompt).
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `git ls-remote --tags https://github.com/w3c-cg/smufl.git` | 0 | `v1.4` → `753f551c` |
+| `git clone` smufl + `checkout 753f551c`, `shasum -a 256 metadata/*.json` | 0 | hash in `data/smufl/pins.json` |
+| `experiments/01.03/run.py fetch` | 0 | commit e hash verificati |
+| `gen_profile.py profile` (Leland, primo tentativo) | 1 | `fontVersion: not a number`: Leland ed Ekmelos usano stringhe; generatore corretto |
+| `run.py run` (prove intermedie) | 1 → 0 | errori dello spike, non di LilyPond: commenti `;` fuori da `#(...)`; `glyph-name` vuoto in 2.26; dimensione 1,76× per unità miste (`staff-height` in mm) — corretti |
+| `experiments/01.03/run.py run` (finale) | 0 | 16/16 compilazioni exit 0; dettagli nel rapporto dello spike |
+| `python3 -m unittest discover -s tests` | 0 | 28 test, 28 OK (17 precedenti + 11 nuovi) |
+| `python3 tools/baseline.py verify` | 0 | 24 output confrontati, 0 differenze |
+
+Controllo visivo: PNG a 110 e 260 dpi di Emmentaler, Bravura, Leland, Petaluma
+(`.cache/preview/01.03/`, non versionati). Download: solo il repository SMuFL in
+`.cache/smufl-spec`. Nessun font installato, nessun push.
+
+### Risultati dello spike
+
+1. L'adapter guidato da dati funziona su 2.26.0 e 2.27.6 con Bravura, Leland, Petaluma:
+   14 glifi sostituiti, gambi dalle ancore, spessori da `engravingDefaults`, 0 warning.
+2. Profili ostili (`#.`, tipi errati, 5 MiB) rifiutati; Guile ha `read-eval?` disattivato.
+3. Pango: Y = inchiostro (Δ ≤ 0,022 sp dai metadata), X = avanzamento (Δ fino a 0,39 sp).
+4. SVG autosufficiente con `-dbackend=cairo` (0 `<text>`).
+5. Overhead ≤ 12,7 % (limite superiore).
+
+### Decisioni ADR
+
+ADR-0001 riscrittura guidata da dati con riuso selettivo; ADR-0002 layout;
+ADR-0003 SMuFL 1.4 fissato e profilo S-expression unico per adapter e nativo;
+ADR-0004 adapter Scheme senza conversione di font; ADR-0005 provider nativo
+proposto, non verificabile; ADR-0006 Python stdlib / Scheme / C++ senza nuove
+dipendenze, 2.24 escluso finché non provato.
+
+### Rischi e limitazioni
+
+- Build da sorgente ancora bloccata: ADR-0005 non verificabile, bloccante per M3.
+- Spike su 4 tipi di grob e stile di default; grob composti in C++ non provati.
+- Precedenza override utente/adapter solo dichiarata (contratto §3), non provata.
+- Presenza dei glifi presa dai metadata, non dalla `cmap`.
+- Solo macOS x86_64/Rosetta; LilyPond 2.24 non valutato.
+- Commenti della MR !701 e mailing list upstream non esaminati.
+
+### Gate residuo della fase 01
+
+Tutti e tre i task sono PASS. Manca l'**approvazione tecnica delle ADR**
+(revisione umana); i blocker sono espliciti (build da sorgente). Dopo
+l'approvazione la fase 01 può essere marcata PASS.
+
+### Prossimo task autorizzato
+
+Nessuno in automatico: revisione del gate della fase 01, poi 02.01.

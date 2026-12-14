@@ -1,0 +1,3240 @@
+{
+  "smufl": {
+    "version": "1.4",
+    "commit": "753f551ca6f96bf24ba38aa2d8a317e706238c51"
+  },
+  "generated": {
+    "mapping.scm": "10b95938e5c45878f67196e041beff9359c1a7f7546bd0c3b2627cae76909d80",
+    "profile-bravura.scm": "dcb7c260838cc88e8425780c8e42a77a51e1a0b37dfa7f91e37b7e8f49956145",
+    "profile-leland.scm": "b2c3a775c09c24b0e6bc34e94db34b9fd01d5a535e5c9309c9751cc49a1e7a92",
+    "profile-petaluma.scm": "f2fcd004f64bd2ec5d30efb94de1670e94077387be40b147955cde06d914822d",
+    "profile-dropped.scm": "1761fdc74e71fb6045bbd787e9a0b1dcc15c89635bb2d6b5297778f02a189f08"
+  },
+  "deterministic": true,
+  "cases": [
+    {
+      "case": "emmentaler",
+      "version": "2.26.0",
+      "exitCode": 0,
+      "pdf": true,
+      "warnings": 0,
+      "embeddedFonts": [
+        "Emmentaler-20",
+        "Emmentaler-Brace"
+      ],
+      "spike": [],
+      "pwned": false
+    },
+    {
+      "case": "emmentaler",
+      "version": "2.27.6",
+      "exitCode": 0,
+      "pdf": true,
+      "warnings": 0,
+      "embeddedFonts": [
+        "Emmentaler-20",
+        "Emmentaler-Brace"
+      ],
+      "spike": [],
+      "pwned": false
+    },
+    {
+      "case": "bravura",
+      "version": "2.26.0",
+      "exitCode": 0,
+      "pdf": true,
+      "warnings": 0,
+      "embeddedFonts": [
+        "Bravura",
+        "Emmentaler-20",
+        "Emmentaler-Brace"
+      ],
+      "spike": [
+        {
+          "kind": "loaded",
+          "args": [
+            "Bravura",
+            "glyphs",
+            "14",
+            "missing",
+            "0"
+          ]
+        },
+        {
+          "kind": "engraving-default",
+          "args": [
+            "staffLineThickness",
+            "0.13",
+            "thickness",
+            "1.3"
+          ]
+        },
+        {
+          "kind": "engraving-default",
+          "args": [
+            "stemThickness",
+            "0.12",
+            "thickness",
+            "1.2"
+          ]
+        },
+        {
+          "kind": "notehead-glyph-name",
+          "args": [
+            "2.26.0",
+            "unset"
+          ]
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "NoteHead",
+            "noteheads.s2",
+            "noteheadBlack"
+          ],
+          "pango-x": "0.0,1.195",
+          "pango-y": "-0.5,0.5",
+          "meta-x": "0.0,1.18",
+          "meta-y": "-0.5,0.5",
+          "emmentaler-x": "-0.0,1.304",
+          "emmentaler-y": "-0.545,0.545"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.F_change",
+            "fClefChange"
+          ],
+          "pango-x": "0.0,1.844",
+          "pango-y": "-1.656,0.68",
+          "meta-x": "-0.06,1.852",
+          "meta-y": "-1.656,0.68",
+          "emmentaler-x": "-0.0,2.147",
+          "emmentaler-y": "-2.0,0.8"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.G_change",
+            "gClefChange"
+          ],
+          "pango-x": "0.0,1.775",
+          "pango-y": "-1.82,2.828",
+          "meta-x": "0.0,1.76",
+          "meta-y": "-1.82,2.828",
+          "emmentaler-x": "-0.0,2.052",
+          "emmentaler-y": "-2.04,3.967"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.G",
+            "gClef"
+          ],
+          "pango-x": "0.0,2.697",
+          "pango-y": "-2.632,4.392",
+          "meta-x": "0.0,2.684",
+          "meta-y": "-2.632,4.392",
+          "emmentaler-x": "-0.0,2.565",
+          "emmentaler-y": "-2.55,4.8"
+        },
+        {
+          "kind": "stem-attachment",
+          "args": [
+            "noteheadBlack",
+            "down"
+          ],
+          "smufl": "-1.0,-0.336",
+          "emmentaler": "-1.0,-0.342"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "NoteHead",
+            "noteheads.s0",
+            "noteheadWhole"
+          ],
+          "pango-x": "0.0,1.673",
+          "pango-y": "-0.5,0.5",
+          "meta-x": "0.0,1.688",
+          "meta-y": "-0.5,0.5",
+          "emmentaler-x": "-0.0,1.962",
+          "emmentaler-y": "-0.545,0.545"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "NoteHead",
+            "noteheads.s1",
+            "noteheadHalf"
+          ],
+          "pango-x": "0.0,1.195",
+          "pango-y": "-0.5,0.5",
+          "meta-x": "0.0,1.18",
+          "meta-y": "-0.5,0.5",
+          "emmentaler-x": "-0.0,1.377",
+          "emmentaler-y": "-0.545,0.545"
+        },
+        {
+          "kind": "stem-attachment",
+          "args": [
+            "noteheadHalf",
+            "up"
+          ],
+          "smufl": "1.0,0.336",
+          "emmentaler": "1.0,0.475"
+        },
+        {
+          "kind": "stem-attachment",
+          "args": [
+            "noteheadBlack",
+            "up"
+          ],
+          "smufl": "1.0,0.336",
+          "emmentaler": "1.0,0.342"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Accidental",
+            "accidentals.sharp",
+            "accidentalSharp"
+          ],
+          "pango-x": "0.0,0.99",
+          "pango-y": "-1.392,1.4",
+          "meta-x": "0.0,0.996",
+          "meta-y": "-1.392,1.4",
+          "emmentaler-x": "-0.0,1.1",
+          "emmentaler-y": "-1.5,1.5"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Accidental",
+            "accidentals.flat",
+            "accidentalFlat"
+          ],
+          "pango-x": "0.0,0.888",
+          "pango-y": "-0.7,1.756",
+          "meta-x": "0.0,0.904",
+          "meta-y": "-0.7,1.756",
+          "emmentaler-x": "-0.12,0.8",
+          "emmentaler-y": "-0.63,1.83"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Accidental",
+            "accidentals.natural",
+            "accidentalNatural"
+          ],
+          "pango-x": "0.0,0.683",
+          "pango-y": "-1.34,1.364",
+          "meta-x": "0.0,0.672",
+          "meta-y": "-1.34,1.364",
+          "emmentaler-x": "-0.0,0.667",
+          "emmentaler-y": "-1.5,1.5"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.F",
+            "fClef"
+          ],
+          "pango-x": "0.0,2.731",
+          "pango-y": "-2.54,1.048",
+          "meta-x": "-0.02,2.736",
+          "meta-y": "-2.54,1.048",
+          "emmentaler-x": "-0.0,2.683",
+          "emmentaler-y": "-2.5,1.0"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.1",
+            "restHalf"
+          ],
+          "pango-x": "0.0,1.127",
+          "pango-y": "-0.008,0.568",
+          "meta-x": "0.0,1.128",
+          "meta-y": "-0.008,0.568",
+          "emmentaler-x": "-0.0,1.5",
+          "emmentaler-y": "-0.0,0.625"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.3",
+            "rest8th"
+          ],
+          "pango-x": "0.0,0.99",
+          "pango-y": "-1.004,0.696",
+          "meta-x": "0.0,0.988",
+          "meta-y": "-1.004,0.696",
+          "emmentaler-x": "-0.0,1.0",
+          "emmentaler-y": "-1.05,0.82"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.2",
+            "restQuarter"
+          ],
+          "pango-x": "0.0,1.093",
+          "pango-y": "-1.5,1.492",
+          "meta-x": "0.004,1.08",
+          "meta-y": "-1.5,1.492",
+          "emmentaler-x": "-0.0,0.95",
+          "emmentaler-y": "-1.25,1.562"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.0",
+            "restWhole"
+          ],
+          "pango-x": "0.0,1.127",
+          "pango-y": "-0.54,0.036",
+          "meta-x": "0.0,1.128",
+          "meta-y": "-0.54,0.036",
+          "emmentaler-x": "-0.0,1.5",
+          "emmentaler-y": "-0.625,0.0"
+        }
+      ],
+      "pwned": false,
+      "svg": {
+        "svg": {
+          "exitCode": 0,
+          "textElements": 49,
+          "fontFamilies": [
+            "Bravura",
+            "serif"
+          ],
+          "paths": 5,
+          "warnings": 0
+        },
+        "svg-cairo": {
+          "exitCode": 0,
+          "textElements": 0,
+          "fontFamilies": [],
+          "paths": 101,
+          "warnings": 0
+        }
+      }
+    },
+    {
+      "case": "bravura",
+      "version": "2.27.6",
+      "exitCode": 0,
+      "pdf": true,
+      "warnings": 0,
+      "embeddedFonts": [
+        "Bravura",
+        "Emmentaler-20",
+        "Emmentaler-Brace"
+      ],
+      "spike": [
+        {
+          "kind": "loaded",
+          "args": [
+            "Bravura",
+            "glyphs",
+            "14",
+            "missing",
+            "0"
+          ]
+        },
+        {
+          "kind": "engraving-default",
+          "args": [
+            "staffLineThickness",
+            "0.13",
+            "thickness",
+            "1.3"
+          ]
+        },
+        {
+          "kind": "engraving-default",
+          "args": [
+            "stemThickness",
+            "0.12",
+            "thickness",
+            "1.2"
+          ]
+        },
+        {
+          "kind": "notehead-glyph-name",
+          "args": [
+            "2.27.6",
+            "noteheads.s2"
+          ]
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "NoteHead",
+            "noteheads.s2",
+            "noteheadBlack"
+          ],
+          "pango-x": "0.0,1.195",
+          "pango-y": "-0.5,0.5",
+          "meta-x": "0.0,1.18",
+          "meta-y": "-0.5,0.5",
+          "emmentaler-x": "-0.0,1.304",
+          "emmentaler-y": "-0.545,0.545"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.F_change",
+            "fClefChange"
+          ],
+          "pango-x": "0.0,1.844",
+          "pango-y": "-1.656,0.68",
+          "meta-x": "-0.06,1.852",
+          "meta-y": "-1.656,0.68",
+          "emmentaler-x": "-0.0,2.147",
+          "emmentaler-y": "-2.0,0.8"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.G_change",
+            "gClefChange"
+          ],
+          "pango-x": "0.0,1.775",
+          "pango-y": "-1.82,2.828",
+          "meta-x": "0.0,1.76",
+          "meta-y": "-1.82,2.828",
+          "emmentaler-x": "-0.0,2.052",
+          "emmentaler-y": "-2.04,3.967"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.G",
+            "gClef"
+          ],
+          "pango-x": "0.0,2.697",
+          "pango-y": "-2.632,4.392",
+          "meta-x": "0.0,2.684",
+          "meta-y": "-2.632,4.392",
+          "emmentaler-x": "-0.0,2.565",
+          "emmentaler-y": "-2.55,4.8"
+        },
+        {
+          "kind": "stem-attachment",
+          "args": [
+            "noteheadBlack",
+            "down"
+          ],
+          "smufl": "-1.0,-0.336",
+          "emmentaler": "-1.0,-0.342"
+        },
+        {
+          "kind": "notehead-glyph-name",
+          "args": [
+            "2.27.6",
+            "noteheads.s0"
+          ]
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "NoteHead",
+            "noteheads.s0",
+            "noteheadWhole"
+          ],
+          "pango-x": "0.0,1.673",
+          "pango-y": "-0.5,0.5",
+          "meta-x": "0.0,1.688",
+          "meta-y": "-0.5,0.5",
+          "emmentaler-x": "-0.0,1.962",
+          "emmentaler-y": "-0.545,0.545"
+        },
+        {
+          "kind": "notehead-glyph-name",
+          "args": [
+            "2.27.6",
+            "noteheads.s1"
+          ]
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "NoteHead",
+            "noteheads.s1",
+            "noteheadHalf"
+          ],
+          "pango-x": "0.0,1.195",
+          "pango-y": "-0.5,0.5",
+          "meta-x": "0.0,1.18",
+          "meta-y": "-0.5,0.5",
+          "emmentaler-x": "-0.0,1.377",
+          "emmentaler-y": "-0.545,0.545"
+        },
+        {
+          "kind": "stem-attachment",
+          "args": [
+            "noteheadHalf",
+            "up"
+          ],
+          "smufl": "1.0,0.336",
+          "emmentaler": "1.0,0.475"
+        },
+        {
+          "kind": "stem-attachment",
+          "args": [
+            "noteheadBlack",
+            "up"
+          ],
+          "smufl": "1.0,0.336",
+          "emmentaler": "1.0,0.342"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Accidental",
+            "accidentals.sharp",
+            "accidentalSharp"
+          ],
+          "pango-x": "0.0,0.99",
+          "pango-y": "-1.392,1.4",
+          "meta-x": "0.0,0.996",
+          "meta-y": "-1.392,1.4",
+          "emmentaler-x": "-0.0,1.1",
+          "emmentaler-y": "-1.5,1.5"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Accidental",
+            "accidentals.flat",
+            "accidentalFlat"
+          ],
+          "pango-x": "0.0,0.888",
+          "pango-y": "-0.7,1.756",
+          "meta-x": "0.0,0.904",
+          "meta-y": "-0.7,1.756",
+          "emmentaler-x": "-0.12,0.8",
+          "emmentaler-y": "-0.63,1.83"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Accidental",
+            "accidentals.natural",
+            "accidentalNatural"
+          ],
+          "pango-x": "0.0,0.683",
+          "pango-y": "-1.34,1.364",
+          "meta-x": "0.0,0.672",
+          "meta-y": "-1.34,1.364",
+          "emmentaler-x": "-0.0,0.667",
+          "emmentaler-y": "-1.5,1.5"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.F",
+            "fClef"
+          ],
+          "pango-x": "0.0,2.731",
+          "pango-y": "-2.54,1.048",
+          "meta-x": "-0.02,2.736",
+          "meta-y": "-2.54,1.048",
+          "emmentaler-x": "-0.0,2.683",
+          "emmentaler-y": "-2.5,1.0"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.1",
+            "restHalf"
+          ],
+          "pango-x": "0.0,1.127",
+          "pango-y": "-0.008,0.568",
+          "meta-x": "0.0,1.128",
+          "meta-y": "-0.008,0.568",
+          "emmentaler-x": "-0.0,1.5",
+          "emmentaler-y": "-0.0,0.625"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.3",
+            "rest8th"
+          ],
+          "pango-x": "0.0,0.99",
+          "pango-y": "-1.004,0.696",
+          "meta-x": "0.0,0.988",
+          "meta-y": "-1.004,0.696",
+          "emmentaler-x": "-0.0,1.0",
+          "emmentaler-y": "-1.05,0.82"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.2",
+            "restQuarter"
+          ],
+          "pango-x": "0.0,1.093",
+          "pango-y": "-1.5,1.492",
+          "meta-x": "0.004,1.08",
+          "meta-y": "-1.5,1.492",
+          "emmentaler-x": "-0.0,0.95",
+          "emmentaler-y": "-1.25,1.562"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.0",
+            "restWhole"
+          ],
+          "pango-x": "0.0,1.127",
+          "pango-y": "-0.54,0.036",
+          "meta-x": "0.0,1.128",
+          "meta-y": "-0.54,0.036",
+          "emmentaler-x": "-0.0,1.5",
+          "emmentaler-y": "-0.625,0.0"
+        }
+      ],
+      "pwned": false,
+      "svg": {
+        "svg": {
+          "exitCode": 0,
+          "textElements": 49,
+          "fontFamilies": [
+            "Bravura",
+            "serif"
+          ],
+          "paths": 5,
+          "warnings": 0
+        },
+        "svg-cairo": {
+          "exitCode": 0,
+          "textElements": 0,
+          "fontFamilies": [],
+          "paths": 101,
+          "warnings": 0
+        }
+      }
+    },
+    {
+      "case": "leland",
+      "version": "2.26.0",
+      "exitCode": 0,
+      "pdf": true,
+      "warnings": 0,
+      "embeddedFonts": [
+        "Emmentaler-20",
+        "Emmentaler-Brace",
+        "Leland"
+      ],
+      "spike": [
+        {
+          "kind": "loaded",
+          "args": [
+            "Leland",
+            "glyphs",
+            "14",
+            "missing",
+            "0"
+          ]
+        },
+        {
+          "kind": "engraving-default",
+          "args": [
+            "staffLineThickness",
+            "0.11",
+            "thickness",
+            "1.1"
+          ]
+        },
+        {
+          "kind": "engraving-default",
+          "args": [
+            "stemThickness",
+            "0.1",
+            "thickness",
+            "1.0"
+          ]
+        },
+        {
+          "kind": "notehead-glyph-name",
+          "args": [
+            "2.26.0",
+            "unset"
+          ]
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "NoteHead",
+            "noteheads.s2",
+            "noteheadBlack"
+          ],
+          "pango-x": "0.0,1.297",
+          "pango-y": "-0.532,0.528",
+          "meta-x": "0.0,1.3",
+          "meta-y": "-0.532,0.528",
+          "emmentaler-x": "-0.0,1.304",
+          "emmentaler-y": "-0.545,0.545"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.F_change",
+            "fClefChange"
+          ],
+          "pango-x": "0.0,1.98",
+          "pango-y": "-1.824,0.78",
+          "meta-x": "0.002,1.992",
+          "meta-y": "-1.824,0.78",
+          "emmentaler-x": "-0.0,2.147",
+          "emmentaler-y": "-2.0,0.8"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.G_change",
+            "gClefChange"
+          ],
+          "pango-x": "0.0,1.912",
+          "pango-y": "-1.984,3.352",
+          "meta-x": "0.0,1.92",
+          "meta-y": "-1.983,3.353",
+          "emmentaler-x": "-0.0,2.052",
+          "emmentaler-y": "-2.04,3.967"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.G",
+            "gClef"
+          ],
+          "pango-x": "0.0,2.561",
+          "pango-y": "-2.664,4.448",
+          "meta-x": "0.0,2.56",
+          "meta-y": "-2.666,4.449",
+          "emmentaler-x": "-0.0,2.565",
+          "emmentaler-y": "-2.55,4.8"
+        },
+        {
+          "kind": "stem-attachment",
+          "args": [
+            "noteheadBlack",
+            "down"
+          ],
+          "smufl": "-1.0,-0.313",
+          "emmentaler": "-1.0,-0.342"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "NoteHead",
+            "noteheads.s0",
+            "noteheadWhole"
+          ],
+          "pango-x": "0.0,1.502",
+          "pango-y": "-0.536,0.544",
+          "meta-x": "0.0,1.492",
+          "meta-y": "-0.536,0.544",
+          "emmentaler-x": "-0.0,1.962",
+          "emmentaler-y": "-0.545,0.545"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "NoteHead",
+            "noteheads.s1",
+            "noteheadHalf"
+          ],
+          "pango-x": "0.0,1.297",
+          "pango-y": "-0.532,0.528",
+          "meta-x": "0.0,1.3",
+          "meta-y": "-0.532,0.528",
+          "emmentaler-x": "-0.0,1.377",
+          "emmentaler-y": "-0.545,0.545"
+        },
+        {
+          "kind": "stem-attachment",
+          "args": [
+            "noteheadHalf",
+            "up"
+          ],
+          "smufl": "1.0,0.306",
+          "emmentaler": "1.0,0.475"
+        },
+        {
+          "kind": "stem-attachment",
+          "args": [
+            "noteheadBlack",
+            "up"
+          ],
+          "smufl": "1.0,0.306",
+          "emmentaler": "1.0,0.342"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Accidental",
+            "accidentals.sharp",
+            "accidentalSharp"
+          ],
+          "pango-x": "0.0,0.99",
+          "pango-y": "-1.332,1.336",
+          "meta-x": "0.0,0.976",
+          "meta-y": "-1.332,1.336",
+          "emmentaler-x": "-0.0,1.1",
+          "emmentaler-y": "-1.5,1.5"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Accidental",
+            "accidentals.flat",
+            "accidentalFlat"
+          ],
+          "pango-x": "0.0,0.854",
+          "pango-y": "-0.704,1.812",
+          "meta-x": "0.0,0.812",
+          "meta-y": "-0.704,1.812",
+          "emmentaler-x": "-0.12,0.8",
+          "emmentaler-y": "-0.63,1.83"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Accidental",
+            "accidentals.natural",
+            "accidentalNatural"
+          ],
+          "pango-x": "0.0,0.683",
+          "pango-y": "-1.292,1.3",
+          "meta-x": "0.0,0.684",
+          "meta-y": "-1.292,1.3",
+          "emmentaler-x": "-0.0,0.667",
+          "emmentaler-y": "-1.5,1.5"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.F",
+            "fClef"
+          ],
+          "pango-x": "0.0,2.663",
+          "pango-y": "-2.468,1.004",
+          "meta-x": "0.001,2.656",
+          "meta-y": "-2.468,1.004",
+          "emmentaler-x": "-0.0,2.683",
+          "emmentaler-y": "-2.5,1.0"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.1",
+            "restHalf"
+          ],
+          "pango-x": "0.0,1.297",
+          "pango-y": "-0.016,0.528",
+          "meta-x": "0.0,1.3",
+          "meta-y": "-0.016,0.528",
+          "emmentaler-x": "-0.0,1.5",
+          "emmentaler-y": "-0.0,0.625"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.3",
+            "rest8th"
+          ],
+          "pango-x": "0.0,1.093",
+          "pango-y": "-1.02,0.816",
+          "meta-x": "0.0,1.104",
+          "meta-y": "-1.022,0.814",
+          "emmentaler-x": "-0.0,1.0",
+          "emmentaler-y": "-1.05,0.82"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.2",
+            "restQuarter"
+          ],
+          "pango-x": "0.0,0.956",
+          "pango-y": "-1.324,1.604",
+          "meta-x": "0.0,0.94",
+          "meta-y": "-1.325,1.605",
+          "emmentaler-x": "-0.0,0.95",
+          "emmentaler-y": "-1.25,1.562"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.0",
+            "restWhole"
+          ],
+          "pango-x": "0.0,1.297",
+          "pango-y": "-0.524,0.02",
+          "meta-x": "0.0,1.3",
+          "meta-y": "-0.524,0.02",
+          "emmentaler-x": "-0.0,1.5",
+          "emmentaler-y": "-0.625,0.0"
+        }
+      ],
+      "pwned": false
+    },
+    {
+      "case": "leland",
+      "version": "2.27.6",
+      "exitCode": 0,
+      "pdf": true,
+      "warnings": 0,
+      "embeddedFonts": [
+        "Emmentaler-20",
+        "Emmentaler-Brace",
+        "Leland"
+      ],
+      "spike": [
+        {
+          "kind": "loaded",
+          "args": [
+            "Leland",
+            "glyphs",
+            "14",
+            "missing",
+            "0"
+          ]
+        },
+        {
+          "kind": "engraving-default",
+          "args": [
+            "staffLineThickness",
+            "0.11",
+            "thickness",
+            "1.1"
+          ]
+        },
+        {
+          "kind": "engraving-default",
+          "args": [
+            "stemThickness",
+            "0.1",
+            "thickness",
+            "1.0"
+          ]
+        },
+        {
+          "kind": "notehead-glyph-name",
+          "args": [
+            "2.27.6",
+            "noteheads.s2"
+          ]
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "NoteHead",
+            "noteheads.s2",
+            "noteheadBlack"
+          ],
+          "pango-x": "0.0,1.297",
+          "pango-y": "-0.532,0.528",
+          "meta-x": "0.0,1.3",
+          "meta-y": "-0.532,0.528",
+          "emmentaler-x": "-0.0,1.304",
+          "emmentaler-y": "-0.545,0.545"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.F_change",
+            "fClefChange"
+          ],
+          "pango-x": "0.0,1.98",
+          "pango-y": "-1.824,0.78",
+          "meta-x": "0.002,1.992",
+          "meta-y": "-1.824,0.78",
+          "emmentaler-x": "-0.0,2.147",
+          "emmentaler-y": "-2.0,0.8"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.G_change",
+            "gClefChange"
+          ],
+          "pango-x": "0.0,1.912",
+          "pango-y": "-1.984,3.352",
+          "meta-x": "0.0,1.92",
+          "meta-y": "-1.983,3.353",
+          "emmentaler-x": "-0.0,2.052",
+          "emmentaler-y": "-2.04,3.967"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.G",
+            "gClef"
+          ],
+          "pango-x": "0.0,2.561",
+          "pango-y": "-2.664,4.448",
+          "meta-x": "0.0,2.56",
+          "meta-y": "-2.666,4.449",
+          "emmentaler-x": "-0.0,2.565",
+          "emmentaler-y": "-2.55,4.8"
+        },
+        {
+          "kind": "stem-attachment",
+          "args": [
+            "noteheadBlack",
+            "down"
+          ],
+          "smufl": "-1.0,-0.313",
+          "emmentaler": "-1.0,-0.342"
+        },
+        {
+          "kind": "notehead-glyph-name",
+          "args": [
+            "2.27.6",
+            "noteheads.s0"
+          ]
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "NoteHead",
+            "noteheads.s0",
+            "noteheadWhole"
+          ],
+          "pango-x": "0.0,1.502",
+          "pango-y": "-0.536,0.544",
+          "meta-x": "0.0,1.492",
+          "meta-y": "-0.536,0.544",
+          "emmentaler-x": "-0.0,1.962",
+          "emmentaler-y": "-0.545,0.545"
+        },
+        {
+          "kind": "notehead-glyph-name",
+          "args": [
+            "2.27.6",
+            "noteheads.s1"
+          ]
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "NoteHead",
+            "noteheads.s1",
+            "noteheadHalf"
+          ],
+          "pango-x": "0.0,1.297",
+          "pango-y": "-0.532,0.528",
+          "meta-x": "0.0,1.3",
+          "meta-y": "-0.532,0.528",
+          "emmentaler-x": "-0.0,1.377",
+          "emmentaler-y": "-0.545,0.545"
+        },
+        {
+          "kind": "stem-attachment",
+          "args": [
+            "noteheadHalf",
+            "up"
+          ],
+          "smufl": "1.0,0.306",
+          "emmentaler": "1.0,0.475"
+        },
+        {
+          "kind": "stem-attachment",
+          "args": [
+            "noteheadBlack",
+            "up"
+          ],
+          "smufl": "1.0,0.306",
+          "emmentaler": "1.0,0.342"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Accidental",
+            "accidentals.sharp",
+            "accidentalSharp"
+          ],
+          "pango-x": "0.0,0.99",
+          "pango-y": "-1.332,1.336",
+          "meta-x": "0.0,0.976",
+          "meta-y": "-1.332,1.336",
+          "emmentaler-x": "-0.0,1.1",
+          "emmentaler-y": "-1.5,1.5"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Accidental",
+            "accidentals.flat",
+            "accidentalFlat"
+          ],
+          "pango-x": "0.0,0.854",
+          "pango-y": "-0.704,1.812",
+          "meta-x": "0.0,0.812",
+          "meta-y": "-0.704,1.812",
+          "emmentaler-x": "-0.12,0.8",
+          "emmentaler-y": "-0.63,1.83"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Accidental",
+            "accidentals.natural",
+            "accidentalNatural"
+          ],
+          "pango-x": "0.0,0.683",
+          "pango-y": "-1.292,1.3",
+          "meta-x": "0.0,0.684",
+          "meta-y": "-1.292,1.3",
+          "emmentaler-x": "-0.0,0.667",
+          "emmentaler-y": "-1.5,1.5"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.F",
+            "fClef"
+          ],
+          "pango-x": "0.0,2.663",
+          "pango-y": "-2.468,1.004",
+          "meta-x": "0.001,2.656",
+          "meta-y": "-2.468,1.004",
+          "emmentaler-x": "-0.0,2.683",
+          "emmentaler-y": "-2.5,1.0"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.1",
+            "restHalf"
+          ],
+          "pango-x": "0.0,1.297",
+          "pango-y": "-0.016,0.528",
+          "meta-x": "0.0,1.3",
+          "meta-y": "-0.016,0.528",
+          "emmentaler-x": "-0.0,1.5",
+          "emmentaler-y": "-0.0,0.625"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.3",
+            "rest8th"
+          ],
+          "pango-x": "0.0,1.093",
+          "pango-y": "-1.02,0.816",
+          "meta-x": "0.0,1.104",
+          "meta-y": "-1.022,0.814",
+          "emmentaler-x": "-0.0,1.0",
+          "emmentaler-y": "-1.05,0.82"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.2",
+            "restQuarter"
+          ],
+          "pango-x": "0.0,0.956",
+          "pango-y": "-1.324,1.604",
+          "meta-x": "0.0,0.94",
+          "meta-y": "-1.325,1.605",
+          "emmentaler-x": "-0.0,0.95",
+          "emmentaler-y": "-1.25,1.562"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.0",
+            "restWhole"
+          ],
+          "pango-x": "0.0,1.297",
+          "pango-y": "-0.524,0.02",
+          "meta-x": "0.0,1.3",
+          "meta-y": "-0.524,0.02",
+          "emmentaler-x": "-0.0,1.5",
+          "emmentaler-y": "-0.625,0.0"
+        }
+      ],
+      "pwned": false
+    },
+    {
+      "case": "petaluma",
+      "version": "2.26.0",
+      "exitCode": 0,
+      "pdf": true,
+      "warnings": 0,
+      "embeddedFonts": [
+        "Emmentaler-20",
+        "Emmentaler-Brace",
+        "Petaluma"
+      ],
+      "spike": [
+        {
+          "kind": "loaded",
+          "args": [
+            "Petaluma",
+            "glyphs",
+            "14",
+            "missing",
+            "0"
+          ]
+        },
+        {
+          "kind": "engraving-default",
+          "args": [
+            "staffLineThickness",
+            "0.13",
+            "thickness",
+            "1.3"
+          ]
+        },
+        {
+          "kind": "engraving-default",
+          "args": [
+            "stemThickness",
+            "0.12",
+            "thickness",
+            "1.2"
+          ]
+        },
+        {
+          "kind": "notehead-glyph-name",
+          "args": [
+            "2.26.0",
+            "unset"
+          ]
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "NoteHead",
+            "noteheads.s2",
+            "noteheadBlack"
+          ],
+          "pango-x": "0.0,1.332",
+          "pango-y": "-0.656,0.656",
+          "meta-x": "0.0,1.336",
+          "meta-y": "-0.656,0.656",
+          "emmentaler-x": "-0.0,1.304",
+          "emmentaler-y": "-0.545,0.545"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.F_change",
+            "fClefChange"
+          ],
+          "pango-x": "0.0,2.083",
+          "pango-y": "-1.308,0.612",
+          "meta-x": "0.0,2.072",
+          "meta-y": "-1.308,0.59",
+          "emmentaler-x": "-0.0,2.147",
+          "emmentaler-y": "-2.0,0.8"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.G_change",
+            "gClefChange"
+          ],
+          "pango-x": "0.0,1.775",
+          "pango-y": "-1.588,2.596",
+          "meta-x": "0.0,1.768",
+          "meta-y": "-1.588,2.596",
+          "emmentaler-x": "-0.0,2.052",
+          "emmentaler-y": "-2.04,3.967"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.G",
+            "gClef"
+          ],
+          "pango-x": "0.0,2.663",
+          "pango-y": "-2.236,4.036",
+          "meta-x": "0.0,2.656",
+          "meta-y": "-2.236,4.036",
+          "emmentaler-x": "-0.0,2.565",
+          "emmentaler-y": "-2.55,4.8"
+        },
+        {
+          "kind": "stem-attachment",
+          "args": [
+            "noteheadBlack",
+            "down"
+          ],
+          "smufl": "-1.0,-0.36",
+          "emmentaler": "-1.0,-0.342"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "NoteHead",
+            "noteheads.s0",
+            "noteheadWhole"
+          ],
+          "pango-x": "0.0,1.536",
+          "pango-y": "-0.752,0.66",
+          "meta-x": "0.0,1.521",
+          "meta-y": "-0.745,0.66",
+          "emmentaler-x": "-0.0,1.962",
+          "emmentaler-y": "-0.545,0.545"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "NoteHead",
+            "noteheads.s1",
+            "noteheadHalf"
+          ],
+          "pango-x": "0.0,1.332",
+          "pango-y": "-0.696,0.7",
+          "meta-x": "0.0,1.336",
+          "meta-y": "-0.696,0.7",
+          "emmentaler-x": "-0.0,1.377",
+          "emmentaler-y": "-0.545,0.545"
+        },
+        {
+          "kind": "stem-attachment",
+          "args": [
+            "noteheadHalf",
+            "up"
+          ],
+          "smufl": "0.964,0.404",
+          "emmentaler": "1.0,0.475"
+        },
+        {
+          "kind": "stem-attachment",
+          "args": [
+            "noteheadBlack",
+            "up"
+          ],
+          "smufl": "1.0,0.439",
+          "emmentaler": "1.0,0.342"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Accidental",
+            "accidentals.sharp",
+            "accidentalSharp"
+          ],
+          "pango-x": "0.0,1.536",
+          "pango-y": "-1.536,1.532",
+          "meta-x": "-0.088,1.56",
+          "meta-y": "-1.536,1.532",
+          "emmentaler-x": "-0.0,1.1",
+          "emmentaler-y": "-1.5,1.5"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Accidental",
+            "accidentals.flat",
+            "accidentalFlat"
+          ],
+          "pango-x": "0.0,0.819",
+          "pango-y": "-0.832,1.888",
+          "meta-x": "0.004,0.836",
+          "meta-y": "-0.832,1.888",
+          "emmentaler-x": "-0.12,0.8",
+          "emmentaler-y": "-0.63,1.83"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Accidental",
+            "accidentals.natural",
+            "accidentalNatural"
+          ],
+          "pango-x": "0.0,0.854",
+          "pango-y": "-1.824,1.848",
+          "meta-x": "0.0,0.854",
+          "meta-y": "-1.824,1.848",
+          "emmentaler-x": "-0.0,0.667",
+          "emmentaler-y": "-1.5,1.5"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.F",
+            "fClef"
+          ],
+          "pango-x": "0.0,3.107",
+          "pango-y": "-1.984,0.864",
+          "meta-x": "0.0,3.104",
+          "meta-y": "-1.984,0.864",
+          "emmentaler-x": "-0.0,2.683",
+          "emmentaler-y": "-2.5,1.0"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.1",
+            "restHalf"
+          ],
+          "pango-x": "0.0,2.083",
+          "pango-y": "0.0,0.648",
+          "meta-x": "0.0,2.074",
+          "meta-y": "0.0,0.648",
+          "emmentaler-x": "-0.0,1.5",
+          "emmentaler-y": "-0.0,0.625"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.3",
+            "rest8th"
+          ],
+          "pango-x": "0.0,1.161",
+          "pango-y": "-1.04,1.044",
+          "meta-x": "0.0,1.156",
+          "meta-y": "-1.04,1.044",
+          "emmentaler-x": "-0.0,1.0",
+          "emmentaler-y": "-1.05,0.82"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.2",
+            "restQuarter"
+          ],
+          "pango-x": "0.0,1.058",
+          "pango-y": "-1.66,1.66",
+          "meta-x": "-0.002,1.052",
+          "meta-y": "-1.66,1.66",
+          "emmentaler-x": "-0.0,0.95",
+          "emmentaler-y": "-1.25,1.562"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.0",
+            "restWhole"
+          ],
+          "pango-x": "0.0,2.39",
+          "pango-y": "-0.48,0.056",
+          "meta-x": "0.004,2.0",
+          "meta-y": "-0.48,0.056",
+          "emmentaler-x": "-0.0,1.5",
+          "emmentaler-y": "-0.625,0.0"
+        }
+      ],
+      "pwned": false
+    },
+    {
+      "case": "petaluma",
+      "version": "2.27.6",
+      "exitCode": 0,
+      "pdf": true,
+      "warnings": 0,
+      "embeddedFonts": [
+        "Emmentaler-20",
+        "Emmentaler-Brace",
+        "Petaluma"
+      ],
+      "spike": [
+        {
+          "kind": "loaded",
+          "args": [
+            "Petaluma",
+            "glyphs",
+            "14",
+            "missing",
+            "0"
+          ]
+        },
+        {
+          "kind": "engraving-default",
+          "args": [
+            "staffLineThickness",
+            "0.13",
+            "thickness",
+            "1.3"
+          ]
+        },
+        {
+          "kind": "engraving-default",
+          "args": [
+            "stemThickness",
+            "0.12",
+            "thickness",
+            "1.2"
+          ]
+        },
+        {
+          "kind": "notehead-glyph-name",
+          "args": [
+            "2.27.6",
+            "noteheads.s2"
+          ]
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "NoteHead",
+            "noteheads.s2",
+            "noteheadBlack"
+          ],
+          "pango-x": "0.0,1.332",
+          "pango-y": "-0.656,0.656",
+          "meta-x": "0.0,1.336",
+          "meta-y": "-0.656,0.656",
+          "emmentaler-x": "-0.0,1.304",
+          "emmentaler-y": "-0.545,0.545"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.F_change",
+            "fClefChange"
+          ],
+          "pango-x": "0.0,2.083",
+          "pango-y": "-1.308,0.612",
+          "meta-x": "0.0,2.072",
+          "meta-y": "-1.308,0.59",
+          "emmentaler-x": "-0.0,2.147",
+          "emmentaler-y": "-2.0,0.8"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.G_change",
+            "gClefChange"
+          ],
+          "pango-x": "0.0,1.775",
+          "pango-y": "-1.588,2.596",
+          "meta-x": "0.0,1.768",
+          "meta-y": "-1.588,2.596",
+          "emmentaler-x": "-0.0,2.052",
+          "emmentaler-y": "-2.04,3.967"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.G",
+            "gClef"
+          ],
+          "pango-x": "0.0,2.663",
+          "pango-y": "-2.236,4.036",
+          "meta-x": "0.0,2.656",
+          "meta-y": "-2.236,4.036",
+          "emmentaler-x": "-0.0,2.565",
+          "emmentaler-y": "-2.55,4.8"
+        },
+        {
+          "kind": "stem-attachment",
+          "args": [
+            "noteheadBlack",
+            "down"
+          ],
+          "smufl": "-1.0,-0.36",
+          "emmentaler": "-1.0,-0.342"
+        },
+        {
+          "kind": "notehead-glyph-name",
+          "args": [
+            "2.27.6",
+            "noteheads.s0"
+          ]
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "NoteHead",
+            "noteheads.s0",
+            "noteheadWhole"
+          ],
+          "pango-x": "0.0,1.536",
+          "pango-y": "-0.752,0.66",
+          "meta-x": "0.0,1.521",
+          "meta-y": "-0.745,0.66",
+          "emmentaler-x": "-0.0,1.962",
+          "emmentaler-y": "-0.545,0.545"
+        },
+        {
+          "kind": "notehead-glyph-name",
+          "args": [
+            "2.27.6",
+            "noteheads.s1"
+          ]
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "NoteHead",
+            "noteheads.s1",
+            "noteheadHalf"
+          ],
+          "pango-x": "0.0,1.332",
+          "pango-y": "-0.696,0.7",
+          "meta-x": "0.0,1.336",
+          "meta-y": "-0.696,0.7",
+          "emmentaler-x": "-0.0,1.377",
+          "emmentaler-y": "-0.545,0.545"
+        },
+        {
+          "kind": "stem-attachment",
+          "args": [
+            "noteheadHalf",
+            "up"
+          ],
+          "smufl": "0.964,0.404",
+          "emmentaler": "1.0,0.475"
+        },
+        {
+          "kind": "stem-attachment",
+          "args": [
+            "noteheadBlack",
+            "up"
+          ],
+          "smufl": "1.0,0.439",
+          "emmentaler": "1.0,0.342"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Accidental",
+            "accidentals.sharp",
+            "accidentalSharp"
+          ],
+          "pango-x": "0.0,1.536",
+          "pango-y": "-1.536,1.532",
+          "meta-x": "-0.088,1.56",
+          "meta-y": "-1.536,1.532",
+          "emmentaler-x": "-0.0,1.1",
+          "emmentaler-y": "-1.5,1.5"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Accidental",
+            "accidentals.flat",
+            "accidentalFlat"
+          ],
+          "pango-x": "0.0,0.819",
+          "pango-y": "-0.832,1.888",
+          "meta-x": "0.004,0.836",
+          "meta-y": "-0.832,1.888",
+          "emmentaler-x": "-0.12,0.8",
+          "emmentaler-y": "-0.63,1.83"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Accidental",
+            "accidentals.natural",
+            "accidentalNatural"
+          ],
+          "pango-x": "0.0,0.854",
+          "pango-y": "-1.824,1.848",
+          "meta-x": "0.0,0.854",
+          "meta-y": "-1.824,1.848",
+          "emmentaler-x": "-0.0,0.667",
+          "emmentaler-y": "-1.5,1.5"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.F",
+            "fClef"
+          ],
+          "pango-x": "0.0,3.107",
+          "pango-y": "-1.984,0.864",
+          "meta-x": "0.0,3.104",
+          "meta-y": "-1.984,0.864",
+          "emmentaler-x": "-0.0,2.683",
+          "emmentaler-y": "-2.5,1.0"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.1",
+            "restHalf"
+          ],
+          "pango-x": "0.0,2.083",
+          "pango-y": "0.0,0.648",
+          "meta-x": "0.0,2.074",
+          "meta-y": "0.0,0.648",
+          "emmentaler-x": "-0.0,1.5",
+          "emmentaler-y": "-0.0,0.625"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.3",
+            "rest8th"
+          ],
+          "pango-x": "0.0,1.161",
+          "pango-y": "-1.04,1.044",
+          "meta-x": "0.0,1.156",
+          "meta-y": "-1.04,1.044",
+          "emmentaler-x": "-0.0,1.0",
+          "emmentaler-y": "-1.05,0.82"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.2",
+            "restQuarter"
+          ],
+          "pango-x": "0.0,1.058",
+          "pango-y": "-1.66,1.66",
+          "meta-x": "-0.002,1.052",
+          "meta-y": "-1.66,1.66",
+          "emmentaler-x": "-0.0,0.95",
+          "emmentaler-y": "-1.25,1.562"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.0",
+            "restWhole"
+          ],
+          "pango-x": "0.0,2.39",
+          "pango-y": "-0.48,0.056",
+          "meta-x": "0.004,2.0",
+          "meta-y": "-0.48,0.056",
+          "emmentaler-x": "-0.0,1.5",
+          "emmentaler-y": "-0.625,0.0"
+        }
+      ],
+      "pwned": false
+    },
+    {
+      "case": "fallback",
+      "version": "2.26.0",
+      "exitCode": 0,
+      "pdf": true,
+      "warnings": 2,
+      "embeddedFonts": [
+        "Bravura",
+        "Emmentaler-20",
+        "Emmentaler-Brace"
+      ],
+      "spike": [
+        {
+          "kind": "loaded",
+          "args": [
+            "Bravura",
+            "glyphs",
+            "12",
+            "missing",
+            "2"
+          ]
+        },
+        {
+          "kind": "engraving-default",
+          "args": [
+            "staffLineThickness",
+            "0.13",
+            "thickness",
+            "1.3"
+          ]
+        },
+        {
+          "kind": "engraving-default",
+          "args": [
+            "stemThickness",
+            "0.12",
+            "thickness",
+            "1.2"
+          ]
+        },
+        {
+          "kind": "notehead-glyph-name",
+          "args": [
+            "2.26.0",
+            "unset"
+          ]
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "NoteHead",
+            "noteheads.s2",
+            "noteheadBlack"
+          ],
+          "pango-x": "0.0,1.195",
+          "pango-y": "-0.5,0.5",
+          "meta-x": "0.0,1.18",
+          "meta-y": "-0.5,0.5",
+          "emmentaler-x": "-0.0,1.304",
+          "emmentaler-y": "-0.545,0.545"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.F_change",
+            "fClefChange"
+          ],
+          "pango-x": "0.0,1.844",
+          "pango-y": "-1.656,0.68",
+          "meta-x": "-0.06,1.852",
+          "meta-y": "-1.656,0.68",
+          "emmentaler-x": "-0.0,2.147",
+          "emmentaler-y": "-2.0,0.8"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.G_change",
+            "gClefChange"
+          ],
+          "pango-x": "0.0,1.775",
+          "pango-y": "-1.82,2.828",
+          "meta-x": "0.0,1.76",
+          "meta-y": "-1.82,2.828",
+          "emmentaler-x": "-0.0,2.052",
+          "emmentaler-y": "-2.04,3.967"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.G",
+            "gClef"
+          ],
+          "pango-x": "0.0,2.697",
+          "pango-y": "-2.632,4.392",
+          "meta-x": "0.0,2.684",
+          "meta-y": "-2.632,4.392",
+          "emmentaler-x": "-0.0,2.565",
+          "emmentaler-y": "-2.55,4.8"
+        },
+        {
+          "kind": "stem-attachment",
+          "args": [
+            "noteheadBlack",
+            "down"
+          ],
+          "smufl": "-1.0,-0.336",
+          "emmentaler": "-1.0,-0.342"
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "NoteHead",
+            "noteheads.s0",
+            "noteheadWhole"
+          ]
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "NoteHead",
+            "noteheads.s1",
+            "noteheadHalf"
+          ],
+          "pango-x": "0.0,1.195",
+          "pango-y": "-0.5,0.5",
+          "meta-x": "0.0,1.18",
+          "meta-y": "-0.5,0.5",
+          "emmentaler-x": "-0.0,1.377",
+          "emmentaler-y": "-0.545,0.545"
+        },
+        {
+          "kind": "stem-attachment",
+          "args": [
+            "noteheadHalf",
+            "up"
+          ],
+          "smufl": "1.0,0.336",
+          "emmentaler": "1.0,0.475"
+        },
+        {
+          "kind": "stem-attachment",
+          "args": [
+            "noteheadBlack",
+            "up"
+          ],
+          "smufl": "1.0,0.336",
+          "emmentaler": "1.0,0.342"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Accidental",
+            "accidentals.sharp",
+            "accidentalSharp"
+          ],
+          "pango-x": "0.0,0.99",
+          "pango-y": "-1.392,1.4",
+          "meta-x": "0.0,0.996",
+          "meta-y": "-1.392,1.4",
+          "emmentaler-x": "-0.0,1.1",
+          "emmentaler-y": "-1.5,1.5"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Accidental",
+            "accidentals.flat",
+            "accidentalFlat"
+          ],
+          "pango-x": "0.0,0.888",
+          "pango-y": "-0.7,1.756",
+          "meta-x": "0.0,0.904",
+          "meta-y": "-0.7,1.756",
+          "emmentaler-x": "-0.12,0.8",
+          "emmentaler-y": "-0.63,1.83"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Accidental",
+            "accidentals.natural",
+            "accidentalNatural"
+          ],
+          "pango-x": "0.0,0.683",
+          "pango-y": "-1.34,1.364",
+          "meta-x": "0.0,0.672",
+          "meta-y": "-1.34,1.364",
+          "emmentaler-x": "-0.0,0.667",
+          "emmentaler-y": "-1.5,1.5"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.F",
+            "fClef"
+          ],
+          "pango-x": "0.0,2.731",
+          "pango-y": "-2.54,1.048",
+          "meta-x": "-0.02,2.736",
+          "meta-y": "-2.54,1.048",
+          "emmentaler-x": "-0.0,2.683",
+          "emmentaler-y": "-2.5,1.0"
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Rest",
+            "rests.1",
+            "restHalf"
+          ]
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.3",
+            "rest8th"
+          ],
+          "pango-x": "0.0,0.99",
+          "pango-y": "-1.004,0.696",
+          "meta-x": "0.0,0.988",
+          "meta-y": "-1.004,0.696",
+          "emmentaler-x": "-0.0,1.0",
+          "emmentaler-y": "-1.05,0.82"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.2",
+            "restQuarter"
+          ],
+          "pango-x": "0.0,1.093",
+          "pango-y": "-1.5,1.492",
+          "meta-x": "0.004,1.08",
+          "meta-y": "-1.5,1.492",
+          "emmentaler-x": "-0.0,0.95",
+          "emmentaler-y": "-1.25,1.562"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.0",
+            "restWhole"
+          ],
+          "pango-x": "0.0,1.127",
+          "pango-y": "-0.54,0.036",
+          "meta-x": "0.0,1.128",
+          "meta-y": "-0.54,0.036",
+          "emmentaler-x": "-0.0,1.5",
+          "emmentaler-y": "-0.625,0.0"
+        }
+      ],
+      "pwned": false
+    },
+    {
+      "case": "fallback",
+      "version": "2.27.6",
+      "exitCode": 0,
+      "pdf": true,
+      "warnings": 2,
+      "embeddedFonts": [
+        "Bravura",
+        "Emmentaler-20",
+        "Emmentaler-Brace"
+      ],
+      "spike": [
+        {
+          "kind": "loaded",
+          "args": [
+            "Bravura",
+            "glyphs",
+            "12",
+            "missing",
+            "2"
+          ]
+        },
+        {
+          "kind": "engraving-default",
+          "args": [
+            "staffLineThickness",
+            "0.13",
+            "thickness",
+            "1.3"
+          ]
+        },
+        {
+          "kind": "engraving-default",
+          "args": [
+            "stemThickness",
+            "0.12",
+            "thickness",
+            "1.2"
+          ]
+        },
+        {
+          "kind": "notehead-glyph-name",
+          "args": [
+            "2.27.6",
+            "noteheads.s2"
+          ]
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "NoteHead",
+            "noteheads.s2",
+            "noteheadBlack"
+          ],
+          "pango-x": "0.0,1.195",
+          "pango-y": "-0.5,0.5",
+          "meta-x": "0.0,1.18",
+          "meta-y": "-0.5,0.5",
+          "emmentaler-x": "-0.0,1.304",
+          "emmentaler-y": "-0.545,0.545"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.F_change",
+            "fClefChange"
+          ],
+          "pango-x": "0.0,1.844",
+          "pango-y": "-1.656,0.68",
+          "meta-x": "-0.06,1.852",
+          "meta-y": "-1.656,0.68",
+          "emmentaler-x": "-0.0,2.147",
+          "emmentaler-y": "-2.0,0.8"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.G_change",
+            "gClefChange"
+          ],
+          "pango-x": "0.0,1.775",
+          "pango-y": "-1.82,2.828",
+          "meta-x": "0.0,1.76",
+          "meta-y": "-1.82,2.828",
+          "emmentaler-x": "-0.0,2.052",
+          "emmentaler-y": "-2.04,3.967"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.G",
+            "gClef"
+          ],
+          "pango-x": "0.0,2.697",
+          "pango-y": "-2.632,4.392",
+          "meta-x": "0.0,2.684",
+          "meta-y": "-2.632,4.392",
+          "emmentaler-x": "-0.0,2.565",
+          "emmentaler-y": "-2.55,4.8"
+        },
+        {
+          "kind": "stem-attachment",
+          "args": [
+            "noteheadBlack",
+            "down"
+          ],
+          "smufl": "-1.0,-0.336",
+          "emmentaler": "-1.0,-0.342"
+        },
+        {
+          "kind": "notehead-glyph-name",
+          "args": [
+            "2.27.6",
+            "noteheads.s0"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "NoteHead",
+            "noteheads.s0",
+            "noteheadWhole"
+          ]
+        },
+        {
+          "kind": "notehead-glyph-name",
+          "args": [
+            "2.27.6",
+            "noteheads.s1"
+          ]
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "NoteHead",
+            "noteheads.s1",
+            "noteheadHalf"
+          ],
+          "pango-x": "0.0,1.195",
+          "pango-y": "-0.5,0.5",
+          "meta-x": "0.0,1.18",
+          "meta-y": "-0.5,0.5",
+          "emmentaler-x": "-0.0,1.377",
+          "emmentaler-y": "-0.545,0.545"
+        },
+        {
+          "kind": "stem-attachment",
+          "args": [
+            "noteheadHalf",
+            "up"
+          ],
+          "smufl": "1.0,0.336",
+          "emmentaler": "1.0,0.475"
+        },
+        {
+          "kind": "stem-attachment",
+          "args": [
+            "noteheadBlack",
+            "up"
+          ],
+          "smufl": "1.0,0.336",
+          "emmentaler": "1.0,0.342"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Accidental",
+            "accidentals.sharp",
+            "accidentalSharp"
+          ],
+          "pango-x": "0.0,0.99",
+          "pango-y": "-1.392,1.4",
+          "meta-x": "0.0,0.996",
+          "meta-y": "-1.392,1.4",
+          "emmentaler-x": "-0.0,1.1",
+          "emmentaler-y": "-1.5,1.5"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Accidental",
+            "accidentals.flat",
+            "accidentalFlat"
+          ],
+          "pango-x": "0.0,0.888",
+          "pango-y": "-0.7,1.756",
+          "meta-x": "0.0,0.904",
+          "meta-y": "-0.7,1.756",
+          "emmentaler-x": "-0.12,0.8",
+          "emmentaler-y": "-0.63,1.83"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Accidental",
+            "accidentals.natural",
+            "accidentalNatural"
+          ],
+          "pango-x": "0.0,0.683",
+          "pango-y": "-1.34,1.364",
+          "meta-x": "0.0,0.672",
+          "meta-y": "-1.34,1.364",
+          "emmentaler-x": "-0.0,0.667",
+          "emmentaler-y": "-1.5,1.5"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Clef",
+            "clefs.F",
+            "fClef"
+          ],
+          "pango-x": "0.0,2.731",
+          "pango-y": "-2.54,1.048",
+          "meta-x": "-0.02,2.736",
+          "meta-y": "-2.54,1.048",
+          "emmentaler-x": "-0.0,2.683",
+          "emmentaler-y": "-2.5,1.0"
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Rest",
+            "rests.1",
+            "restHalf"
+          ]
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.3",
+            "rest8th"
+          ],
+          "pango-x": "0.0,0.99",
+          "pango-y": "-1.004,0.696",
+          "meta-x": "0.0,0.988",
+          "meta-y": "-1.004,0.696",
+          "emmentaler-x": "-0.0,1.0",
+          "emmentaler-y": "-1.05,0.82"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.2",
+            "restQuarter"
+          ],
+          "pango-x": "0.0,1.093",
+          "pango-y": "-1.5,1.492",
+          "meta-x": "0.004,1.08",
+          "meta-y": "-1.5,1.492",
+          "emmentaler-x": "-0.0,0.95",
+          "emmentaler-y": "-1.25,1.562"
+        },
+        {
+          "kind": "glyph",
+          "args": [
+            "Rest",
+            "rests.0",
+            "restWhole"
+          ],
+          "pango-x": "0.0,1.127",
+          "pango-y": "-0.54,0.036",
+          "meta-x": "0.0,1.128",
+          "meta-y": "-0.54,0.036",
+          "emmentaler-x": "-0.0,1.5",
+          "emmentaler-y": "-0.625,0.0"
+        }
+      ],
+      "pwned": false
+    },
+    {
+      "case": "hostile-readeval",
+      "version": "2.26.0",
+      "exitCode": 0,
+      "pdf": true,
+      "warnings": 2,
+      "embeddedFonts": [
+        "Emmentaler-20",
+        "Emmentaler-Brace"
+      ],
+      "spike": [
+        {
+          "kind": "read-error",
+          "args": [
+            "profile-hostile-readeval.scm",
+            "misc-error"
+          ]
+        },
+        {
+          "kind": "rejected",
+          "args": [
+            "profile"
+          ]
+        },
+        {
+          "kind": "notehead-glyph-name",
+          "args": [
+            "2.26.0",
+            "unset"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "NoteHead",
+            "noteheads.s2",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Clef",
+            "clefs.F_change",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Clef",
+            "clefs.G_change",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Clef",
+            "clefs.G",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "NoteHead",
+            "noteheads.s0",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "NoteHead",
+            "noteheads.s1",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Accidental",
+            "accidentals.sharp",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Accidental",
+            "accidentals.flat",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Accidental",
+            "accidentals.natural",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Clef",
+            "clefs.F",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Rest",
+            "rests.1",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Rest",
+            "rests.3",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Rest",
+            "rests.2",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Rest",
+            "rests.0",
+            "unmapped"
+          ]
+        }
+      ],
+      "pwned": false
+    },
+    {
+      "case": "hostile-readeval",
+      "version": "2.27.6",
+      "exitCode": 0,
+      "pdf": true,
+      "warnings": 2,
+      "embeddedFonts": [
+        "Emmentaler-20",
+        "Emmentaler-Brace"
+      ],
+      "spike": [
+        {
+          "kind": "read-error",
+          "args": [
+            "profile-hostile-readeval.scm",
+            "misc-error"
+          ]
+        },
+        {
+          "kind": "rejected",
+          "args": [
+            "profile"
+          ]
+        },
+        {
+          "kind": "notehead-glyph-name",
+          "args": [
+            "2.27.6",
+            "noteheads.s2"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "NoteHead",
+            "noteheads.s2",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Clef",
+            "clefs.F_change",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Clef",
+            "clefs.G_change",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Clef",
+            "clefs.G",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "notehead-glyph-name",
+          "args": [
+            "2.27.6",
+            "noteheads.s0"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "NoteHead",
+            "noteheads.s0",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "notehead-glyph-name",
+          "args": [
+            "2.27.6",
+            "noteheads.s1"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "NoteHead",
+            "noteheads.s1",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Accidental",
+            "accidentals.sharp",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Accidental",
+            "accidentals.flat",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Accidental",
+            "accidentals.natural",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Clef",
+            "clefs.F",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Rest",
+            "rests.1",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Rest",
+            "rests.3",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Rest",
+            "rests.2",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Rest",
+            "rests.0",
+            "unmapped"
+          ]
+        }
+      ],
+      "pwned": false
+    },
+    {
+      "case": "hostile-types",
+      "version": "2.26.0",
+      "exitCode": 0,
+      "pdf": true,
+      "warnings": 1,
+      "embeddedFonts": [
+        "Emmentaler-20",
+        "Emmentaler-Brace"
+      ],
+      "spike": [
+        {
+          "kind": "rejected",
+          "args": [
+            "profile"
+          ]
+        },
+        {
+          "kind": "notehead-glyph-name",
+          "args": [
+            "2.26.0",
+            "unset"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "NoteHead",
+            "noteheads.s2",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Clef",
+            "clefs.F_change",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Clef",
+            "clefs.G_change",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Clef",
+            "clefs.G",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "NoteHead",
+            "noteheads.s0",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "NoteHead",
+            "noteheads.s1",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Accidental",
+            "accidentals.sharp",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Accidental",
+            "accidentals.flat",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Accidental",
+            "accidentals.natural",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Clef",
+            "clefs.F",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Rest",
+            "rests.1",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Rest",
+            "rests.3",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Rest",
+            "rests.2",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Rest",
+            "rests.0",
+            "unmapped"
+          ]
+        }
+      ],
+      "pwned": false
+    },
+    {
+      "case": "hostile-types",
+      "version": "2.27.6",
+      "exitCode": 0,
+      "pdf": true,
+      "warnings": 1,
+      "embeddedFonts": [
+        "Emmentaler-20",
+        "Emmentaler-Brace"
+      ],
+      "spike": [
+        {
+          "kind": "rejected",
+          "args": [
+            "profile"
+          ]
+        },
+        {
+          "kind": "notehead-glyph-name",
+          "args": [
+            "2.27.6",
+            "noteheads.s2"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "NoteHead",
+            "noteheads.s2",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Clef",
+            "clefs.F_change",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Clef",
+            "clefs.G_change",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Clef",
+            "clefs.G",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "notehead-glyph-name",
+          "args": [
+            "2.27.6",
+            "noteheads.s0"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "NoteHead",
+            "noteheads.s0",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "notehead-glyph-name",
+          "args": [
+            "2.27.6",
+            "noteheads.s1"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "NoteHead",
+            "noteheads.s1",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Accidental",
+            "accidentals.sharp",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Accidental",
+            "accidentals.flat",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Accidental",
+            "accidentals.natural",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Clef",
+            "clefs.F",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Rest",
+            "rests.1",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Rest",
+            "rests.3",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Rest",
+            "rests.2",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Rest",
+            "rests.0",
+            "unmapped"
+          ]
+        }
+      ],
+      "pwned": false
+    },
+    {
+      "case": "hostile-oversize",
+      "version": "2.26.0",
+      "exitCode": 0,
+      "pdf": true,
+      "warnings": 2,
+      "embeddedFonts": [
+        "Emmentaler-20",
+        "Emmentaler-Brace"
+      ],
+      "spike": [
+        {
+          "kind": "read-error",
+          "args": [
+            "profile-hostile-oversize.scm",
+            "smufl-spike"
+          ]
+        },
+        {
+          "kind": "rejected",
+          "args": [
+            "profile"
+          ]
+        },
+        {
+          "kind": "notehead-glyph-name",
+          "args": [
+            "2.26.0",
+            "unset"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "NoteHead",
+            "noteheads.s2",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Clef",
+            "clefs.F_change",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Clef",
+            "clefs.G_change",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Clef",
+            "clefs.G",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "NoteHead",
+            "noteheads.s0",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "NoteHead",
+            "noteheads.s1",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Accidental",
+            "accidentals.sharp",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Accidental",
+            "accidentals.flat",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Accidental",
+            "accidentals.natural",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Clef",
+            "clefs.F",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Rest",
+            "rests.1",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Rest",
+            "rests.3",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Rest",
+            "rests.2",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Rest",
+            "rests.0",
+            "unmapped"
+          ]
+        }
+      ],
+      "pwned": false
+    },
+    {
+      "case": "hostile-oversize",
+      "version": "2.27.6",
+      "exitCode": 0,
+      "pdf": true,
+      "warnings": 2,
+      "embeddedFonts": [
+        "Emmentaler-20",
+        "Emmentaler-Brace"
+      ],
+      "spike": [
+        {
+          "kind": "read-error",
+          "args": [
+            "profile-hostile-oversize.scm",
+            "smufl-spike"
+          ]
+        },
+        {
+          "kind": "rejected",
+          "args": [
+            "profile"
+          ]
+        },
+        {
+          "kind": "notehead-glyph-name",
+          "args": [
+            "2.27.6",
+            "noteheads.s2"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "NoteHead",
+            "noteheads.s2",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Clef",
+            "clefs.F_change",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Clef",
+            "clefs.G_change",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Clef",
+            "clefs.G",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "notehead-glyph-name",
+          "args": [
+            "2.27.6",
+            "noteheads.s0"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "NoteHead",
+            "noteheads.s0",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "notehead-glyph-name",
+          "args": [
+            "2.27.6",
+            "noteheads.s1"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "NoteHead",
+            "noteheads.s1",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Accidental",
+            "accidentals.sharp",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Accidental",
+            "accidentals.flat",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Accidental",
+            "accidentals.natural",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Clef",
+            "clefs.F",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Rest",
+            "rests.1",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Rest",
+            "rests.3",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Rest",
+            "rests.2",
+            "unmapped"
+          ]
+        },
+        {
+          "kind": "fallback",
+          "args": [
+            "Rest",
+            "rests.0",
+            "unmapped"
+          ]
+        }
+      ],
+      "pwned": false
+    }
+  ],
+  "bench": {
+    "2.26.0": {
+      "bench-emmentaler": {
+        "seconds": [
+          1.79,
+          1.53,
+          1.58
+        ],
+        "median": 1.58
+      },
+      "bench-bravura": {
+        "seconds": [
+          2.0,
+          1.77,
+          1.71
+        ],
+        "median": 1.77
+      },
+      "overhead": 0.12
+    },
+    "2.27.6": {
+      "bench-emmentaler": {
+        "seconds": [
+          1.83,
+          1.57,
+          1.56
+        ],
+        "median": 1.57
+      },
+      "bench-bravura": {
+        "seconds": [
+          2.08,
+          1.77,
+          1.76
+        ],
+        "median": 1.77
+      },
+      "overhead": 0.127
+    }
+  }
+}

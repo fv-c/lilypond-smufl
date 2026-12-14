@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "note": "Baseline SMuFL fissata in 01.03 (ADR-0003). I file non sono redistribuiti: si scaricano in .cache/smufl-spec e si verificano con questi hash.",
+  "smuflVersion": "1.4",
+  "repository": "https://github.com/w3c-cg/smufl.git",
+  "tag": "v1.4",
+  "tagObject": "199e117825603766313aaff8b2ea9220df4a9c9b",
+  "commit": "753f551ca6f96bf24ba38aa2d8a317e706238c51",
+  "license": "W3C Community Final Specification Agreement (FSA), releases/1.4/preamble/license.html",
+  "files": {
+    "metadata/glyphnames.json": {
+      "sha256": "1d05352599a20983d1c901635dc75d76f063c0987a7bee65f145325fc3e0d29f",
+      "entries": 2932
+    },
+    "metadata/classes.json": {
+      "sha256": "6c063a55a60954c98af1fe0339df5bfe35d5fadb72000db73f93e5de7939e8d9",
+      "entries": 85
+    },
+    "metadata/ranges.json": {
+      "sha256": "a22be610edadf823de387f4c11716beee0ba2a11534c2bae1897b23fb6869531",
+      "entries": 131
+    }
+  }
+}

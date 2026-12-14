@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "note": "Mapping minimo dello spike 01.03, NON verificato per produzione: solo i nomi usati dal corpus dello spike. Formato derivato da docs/implementation/templates/mapping-example.json.",
+  "smuflVersion": "1.4",
+  "entries": [
+    {"lilypondName": "noteheads.s0", "strategy": "direct", "smuflNames": ["noteheadWhole"]},
+    {"lilypondName": "noteheads.s1", "strategy": "direct", "smuflNames": ["noteheadHalf"]},
+    {"lilypondName": "noteheads.s2", "strategy": "direct", "smuflNames": ["noteheadBlack"]},
+    {"lilypondName": "rests.0", "strategy": "direct", "smuflNames": ["restWhole"]},
+    {"lilypondName": "rests.1", "strategy": "direct", "smuflNames": ["restHalf"]},
+    {"lilypondName": "rests.2", "strategy": "direct", "smuflNames": ["restQuarter"]},
+    {"lilypondName": "rests.3", "strategy": "direct", "smuflNames": ["rest8th"]},
+    {"lilypondName": "accidentals.sharp", "strategy": "direct", "smuflNames": ["accidentalSharp"]},
+    {"lilypondName": "accidentals.flat", "strategy": "direct", "smuflNames": ["accidentalFlat"]},
+    {"lilypondName": "accidentals.natural", "strategy": "direct", "smuflNames": ["accidentalNatural"]},
+    {"lilypondName": "clefs.G", "strategy": "direct", "smuflNames": ["gClef"]},
+    {"lilypondName": "clefs.G_change", "strategy": "direct", "smuflNames": ["gClefChange"]},
+    {"lilypondName": "clefs.F", "strategy": "direct", "smuflNames": ["fClef"]},
+    {"lilypondName": "clefs.F_change", "strategy": "direct", "smuflNames": ["fClefChange"]}
+  ]
+}

@@ -1,0 +1,96 @@
+# ADR-0003 — Pipeline dei dati e contratto dati versionato
+
+Stato: proposto (task 01.03, 2026-12-14).
+
+## Contesto e vincoli
+
+Servono tre fonti: il registro SMuFL (nomi, codepoint, classi, intervalli), i
+metadata del font scelto dall'utente (bbox, ancore, `engravingDefaults`), e il
+mapping dai nomi LilyPond ai nomi SMuFL. Il contratto vieta di duplicare il
+parser o il mapping tra adapter e nativo e di valutare input come codice; chiede
+di fissare SMuFL 1.4 per revisione e hash e di limitare dimensioni e profondità
+del JSON.
+
+## Evidenze
+
+- SMuFL 1.4: tag `v1.4` di `w3c-cg/smufl`, commit
+  `753f551ca6f96bf24ba38aa2d8a317e706238c51` (2021-03-19, "Final Community
+  Report"). `glyphnames.json` 2932 voci, `classes.json` 85, `ranges.json` 131;
+  SHA-256 in `data/smufl/pins.json`. Licenza: W3C Community Final Specification
+  Agreement. **[O]**
+- Metadata reali deviano dalla specifica: `fontVersion` è numero in Bravura e
+  Petaluma, stringa in Leland (`"0.80"`) ed Ekmelos (`"2.61"`). Solo Bravura ha
+  `glyphAdvanceWidths`. **[O]**
+- Guile in LilyPond 2.26.0/2.27.6 ha `read-eval?` disattivato: `#.` nel dato
+  produce un errore di lettura, non un'esecuzione. **[O]** spike `hostile-readeval`.
+- LilyPond richiede Python 3.10–3.99 per la build (`configure.ac:71`
+  `STEPMAKE_PYTHON(REQUIRED, 3.10, 3.99)`) e i binari ufficiali macOS 2.26.0 e
+  2.27.6 includono `libexec/python3.14`. **[O]** Linux/Windows: **[I]** da
+  verificare in fase 02.
+- LilyPond stesso valuta come codice le tabelle `LILC`/`LILY` dei font
+  (`load_scheme_table` → `scm_eval_string`, 01.02).
+
+## Alternative
+
+| | Alternativa | Contro principali |
+|---|---|---|
+| 1 | Parser JSON in Scheme a runtime (come Esmuflily) | secondo parser da scrivere in C++ per il nativo; limiti difficili in Scheme; costo a ogni compilazione |
+| 2 | Parser JSON in C++ in LilyPond, usato anche dall'adapter | l'adapter non può usarlo su LilyPond non modificato; nuova dipendenza o parser a mano upstream |
+| 3 | Generare codice Scheme da valutare (tabelle `ekmd-*.scm`) | è `eval` di dati derivati da input non fidati |
+| 4 | Formato binario/tabella OTF personalizzata | richiede strumenti di font; illeggibile in revisione |
+| **5** | **Generatore unico offline → profilo S-expression di soli dati, letto con `read`** | serve un passo di generazione per ogni font nuovo |
+
+## Decisione
+
+**5.** Pipeline:
+
+```
+SMuFL 1.4 (pin+hash) ─┐
+metadata del font ────┼─▶ smufl_core (Python, stdlib) ─▶ <font>.smufl.scm   profilo, formato 1
+mapping (data/mapping)┘   validazione e normalizzazione ─▶ mapping.smufl.scm
+                                                              │
+                  adapter: (read port) + validazione  ◀───────┤
+                  nativo:  scm_read + stessa validazione ◀────┘ (C++, fase 09)
+```
+
+- **Un solo parser JSON** (Python, `json` della libreria standard) e **un solo
+  normalizzatore**. Adapter e nativo leggono lo stesso formato con il lettore di
+  Guile, già presente in LilyPond: nessun nuovo parser, nessuna dipendenza.
+- **Formato profilo v1**: S-expression `(smufl-profile (format 1) …)` con
+  `smufl-version`, `font-name`, `font-version`, hash delle sorgenti, versione
+  del generatore, `engraving-defaults`, `glyphs` (`nome codepoint (bbox x0 y0 x1
+  y1) (ancora x y)…`), `missing`. Unità: staff space. Numeri finiti, decimali con
+  al più 4 cifre, ordine deterministico. Solo liste, simboli, stringhe, numeri.
+- **Versioning**: `format` intero. I consumatori rifiutano un formato maggiore di
+  quello che conoscono; campi nuovi sono additivi entro lo stesso formato; un
+  cambio incompatibile incrementa `format` con ADR.
+- **Limiti (generatore)**: file ≤ 16 MiB, profondità ≤ 8, niente
+  `NaN`/`Infinity`, coordinate |v| ≤ 64 sp, codepoint in PUA (U+E000–F8FF) o in
+  Musical Symbols (U+1D100–1D1FF), nomi `[A-Za-z][A-Za-z0-9]{0,63}`,
+  `fontName` senza virgolette né backslash. **(Consumatori)**: file ≤ 4 MiB, un
+  solo datum, validazione completa prima dell'uso; profilo invalido = adapter
+  disattivato per quella partitura, mai uso parziale.
+- **Percorsi**: il profilo è indicato esplicitamente dall'utente; nessuna ricerca
+  implicita, nessun download, nessuna scrittura accanto ai dati (diversamente da
+  Esmuflily). Il generatore scrive solo nel file di output richiesto.
+- **Presenza dei glifi**: nel profilo un glifo è presente se ha bbox nei
+  metadata; la verifica contro la cmap del file OTF è compito del font loader
+  (fase 04), senza nuove dipendenze (FreeType via LilyPond o lettura della
+  tabella `cmap` con la libreria standard: da decidere in fase 04 con ADR).
+
+## Impatto
+
+- Utente: un comando una tantum per font (`python3 -m smufl_core profile …`),
+  eseguibile con il Python incluso in LilyPond. Si valuterà in fase 05 se
+  distribuire profili pregenerati per i font OFL più comuni (licenza dei
+  metadata da verificare per ciascuno).
+- Sicurezza: nessun `eval` nel percorso dei dati; il nativo non introduce tabelle
+  valutate come codice.
+- Compatibilità: il formato è indipendente dalla versione di LilyPond.
+
+## Test e criteri di revisione
+
+Spike: generazione deterministica, input ostili rifiutati, profili letti su
+2.26.0/2.27.6 (`tests/test_spike.py`). In fase 02: fuzz/property test del
+generatore, corpus `corpus/hostile/`, test di round-trip formato v1. Rivedere se
+upstream rifiuta un passo di generazione in Python.
