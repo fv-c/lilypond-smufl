@@ -605,6 +605,19 @@ Ogni sistema e ogni versione restano verificati; si perdono le combinazioni macO
 (macOS Intel) resta invariato. 12 job `core` + 1 `lilypond` = 13 job per run;
 run 49284533447 su `f0e0c6e`: 13/13 success al primo tentativo.
 
+### Job macOS del core su runner Intel
+
+Anche con 2 job, sulla run di `main` (49285516505, `c58ec30`) GitHub ha cancellato i
+due job macOS arm64 dopo 15 minuti in coda (12:24–12:39 UTC, stessa annotazione);
+11/13 success, rilanciati. Il job `lilypond` su `macos-15-intel` è invece partito
+entro 5 secondi in tutte le run.
+
+Decisione: il job `core` su macOS usa `macos-15-intel` (Python 3.10 e 3.14), come il
+job `lilypond`. Il core è Python della sola libreria standard; su macOS arm64 resta
+verificato dalle esecuzioni locali (macOS arm64, Python 3.13.0 e Python di LilyPond
+3.14.3) e dalle run CI 49274366055 e 49279595407 (`macos-15` arm64 × 3.10–3.14, tutte
+success). La CI non verifica più arm64 a ogni commit: rischio registrato sotto.
+
 ### Criteri
 
 | Criterio | Esito |
@@ -621,8 +634,11 @@ run 49284533447 su `f0e0c6e`: 13/13 success al primo tentativo.
 ### Rischi residui
 
 - **Capacità dei runner macOS arm64 di GitHub:** job cancellati in coda prima
-  dell'avvio. Mitigato riducendo macOS a 2 job (sopra); può ancora richiedere un
-  nuovo tentativo (`gh run rerun --failed`), mai una modifica del codice.
+  dell'avvio, anche con 2 job. Risolto spostando i job macOS su `macos-15-intel`
+  (sopra). Rischio residuo: la CI non verifica più macOS arm64 a ogni commit
+  (verificato in locale e nelle run del GATE-02); un nuovo tentativo
+  (`gh run rerun --failed`) resta la risposta a cancellazioni future, mai una
+  modifica del codice.
 - **Binari LilyPond solo darwin-x86_64** (`baseline/pins.json`): il job `lilypond`
   usa macOS Intel; su arm64 serve Rosetta. Linux/Windows per l'adapter restano da
   dichiarare (fase 11); la CI del core su quei sistemi non estende quel supporto.

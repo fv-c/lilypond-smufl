@@ -61,8 +61,9 @@ soddisfacibile senza dipendenze: in tal caso nuova ADR con valutazione upstream.
 
 Non cambia la decisione. Il **core** (`src/smufl_core`, solo libreria standard) è
 verificato in CI (`.github/workflows/core.yml`) su Ubuntu e Windows con Python
-3.10, 3.11, 3.12, 3.13 e 3.14 e su macOS con 3.10 e 3.14 (estremi; i runner macOS
-arm64 di GitHub hanno capacità limitata): il minimo dichiarato (3.10) è ora provato.
+3.10, 3.11, 3.12, 3.13 e 3.14 e su macOS Intel con 3.10 e 3.14 (estremi; i runner
+macOS arm64 di GitHub cancellavano i job in coda per capacità, arm64 è verificato in
+locale): il minimo dichiarato (3.10) è ora provato.
 I test che richiedono i binari LilyPond girano in un job macOS x86_64 separato,
 che li rende obbligatori (`SMUFL_REQUIRE_LILYPOND=1`). Questo **non** estende il
 supporto dell'adapter o di LilyPond a Linux/Windows: per LilyPond restano fissati
