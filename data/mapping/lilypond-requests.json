@@ -1,0 +1,376 @@
+{
+ "kind": "lilypond-requests",
+ "formatVersion": [1, 0],
+ "note": "Curated input of tools/lily_inventory.py (task 03.01). Describes how LilyPond requests glyphs of its own music font; it contains no SMuFL name and no mapping. Every site is checked against the pinned sources; every literal that looks like a glyph name must be covered here or by an annotation.",
+ "versions": ["2.26.0", "2.27.6"],
+ "scope": {
+  "globs": ["lily/*.cc", "lily/include/*.hh", "scm/*.scm", "ly/*.ly"],
+  "excluded": "Documentation, input/regression, python, scripts: not consulted at run time to draw music"
+ },
+ "fonts": {
+  "music": "emmentaler-{size}.otf",
+  "designSizes": [11, 13, 14, 16, 18, 20, 23, 26],
+  "reference": 20,
+  "brace": "emmentaler-brace.otf"
+ },
+ "nameNormalization": {
+  "rule": "every '-' becomes 'M' before the lookup",
+  "site": "lily/font-metric.cc: replace_all (&s, '-', 'M') in Font_metric::find_by_name"
+ },
+ "coverageDefinition": "denominator = distinct glyph names of the music font (.notdef excluded) + size series of the brace font (one element per series) + geometric elements of this catalog; counted per LilyPond version",
+ "families": [
+  {"id": "noteheads", "label": "teste"},
+  {"id": "flags", "label": "code (flag)"},
+  {"id": "clefs", "label": "chiavi"},
+  {"id": "accidentals", "label": "alterazioni"},
+  {"id": "rests", "label": "pause"},
+  {"id": "articulations", "label": "articolazioni"},
+  {"id": "dynamics", "label": "dinamiche"},
+  {"id": "ornaments", "label": "ornamenti"},
+  {"id": "special", "label": "simboli speciali"}
+ ],
+ "scriptCategories": {
+  "documentation": "Documentation/en/notation/notation-appendices.itely",
+  "commands": "ly/*.ly",
+  "alist": "scm/script.scm",
+  "sections": {
+   "Articulation scripts": ["articulations", null],
+   "Ornament scripts": ["ornaments", null],
+   "Fermata scripts": ["special", "fermatas"],
+   "Instrument-specific scripts": ["special", "instrument-specific"],
+   "Repeat sign scripts": ["special", "repeat-signs"],
+   "Ancient scripts": ["special", "ancient-scripts"]
+  }
+ },
+ "familyRules": [
+  {"scripts": true, "note": "scripts.* glyphs listed by LilyPond's own List of articulations (section -> family)"},
+  {"names": ["scripts.rcomma", "scripts.lcomma", "scripts.rvarcomma", "scripts.lvarcomma", "scripts.raltcomma", "scripts.laltcomma", "scripts.caesura.curved", "scripts.caesura.straight", "scripts.tickmark"], "family": "special", "subfamily": "breath-marks", "note": "requested by scm/breath.scm or scm/script.scm (altcomma)"},
+  {"names": ["scripts.arpeggio", "scripts.arpeggio.arrow.M1", "scripts.arpeggio.arrow.1"], "family": "ornaments", "subfamily": "arpeggio", "note": "lily/arpeggio.cc"},
+  {"names": ["scripts.trill_element"], "family": "ornaments", "subfamily": "trill-spanner", "note": "lily/line-interface.cc: repeated to draw the trill line"},
+  {"names": ["scripts.barline.kievan"], "family": "special", "subfamily": "bar-lines", "note": "scm/bar-line.scm"},
+  {"names": ["scripts.pedalheelcircle", "scripts.halfopenvertical"], "family": "special", "subfamily": "instrument-specific", "note": "articulations of scm/script.scm without a documented command (heelcircle, halfopenvertical)"},
+  {"names": ["scripts.thumb"], "family": "special", "subfamily": "instrument-specific", "note": "\\thumb is a \\finger markup of \\musicglyph scripts.thumb (ly/script-init.ly), documented under Instrument-specific scripts"},
+  {"names": ["scripts.varsegno"], "family": "special", "subfamily": "repeat-signs", "note": "segno bar line (scm/bar-line.scm) and \\segno markup"},
+  {"names": ["scripts.daccentus", "scripts.usemicirculus"], "family": "special", "subfamily": "ancient-scripts", "note": "opposite-direction glyphs of accentus and semicirculus; default-script-alist uses one glyph for both directions, so only \\musicglyph reaches them"},
+  {"names": ["scripts.bachschleifer"], "family": "ornaments", "subfamily": "undocumented", "note": "articulation bachschleifer (ly/script-init.ly) absent from the List of articulations"},
+  {"request": "text-dynamic-scripts", "family": "dynamics", "note": "characters of the predefined dynamics (ly/dynamic-scripts-init.ly)"},
+  {"match": "^noteheads\\.", "family": "noteheads"},
+  {"match": "^flags\\.", "family": "flags"},
+  {"match": "^clefs\\.", "family": "clefs"},
+  {"match": "^accidentals\\.", "family": "accidentals"},
+  {"match": "^rests\\.", "family": "rests"},
+  {"match": "^timesig\\.", "family": "special", "subfamily": "time-signatures"},
+  {"match": "^custodes\\.", "family": "special", "subfamily": "custodes"},
+  {"match": "^dots\\.", "family": "special", "subfamily": "dots"},
+  {"match": "^pedal\\.", "family": "special", "subfamily": "pedals"},
+  {"match": "^accordion\\.", "family": "special", "subfamily": "accordion"},
+  {"match": "^arrowheads\\.", "family": "special", "subfamily": "arrowheads"},
+  {"match": "^brackettips\\.", "family": "special", "subfamily": "brackets"},
+  {"match": "^ties\\.", "family": "special", "subfamily": "lyric-ties"},
+  {"match": "^(figbass|fixedwidth|fattened)\\.|^(zero|one|two|three|four|five|six|seven|eight|nine)(\\.alt)?$", "family": "special", "subfamily": "text-figures"},
+  {"match": "^(space|parenleft|parenright|plus|comma|hyphen|period|slash|backslash|equal|figuredash|endash|u2007|u2009|u200A)$", "family": "special", "subfamily": "text-punctuation"}
+ ],
+ "sizeSeries": {
+  "brace": {"family": "special", "subfamily": "brace", "note": "brace0..braceN of the brace font, picked by height (\\left-brace)"}
+ },
+ "requests": [
+  {
+   "id": "notehead-select", "kind": "dynamic", "family": "noteheads",
+   "site": {"file": "lily/note-head.cc", "anchor": "std::string prefix = \"noteheads.\";"},
+   "fragments": ["noteheads."],
+   "contexts": ["NoteHead"],
+   "construction": "noteheads. + s (symmetric, tried first) or u/d (grob direction) + [r off-line, ancient styles] + duration-log (max 2, 3 for kievan) + style",
+   "domain": {"kind": "pattern", "regex": "noteheads\\.[sud]r?M?[0-9]+[A-Za-z]*"},
+   "closed": false, "openReason": "style is any symbol the user sets in NoteHead.style; the set of names actually requested depends on it"
+  },
+  {
+   "id": "mensural-ligature-head", "kind": "dynamic", "family": "noteheads",
+   "site": {"file": "lily/mensural-ligature.cc", "anchor": "std::string prefix = \"noteheads.\";"},
+   "fragments": ["noteheads."],
+   "contexts": ["MensuralLigature"],
+   "construction": "noteheads. + s + duration-log (M for negative) + [black|semi] + [lig] + mensural, from the ligature primitive",
+   "domain": {"kind": "pattern", "regex": "noteheads\\.sM?[0-9]+(black|semi)?(lig)?mensural"},
+   "closed": false, "openReason": "the suffix is assembled from primitive flags at run time; bounded by the pattern, not enumerated"
+  },
+  {
+   "id": "rest-glyph", "kind": "dynamic", "family": "rests",
+   "site": {"file": "lily/rest.cc", "anchor": "return (\"rests.\" + std::to_string (durlog)"},
+   "fragments": ["rests."],
+   "contexts": ["Rest", "MultiMeasureRest"],
+   "construction": "rests. + duration-log (M for negative) + [o if ledgered] + style",
+   "domain": {"kind": "pattern", "regex": "rests\\.M?[0-9]+o?[A-Za-z]*"},
+   "closed": false, "openReason": "style is any symbol set in Rest.style; duration-log is a run-time value"
+  },
+  {
+   "id": "flag-glyph", "kind": "dynamic", "family": "flags",
+   "site": {"file": "lily/flag.cc", "anchor": "return to_scm (\"flags.\" + font_char);"},
+   "fragments": ["flags."],
+   "contexts": ["Flag"],
+   "construction": "flags. + flag-style + u/d + [staff-line offset 0/1/2, mensural] + duration-log",
+   "domain": {"kind": "pattern", "regex": "flags\\.[A-Za-z]*[ud][012]?[0-9]+"},
+   "closed": false, "openReason": "flag-style is any string set in Flag.style; duration-log is a run-time value"
+  },
+  {
+   "id": "flag-stroke", "kind": "dynamic", "family": "flags",
+   "site": {"file": "lily/flag.cc", "anchor": "Stencil stroke = fm->find_by_name (\"flags.\" + font_char);"},
+   "contexts": ["Flag"],
+   "construction": "flags. + flag-style + u/d + stroke-style, then flags. + u/d + stroke-style",
+   "domain": {"kind": "pattern", "regex": "flags\\.[A-Za-z]*[ud][A-Za-z]+"},
+   "closed": false, "openReason": "stroke-style is any string set in Flag.stroke-style (ly/grace-init.ly sets \"grace\")"
+  },
+  {
+   "id": "flag-styles-stroke", "kind": "dynamic", "family": "flags",
+   "site": {"file": "scm/flag-styles.scm", "anchor": "(font-char (string-append \"flags.\" flag-style dir stroke-style))"},
+   "fragments": ["flags."],
+   "contexts": ["Flag (create-glyph-flag)"],
+   "construction": "flags. + flag-style + u/d + stroke-style, fallback flags. + u/d + stroke-style",
+   "domain": {"kind": "pattern", "regex": "flags\\.[A-Za-z]*[ud][A-Za-z]+"},
+   "closed": false, "openReason": "styles are arguments of user-callable flag procedures"
+  },
+  {
+   "id": "flag-styles-glyph", "kind": "dynamic", "family": "flags",
+   "site": {"file": "scm/flag-styles.scm", "anchor": "         (font-char (string-append \"flags.\""},
+   "contexts": ["Flag (retrieve-glyph-flag)"],
+   "construction": "flags. + flag-style + u/d + dir-modifier + duration-log",
+   "domain": {"kind": "pattern", "regex": "flags\\.[A-Za-z]*[ud][012]?[0-9]+"},
+   "closed": false, "openReason": "styles are arguments of user-callable flag procedures"
+  },
+  {
+   "id": "arpeggio-arrow", "kind": "dynamic", "family": "ornaments",
+   "site": {"file": "lily/arpeggio.cc", "anchor": "find_by_name (\"scripts.arpeggio.arrow.\" + std::to_string (dir))"},
+   "fragments": ["scripts.arpeggio.arrow."],
+   "contexts": ["Arpeggio"],
+   "construction": "scripts.arpeggio.arrow. + direction (-1 or 1; '-' becomes 'M')",
+   "domain": {"kind": "values", "values": ["scripts.arpeggio.arrow.-1", "scripts.arpeggio.arrow.1"]},
+   "closed": true
+  },
+  {
+   "id": "sustain-pedal", "kind": "dynamic", "family": "special",
+   "site": {"file": "lily/sustain-pedal.cc", "anchor": "std::string idx (\"pedal.\");"},
+   "fragments": ["pedal."],
+   "contexts": ["SustainPedal"],
+   "construction": "pedal. + one character of the pedal string, or pedal.Ped for the substring Ped; default strings \"Ped.\" \"*Ped.\" \"*\" (pedalSustainStrings, ly/engraver-init.ly)",
+   "domain": {"kind": "values", "values": ["pedal.Ped", "pedal..", "pedal.*"]},
+   "closed": false, "openReason": "pedalSustainStrings is user-settable: any character c requests pedal.c (pedal.P, pedal.e, pedal.d, pedal.M are only reachable this way)"
+  },
+  {
+   "id": "vaticana-ligature-engraver", "kind": "dynamic", "family": "noteheads",
+   "site": {"file": "lily/vaticana-ligature-engraver.cc", "anchor": "->find_by_name (\"noteheads.s\" + glyph_name)", "occurrences": 2},
+   "fragments": ["noteheads.s"],
+   "contexts": ["VaticanaLigature", "NoteHead (Gregorian chant)"],
+   "construction": "noteheads.s + glyph_name, glyph_name assigned from string literals in the engraver",
+   "domain": {"kind": "extract", "file": "lily/vaticana-ligature-engraver.cc", "regex": "glyph_name = \"([a-z.]+)\";", "prefix": "noteheads.s", "exclude": {"flexa": "marker for the geometric flexa (vaticana_brew_flexa), never looked up in the font"}},
+   "closed": true
+  },
+  {
+   "id": "vaticana-ligature-print", "kind": "dynamic", "family": "noteheads",
+   "site": {"file": "lily/vaticana-ligature.cc", "anchor": "out = Font_interface::get_default_font (me)->find_by_name (\"noteheads.s\""},
+   "fragments": ["noteheads.s"],
+   "contexts": ["VaticanaLigature"],
+   "construction": "noteheads.s + glyph-name property, set by the engraver from the same literals",
+   "domain": {"kind": "extract", "file": "lily/vaticana-ligature-engraver.cc", "regex": "glyph_name = \"([a-z.]+)\";", "prefix": "noteheads.s", "exclude": {"flexa": "marker for the geometric flexa (vaticana_brew_flexa), never looked up in the font"}},
+   "closed": true
+  },
+  {
+   "id": "clef-glyph", "kind": "dynamic", "family": "clefs",
+   "site": {"file": "lily/clef.cc", "anchor": "str += \"_change\";"},
+   "contexts": ["Clef", "CueClef"],
+   "construction": "glyph property (clefGlyph, from the supported-clefs table of scm/parser-clef.scm) + _change for clefs that are not at the start of a line",
+   "domain": {"kind": "extract", "file": "scm/parser-clef.scm", "regex": "^    \\(\"[^\"]+\" \\. \\(\"(clefs\\.[^\"]+)\"", "prefix": "", "suffixes": ["", "_change"], "variants": {"_change": "size"}},
+   "closed": false, "openReason": "clefGlyph can be set directly by the user (\\set Staff.clefGlyph); add-new-clef extends the table"
+  },
+  {
+   "id": "script-feta", "kind": "dynamic", "family": "articulations",
+   "site": {"file": "scm/output-lib.scm", "anchor": "(ly:font-get-glyph font (string-append \"scripts.\" name)))"},
+   "fragments": ["scripts."],
+   "contexts": ["Script"],
+   "construction": "scripts. + the up or down name of script-stencil (feta . (down . up)), entries of default-script-alist",
+   "domain": {"kind": "extract", "file": "scm/script.scm", "regex": "\\(script-stencil \\. \\(feta \\. \\(\"([^\"]+)\"\\s*\\.\\s*\"([^\"]+)\"\\)\\)\\)", "prefix": "scripts."},
+   "closed": false, "openReason": "users can add articulations or override script-stencil with any name"
+  },
+  {
+   "id": "toe-heel-glyphs", "kind": "dynamic", "family": "special",
+   "site": {"file": "scm/script.scm", "anchor": "(string-append \"scripts.\""},
+   "fragments": ["scripts."],
+   "contexts": ["toe-heel-glyphs (organ pedal markings)"],
+   "construction": "scripts. + up name of the script-stencil of the toe/heel articulations",
+   "domain": {"kind": "extract", "file": "scm/script.scm", "regex": "\\(script-stencil \\. \\(feta \\. \\(\"([^\"]*(?:heel|toe)[^\"]*)\" \\. \"([^\"]+)\"\\)\\)\\)", "prefix": "scripts."},
+   "closed": true
+  },
+  {
+   "id": "dots-glyph", "kind": "dynamic", "family": "special",
+   "site": {"file": "scm/output-lib.scm", "anchor": "(format #f \"dots.dot~a\""},
+   "fragments": ["dots.dot~a"],
+   "contexts": ["Dots"],
+   "construction": "dots.dot + Dots.style",
+   "domain": {"kind": "pattern", "regex": "dots\\.dot[A-Za-z]*"},
+   "closed": false, "openReason": "Dots.style is any symbol"
+  },
+  {
+   "id": "custos-glyph", "kind": "dynamic", "family": "special",
+   "site": {"file": "scm/output-lib.scm", "anchor": "\"custodes.~a.~a~a\""},
+   "fragments": ["custodes.~a.~a~a"],
+   "contexts": ["Custos"],
+   "construction": "custodes. + style + . + u/d + 0/1/2 (stem length class from the staff position)",
+   "domain": {"kind": "pattern", "regex": "custodes\\.[A-Za-z]+\\.[ud][012]"},
+   "closed": false, "openReason": "Custos.style is any symbol"
+  },
+  {
+   "id": "timesig-glyph", "kind": "dynamic", "family": "special",
+   "site": {"file": "scm/time-signature-settings.scm", "anchor": "\"timesig.\""},
+   "fragments": ["timesig."],
+   "contexts": ["TimeSignature (make-glyph-time-signature-markup)"],
+   "construction": "timesig. + style + numerator + denominator; a numbered signature is used when the glyph is missing",
+   "domain": {"kind": "pattern", "regex": "timesig\\.[A-Za-z]+[0-9]+[A-Za-z]*"},
+   "closed": false, "openReason": "style and fraction come from the music; the fallback to numbers is silent by design"
+  },
+  {
+   "id": "markup-musicglyph", "kind": "open", "family": "special",
+   "site": {"file": "scm/define-markup-commands.scm", "anchor": "(define-markup-command (musicglyph layout props glyph-name)"},
+   "contexts": ["\\musicglyph"],
+   "construction": "any glyph name given by the user",
+   "domain": {"kind": "any", "font": "music"},
+   "closed": false, "openReason": "the name is user input: every glyph of the music font is reachable"
+  },
+  {
+   "id": "markup-lookup", "kind": "open", "family": "special",
+   "site": {"file": "scm/define-markup-commands.scm", "anchor": "(define-markup-command (lookup layout props glyph-name)"},
+   "contexts": ["\\lookup"],
+   "construction": "any brace glyph name given by the user (historical command)",
+   "domain": {"kind": "any", "font": "brace"},
+   "closed": false, "openReason": "the name is user input"
+  },
+  {
+   "id": "markup-left-brace", "kind": "dynamic", "family": "special",
+   "site": {"file": "scm/define-markup-commands.scm", "anchor": "(define-markup-command (left-brace layout props size)"},
+   "fragments": ["brace"],
+   "contexts": ["SystemStartBrace", "\\left-brace", "\\right-brace"],
+   "construction": "brace + N, binary search over all brace glyphs for the requested height",
+   "domain": {"kind": "any", "font": "brace"},
+   "closed": true
+  },
+  {
+   "id": "markup-note-by-number", "kind": "dynamic", "family": "noteheads",
+   "site": {"file": "scm/define-markup-commands.scm", "anchor": "(define-markup-command (note-by-number layout props log dot-count dir)"},
+   "fragments": ["noteheads.~a~a", "flags.mensural~a2~a", "flags.stacked~a~a", "flags.~a~a"],
+   "contexts": ["\\note", "\\note-by-number", "MetronomeMark"],
+   "construction": "noteheads. + s/u/d + log + style; flags. [mensural|stacked] + u/d + log",
+   "domain": {"kind": "pattern", "regex": "noteheads\\.[sud]M?[0-9]+[A-Za-z]*|flags\\.(mensural|stacked)?[ud][0-9]+"},
+   "closed": false, "openReason": "style and log are markup arguments"
+  },
+  {
+   "id": "markup-rest-by-number", "kind": "dynamic", "family": "rests",
+   "site": {"file": "scm/define-markup-commands.scm", "anchor": "(define-markup-command (rest-by-number layout props log dot-count)"},
+   "fragments": ["rests.~a~a", "rests.~a~a~a"],
+   "contexts": ["\\rest", "\\rest-by-number"],
+   "construction": "rests. + log + [o] + style",
+   "domain": {"kind": "pattern", "regex": "rests\\.M?[0-9]+o?[A-Za-z]*"},
+   "closed": false, "openReason": "style and log are markup arguments"
+  },
+  {
+   "id": "markup-arrow-head", "kind": "dynamic", "family": "special",
+   "site": {"file": "scm/define-markup-commands.scm", "anchor": "(define-markup-command (arrow-head layout props axis dir filled)"},
+   "fragments": ["arrowheads.~a.~a~a"],
+   "contexts": ["\\arrow-head"],
+   "construction": "arrowheads. + close/open + . + axis (0/1) + direction (-1/1)",
+   "domain": {"kind": "values", "values": ["arrowheads.open.01", "arrowheads.open.0-1", "arrowheads.open.11", "arrowheads.open.1-1", "arrowheads.close.01", "arrowheads.close.0-1", "arrowheads.close.11", "arrowheads.close.1-1"]},
+   "closed": true
+  },
+  {
+   "id": "text-dynamic-scripts", "kind": "text", "family": "dynamics",
+   "site": {"file": "ly/dynamic-scripts-init.ly", "anchor": "#(define (make-dynamic-script str)"},
+   "contexts": ["DynamicText (fetaText)"],
+   "construction": "the predefined dynamics (\\p, \\sfz, ...) are text set in the music font through Pango: characters -> cmap",
+   "domain": {"kind": "text", "chars": {"file": "ly/dynamic-scripts-init.ly", "regex": "make-dynamic-script \"([^\"]+)\""}, "features": []},
+   "closed": true
+  },
+  {
+   "id": "text-dynamic-markup", "kind": "text", "family": "dynamics",
+   "site": {"file": "scm/define-markup-commands.scm", "anchor": "(define-markup-command (dynamic layout props arg)"},
+   "contexts": ["\\dynamic"],
+   "construction": "user text in the music font (font-encoding fetaText) through Pango",
+   "domain": {"kind": "text", "chars": "any", "features": []},
+   "closed": false, "openReason": "the text is user input"
+  },
+  {
+   "id": "text-number", "kind": "text", "family": "special",
+   "site": {"file": "scm/define-markup-commands.scm", "anchor": "(define-markup-command (number layout props arg)"},
+   "contexts": ["\\number", "TimeSignature (numbers)", "TupletNumber (when set)"],
+   "construction": "user text in the music font (fetaText) through Pango, no OpenType features",
+   "domain": {"kind": "text", "chars": "any", "features": []},
+   "closed": false, "openReason": "the text is user input"
+  },
+  {
+   "id": "text-finger", "kind": "text", "family": "special",
+   "site": {"file": "scm/define-markup-commands.scm", "anchor": "(define-markup-command (finger layout props arg)"},
+   "contexts": ["\\finger", "Fingering"],
+   "construction": "user text in the music font with features cv47 ss01",
+   "domain": {"kind": "text", "chars": "any", "features": ["cv47", "ss01"]},
+   "closed": false, "openReason": "the text is user input"
+  },
+  {
+   "id": "text-figured-bass", "kind": "text", "family": "special",
+   "site": {"file": "scm/define-markup-commands.scm", "anchor": "(define-markup-command (figured-bass layout props arg)"},
+   "contexts": ["\\figured-bass", "BassFigure"],
+   "construction": "user text in the music font with features dlig tnum cv47 ss01 (ligatures 2+, 6\\ ...)",
+   "domain": {"kind": "text", "chars": "any", "features": ["dlig", "tnum", "cv47", "ss01"]},
+   "closed": false, "openReason": "the text is user input"
+  },
+  {
+   "id": "text-volta-number", "kind": "text", "family": "special",
+   "site": {"file": "scm/define-markup-commands.scm", "anchor": "(define-markup-command (volta-number layout props arg)"},
+   "contexts": ["\\volta-number", "VoltaBracket"],
+   "construction": "user text in the music font with features cv47 ss01",
+   "domain": {"kind": "text", "chars": "any", "features": ["cv47", "ss01"]},
+   "closed": false, "openReason": "the text is user input"
+  },
+  {
+   "id": "text-counters", "kind": "text", "family": "special",
+   "site": {"file": "scm/define-grobs.scm", "anchor": "(font-features . (\"cv47\"))", "occurrences": 5},
+   "contexts": ["DoublePercentRepeatCounter", "MeasureCounter", "MultiMeasureRestNumber", "PercentRepeatCounter", "StringNumber"],
+   "construction": "numbers printed in the music font (fetaText) with feature cv47",
+   "domain": {"kind": "text", "chars": {"literal": "0123456789"}, "features": ["cv47"]},
+   "closed": true
+  }
+ ],
+ "annotations": [
+  {"file": "lily/clef-modifier.cc", "literal": "clefs.", "role": "not-a-request", "note": "prefix removed from the clef glyph name to look up clef-alignments"},
+  {"file": "lily/font-select.cc", "literal": "brace", "role": "not-a-request", "note": "file name suffix of the brace font (emmentaler-brace.otf), not a glyph"},
+  {"file": "lily/system-start-delimiter.cc", "literal": "brace", "role": "not-a-request", "note": "delimiter style name, not a glyph; the glyph comes from \\left-brace"},
+  {"file": "ly/turkish-makam.ly", "literal": "accidentals.slashslashslash.stemstem", "role": "dead-reference", "note": "key of a key-signature padding table; no such glyph (accidentals.sharp.slashslashslash.stemstem exists): the entries never apply"},
+  {"file": "scm/parser-clef.scm", "literal": "clefs.petrucci.f2", "role": "dead-reference", "note": "key of c0-pitch-alist; no such glyph in the font (clefs.petrucci.f exists): reachable only if a user sets clefGlyph to it"},
+  {"file": "scm/parser-clef.scm", "literal": "clefs.petrucci.f3", "role": "dead-reference", "note": "key of c0-pitch-alist; no such glyph in the font"},
+  {"file": "scm/parser-clef.scm", "literal": "clefs.petrucci.f4", "role": "dead-reference", "note": "key of c0-pitch-alist; no such glyph in the font"},
+  {"file": "scm/parser-clef.scm", "literal": "clefs.petrucci.f5", "role": "dead-reference", "note": "key of c0-pitch-alist; no such glyph in the font"},
+  {"file": "scm/parser-clef.scm", "literal": "clefs.petrucci.g1", "role": "dead-reference", "note": "key of c0-pitch-alist; no such glyph in the font (clefs.petrucci.g exists)"},
+  {"file": "scm/parser-clef.scm", "literal": "clefs.petrucci.g2", "role": "dead-reference", "note": "key of c0-pitch-alist; no such glyph in the font"}
+ ],
+ "geometric": [
+  {"id": "staff-lines", "label": "linee del rigo", "family": "special", "subfamily": "staff", "construction": "filled boxes per line", "sites": [{"file": "lily/staff-symbol.cc", "anchor": "Staff_symbol::print (SCM smob)"}]},
+  {"id": "ledger-lines", "label": "tagli addizionali", "family": "special", "subfamily": "staff", "construction": "filled boxes, shortened by the font's ledger-shortening-range", "sites": [{"file": "lily/ledger-line-spanner.cc", "anchor": "Ledger_line_spanner::print (SCM smob)"}]},
+  {"id": "stems", "label": "gambi", "family": "noteheads", "subfamily": "stems", "construction": "rounded box attached at the note head's attachment point", "sites": [{"file": "lily/stem.cc", "anchor": "Stem::print (SCM smob)"}]},
+  {"id": "stem-tremolo", "label": "tremolo sul gambo", "family": "special", "subfamily": "tremolo", "construction": "beam segments", "sites": [{"file": "lily/stem-tremolo.cc", "anchor": "Stem_tremolo::print (SCM grob)"}]},
+  {"id": "beams", "label": "travi", "family": "flags", "subfamily": "beams", "construction": "parallelograms (Lookup::beam)", "sites": [{"file": "lily/beam.cc", "anchor": "Beam::print (SCM grob)"}, {"file": "lily/lookup.cc", "anchor": "Lookup::beam (Real slope, Real width, Real thick, Real blot)"}]},
+  {"id": "slurs", "label": "legature di portamento", "family": "special", "subfamily": "curves", "construction": "filled bezier band (Lookup::slur)", "sites": [{"file": "lily/slur.cc", "anchor": "Slur::print (SCM smob)"}, {"file": "lily/lookup.cc", "anchor": "Lookup::slur (Bezier curve, Real curvethick, Real linethick,"}]},
+  {"id": "ties", "label": "legature di valore", "family": "special", "subfamily": "curves", "construction": "filled bezier band", "sites": [{"file": "lily/tie.cc", "anchor": "Tie::print (SCM smob)"}]},
+  {"id": "hairpins", "label": "forcelle", "family": "dynamics", "subfamily": "hairpins", "construction": "two lines (or a circled tip)", "sites": [{"file": "lily/hairpin.cc", "anchor": "Hairpin::print (SCM smob)"}]},
+  {"id": "bar-lines", "label": "stanghette", "family": "special", "subfamily": "bar-lines", "construction": "boxes, dashes, dots; segno and kievan bar lines use glyphs", "glyphs": ["dots.dot", "scripts.varsegno", "scripts.barline.kievan"], "sites": [{"file": "scm/bar-line.scm", "anchor": "(define (make-simple-bar-line is-span grob extent)"}, {"file": "scm/bar-line.scm", "anchor": "(define (make-thick-bar-line is-span grob extent)"}, {"file": "scm/bar-line.scm", "anchor": "(define (make-dashed-bar-line is-span grob extent)"}, {"file": "scm/bar-line.scm", "anchor": "(define (make-dotted-bar-line is-span grob extent)"}]},
+  {"id": "system-start-bracket", "label": "parentesi quadra di sistema", "family": "special", "subfamily": "brackets", "construction": "box plus the brackettips glyphs", "glyphs": ["brackettips.up", "brackettips.down"], "sites": [{"file": "lily/system-start-delimiter.cc", "anchor": "System_start_delimiter::staff_bracket (Grob *me, Real height)"}]},
+  {"id": "system-start-bar", "label": "linea d'inizio sistema", "family": "special", "subfamily": "brackets", "construction": "box", "sites": [{"file": "lily/system-start-delimiter.cc", "anchor": "System_start_delimiter::simple_bar (Grob *me, Real h)"}]},
+  {"id": "tuplet-brackets", "label": "parentesi dei gruppi irregolari", "family": "special", "subfamily": "brackets", "construction": "polyline", "sites": [{"file": "lily/tuplet-bracket.cc", "anchor": "Tuplet_bracket::print (SCM smob)"}]},
+  {"id": "volta-brackets", "label": "parentesi di volta", "family": "special", "subfamily": "repeats", "construction": "polyline, number in the music font (\\volta-number)", "sites": [{"file": "lily/volta-bracket.cc", "anchor": "Volta_bracket_interface::print (SCM smob)"}]},
+  {"id": "horizontal-brackets", "label": "parentesi di analisi", "family": "special", "subfamily": "brackets", "construction": "polyline (Lookup::bracket)", "sites": [{"file": "lily/horizontal-bracket.cc", "anchor": "Horizontal_bracket::print (SCM smob)"}, {"file": "lily/lookup.cc", "anchor": "Lookup::bracket (Axis a, Interval iv, Real thick, Real protrude, Real blot)"}]},
+  {"id": "ottava-brackets", "label": "parentesi d'ottava", "family": "special", "subfamily": "lines", "construction": "dashed line and hook, text in the text font", "sites": [{"file": "lily/ottava-bracket.cc", "anchor": "Ottava_bracket::print (SCM smob)"}]},
+  {"id": "line-spanners", "label": "glissando, linee di testo e di trillo", "family": "special", "subfamily": "lines", "construction": "lines, dashed or zigzag; the trill style repeats scripts.trill_element", "glyphs": ["scripts.trill_element"], "sites": [{"file": "lily/line-spanner.cc", "anchor": "Line_spanner::print (SCM smob)"}, {"file": "lily/line-interface.cc", "anchor": "Line_interface::make_trill_line (Grob *me, Offset from, Offset to)"}]},
+  {"id": "arpeggio-bracket", "label": "arpeggio a parentesi o legatura", "family": "ornaments", "subfamily": "arpeggio", "construction": "bracket or slur instead of the wavy glyph", "sites": [{"file": "lily/arpeggio.cc", "anchor": "MAKE_SCHEME_CALLBACK (Chord_bracket, print,"}, {"file": "lily/arpeggio.cc", "anchor": "MAKE_SCHEME_CALLBACK (Chord_slur, print,"}]},
+  {"id": "multi-measure-rest-bar", "label": "pausa multipla (barra)", "family": "rests", "subfamily": "multi-measure", "construction": "thick horizontal bar with end serifs", "sites": [{"file": "lily/multi-measure-rest.cc", "anchor": "Multi_measure_rest::big_rest (Grob *me, Real width)"}]},
+  {"id": "percent-repeats", "label": "ripetizioni a percentuale e barre", "family": "special", "subfamily": "repeats", "construction": "slanted slashes (Lookup::repeat_slash) plus dots.dot", "glyphs": ["dots.dot"], "sites": [{"file": "lily/percent-repeat-interface.cc", "anchor": "Percent_repeat_interface::brew_slash (Grob *me, int count)"}, {"file": "lily/lookup.cc", "anchor": "Lookup::repeat_slash (Real w, Real s, Real t)"}]},
+  {"id": "piano-pedal-brackets", "label": "parentesi di pedale", "family": "special", "subfamily": "pedals", "construction": "polyline", "sites": [{"file": "lily/piano-pedal-bracket.cc", "anchor": "Piano_pedal_bracket::print (SCM smob)"}]},
+  {"id": "lyric-lines", "label": "trattini e linee di estensione del testo", "family": "special", "subfamily": "lines", "construction": "boxes", "sites": [{"file": "lily/lyric-hyphen.cc", "anchor": "Lyric_hyphen::print (SCM smob)"}, {"file": "lily/lyric-extender.cc", "anchor": "Lyric_extender::print (SCM smob)"}]},
+  {"id": "parentheses", "label": "parentesi tonde (parenthesize)", "family": "special", "subfamily": "curves", "construction": "filled bezier shapes", "sites": [{"file": "scm/stencil.scm", "anchor": "(define (make-parenthesis-stencil"}]},
+  {"id": "measure-grouping", "label": "raggruppamento delle battute", "family": "special", "subfamily": "brackets", "construction": "bracket or triangle", "sites": [{"file": "lily/measure-grouping-spanner.cc", "anchor": "Measure_grouping::print (SCM grob)"}]},
+  {"id": "divisio", "label": "divisiones gregoriane", "family": "special", "subfamily": "breath-marks", "construction": "vertical boxes", "sites": [{"file": "lily/breathing-sign.cc", "anchor": "Breathing_sign::divisio_minima (SCM smob)"}]},
+  {"id": "mensural-flexa", "label": "flexa delle legature mensurali", "family": "noteheads", "subfamily": "ligatures", "construction": "parallelogram between two note heads", "sites": [{"file": "lily/mensural-ligature.cc", "anchor": "brew_flexa (Grob *me,"}]},
+  {"id": "vaticana-join", "label": "giunture e flexa delle legature vaticane", "family": "noteheads", "subfamily": "ligatures", "construction": "boxes and parallelograms", "sites": [{"file": "lily/vaticana-ligature.cc", "anchor": "vaticana_brew_join (Grob *me, int delta_pitch,"}, {"file": "lily/vaticana-ligature.cc", "anchor": "vaticana_brew_flexa (Grob *me, bool solid, Real line_thickness)"}]}
+ ]
+}
