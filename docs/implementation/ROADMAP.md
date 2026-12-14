@@ -55,8 +55,8 @@ nel task straordinario GATE-01 (vedi `phase-log.md`). Gate invariati.
 - Core consolidato: letture limitate, manifest validati per intero, surrogati isolati
   rifiutati, scritture atomiche sicure, nessun IR illeggibile scritto. Formato
   `smufl-ir` 1.0, golden e digest invariati.
-- CI `core` (Ubuntu, macOS, Windows × Python 3.10–3.14) e job `lilypond` (macOS
-  Intel, binari obbligatori) verdi.
+- CI `core` (Ubuntu e Windows × Python 3.10–3.14, macOS × 3.10 e 3.14) e job
+  `lilypond` (macOS Intel, binari obbligatori) verdi.
 - Riserve del GATE-01 invariate: ADR-0003 con riserve (entro la fase 04),
   ADR-0005 provvisoria, **build da sorgente bloccante per la fase 09**.
 - Prossimo: fase 03 (03.01), solo su richiesta esplicita.

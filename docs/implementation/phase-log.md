@@ -590,6 +590,20 @@ Golden fixture, digest (`tests/golden/ir/digests.json`) e schema esportato
   Tentativo 2 (`gh run rerun --failed`, stesso commit): i 3 job success. Run
   conclusa **success**, 16/16.
 
+### Riduzione della matrice macOS (dopo l'integrazione)
+
+Sul commit `e40556c` (solo Markdown) GitHub ha cancellato prima dell'avvio altri 2
+job macOS arm64 (run 49279595407, verde al tentativo 2), e nella prima run su `main`
+(49282664600) 2 job macOS sono rimasti in coda. In tutto 5 job cancellati o bloccati
+in 3 run, nessuno per un errore: la matrice a 5 job macOS rende ogni run dipendente
+dalla capacità dei runner arm64 di GitHub.
+
+Decisione: il job `core` su macOS esegue solo **Python 3.10 e 3.14** (estremi
+dell'intervallo dichiarato); Ubuntu e Windows restano su tutte e cinque le versioni.
+Ogni sistema e ogni versione restano verificati; si perdono le combinazioni macOS ×
+3.11–3.13, già risultate verdi in run 49274366055 e 49279595407. Il job `lilypond`
+(macOS Intel) resta invariato. 11 job `core` + 1 `lilypond` = 12 job per run.
+
 ### Criteri
 
 | Criterio | Esito |
@@ -605,8 +619,9 @@ Golden fixture, digest (`tests/golden/ir/digests.json`) e schema esportato
 
 ### Rischi residui
 
-- **Capacità dei runner macOS arm64 di GitHub:** job cancellati in coda (tentativo 1).
-  Non è un difetto del codice; può ripetersi e richiedere un nuovo tentativo.
+- **Capacità dei runner macOS arm64 di GitHub:** job cancellati in coda prima
+  dell'avvio. Mitigato riducendo macOS a 2 job (sopra); può ancora richiedere un
+  nuovo tentativo (`gh run rerun --failed`), mai una modifica del codice.
 - **Binari LilyPond solo darwin-x86_64** (`baseline/pins.json`): il job `lilypond`
   usa macOS Intel; su arm64 serve Rosetta. Linux/Windows per l'adapter restano da
   dichiarare (fase 11); la CI del core su quei sistemi non estende quel supporto.

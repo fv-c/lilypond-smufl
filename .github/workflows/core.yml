@@ -1,7 +1,11 @@
 # Validation of the SMuFL core (GATE-02).
 #
-# core:     every OS x every Python the core declares; no LilyPond needed. Tests
-#           that need the pinned LilyPond binaries skip here with their reason.
+# core:     every Python the core declares (3.10-3.14) on Ubuntu and Windows, and
+#           the lowest and highest on macOS; no LilyPond needed. Tests that need
+#           the pinned LilyPond binaries skip here with their reason. The macOS
+#           arm64 hosted runners are scarce: with five jobs GitHub repeatedly
+#           cancelled queued ones before they started ("not acquired by Runner",
+#           capacity constraints), so macOS runs the bounds of the range only.
 # lilypond: fetches the pinned official LilyPond binaries (verified by SHA-256)
 #           and runs the tests that need them with SMUFL_REQUIRE_LILYPOND=1, so
 #           a missing binary fails instead of skipping. Only darwin-x86_64
@@ -44,6 +48,10 @@ jobs:
       matrix:
         os: [ubuntu-24.04, macos-15, windows-2025]
         python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        exclude:
+          - {os: macos-15, python: "3.11"}
+          - {os: macos-15, python: "3.12"}
+          - {os: macos-15, python: "3.13"}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
