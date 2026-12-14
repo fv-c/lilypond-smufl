@@ -27,7 +27,7 @@ class VersionedDataTest(unittest.TestCase):
 
     def test_font_manifest_verifies(self):
         manifest = mf.load(FONTS)
-        self.assertEqual([f.id for f in manifest.fonts], ["bravura", "leland"])
+        self.assertEqual([f.id for f in manifest.fonts], ["bravura", "leland", "petaluma"])
         for font in manifest.fonts:
             self.assertEqual(font.license_id, "OFL-1.1")
             self.assertTrue((FONTS.parent / font.license_file).is_file())

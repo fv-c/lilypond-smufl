@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from . import __version__, codepoints as cp, manifest as mf, registry as reg, safejson
+from . import __version__, codepoints as cp, manifest as mf, metadata as md, registry as reg, safejson
 from .diagnostics import DataError, Diagnostics
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -65,6 +65,18 @@ def load_font(manifest_path, font_id, registry):
     glyphs, found = reg.font_glyphs(value, registry, entry.path)
     diags.extend(found)
     return glyphs, diags
+
+
+def load_font_metadata(manifest_path, font_id, registry):
+    """Parse one font fixture with the full metadata parser; return a ``metadata.Result``."""
+    manifest = mf.load(manifest_path)
+    if manifest.kind != "font-metadata":
+        raise DataError(_diag("manifest-field", manifest.path.name, "/kind", "not a font-metadata manifest"))
+    checked = mf.verify(manifest)
+    if checked.errors:
+        raise DataError(checked)
+    entry = manifest.file("metadata", group=font_id)
+    return md.parse_file(manifest.resolve(entry), registry, entry.path)
 
 
 def serialize(registry, manifest, diagnostics) -> bytes:

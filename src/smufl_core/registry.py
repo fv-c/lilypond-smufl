@@ -107,26 +107,38 @@ class Registry:
 
 @dataclass
 class FontGlyphs:
+    """Font-specific glyphs of one font: declared ``optionalGlyphs`` and *implicit*
+    glyphs, named with a codepoint only by ``glyphsWithAlternates``, ``ligatures``
+    or ``sets`` (task 02.02). Both are kept out of the standard registry."""
+
     font_name: str
     font_version: str | None
     optional: dict = field(default_factory=dict)        # name -> OptionalGlyph
-    _by_codepoint: dict = field(default_factory=dict)
+    implicit: dict = field(default_factory=dict)        # name -> OptionalGlyph
+    _by_codepoint: dict = field(default_factory=dict)   # int -> name (both kinds)
 
     def glyph(self, name) -> OptionalGlyph | None:
-        return self.optional.get(name)
+        return self.optional.get(name) or self.implicit.get(name)
+
+    def kind(self, name) -> str | None:
+        if name in self.optional:
+            return "optional"
+        if name in self.implicit:
+            return "implicit"
+        return None
 
     def by_codepoint(self, value: int) -> OptionalGlyph | None:
         name = self._by_codepoint.get(value)
-        return self.optional[name] if name else None
+        return self.glyph(name) if name else None
 
 
 def resolve(name, registry: Registry, font: FontGlyphs | None = None):
-    """Return ``("standard", Glyph)``, ``("optional", OptionalGlyph)`` or None."""
+    """Return ``("standard", Glyph)``, ``("optional" | "implicit", OptionalGlyph)`` or None."""
     glyph = registry.glyph(name)
     if glyph is not None:
         return "standard", glyph
     if font is not None and (opt := font.glyph(name)) is not None:
-        return "optional", opt
+        return font.kind(name), opt
     return None
 
 
@@ -294,12 +306,13 @@ def _ranges(registry, doc, source, diags):
 
 # --------------------------------------------------------------------------- font-specific
 
-def font_glyphs(metadata, registry: Registry, source="metadata.json"):
+def font_glyphs(metadata, registry: Registry, source="metadata.json", check_undeclared=True):
     """Extract a font's optional glyphs, separate from the standard registry.
 
     Return ``(FontGlyphs, diagnostics)``. Only ``fontName``, ``fontVersion``,
     ``optionalGlyphs`` and the glyph names used as keys of the per-glyph
-    sections are examined here; full metadata validation is task 02.02.
+    sections are examined here; the full parser is :mod:`smufl_core.metadata`,
+    which calls this with ``check_undeclared=False`` and reports names itself.
     """
     diags = Diagnostics()
     if not isinstance(metadata, dict):
@@ -325,7 +338,8 @@ def font_glyphs(metadata, registry: Registry, source="metadata.json"):
         declared = {}
     for name, entry in declared.items():
         _optional(result, registry, name, entry, source, diags)
-    _undeclared(result, registry, metadata, source, diags)
+    if check_undeclared:
+        _undeclared(result, registry, metadata, source, diags)
     return result, diags
 
 
@@ -349,21 +363,8 @@ def _optional(result, registry, name, entry, source, diags):
     except cp.CodepointError as exc:
         diags.error("invalid-codepoint", source, pointer("optionalGlyphs", name, "codepoint"), str(exc))
         return
-    at = pointer("optionalGlyphs", name, "codepoint")
-    if (standard := registry.by_codepoint(value)) is not None:
-        diags.error("optional-codepoint-collision", source, at,
-                    f"{cp.format_(value)} is the standard glyph {standard.name}; entry ignored")
-        return
-    if not cp.within(value, cp.PUA):
-        diags.error("codepoint-outside-pua", source, at,
-                    f"{cp.format_(value)} is outside U+E000–U+F8FF; entry ignored")
-        return
-    if not cp.within(value, cp.OPTIONAL):
-        diags.warning("optional-outside-optional-range", source, at,
-                      f"{cp.format_(value)} is outside U+F400–U+F8FF")
-    if (other := result._by_codepoint.get(value)) is not None:
-        diags.error("duplicate-codepoint", source, at,
-                    f"{cp.format_(value)} already used by optional glyph {other}; entry ignored")
+    if not _font_codepoint(result, registry, value, pointer("optionalGlyphs", name, "codepoint"),
+                           source, diags):
         return
     description = entry.get("description")
     if description is not None and not isinstance(description, str):
@@ -382,6 +383,66 @@ def _optional(result, registry, name, entry, source, diags):
     result.optional[name] = OptionalGlyph(name, value, description, tuple(dict.fromkeys(classes)),
                                           result.font_name)
     result._by_codepoint[value] = name
+
+
+def _font_codepoint(result, registry, value, at, source, diags) -> bool:
+    """Shared code-space checks for a new font-specific glyph; False = reject it."""
+    if (standard := registry.by_codepoint(value)) is not None:
+        diags.error("optional-codepoint-collision", source, at,
+                    f"{cp.format_(value)} is the standard glyph {standard.name}; entry ignored")
+        return False
+    if not cp.within(value, cp.PUA):
+        diags.error("codepoint-outside-pua", source, at,
+                    f"{cp.format_(value)} is outside U+E000–U+F8FF; entry ignored")
+        return False
+    if not cp.within(value, cp.OPTIONAL):
+        diags.warning("optional-outside-optional-range", source, at,
+                      f"{cp.format_(value)} is outside U+F400–U+F8FF")
+    if (other := result._by_codepoint.get(value)) is not None:
+        diags.error("duplicate-codepoint", source, at,
+                    f"{cp.format_(value)} already used by font glyph {other}; entry ignored")
+        return False
+    return True
+
+
+def name_with_codepoint(result, registry, name, codepoint, at, source, diags, via):
+    """Check a (name, codepoint) pair met in alternates, ligatures or sets.
+
+    The pair must agree with the standard registry or the font's glyphs; an
+    unknown name becomes an *implicit* font-specific glyph (warning). Return the
+    glyph kind, or None if the pair is rejected.
+    """
+    if not isinstance(name, str) or not NAME.fullmatch(name):
+        diags.error("invalid-name", source, at, "glyph name must match [A-Za-z0-9]{1,64}")
+        return None
+    try:
+        value = cp.parse(codepoint)
+    except cp.CodepointError as exc:
+        diags.error("invalid-codepoint", source, at, str(exc))
+        return None
+    standard = registry.glyph(name)
+    if standard is not None:
+        if standard.codepoint != value:
+            # Version skew (e.g. a name that became standard later): not malformed data.
+            diags.warning("standard-codepoint-mismatch", source, at,
+                          f"{name} is {cp.format_(standard.codepoint)} in SMuFL {registry.smufl_version}, "
+                          f"not {cp.format_(value)}; entry ignored")
+            return None
+        return "standard"
+    known = result.glyph(name)
+    if known is not None:
+        if known.codepoint != value:
+            diags.error("inconsistent-codepoint", source, at,
+                        f"{name} is {cp.format_(known.codepoint)} elsewhere in this font, not {cp.format_(value)}")
+            return None
+        return result.kind(name)
+    if not _font_codepoint(result, registry, value, at, source, diags):
+        return None
+    result.implicit[name] = OptionalGlyph(name, value, None, (), result.font_name)
+    result._by_codepoint[value] = name
+    diags.warning("implicit-optional-glyph", source, at,
+                  f"{name} ({cp.format_(value)}) is named only by {via}, not in optionalGlyphs")
+    return "implicit"
 
 
 def _undeclared(result, registry, metadata, source, diags):

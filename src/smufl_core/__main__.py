@@ -2,7 +2,8 @@
 
   verify                      check pinned data (both manifests) offline
   build --out FILE            offline build of the standard registry (draft format)
-  font FONT_ID                report a font fixture's optional / undeclared glyphs
+  font FONT_ID                parse a versioned font fixture (data/fonts/manifest.json)
+  metadata FILE               parse any SMuFL font metadata file
 
 Exit status: 0 ok, 1 data errors, 2 usage errors. Never uses the network.
 """
@@ -14,7 +15,7 @@ import collections
 import hashlib
 import sys
 
-from . import build as b, manifest as mf
+from . import build as b, manifest as mf, metadata as md
 from .diagnostics import DataError
 
 
@@ -45,20 +46,40 @@ def cmd_build(args):
     return 0
 
 
-def cmd_font(args):
+def _registry(args):
     registry, diags, _ = b.load_registry(args.manifest)
     if diags.errors:
         raise DataError(diags.sorted())
+    return registry
+
+
+def _report(result, verbose):
+    _print(result.diagnostics.sorted(), verbose)
+    counts = collections.Counter((d.severity, d.code) for d in result.diagnostics)
+    summary = ", ".join(f"{s[0]}:{c}={n}" for (s, c), n in sorted(counts.items()))
+    m = result.metadata
+    if m is None:
+        print(f"unusable: {summary}")
+    else:
+        print(f"{m.font_name} {m.font_version}: {'OK' if result.ok else 'ERRORS'}; "
+              f"bboxes={len(m.bboxes)} anchors={len(m.anchors)} advances={len(m.advance_widths)} "
+              f"alternates={len(m.alternates)} ligatures={len(m.ligatures)} sets={len(m.sets)} "
+              f"optional={len(m.glyphs.optional)} implicit={len(m.glyphs.implicit)}; {summary}")
+    return 0 if result.ok else 1
+
+
+def cmd_font(args):
+    registry = _registry(args)
     try:
-        glyphs, found = b.load_font(args.font_manifest, args.font_id, registry)
+        result = b.load_font_metadata(args.font_manifest, args.font_id, registry)
     except KeyError:
         print(f"unknown font id {args.font_id!r}", file=sys.stderr)
         return 2
-    _print(found.sorted(), args.verbose)
-    counts = collections.Counter(found.codes())
-    print(f"{glyphs.font_name} {glyphs.font_version}: {len(glyphs.optional)} optional glyphs; "
-          + ", ".join(f"{c}={n}" for c, n in sorted(counts.items())))
-    return 1 if found.errors else 0
+    return _report(result, args.verbose)
+
+
+def cmd_metadata(args):
+    return _report(md.parse_file(args.file, _registry(args)), args.verbose)
 
 
 def main(argv=None):
@@ -74,6 +95,9 @@ def main(argv=None):
     p = sub.add_parser("font")
     p.add_argument("font_id")
     p.set_defaults(func=cmd_font)
+    p = sub.add_parser("metadata")
+    p.add_argument("file")
+    p.set_defaults(func=cmd_metadata)
     args = parser.parse_args(argv)
     try:
         return args.func(args)

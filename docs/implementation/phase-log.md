@@ -327,3 +327,82 @@ golden fixture). Poi gate: core testabile offline, fixture reali con licenze, un
 ### Prossimo task autorizzato
 
 02.02 — Parser e validazione, solo su richiesta esplicita. Non avviato.
+
+## Fase 02 / task 02.02 — Parser e validazione (2026-12-14)
+
+- **Revisione iniziale/finale:** `1cc5e53` (fine 02.01, branch `task/02.01-registry`) /
+  commit sul branch `task/02.02-parser`, non pubblicato. 02.01 non è ancora integrato in `main`.
+- **Stato del task:** PASS. La fase 02 **non** è PASS: resta 02.03.
+- **Prerequisito:** 02.01 PASS. `git status` pulito all'avvio.
+- **Documento:** [02.02-parser](contract/02.02-parser.md) (interfaccia, schema, modello, policy, limiti).
+
+### File
+
+- Creati: `src/smufl_core/metadata.py`, `tests/test_core_metadata.py`,
+  `data/fonts/petaluma/` (metadata + `OFL.txt`), `docs/implementation/contract/02.02-parser.md`.
+- Modificati: `src/smufl_core/registry.py` (glifi impliciti, controllo dei codepoint
+  condiviso, `font_glyphs(check_undeclared=…)`), `build.py` (`load_font_metadata`),
+  `__main__.py` (`font` usa il parser, nuovo comando `metadata`),
+  `data/fonts/manifest.json` (Petaluma), `tests/test_core_manifest.py`,
+  `docs/implementation/adr/ADR-0003-pipeline-dati.md` (correzioni 3–4),
+  `docs/implementation/contract/02.01-registro.md`, questo registro.
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| parser su Bravura (prima versione) | — | `ok` falso per 9 errori: nomi `tuplet*` di SMuFL successivo e `caesuraSingleStroke` standard in 1.4; riclassificati come avvisi con voce esclusa (sfasamento di versione, non dato malformato) |
+| `python3 -m unittest tests.test_core_metadata` (prima esecuzione) | 1 | 1 aspettativa sbagliata nel test (nuovo nome su codepoint già usato = `duplicate-codepoint`, non `inconsistent-codepoint`); corretto il test, non il codice |
+| `smufl_core metadata` su Petaluma ed Ekmelos di `.cache/` (prima versione) | 1 / 1 | Petaluma: 4 `invalid-name` (nomi con punto); Ekmelos: 6 `value-out-of-range` (graffe a 64,032–80,032 sp). Nomi di produzione → avviso; limite 64 → 256 sp (ADR-0003, correzione 3) |
+| `curl -L` di `redist/OFL.txt` di Petaluma (commit `95d295f7`) | 0 | 200, SHA-256 uguale alla copia di 01.02; `OFL.txt` alla radice: 404 |
+| `smufl_core font bravura` / `leland` / `petaluma` | 0 / 0 / 0 | tutti `OK`, solo avvisi (vedi documento) |
+| `smufl_core metadata` Ekmelos (`.cache/`) | 0 | `OK`, 813 + 77 avvisi |
+| `smufl_core metadata` file con bbox invertito / file inesistente | 1 / 1 | `bbox-unordered` con puntatore; `unreadable-file` |
+| `python3 tools/smufl_fetch.py --dest <scratch>` | 0 | 10 file, hash e contenuto uguali alle copie versionate |
+| `smufl_core verify` | 0 | 3 + 6 file |
+| `smufl_core build --out …` | 0 | sha256 `4e9474720d1c1aa5c82a292ead7ff68371be2dfeaf6adedd83ecfd5385d1b387`, invariato rispetto a 02.01 |
+| `python3 -m unittest discover -s tests` con Python 3.13.0, 3.12.11, 3.14.3 (LilyPond 2.26.0 e 2.27.6) | 0 | 103 test, 103 OK, 0 saltati (82 precedenti + 21 nuovi) |
+| `python3 tools/baseline.py verify` | 0 | 24 output confrontati, 0 differenze |
+
+### Criteri di accettazione
+
+| Criterio | Evidenza |
+|---|---|
+| Unit test validi | `ValidTest` (documento completo, assente ≠ zero, versione numero/stringa), `RealFixtureTest` (Bravura, Leland, Petaluma) |
+| Incompleti | `test_missing_mandatory`, `test_incomplete_entries` |
+| Malformati | `test_wrong_types` (20 casi), `test_root_and_json_errors`, `test_bbox_unordered_and_out_of_range`, `test_references`, `test_duplicates` |
+| Oversized | `test_oversized_inputs` (file, profondità, stringhe, ancore, componenti), `test_section_entry_limit` |
+| Numeri non finiti | `test_non_finite_numbers` (NaN, ±Infinity, 1e999, -1e400), `test_non_finite_via_parse_document` |
+| Errori strutturati con posizione/campo | ogni test confronta `(code, pointer)`; `Diagnostic` con `source`, `pointer` JSON, `severity` |
+| Nessun crash | `NoCrashTest`: 150 mutazioni di byte e 400 mutazioni strutturali, seme fisso; `parse` restituisce sempre un `Result` |
+| Nessun eval | test AST di 02.01 esteso automaticamente a `metadata.py`; parsing solo `json` |
+
+### Decisioni / ADR
+
+1. Gravità: errore per dati malformati o autocontraddittori; avviso con voce
+   esclusa per sfasamenti rispetto a SMuFL 1.4. Senza questa distinzione nessuno
+   dei tre font Steinberg/MuseScore sarebbe utilizzabile.
+2. Campi sconosciuti conservati (sezioni, `engravingDefaults`, ancore, tipi di set)
+   o ignorati (record a forma fissa), sempre con avviso.
+3. Glifi impliciti dichiarati da alternative/legature/set, separati dagli opzionali.
+4. ADR-0003 corretta: limite coordinate 256 sp; nomi di produzione esclusi.
+5. Petaluma versionato come terzo fixture (OFL); Ekmelos no (licenza dei metadata non verificata).
+
+### Rischi e limitazioni
+
+- `undeclared-glyph` conserva i dati di glifi non risolvibili: l'IR (02.03) deve
+  decidere se esportarli.
+- Un componente di legatura dichiarato solo in un set non è risolto (ordine fisso
+  alternative → legature → set): nessun caso nei font reali.
+- Le ancore "quantità" della specifica (`stemUpNW`, `stemDownSW`, `nominalWidth`)
+  sono coppie [x, y] in tutti i font reali e sono trattate così.
+- Python 3.10/3.11 non provati; solo macOS.
+
+### Gate residuo della fase 02
+
+02.03 (IR versionato, serializzazione deterministica, golden fixture, query).
+Poi gate: core testabile offline, fixture reali con licenze, unit test verdi.
+
+### Prossimo task autorizzato
+
+02.03 — Contratto IR e serializzazione, solo su richiesta esplicita. Non avviato.

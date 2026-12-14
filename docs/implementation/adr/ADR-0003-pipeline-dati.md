@@ -126,7 +126,15 @@ Non cambiano la decisione; correggono due presupposti smentiti dai dati **[O]**:
    la build con quegli interpreti; altri moduli della libreria standard potrebbero
    mancare: ogni import nuovo va provato con il Python incluso.
 
-Dettagli in [02.01-registro](../contract/02.01-registro.md).
+3. **Limite delle coordinate (task 02.02).** |v| ≤ 64 sp è sotto i font reali:
+   Ekmelos ha graffe con bbox fino a 80,032 sp. Il generatore usa ora |v| ≤ 256 sp,
+   resta un limite finito; i consumatori del profilo lo applicano uguale.
+4. **Nomi di produzione (task 02.02).** Petaluma usa chiavi con punto
+   (`csymMinorSmall.minorsmall`): non sono nomi SMuFL e non entrano nel profilo
+   (avviso, voce esclusa), ma non rendono invalido il font.
+
+Dettagli in [02.01-registro](../contract/02.01-registro.md) e
+[02.02-parser](../contract/02.02-parser.md).
 
 ## Test e criteri di revisione
 
