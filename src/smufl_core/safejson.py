@@ -8,17 +8,26 @@ Checks, in this order, so that hostile input is rejected before it costs much:
    (``json`` itself is recursive and would raise ``RecursionError``);
 4. parsing, with ``NaN``/``Infinity``, non-finite floats (``1e999``) and
    over-long integers rejected;
-5. a walk that counts nodes, bounds string lengths and reports duplicate keys
-   (``json`` silently keeps the last one) with their JSON Pointer.
+5. a walk that counts nodes, bounds string lengths, rejects lone UTF-16
+   surrogates in strings and keys (``json`` accepts escapes such as ``"\\ud800"``;
+   valid escaped pairs become one supplementary character and are kept) and
+   reports duplicate keys (``json`` silently keeps the last one) with their
+   JSON Pointer.
 
 Fatal problems raise :class:`DataError`; duplicate keys are returned as error
 diagnostics so that the caller can report all of them at once.
+
+:func:`read_bounded` is the one way the core reads an input file: it checks the
+size before reading the content and never reads more than the limit (GATE-02).
 """
 
 from __future__ import annotations
 
 import json
 import math
+import os
+import re
+import stat
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -100,8 +109,44 @@ def _depth(text: str) -> int:
     return deepest
 
 
+_SURROGATE = re.compile("[\ud800-\udfff]")
+
+
+def _printable(part):
+    """A pointer component safe to print: lone surrogates become ``\\udXXX`` text."""
+    part = str(part)
+    return part.encode("utf-8", "backslashreplace").decode("utf-8") if _SURROGATE.search(part) else part
+
+
 def _fatal(source, code, message, where=""):
     return DataError([Diagnostic(ERROR, code, source, where, message)])
+
+
+def read_bounded(path, max_bytes: int, source: str | None = None) -> bytes:
+    """Read a regular file of at most ``max_bytes``; raise :class:`DataError` otherwise.
+
+    The size is checked with ``stat`` before the file is opened (so that FIFOs and
+    devices are never opened) and again with ``fstat`` once open; at most
+    ``max_bytes + 1`` bytes are ever read, so a file that grows is caught too.
+    """
+    path = Path(path)
+    source = source or path.name
+    try:
+        info = os.stat(path)
+        if not stat.S_ISREG(info.st_mode):
+            raise _fatal(source, "unreadable-file", "not a regular file")
+        if info.st_size > max_bytes:
+            raise _fatal(source, "file-too-large", f"{info.st_size} bytes, more than {max_bytes}")
+        with path.open("rb") as handle:
+            info = os.fstat(handle.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_size > max_bytes:
+                raise _fatal(source, "file-too-large", f"more than {max_bytes} bytes or not a regular file")
+            data = handle.read(max_bytes + 1)
+    except OSError as exc:
+        raise _fatal(source, "unreadable-file", exc.strerror or type(exc).__name__) from None
+    if len(data) > max_bytes:
+        raise _fatal(source, "file-too-large", f"more than {max_bytes} bytes")
+    return data
 
 
 def loads(data: bytes, source: str, limits: Limits = DEFAULT_LIMITS):
@@ -143,25 +188,36 @@ def _walk(root, source, limits, diagnostics):
         if isinstance(value, str):
             if len(value) > limits.max_string:
                 raise _fatal(source, "string-too-long",
-                             f"string of {len(value)} characters", pointer(*path))
+                             f"string of {len(value)} characters", _pointer(path))
+            if _SURROGATE.search(value):
+                raise _fatal(source, "invalid-unicode", "string contains a lone UTF-16 surrogate",
+                             _pointer(path))
         elif isinstance(value, dict):
             for key, displaced in getattr(value, "duplicates", ()):
+                if _SURROGATE.search(key):
+                    raise _fatal(source, "invalid-unicode", "object key contains a lone UTF-16 surrogate",
+                                 _pointer(path + (key,)))
                 diagnostics.error("duplicate-key", source, pointer(*path, key),
                                   f"key {key!r} appears more than once; the last value would win")
                 stack.append((displaced, path + (key,)))   # still checked, limits included
             for key, item in value.items():
                 if len(key) > limits.max_string:
-                    raise _fatal(source, "string-too-long", "object key too long", pointer(*path))
+                    raise _fatal(source, "string-too-long", "object key too long", _pointer(path))
+                if _SURROGATE.search(key):
+                    raise _fatal(source, "invalid-unicode", "object key contains a lone UTF-16 surrogate",
+                                 _pointer(path + (key,)))
                 stack.append((item, path + (key,)))
         elif isinstance(value, list):
             for index, item in enumerate(value):
                 stack.append((item, path + (index,)))
 
 
+def _pointer(path):
+    return pointer(*(_printable(p) for p in path))
+
+
 def load(path, source: str | None = None, limits: Limits = DEFAULT_LIMITS):
-    """Read a file without reading more than ``limits.max_bytes + 1`` bytes."""
+    """Read a file with :func:`read_bounded` and parse it with :func:`loads`."""
     path = Path(path)
     source = source or path.name
-    with path.open("rb") as handle:
-        data = handle.read(limits.max_bytes + 1)
-    return loads(data, source, limits)
+    return loads(read_bounded(path, limits.max_bytes, source), source, limits)

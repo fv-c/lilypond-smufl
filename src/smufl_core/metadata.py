@@ -165,11 +165,10 @@ class Result:
 def parse_file(path, registry, source=None, limits=safejson.DEFAULT_LIMITS) -> Result:
     path = Path(path)
     try:
-        with path.open("rb") as handle:
-            data = handle.read(limits.max_bytes + 1)
-    except OSError as exc:
+        data = safejson.read_bounded(path, limits.max_bytes, source or path.name)
+    except DataError as exc:
         diags = Diagnostics()
-        diags.error("unreadable-file", source or path.name, "", exc.strerror or "cannot read file")
+        diags.extend(exc.diagnostics)
         return Result(None, diags)
     return parse(data, source or path.name, registry, limits)
 

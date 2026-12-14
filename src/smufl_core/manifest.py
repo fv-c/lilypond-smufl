@@ -8,6 +8,13 @@ Two kinds, kept apart on purpose (task 02.01):
 Verification never touches the network: it only reads the files named by the
 manifest, inside the manifest's directory, and compares size and SHA-256.
 Downloading is a separate, explicit step (``tools/smufl_fetch.py``).
+
+``load`` validates the whole manifest before anything uses it (GATE-02): the
+file ids a kind requires (``glyphnames``, ``classes``, ``ranges`` for
+``smufl-spec``), unique ids and paths (also ignoring case, for case-insensitive
+file systems), ``references`` (fetched, never read by the build), types, URLs,
+sizes and digests. ``verify`` refuses symbolic links anywhere below the
+manifest directory.
 """
 
 from __future__ import annotations
@@ -21,6 +28,7 @@ from . import safejson
 from .diagnostics import DataError, Diagnostics, pointer
 
 SCHEMA_VERSION = 1
+REQUIRED_FILES = {"smufl-spec": ("glyphnames", "classes", "ranges"), "font-metadata": ()}
 _ID = re.compile(r"[a-z][a-z0-9-]{0,63}")
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 _URL = re.compile(r"https://[A-Za-z0-9.-]+/[A-Za-z0-9._~/%-]+")
@@ -32,6 +40,15 @@ class FileEntry:
     group: str          # "smufl-spec" or the font id
     id: str
     path: str           # relative to the manifest directory, POSIX
+    url: str
+    sha256: str
+    size: int
+
+
+@dataclass(frozen=True)
+class Reference:
+    """A pinned document that is fetched and checked but never read by the build."""
+    id: str
     url: str
     sha256: str
     size: int
@@ -54,6 +71,7 @@ class Manifest:
     data: dict
     files: tuple
     fonts: tuple = ()
+    references: tuple = ()
 
     @property
     def base(self) -> Path:
@@ -96,7 +114,15 @@ def _string(obj, key, where, source, diags, pattern=None):
     return value
 
 
-def _files(items, group, where, source, diags):
+def _size(item, at, source, diags):
+    size = item.get("size") if isinstance(item, dict) else None
+    if not isinstance(size, int) or isinstance(size, bool) or not 0 < size <= _MAX_FILE:
+        diags.error("manifest-field", source, pointer(*at, "size"), f"must be an integer in 1..{_MAX_FILE}")
+        return None
+    return size
+
+
+def _files(items, group, where, source, diags, paths):
     out = []
     if not isinstance(items, list) or not items:
         diags.error("manifest-field", source, pointer(*where), "must be a non-empty list")
@@ -104,24 +130,52 @@ def _files(items, group, where, source, diags):
     seen = set()
     for index, item in enumerate(items):
         at = where + (index,)
+        if not isinstance(item, dict):
+            diags.error("manifest-field", source, pointer(*at), "file entry must be an object")
+            continue
         file_id = _string(item, "id", at, source, diags, _ID)
         path = _string(item, "path", at, source, diags)
         if path is not None and (why := safe_relative_path(path)):
             diags.error("unsafe-path", source, pointer(*at, "path"), why)
             path = None
+        if path is not None:
+            if path.casefold() in paths:
+                diags.error("duplicate-path", source, pointer(*at, "path"),
+                            f"{path} already listed as {paths[path.casefold()]}")
+            paths.setdefault(path.casefold(), path)
         url = _string(item, "url", at, source, diags, _URL)
         digest = _string(item, "sha256", at, source, diags, _SHA256)
-        size = item.get("size") if isinstance(item, dict) else None
-        if not isinstance(size, int) or isinstance(size, bool) or not 0 < size <= _MAX_FILE:
-            diags.error("manifest-field", source, pointer(*at, "size"),
-                        f"must be an integer in 1..{_MAX_FILE}")
-            size = None
-        if file_id in seen:
+        size = _size(item, at, source, diags)
+        if file_id is not None and file_id in seen:
             diags.error("duplicate-id", source, pointer(*at, "id"), f"file id {file_id!r} repeated")
         seen.add(file_id)
         if None not in (file_id, path, url, digest, size):
             out.append(FileEntry(group, file_id, path, url, digest, size))
     return out
+
+
+def _references(items, source, diags):
+    if items is None:
+        return ()
+    if not isinstance(items, list):
+        diags.error("manifest-field", source, "/references", "must be a list")
+        return ()
+    out, seen = [], set()
+    for index, item in enumerate(items):
+        at = ("references", index)
+        if not isinstance(item, dict):
+            diags.error("manifest-field", source, pointer(*at), "reference must be an object")
+            continue
+        ref_id = _string(item, "id", at, source, diags, _ID)
+        url = _string(item, "url", at, source, diags, _URL)
+        digest = _string(item, "sha256", at, source, diags, _SHA256)
+        size = _size(item, at, source, diags)
+        if ref_id is not None and ref_id in seen:
+            diags.error("duplicate-id", source, pointer(*at, "id"), f"reference id {ref_id!r} repeated")
+        seen.add(ref_id)
+        if None not in (ref_id, url, digest, size):
+            out.append(Reference(ref_id, url, digest, size))
+    return tuple(out)
 
 
 def load(path) -> Manifest:
@@ -131,16 +185,17 @@ def load(path) -> Manifest:
     data, diags = safejson.load(path, source, safejson.Limits(max_bytes=1024 * 1024))
     if not isinstance(data, dict):
         raise DataError([*diags, *_one("manifest-field", source, "", "root must be an object")])
-    if data.get("schemaVersion") != SCHEMA_VERSION:
+    version = data.get("schemaVersion")
+    if type(version) is not int or version != SCHEMA_VERSION:   # True == 1 in Python
         diags.error("unsupported-schema", source, "/schemaVersion",
-                    f"expected {SCHEMA_VERSION}, got {data.get('schemaVersion')!r}")
+                    f"expected {SCHEMA_VERSION}, got {str(version)[:16]!r}")
     kind = data.get("kind")
-    files, fonts = [], []
+    files, fonts, paths = [], [], {}
     if kind == "smufl-spec":
-        _string(data, "smuflVersion", (), source, diags, re.compile(r"\d+\.\d+"))
+        _string(data, "smuflVersion", (), source, diags, re.compile(r"[0-9]+\.[0-9]+"))
         _string(data.get("source"), "commit", ("source",), source, diags, re.compile(r"[0-9a-f]{40}"))
         _string(data.get("license"), "id", ("license",), source, diags)
-        files = _files(data.get("files"), "smufl-spec", ("files",), source, diags)
+        files = _files(data.get("files"), "smufl-spec", ("files",), source, diags, paths)
     elif kind == "font-metadata":
         fonts_data = data.get("fonts")
         if not isinstance(fonts_data, list) or not fonts_data:
@@ -161,7 +216,7 @@ def load(path) -> Manifest:
             if lic_file is not None and (why := safe_relative_path(lic_file)):
                 diags.error("unsafe-path", source, pointer(*at, "license", "file"), why)
             entries = _files(font.get("files") if isinstance(font, dict) else None,
-                             font_id or "?", at + ("files",), source, diags)
+                             font_id or "?", at + ("files",), source, diags, paths)
             if not any(e.id == "metadata" for e in entries):
                 diags.error("manifest-field", source, pointer(*at, "files"), "no 'metadata' file")
             if lic_file is not None and not any(e.path == lic_file for e in entries):
@@ -171,10 +226,15 @@ def load(path) -> Manifest:
             if None not in (font_id, name, version, lic_id, lic_file):
                 fonts.append(FontEntry(font_id, name, version, lic_id, lic_file, tuple(entries)))
     else:
-        diags.error("manifest-field", source, "/kind", f"unknown manifest kind {kind!r}")
+        diags.error("manifest-field", source, "/kind", f"unknown manifest kind {str(kind)[:32]!r}")
+    ids = [e.id for e in files]
+    for required in REQUIRED_FILES.get(kind, ()) if isinstance(kind, str) else ():
+        if required not in ids:
+            diags.error("manifest-field", source, "/files", f"required file id {required!r} missing")
+    references = _references(data.get("references"), source, diags)
     if diags.errors:
         raise DataError(diags)
-    return Manifest(kind, path, data, tuple(files), tuple(fonts))
+    return Manifest(kind, path, data, tuple(files), tuple(fonts), references)
 
 
 def _one(code, source, where, message):
@@ -208,8 +268,14 @@ def verify(manifest: Manifest) -> Diagnostics:
         except FileNotFoundError:
             diags.error("missing-file", source, where, f"{entry.path} not found")
             continue
+        except (OSError, RuntimeError) as exc:   # e.g. a symbolic link loop
+            diags.error("unsafe-path", source, where, f"{entry.path}: {type(exc).__name__}")
+            continue
         if base not in real.parents or not real.is_file():
             diags.error("unsafe-path", source, where, f"{entry.path} leaves the data directory")
+            continue
+        if real != base.joinpath(*PurePosixPath(entry.path).parts):
+            diags.error("unsafe-path", source, where, f"{entry.path} goes through a symbolic link")
             continue
         digest, size = sha256_file(real, entry.size)
         if digest is None or size != entry.size:

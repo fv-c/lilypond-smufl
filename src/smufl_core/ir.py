@@ -256,7 +256,7 @@ class CatalogIR:
             if name not in r.classes or (item is not None and item not in r.classes[name]):
                 return None
             if item is not None:
-                item = r.classes[name].index(item)  # source order is kept
+                item = self._class_member_index(name, r.classes[name].index(item))
         elif section == "ranges":
             if name not in r.ranges or item is not None:
                 return None
@@ -264,6 +264,20 @@ class CatalogIR:
             raise ValueError(f"unknown catalog section {section!r}")
         parts = (name,) if item is None else (name, item)
         return Provenance(self.sources[section], pointer(*parts), "copied")
+
+    def _class_member_index(self, class_name, kept_index):
+        """Index in ``classes.json`` of the ``kept_index``-th kept member: repeated
+        members were dropped with a ``duplicate-class-member`` warning, whose
+        pointers (recorded in the IR) give the source indices that were skipped."""
+        prefix = pointer(class_name) + "/"
+        skipped = sorted(int(d.pointer[len(prefix):]) for d in self.diagnostics
+                         if d.code == "duplicate-class-member" and d.source == self.sources["classes"].path
+                         and d.pointer.startswith(prefix) and d.pointer[len(prefix):].isdigit())
+        index = kept_index
+        for s in skipped:
+            if s <= index:
+                index += 1
+        return index
 
 
 @dataclass
@@ -423,6 +437,17 @@ def serialize(ir) -> bytes:
     if isinstance(ir, FontIR):
         return dumps(font_document(ir))
     raise TypeError(f"not an IR: {type(ir).__name__}")
+
+
+def serialize_checked(ir, catalog=None) -> bytes:
+    """Serialise and read back with this reader; raise :class:`DataError` if the
+    result would not be accepted (IR limits are stricter than some input limits,
+    e.g. at most 256 engraving defaults), so that no unreadable IR is ever written."""
+    data = serialize(ir)
+    result = read(data, "generated IR", catalog)   # a catalog IR ignores ``catalog``
+    if not result.ok:
+        raise DataError(result.diagnostics.errors)
+    return data
 
 
 def _diag_key(d):

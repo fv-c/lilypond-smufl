@@ -16,14 +16,17 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import tempfile
 from pathlib import Path
 
 from . import codepoints as cp, ir, manifest as mf, metadata as md, registry as reg, safejson
 from .diagnostics import DataError, Diagnostics
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-SPEC_MANIFEST = ROOT / "data" / "smufl" / "manifest.json"
-FONT_MANIFEST = ROOT / "data" / "fonts" / "manifest.json"
+DATA = ROOT / "data"
+SPEC_MANIFEST = DATA / "smufl" / "manifest.json"
+FONT_MANIFEST = DATA / "fonts" / "manifest.json"
 DRAFT_FORMAT = "smufl-registry-draft"
 DRAFT_FORMAT_VERSION = 0
 DRAFT_GENERATOR = "smufl_core 0.1.0"   # frozen: the draft writer is not maintained
@@ -64,10 +67,19 @@ def load_font(manifest_path, font_id, registry):
     checked = mf.verify(manifest)
     if checked.errors:
         raise DataError(checked)
+    font = next((f for f in manifest.fonts if f.id == font_id), None)
+    if font is None:
+        raise KeyError(font_id)
     entry = manifest.file("metadata", group=font_id)
-    value, diags = safejson.load(manifest.resolve(entry), entry.path)
+    value, diags = safejson.load(manifest.resolve(entry), entry.path,
+                                 safejson.Limits(max_bytes=min(entry.size, safejson.DEFAULT_LIMITS.max_bytes)))
     glyphs, found = reg.font_glyphs(value, registry, entry.path)
     diags.extend(found)
+    for field_name, declared, actual in (("fontName", font.font_name, glyphs.font_name),
+                                         ("fontVersion", font.font_version, glyphs.font_version)):
+        if declared != actual:
+            diags.error("manifest-mismatch", entry.path, "/" + field_name,
+                        f"{actual!r} but the manifest declares {declared!r}")
     return glyphs, diags
 
 
@@ -81,11 +93,35 @@ def _font_manifest(manifest_path):
     return manifest
 
 
+def _fixture(manifest_path, font_id, registry):
+    """Read and parse one verified font fixture; ``KeyError`` for an unknown id.
+
+    The bytes parsed are the bytes hashed (no window between verification and
+    reading), and the font's name and version must be those the manifest declares.
+    """
+    manifest = _font_manifest(manifest_path)
+    font = next((f for f in manifest.fonts if f.id == font_id), None)
+    if font is None:
+        raise KeyError(font_id)
+    entry = manifest.file("metadata", group=font_id)
+    data = safejson.read_bounded(manifest.resolve(entry), entry.size, entry.path)
+    if hashlib.sha256(data).hexdigest() != entry.sha256:
+        raise DataError(_diag("checksum-mismatch", manifest.path.name, f"{font_id}/metadata",
+                              f"{entry.path} changed after verification"))
+    result = md.parse(data, entry.path, registry)
+    m = result.metadata
+    if m is not None:
+        for field_name, declared, actual in (("fontName", font.font_name, m.font_name),
+                                             ("fontVersion", font.font_version, m.font_version)):
+            if declared != actual:
+                result.diagnostics.error("manifest-mismatch", entry.path, "/" + field_name,
+                                         f"{actual!r} but the manifest declares {declared!r}")
+    return manifest, font, entry, result
+
+
 def load_font_metadata(manifest_path, font_id, registry):
     """Parse one font fixture with the full metadata parser; return a ``metadata.Result``."""
-    manifest = _font_manifest(manifest_path)
-    entry = manifest.file("metadata", group=font_id)
-    return md.parse_file(manifest.resolve(entry), registry, entry.path)
+    return _fixture(manifest_path, font_id, registry)[3]
 
 
 # --------------------------------------------------------------------------- IR (task 02.03)
@@ -100,14 +136,8 @@ def load_catalog(manifest_path=SPEC_MANIFEST) -> ir.CatalogIR:
 
 def font_ir(manifest_path, font_id, catalog: ir.CatalogIR) -> ir.FontIR:
     """Font IR of a versioned fixture, with origin and licence from the manifest."""
-    manifest = _font_manifest(manifest_path)
-    font = next((f for f in manifest.fonts if f.id == font_id), None)
-    if font is None:
-        raise KeyError(font_id)
-    entry = manifest.file("metadata", group=font_id)
-    data = manifest.resolve(entry).read_bytes()   # size and hash verified above
-    result = md.parse(data, entry.path, catalog.registry)
-    lic = next(e for e in font.files if e.path == font.license_file)
+    manifest, font, entry, result = _fixture(manifest_path, font_id, catalog.registry)
+    lic = next(e for e in font.files if e.path == font.license_file)   # guaranteed by manifest.load
     raw = next(f for f in manifest.data["fonts"] if f.get("id") == font_id)
     origin = {"license": {"id": font.license_id, "file": font.license_file}}
     src = raw.get("source") if isinstance(raw.get("source"), dict) else {}
@@ -121,18 +151,41 @@ def font_ir(manifest_path, font_id, catalog: ir.CatalogIR) -> ir.FontIR:
 def font_ir_from_file(path, catalog: ir.CatalogIR) -> ir.FontIR:
     """Font IR of any metadata file; its provenance is its base name, size and SHA-256."""
     path = Path(path)
-    with path.open("rb") as handle:
-        data = handle.read(safejson.DEFAULT_LIMITS.max_bytes + 1)
+    data = safejson.read_bounded(path, safejson.DEFAULT_LIMITS.max_bytes)
     result = md.parse(data, path.name, catalog.registry)
     source = ir.Source("metadata", path.name, hashlib.sha256(data).hexdigest(), len(data))
     return ir.make_font(result, catalog, source)
 
 
-def write_atomic(output, data: bytes):
+def write_atomic(output, data: bytes, protected=(DATA,)):
+    """Write ``output`` all at once or not at all; raise :class:`DataError` on failure.
+
+    The temporary file is created exclusively (``mkstemp``) next to the output,
+    so an existing file or symbolic link with a predictable name is never
+    followed, and it is removed if anything fails. Outputs inside ``protected``
+    directories (the pinned data) are refused.
+    """
     output = Path(output)
-    tmp = output.with_name(output.name + ".tmp")
-    tmp.write_bytes(data)
-    tmp.replace(output)
+    target = output.resolve()
+    for root in protected:
+        root = Path(root).resolve()
+        if target == root or root in target.parents:
+            raise DataError(_diag("unsafe-output", output.name, "",
+                                  f"refusing to write inside the pinned data directory {root.name}/"))
+    try:
+        fd, tmp = tempfile.mkstemp(prefix=f".{output.name}.", suffix=".tmp", dir=target.parent)
+    except OSError as exc:
+        raise DataError(_diag("unwritable-output", output.name, "", exc.strerror or str(exc))) from None
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+        os.replace(tmp, target)
+    except OSError as exc:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise DataError(_diag("unwritable-output", output.name, "", exc.strerror or str(exc))) from None
 
 
 # --------------------------------------------------------------------------- frozen draft writer
@@ -179,5 +232,5 @@ def build(output, manifest_path=SPEC_MANIFEST):
     """Build the catalog IR and write ``output``; return its diagnostics (warnings).
     Nothing is written on error."""
     catalog = load_catalog(manifest_path)
-    write_atomic(output, ir.serialize(catalog))
+    write_atomic(output, ir.serialize_checked(catalog))
     return catalog.diagnostics

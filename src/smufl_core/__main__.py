@@ -11,6 +11,8 @@
                               look up a glyph by name or U+XXXX, or a class; JSON output
 
 Exit status: 0 ok, 1 data errors, 2 usage errors. Never uses the network.
+Every input is read with a size bound before parsing; bad input gives
+diagnostics, never a traceback (GATE-02).
 """
 
 from __future__ import annotations
@@ -22,8 +24,12 @@ import json
 import sys
 from pathlib import Path
 
-from . import build as b, codepoints as cp, ir, manifest as mf, metadata as md, query as q
-from .diagnostics import DataError
+from . import build as b, codepoints as cp, ir, manifest as mf, metadata as md, query as q, safejson
+from .diagnostics import DataError, Diagnostic
+
+
+class UsageError(Exception):
+    pass
 
 
 def _print(diags, verbose):
@@ -44,55 +50,66 @@ def cmd_verify(args):
     return status
 
 
-def _written(path, warnings):
-    data = Path(path).read_bytes()
+def _written(path, data, warnings):
     print(f"{path}: {len(data)} bytes, sha256 {hashlib.sha256(data).hexdigest()}, {warnings} warnings")
 
 
 def cmd_build(args):
-    diags = b.build(args.out, args.manifest)
-    _print(diags, args.verbose)
-    _written(args.out, len(diags))
+    catalog = b.load_catalog(args.manifest)
+    data = ir.serialize_checked(catalog)
+    b.write_atomic(args.out, data)
+    _print(catalog.diagnostics, args.verbose)
+    _written(args.out, data, len(catalog.diagnostics))
     return 0
+
+
+def _read_ir(path, catalog=None, kind=None):
+    """Read an IR file with the IR size bound; raise DataError unless valid (and of ``kind``)."""
+    path = Path(path)
+    result = ir.read(safejson.read_bounded(path, ir.LIMITS.max_bytes), path.name, catalog)
+    if not result.ok:
+        raise DataError(result.diagnostics.sorted())
+    if kind is not None and not isinstance(result.ir, kind):
+        raise DataError([Diagnostic("error", "ir-field", path.name, "/kind",
+                                    f"expected a {kind.__name__[:-2].lower()} IR")])
+    return result
 
 
 def _catalog(args):
     if getattr(args, "catalog", None):
-        result = ir.read(Path(args.catalog).read_bytes(), Path(args.catalog).name)
-        if not result.ok or not isinstance(result.ir, ir.CatalogIR):
-            _print(result.diagnostics.sorted(), True)
-            raise DataError(result.diagnostics.errors or [])
-        return result.ir
+        return _read_ir(args.catalog, kind=ir.CatalogIR).ir
     return b.load_catalog(args.manifest)
 
 
-def cmd_ir_font(args):
-    catalog = _catalog(args)
-    if (args.font_id is None) == (args.file is None):
-        print("give a FONT_ID or --file, not both", file=sys.stderr)
-        return 2
+def _fixture_ir(args, font_id, catalog):
     try:
-        font = b.font_ir(args.font_manifest, args.font_id, catalog) if args.font_id \
-            else b.font_ir_from_file(args.file, catalog)
+        return b.font_ir(args.font_manifest, font_id, catalog)
     except KeyError:
-        print(f"unknown font id {args.font_id!r}", file=sys.stderr)
-        return 2
-    b.write_atomic(args.out, ir.serialize(font))
+        raise UsageError(f"unknown font id {font_id!r}") from None
+
+
+def cmd_ir_font(args):
+    if (args.font_id is None) == (args.file is None):
+        raise UsageError("give a FONT_ID or --file, not both")
+    catalog = _catalog(args)
+    font = _fixture_ir(args, args.font_id, catalog) if args.font_id else b.font_ir_from_file(args.file, catalog)
+    data = ir.serialize_checked(font, catalog)
+    b.write_atomic(args.out, data)
     _print(font.diagnostics, args.verbose)
-    _written(args.out, len(font.diagnostics))
+    _written(args.out, data, len(font.diagnostics))
     return 0
 
 
 def cmd_ir_check(args):
     path = Path(args.file)
-    with path.open("rb") as handle:
-        data = handle.read(ir.LIMITS.max_bytes + 1)
     catalog = _catalog(args)
-    result = ir.read(data, path.name, catalog)
-    _print(result.diagnostics.sorted(), args.verbose)
-    if not result.ok:
-        print(f"{path.name}: INVALID ({len(result.diagnostics.errors)} errors)")
+    try:
+        result = _read_ir(path, catalog)
+    except DataError as exc:
+        _print(exc.diagnostics, True)
+        print(f"{path.name}: INVALID ({sum(d.severity == 'error' for d in exc.diagnostics)} errors)")
         return 1
+    _print(result.diagnostics.sorted(), args.verbose)
     x = result.ir
     what = (f"catalog SMuFL {x.smufl_version}, {len(x.registry.glyphs)} glyphs" if isinstance(x, ir.CatalogIR)
             else f"font {x.metadata.font_name} {x.metadata.font_version}")
@@ -127,26 +144,20 @@ def _info(info):
 def cmd_query(args):
     catalog = q.Catalog(_catalog(args))
     font = None
-    if args.font:
-        font = q.Font(catalog, b.font_ir(args.font_manifest, args.font, catalog.ir))
-    elif args.font_ir:
-        result = ir.read(Path(args.font_ir).read_bytes(), Path(args.font_ir).name, catalog.ir)
-        if not result.ok or not isinstance(result.ir, ir.FontIR):
-            _print(result.diagnostics.sorted(), True)
-            return 1
-        font = q.Font(catalog, result.ir)
-    target = font or catalog
     if (args.term is None) == (args.cls is None):
-        print("give a TERM or --class, not both", file=sys.stderr)
-        return 2
+        raise UsageError("give a TERM or --class, not both")
+    if args.font:
+        font = q.Font(catalog, _fixture_ir(args, args.font, catalog.ir))
+    elif args.font_ir:
+        font = q.Font(catalog, _read_ir(args.font_ir, catalog.ir, ir.FontIR).ir)
+    target = font or catalog
     if args.cls is not None:
         out = {"class": args.cls, "members": list(target.members(args.cls))}
     elif args.term.startswith("U+"):
         try:
             value = q.codepoint(args.term)
         except ValueError as exc:
-            print(exc, file=sys.stderr)
-            return 2
+            raise UsageError(str(exc)) from None
         out = {"codepoint": args.term, "glyph": _info(target.by_codepoint(value)),
                "alternateOf": [_info(i) for i in catalog.by_alternate(value)]}
     else:
@@ -189,8 +200,7 @@ def cmd_font(args):
     try:
         result = b.load_font_metadata(args.font_manifest, args.font_id, registry)
     except KeyError:
-        print(f"unknown font id {args.font_id!r}", file=sys.stderr)
-        return 2
+        raise UsageError(f"unknown font id {args.font_id!r}") from None
     return _report(result, args.verbose)
 
 
@@ -234,9 +244,15 @@ def main(argv=None):
     p.add_argument("--font-ir")
     p.add_argument("--catalog")
     p.set_defaults(func=cmd_query)
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):   # e.g. a Windows console in cp1252
+            stream.reconfigure(errors="backslashreplace")
     args = parser.parse_args(argv)
     try:
         return args.func(args)
+    except UsageError as exc:
+        print(f"usage error: {exc}", file=sys.stderr)
+        return 2
     except DataError as exc:
         print(exc, file=sys.stderr)
         return 1
