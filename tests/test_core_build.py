@@ -69,7 +69,7 @@ class ReproducibleBuildTest(unittest.TestCase):
         target = self.tmp / "smufl/1.4/metadata/glyphnames.json"
         data = target.read_bytes().replace(b'"codepoint": "U+E0A3"', b'"codepoint": "U+E0A4"', 1)
         target.write_bytes(data)
-        manifest = json.loads((self.tmp / "smufl/manifest.json").read_text())
+        manifest = json.loads((self.tmp / "smufl/manifest.json").read_text(encoding="utf-8"))
         manifest["files"][0].update(sha256=hashlib.sha256(data).hexdigest(), size=len(data))
         (self.tmp / "smufl/manifest.json").write_text(json.dumps(manifest))
         out = self.tmp / "out.json"
@@ -107,7 +107,7 @@ class LilyPondPythonTest(unittest.TestCase):
 class PackageHygieneTest(unittest.TestCase):
     def imports(self):
         for path in sorted((SRC / "smufl_core").rglob("*.py")):
-            tree = ast.parse(path.read_text(), str(path))
+            tree = ast.parse(path.read_text(encoding="utf-8"), str(path))
             for node in ast.walk(tree):
                 if isinstance(node, ast.Import):
                     for alias in node.names:
@@ -126,11 +126,11 @@ class PackageHygieneTest(unittest.TestCase):
 
     def test_no_eval_and_no_experiments(self):
         for path in (SRC / "smufl_core").rglob("*.py"):
-            tree = ast.parse(path.read_text())
+            tree = ast.parse(path.read_text(encoding="utf-8"))
             calls = {n.func.id for n in ast.walk(tree)
                      if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
             self.assertFalse(calls & {"eval", "exec", "compile", "__import__"}, path.name)
-            self.assertNotIn("experiments", path.read_text(), path.name)
+            self.assertNotIn("experiments", path.read_text(encoding="utf-8"), path.name)
 
 
 if __name__ == "__main__":

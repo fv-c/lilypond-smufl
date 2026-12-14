@@ -30,8 +30,8 @@ CACHE = ROOT / ".cache"
 SPEC = CACHE / "smufl-spec"
 FONTS = CACHE / "fonts"
 WORK = CACHE / "exp-01.03"
-PINS = json.loads((ROOT / "data" / "smufl" / "pins.json").read_text())
-SOURCES = json.loads((ROOT / "audit" / "sources.json").read_text())
+PINS = json.loads((ROOT / "data" / "smufl" / "pins.json").read_text(encoding="utf-8"))
+SOURCES = json.loads((ROOT / "audit" / "sources.json").read_text(encoding="utf-8"))
 VERSIONS = ("2.26.0", "2.27.6")
 PROFILES = {"bravura": "Bravura/bravura", "leland": "Leland/leland",
             "petaluma": "Petaluma/petaluma"}
@@ -129,7 +129,7 @@ def prepare(version, case, data):
         shutil.copyfile(HERE / "cases" / f"hostile-{name}.scm", work / f"profile-hostile-{name}.scm")
     # 5 MiB of whitespace before a valid profile: must be refused by size
     (work / "profile-hostile-oversize.scm").write_text(
-        " " * (5 * 1024 * 1024) + (data / "profile-bravura.scm").read_text())
+        " " * (5 * 1024 * 1024) + (data / "profile-bravura.scm").read_text(encoding="utf-8"))
     lines = [f'#(ly:font-config-add-directory "{FONTS / "otf"}")',
              '#(define spike-mapping "mapping.scm")']
     for key in (*PROFILES, "dropped", "hostile-readeval", "hostile-types", "hostile-oversize"):

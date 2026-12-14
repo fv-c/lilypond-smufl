@@ -97,12 +97,12 @@ class GoldenTest(unittest.TestCase):
         self.assertEqual(result.ir, SYNTHETIC)
 
     def test_schema_export_is_the_reader_schema(self):
-        exported = json.loads((ROOT / "docs/implementation/contract/02.03-ir-schema.json").read_text())
+        exported = json.loads((ROOT / "docs/implementation/contract/02.03-ir-schema.json").read_text(encoding="utf-8"))
         self.assertEqual(exported["kinds"], json.loads(json.dumps(ir.SCHEMAS)))
         self.assertEqual(tuple(exported["formatVersion"]), ir.VERSION)
 
     def test_contract_documents_every_field(self):
-        text = (ROOT / "docs/implementation/contract/02.03-ir.md").read_text()
+        text = (ROOT / "docs/implementation/contract/02.03-ir.md").read_text(encoding="utf-8")
         for kind, schema in ir.SCHEMAS.items():
             for name in schema["fields"]:
                 self.assertIn(f"`{name}`", text, f"{kind}.{name} not documented")
@@ -156,9 +156,9 @@ class OrderTest(unittest.TestCase):
 
     def test_lists_keep_semantic_order(self):
         doc = json.loads(CATALOG_BYTES)
-        source = json.loads((ROOT / "data/smufl/1.4/metadata/classes.json").read_text())
+        source = json.loads((ROOT / "data/smufl/1.4/metadata/classes.json").read_text(encoding="utf-8"))
         self.assertEqual(doc["classes"], source)        # class members in source order
-        ranges = json.loads((ROOT / "data/smufl/1.4/metadata/ranges.json").read_text())
+        ranges = json.loads((ROOT / "data/smufl/1.4/metadata/ranges.json").read_text(encoding="utf-8"))
         self.assertEqual({k: v["glyphs"] for k, v in doc["ranges"].items()},
                          {k: v["glyphs"] for k, v in ranges.items()})
         synthetic = json.loads(SYNTHETIC_BYTES)
@@ -169,7 +169,7 @@ class OrderTest(unittest.TestCase):
             d["source"], d["pointer"], d["code"], d["severity"], d["message"])))
 
     def test_input_key_order_does_not_matter(self):
-        doc = json.loads(SYNTHETIC_FILE.read_text())
+        doc = json.loads(SYNTHETIC_FILE.read_text(encoding="utf-8"))
         for section in ("glyphBBoxes", "optionalGlyphs", "ligatures"):
             doc[section] = dict(reversed(list(doc[section].items())))
         tmp = Path(tempfile.mkdtemp())
@@ -197,7 +197,7 @@ class AbsenceAndUnitsTest(unittest.TestCase):
         self.assertIsNotNone(SYNTHETIC.provenance("engravingDefaults", "stemThickness"))
 
     def test_coordinates_are_native_staff_spaces(self):
-        source = json.loads(SYNTHETIC_FILE.read_text())
+        source = json.loads(SYNTHETIC_FILE.read_text(encoding="utf-8"))
         doc = json.loads(SYNTHETIC_BYTES)
         self.assertEqual(doc["engravingDefaults"]["legerLineExtension"], 0.4000000000000001)  # no rounding
         self.assertEqual(math.copysign(1, doc["glyphBBoxes"]["noteheadBlackLarge"]["bBoxSW"][0]), -1)
@@ -206,7 +206,7 @@ class AbsenceAndUnitsTest(unittest.TestCase):
     def test_every_real_value_is_the_source_value(self):
         # Provenance pointers lead to the very same number in the pinned file.
         for font_id, font in FONTS.items():
-            source = json.loads((ROOT / "data/fonts" / font.sources["metadata"].path).read_text())
+            source = json.loads((ROOT / "data/fonts" / font.sources["metadata"].path).read_text(encoding="utf-8"))
             m = font.metadata
             checked = 0
             for name, bbox in m.bboxes.items():
@@ -233,7 +233,7 @@ class ProvenanceTest(unittest.TestCase):
         self.assertEqual(CATALOG.provenance("glyphnames", "gClef", "alternateCodepoint").pointer,
                          "/gClef/alternateCodepoint")
         p = CATALOG.provenance("classes", "accidentalsStandard", "accidentalSharp")
-        source = json.loads((ROOT / "data/smufl/1.4/metadata/classes.json").read_text())
+        source = json.loads((ROOT / "data/smufl/1.4/metadata/classes.json").read_text(encoding="utf-8"))
         self.assertEqual(follow(source, p.pointer), "accidentalSharp")
         self.assertEqual(CATALOG.provenance("ranges", "noteheads").pointer, "/noteheads")
         self.assertIsNone(CATALOG.provenance("glyphnames", "noSuchGlyph"))
@@ -242,7 +242,7 @@ class ProvenanceTest(unittest.TestCase):
             CATALOG.provenance("nope", "x")
 
     def test_font(self):
-        source = json.loads(SYNTHETIC_FILE.read_text())
+        source = json.loads(SYNTHETIC_FILE.read_text(encoding="utf-8"))
         cases = {
             ("glyphBBoxes", "noteheadWhole", None): ("/glyphBBoxes/U+E0A2", "resolved"),
             ("glyphsWithAnchors", "noteheadWhole", "opticalCenter"):

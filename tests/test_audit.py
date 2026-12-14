@@ -36,7 +36,7 @@ EXPECTED = {
 class Results(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.results = json.loads((ROOT / "experiments/01.02/results.json").read_text())
+        cls.results = json.loads((ROOT / "experiments/01.02/results.json").read_text(encoding="utf-8"))
 
     def test_every_case_ran_on_both_versions(self):
         self.assertEqual({(r["case"], r["version"]) for r in self.results},
@@ -67,8 +67,8 @@ class Results(unittest.TestCase):
 
 class Documents(unittest.TestCase):
     def test_every_pinned_repository_is_documented(self):
-        sources = json.loads((ROOT / "audit/sources.json").read_text())
-        text = (AUDIT / "01.02-ecosystem.md").read_text()
+        sources = json.loads((ROOT / "audit/sources.json").read_text(encoding="utf-8"))
+        text = (AUDIT / "01.02-ecosystem.md").read_text(encoding="utf-8")
         for name, repo in sources["repositories"].items():
             with self.subTest(repository=name):
                 self.assertIn(repo["commit"][:8], text)
@@ -81,7 +81,7 @@ class CallGraph(unittest.TestCase):
             for version in callgraph.VERSIONS:
                 with self.subTest(entry=f"{entry['file']}:{entry['symbol']}", version=version):
                     self.assertIsNotNone(callgraph.line_of(version, entry))
-        self.assertIn(callgraph.table(), (AUDIT / "01.02-lilypond-fonts.md").read_text())
+        self.assertIn(callgraph.table(), (AUDIT / "01.02-lilypond-fonts.md").read_text(encoding="utf-8"))
 
 
 @unittest.skipUnless(experiments.ECO.is_dir(), "audited repositories not present")

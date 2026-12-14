@@ -26,7 +26,7 @@ CACHE = ROOT / ".cache"
 ECO = CACHE / "eco"
 FONTS = CACHE / "fonts"
 WORK = CACHE / "exp-01.02"
-SOURCES = json.loads((ROOT / "audit" / "sources.json").read_text())
+SOURCES = json.loads((ROOT / "audit" / "sources.json").read_text(encoding="utf-8"))
 VERSIONS = ("2.26.0", "2.27.6")
 
 SVG_CASES = ("esmuflily-bravura", "cosmufl-bravura", "native-emmentaler", "bmusicfonts-datadir")

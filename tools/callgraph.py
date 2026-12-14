@@ -15,7 +15,7 @@ VERSIONS = ("2.26.0", "2.27.6")
 
 
 def entries():
-    return json.loads((ROOT / "audit" / "callgraph.json").read_text())["entries"]
+    return json.loads((ROOT / "audit" / "callgraph.json").read_text(encoding="utf-8"))["entries"]
 
 
 def line_of(version, entry):

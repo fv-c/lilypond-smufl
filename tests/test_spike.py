@@ -56,7 +56,7 @@ class Generator(unittest.TestCase):
              self.write("meta.json", metadata), self.write("glyphnames.json", GLYPHNAMES),
              self.write("mapping.json", MAPPING), str(out), *options],
             capture_output=True, text=True)
-        return result, (out.read_text() if out.exists() else None)
+        return result, (out.read_text(encoding="utf-8") if out.exists() else None)
 
     def test_profile_is_plain_data_and_deterministic(self):
         first, text = self.profile(METADATA)
@@ -110,7 +110,7 @@ class Generator(unittest.TestCase):
 
 class Pins(unittest.TestCase):
     def test_smufl_baseline_is_pinned(self):
-        pins = json.loads((ROOT / "data/smufl/pins.json").read_text())
+        pins = json.loads((ROOT / "data/smufl/pins.json").read_text(encoding="utf-8"))
         self.assertEqual(pins["smuflVersion"], "1.4")
         self.assertRegex(pins["commit"], r"^[0-9a-f]{40}$")
         for item in pins["files"].values():
@@ -120,7 +120,7 @@ class Pins(unittest.TestCase):
 class Evidence(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.results = json.loads((SPIKE / "results.json").read_text())
+        cls.results = json.loads((SPIKE / "results.json").read_text(encoding="utf-8"))
         cls.cases = {(c["case"], c["version"]): c for c in cls.results["cases"]}
 
     def kinds(self, case):

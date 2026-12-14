@@ -34,14 +34,14 @@ class VersionedDataTest(unittest.TestCase):
         self.assertEqual(list(mf.verify(manifest)), [])
 
     def test_agrees_with_01_03_pins(self):
-        pins = json.loads((ROOT / "data" / "smufl" / "pins.json").read_text())
+        pins = json.loads((ROOT / "data" / "smufl" / "pins.json").read_text(encoding="utf-8"))
         manifest = mf.load(SPEC)
         self.assertEqual(manifest.data["source"]["commit"], pins["commit"])
         for entry in manifest.files:
             self.assertEqual(entry.sha256, pins["files"][f"metadata/{entry.id}.json"]["sha256"])
 
     def test_font_pins_agree_with_01_02_sources(self):
-        sources = json.loads((ROOT / "audit" / "sources.json").read_text())["files"]
+        sources = json.loads((ROOT / "audit" / "sources.json").read_text(encoding="utf-8"))["files"]
         for entry in mf.load(FONTS).files:
             if entry.id == "metadata":
                 key = f"meta/{entry.group.capitalize()}/{Path(entry.path).name}"
@@ -54,7 +54,7 @@ class VersionedDataTest(unittest.TestCase):
         self.assertEqual(found, [])
 
     def test_spec_notice_has_attribution(self):
-        text = (ROOT / "data" / "smufl" / "1.4" / "NOTICE.md").read_text()
+        text = (ROOT / "data" / "smufl" / "1.4" / "NOTICE.md").read_text(encoding="utf-8")
         for needle in ("Final Specification Agreement", "1.4", "753f551ca6f96bf24ba38aa2d8a317e706238c51"):
             self.assertIn(needle, text)
 
@@ -63,7 +63,7 @@ class HostileManifestTest(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp)
-        self.data = json.loads(SPEC.read_text())
+        self.data = json.loads(SPEC.read_text(encoding="utf-8"))
         shutil.copytree(SPEC.parent / "1.4", self.tmp / "1.4")
 
     def write(self, data):
@@ -125,7 +125,7 @@ class HostileManifestTest(unittest.TestCase):
         self.assertIn("size-mismatch", mf.verify(mf.load(path)).codes())
 
     def test_font_license_must_be_hashed(self):
-        data = json.loads(FONTS.read_text())
+        data = json.loads(FONTS.read_text(encoding="utf-8"))
         data["fonts"][0]["files"] = [f for f in data["fonts"][0]["files"] if f["id"] != "license"]
         self.assertIn("manifest-field", self.codes(data))
 
