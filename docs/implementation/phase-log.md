@@ -885,3 +885,148 @@ rigenerata con byte identici in tutti e 12. Job `lilypond` (macOS 15 Intel): 4 t
 ### Prossimo task autorizzato
 
 03.03, solo su richiesta esplicita. Non avviato.
+
+## Fase 03 / task 03.03 — Resolver e diagnosi copertura (2026-12-16)
+
+- **Revisione iniziale/finale:** `e914146` su `main` / commit `5c3f1d9`, `b7be6e5`,
+  `244e260`, `606a770` e questo registro sul branch `task/03.03-resolver`.
+- **Stato del task:** PASS. Il gate di fase è nella voce GATE-03 che segue.
+- **Prerequisiti:** 03.02 PASS con CI verde su `e914146`; `git status` pulito; 263 test
+  verdi prima di iniziare.
+- **Documento:** [03.03-resolver](contract/03.03-resolver.md).
+
+### File
+
+- Creati: `src/smufl_core/resolver.py`, `fontview.py`, `coverage.py`;
+  `tools/smufl_coverage.py`, `tools/corpus_requests.py`; `corpus/essential/` (10 file) e
+  `corpus/probe.ily`; `data/mapping/reference-cmaps.json` e `essential-requests.json`
+  (generati); `tests/test_mapping_hardening.py`, `test_smufl_resolver.py`,
+  `test_essential_corpus.py`; `contract/03.03-resolver.md`, `03.03-copertura/` (6 report),
+  `03.03-corpus/essential.svg`.
+- Modificati: `src/smufl_core/mapping.py`, `__main__.py` (comandi `resolve` e `coverage`),
+  `tools/smufl_mapping.py`, `data/mapping/lilypond-smufl.json` (rigenerata),
+  `tests/test_smufl_mapping.py`, `.github/workflows/core.yml`, contratti 01.03 e 03.02, ROADMAP,
+  questo registro. Inventario, catalogo e regole curate non toccati.
+
+### Consolidamento di `mapping.py` (prima del resolver)
+
+| Area | Difetto dimostrato sul codice di 03.02 | Correzione |
+|---|---|---|
+| Ricette | accettate parti con `side: foo`, `length: -1` e simili | chiavi, tipi, valori e limiti per ogni parte e primitiva |
+| Contesto | `targetHeight` −1, `NaN`, `"abc"` accettati | `check_context`: tipo e limiti di ogni sfaccettatura, `ContextError` |
+| Input malformati | `TypeError`/`AttributeError` su gruppo non hashable, nomi non stringa, contesto non dizionario | `DataError` con codice e puntatore |
+| `formatVersion` | accettati `[1]`, `[1,"x"]`, `[true,0]`, `[1,5]` | solo `[1, 1]`, interi veri |
+| Copertura e intestazione | blocco `coverage` vuoto accettato | denominatori ricalcolati dagli elementi |
+
+La tabella passa al formato 1.1 per il solo campo `origin`: tolto quello, i 694 elementi e
+la copertura sono uguali a quelli di 03.02. 17 test di regressione, uno dei quali altera a
+caso la tabella 250 volte.
+
+**Due asserzioni esistenti cambiate di proposito:** durata `"0"` o `True` ora è un errore e
+non `no-case`; `"4/12"` è rifiutata perché non ridotta (il test usa `"1/3"`). Nessun altro
+test esistente è stato modificato.
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| primo fuzz della tabella | 1 | 78 modifiche su 250 accettate: intestazione non controllata → aggiunti i controlli |
+| `corpus_requests.py generate` (prime due esecuzioni) | 1 | un controllo di battuta errato in `07-…ly`; il grob `LeftEdge` senza regola (estensione senza inchiostro) → corretto il file, regola esplicita |
+| `unittest tests.test_smufl_resolver tests.test_essential_corpus` (prime esecuzioni) | 1 | un difetto del codice: la sonda dava `IndexError` su una parentesi in più → `CorpusError`; gli altri errori erano nei test, tra cui il numero di glifi vuoti di Petaluma (31 nel registro, 6 tra i bersagli) |
+| 12 mutazioni di resolver, vista del font e copertura, su una copia | — | 12 su 12 scoperte dai test |
+| `python3 -m unittest discover -s tests` (Python 3.13.0) | 0 | **327 test, 327 OK, 0 saltati** (263 precedenti + 64 nuovi) |
+| idem con `libexec/python3.14` di LilyPond 2.26.0 e 2.27.6 | 0 / 0 | 326 test, 324 OK, 2 saltati (fontTools assente); prima del test della matrice del documento |
+| clone pulito senza `.cache` | 0 | 326 test: 307 OK, 19 saltati con motivo; report identici |
+| `smufl_mapping.py check`, `metrics --check`, `sheets --check` | 0 | identici (le 8 tavole di 03.02 non cambiano) |
+| `smufl_coverage.py cmaps --check`, `reports --check` | 0 | snapshot e 6 report identici |
+| `corpus_requests.py check`, `sheet --check` | 0 | compilazione con 2.26.0 e 2.27.6, richieste e tavola identiche |
+| `lily_inventory.py check` | 0 | inventario identico, sha256 `0abdfade…e5cd` come in 03.01 |
+| `baseline.py verify`; `smufl_core verify`; `ir_golden.py check` | 0 | 24 output, 0 problemi; dati OK; golden OK |
+
+| File generato | Byte | SHA-256 |
+|---|---:|---|
+| `lilypond-smufl.json` | 344119 | `df4cc2fc6f175b727207bbbc84fe96f1405c163415df4d17580ccb365a7aebf6` |
+| `reference-cmaps.json` | 4515 | `674ebeb5b208798e5bc65d5d658e3b7a114d8d96ce563333fe392f30b7884a64` |
+| `essential-requests.json` | 17146 | `2188bf6f4b3bc3fc4648bc27dbdaba33b09c93c0fc9f220868b6dacda2a71610` |
+
+Nessun download, nessun font installato o versionato.
+
+### Criteri di accettazione
+
+| Criterio | Evidenza |
+|---|---|
+| Risultato strutturato | glifo, strategia, font, motivo, provenienza: `ResultTest` |
+| Politiche esplicite | `strict`, `fallback`, `unsupported`: `PolicyTest`, su tutti gli elementi e i casi dichiarati |
+| Verifica contro la `cmap` | file del font o snapshot legato per SHA-256: `FontTest`, `test_snapshot_against_the_pinned_files` |
+| Fallback geometrico distinto da quello del font | `test_font_fallback_is_not_geometric_fallback` |
+| Determinismo | `DeterminismTest`, `test_versioned_reports_are_current` |
+| Avvisi deduplicati | `NoticeTest` |
+| Copertura rispetto all'inventario | `test_the_denominator_is_the_inventory` (contato dal file dell'inventario), `test_report_agrees_with_the_resolver` |
+| Unsupported espliciti | 49 elementi, elencati per nome nei report: `test_unsupported_is_explicit`, `test_gaps_are_listed_by_name` |
+| Report leggibile e machine-readable | `03.03-copertura/*.md` e `*.json` |
+
+### Copertura misurata
+
+| Font | 2.26.0 | 2.27.6 |
+|---|---|---|
+| Bravura 1.482 | 572 / 690 (82,8 %) | 576 / 694 (82,9 %) |
+| Leland 0.80 | 173 / 690 (25,0 %) | 175 / 694 (25,2 %) |
+| Petaluma 1.065 | 376 / 690 (54,4 %) | 380 / 694 (54,7 %) |
+
+Numeratore = elementi con tutti i casi dichiarati stampabili senza perdita. Esclusi, e
+contati a parte, i 24 geometrici, i 49 `unsupported`, i sostituti e gli elementi parziali.
+
+### Decisioni / ADR
+
+1. Un glifo con riquadro senza area non è stampabile: Petaluma ne ha 6 tra i bersagli.
+2. I codepoint mappati dai font fissati sono versionati come dati (`reference-cmaps.json`):
+   permettono la verifica offline senza redistribuire i font.
+3. `strict` rifiuta anche gli elementi L0 e non ammette sostituti.
+4. Numeri di pause multimisura e di volta non associati alle cifre di tempo: la specifica non
+   lo dice; la scelta è rimandata alla fase 05.
+5. Nessuna nuova ADR.
+
+### Rischi e limitazioni
+
+- Nessuna partitura stampata con glifi SMuFL: la copertura misura la presenza dei glifi.
+- Il contesto delle richieste è ricavato dallo strumento, non ancora da un adapter.
+- Tavola e snapshot si verificano solo con `.cache`, quindi solo in locale.
+- Il giudizio visivo resta di chi ha svolto il task, su Bravura.
+
+## Fase 03 / GATE-03 — Gate di fase (2026-12-16)
+
+- **Revisione verificata:** `606a770` (codice, dati, test, CI) più il commit di
+  documentazione che contiene questa voce.
+- **Stato della fase 03:** criteri soddisfatti in locale; PASS in attesa della CI su `main`.
+- La fase 04 **non** è avviata.
+
+### Criteri del gate
+
+| Criterio | Esito | Evidenza |
+|---|---|---|
+| Mapping verificato del corpus essenziale | sì, con 7 eccezioni dichiarate | 10 file sulle 10 aree del contratto §6, compilati con 2.26.0 e 2.27.6 senza avvisi; 116 richieste: 94 a glifi SMuFL senza perdita, 15 geometriche, 7 a Emmentaler; esito uguale con Bravura, Leland e Petaluma (`RecordedTest`); tavola di 88 elementi rivista a occhio, nessun segno sbagliato |
+| Tutti gli elementi inventariati hanno stato esplicito | sì: 690/690 e 694/694 | `test_every_element_classified_once`, `test_the_denominator_is_the_inventory`, `test_classes_partition_and_numerator` |
+| 03.01: inventario riproducibile, denominatore, richieste non risolte | sì | `lily_inventory.py check`, stesso sha256; voce 03.01 |
+| 03.02: non univoci, alias, mancanti, compositi; nessuna sostituzione errata silenziosa; matrice | sì | `smufl_mapping.py check`; voce 03.02; consolidamento sopra |
+| 03.03: determinismo, fallback, avvisi deduplicati, copertura, unsupported | sì | voce 03.03 |
+| Nessuna regressione | sì | baseline 24/24, golden, IR e inventario invariati |
+
+**Eccezioni del corpus.** I numeri di pause multimisura (`one`, `two`, `six`, `nine`), i
+numeri di volta (`fattened.one`, `fattened.two`) e il punto che li segue (`period`) restano
+a Emmentaler. Il gate chiede uno stato esplicito, non il supporto: lo stato c'è, con motivo,
+e un test fallisce se l'elenco cambia.
+
+### Riserve aperte
+
+- GATE-01 invariate: ADR-0003 con riserve (entro la fase 04), ADR-0005 provvisoria, build di
+  LilyPond da sorgente bloccante per la fase 09.
+- Giudizio grafico non rivisto da un esperto di notazione antica, makam o shape-note.
+- `custosRegister` senza regola di calcolo: quei custodes restano a Emmentaler.
+
+### Integrazione e CI
+
+In corso; l'esito è registrato dopo la run su `main`.
+
+### Prossimo task autorizzato
+
+Fase 04 (04.01), solo su richiesta esplicita. Non avviata.

@@ -342,6 +342,15 @@ class CoverageTest(Base):
                     self.assertEqual("fallback" in row, row["class"] != "geometric")
         self.assertEqual(self.reports["petaluma"]["unavailableGlyphs"]["glyph-blank"], BLANK)
 
+    def test_document_matrix(self):
+        text = (ROOT / "docs/implementation/contract/03.03-resolver.md").read_text(encoding="utf-8")
+        for report in self.reports.values():
+            for version, block in report["coverage"].items():
+                cells = [f"{report['font']['name']} {report['font']['version']}", version,
+                         block["numerator"], block["denominator"], cov.percent(block),
+                         *block["classes"].values()]
+                self.assertIn("| " + " | ".join(map(str, cells)) + " |", text)
+
     def test_percent_is_never_rounded_up(self):
         self.assertEqual(cov.percent({"numerator": 9999, "denominator": 10000}), "99.9 %")
         self.assertEqual(cov.percent({"numerator": 0, "denominator": 0}), "0.0 %")
