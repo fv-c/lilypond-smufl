@@ -51,7 +51,7 @@ SIZES = (11, 13, 14, 16, 18, 20, 23, 26)
 REFERENCE_SIZE = 20
 POSITION_TOLERANCE = 0.1      # staff spaces, every edge of the ink box
 SIZE_TOLERANCE = 0.1          # fraction of the width and height, at least 0.1 staff spaces
-METRIC_CLASSES = ("compatible", "repositioned", "different-size", "no-bbox")
+METRIC_CLASSES = mp.METRIC_CLASSES
 GROUP_KEYS = {"id", "status", "semantic", "graphic", "reason", "specRefs", "lilypondRefs",
               "rejected", "elements", "cases", "loss", "implied"}
 OVERRIDE_KEYS = {"glyph", "recipe", "cases", "graphic", "loss", "implied", "rejected",
@@ -71,14 +71,14 @@ def _load(path, max_depth=safejson.DEFAULT_LIMITS.max_depth):
 
 
 def _names(inventory):
-    """Every element of the denominator: ``name -> (family, versions)``."""
+    """Every element of the denominator: ``name -> (family, versions, origin)``."""
     versions = list(inventory["versions"])
-    out = {g["name"]: (g["family"], [v for v in versions if v in g["versions"]])
+    out = {g["name"]: (g["family"], [v for v in versions if v in g["versions"]], "glyph")
            for g in inventory["glyphs"]}
     for s in inventory["sizeSeries"]:
-        out[s["id"]] = (s["family"], [v for v in versions if v in s["versions"]])
+        out[s["id"]] = (s["family"], [v for v in versions if v in s["versions"]], "size-series")
     for item in inventory["geometric"]:
-        out[item["id"]] = (item["family"], versions)
+        out[item["id"]] = (item["family"], versions, "drawn")
     return out
 
 
@@ -92,9 +92,9 @@ def _expand(value, arg):
     return [_expand(v, arg) for v in value] if isinstance(value, list) else value
 
 
-def _record(name, family, versions, group, value):
+def _record(name, family, versions, origin, group, value):
     rec = {"name": name, "family": family, "versions": versions, "group": group["id"],
-           "status": group["status"], "semantic": group["semantic"], "graphic": group["graphic"]}
+           "origin": origin, "status": group["status"], "semantic": group["semantic"], "graphic": group["graphic"]}
     for key in ("implied", "cases", "loss"):
         if key in group:
             rec[key] = group[key]
@@ -521,17 +521,6 @@ def summary(data) -> str:
     return "\n".join(out)
 
 
-def _context(pairs, facets):
-    context = {}
-    for pair in pairs:
-        facet, sep, text = pair.partition("=")
-        if not sep:
-            raise ValueError(f"{pair!r} is not facet=value")
-        numeric = facets.get(facet, {}).get("type") in ("integer", "length")
-        context[facet] = int(text) if numeric else text
-    return context
-
-
 def _write_or_check(path, data, check):
     if check:
         same = path.is_file() and path.read_bytes() == data
@@ -550,9 +539,9 @@ def run(args):
     if args.command == "lookup":
         table = mp.load(TABLE, load_registry()[0])
         try:
-            found = table.lookup(args.name, _context(args.context, table.facets),
+            found = table.lookup(args.name, mp.context_from_text(args.context, table.facets),
                                  allow_substitutes=args.allow_substitutes)
-        except ValueError as exc:
+        except mp.ContextError as exc:
             print(exc, file=sys.stderr)
             return 2
         print(found)

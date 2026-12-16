@@ -227,8 +227,9 @@ class ContextTest(Base):
             self.assertEqual(self.glyph("noteheads.d0arrow", duration=log),
                              "noteheadLargeArrowUp" + suffix)
         self.assertEqual(self.glyph("noteheads.d0arrow", duration=2), "no-case")
-        self.assertEqual(self.glyph("noteheads.d0arrow", duration="0"), "no-case")
-        self.assertEqual(self.glyph("noteheads.d0arrow", duration=True), "no-case")
+        for malformed in ("0", True, 0.0):
+            with self.assertRaises(mp.ContextError):
+                self.glyph("noteheads.d0arrow", duration=malformed)
 
     def test_style_decides_whether_duration_matters(self):
         head = "noteheads.s0harmonic"
@@ -265,7 +266,7 @@ class ContextTest(Base):
         self.assertEqual(self.glyph(flat, alterationTable="makam", alteration="-5/18"), "no-case")
         self.assertEqual(self.glyph(flat, alterationTable="makam"), "needs-context")
         self.assertEqual(self.glyph("accidentals.sharp.arrowdown",
-                                    alterationTable="turkish-makam", alteration="4/12"), "no-case")
+                                    alterationTable="turkish-makam", alteration="1/3"), "no-case")
 
     def test_size(self):
         for name in ("clefs.C", "clefs.F", "clefs.G"):
