@@ -81,6 +81,11 @@ jobs:
           python tools/smufl_mapping.py check
           python tools/smufl_mapping.py summary
 
+      - name: Coverage reports and essential corpus (from versioned files, compared byte for byte)
+        run: |
+          python tools/smufl_coverage.py reports --check
+          for font in bravura leland petaluma; do python tools/corpus_requests.py resolve "$font"; done
+
       - name: Offline build of the catalog IR
         run: |
           python -m smufl_core build --out "$RUNNER_TEMP/catalog.ir.json"
@@ -152,4 +157,5 @@ jobs:
           python -m unittest -v \
             tests.test_core_build.LilyPondPythonTest \
             tests.test_core_ir.DeterminismTest.test_bundled_lilypond_python \
-            tests.test_baseline.LiveSmoke
+            tests.test_baseline.LiveSmoke \
+            tests.test_essential_corpus.LiveTest.test_recorded_requests_are_what_lilypond_asks
