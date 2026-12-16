@@ -60,3 +60,17 @@ nel task straordinario GATE-01 (vedi `phase-log.md`). Gate invariati.
 - Riserve del GATE-01 invariate: ADR-0003 con riserve (entro la fase 04),
   ADR-0005 provvisoria, **build da sorgente bloccante per la fase 09**.
 - Prossimo: fase 03 (03.01), solo su richiesta esplicita.
+
+## GATE-03 (2026-12-16)
+
+**Fase 03 PASS** (vedi `phase-log.md`, voce GATE-03). Gate invariati.
+
+- Inventario (690 elementi in 2.26.0, 694 in 2.27.6), mapping semantico, resolver e report
+  di copertura. Ogni elemento ha uno stato esplicito; non tutti sono supportati.
+- Corpus essenziale in `corpus/essential/`: 116 richieste osservate, 7 restano a Emmentaler
+  per motivi dichiarati (numeri di pause multimisura e di volta).
+- Da decidere nella fase 05: quali cifre usare per quei numeri, e come ricavare il contesto
+  dentro LilyPond.
+- Riserve del GATE-01 invariate: ADR-0003 con riserve (entro la fase 04), ADR-0005
+  provvisoria, **build da sorgente bloccante per la fase 09**.
+- Prossimo: fase 04 (04.01), solo su richiesta esplicita.

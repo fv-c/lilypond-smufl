@@ -995,9 +995,9 @@ contati a parte, i 24 geometrici, i 49 `unsupported`, i sostituti e gli elementi
 
 ## Fase 03 / GATE-03 — Gate di fase (2026-12-16)
 
-- **Revisione verificata:** `606a770` (codice, dati, test, CI) più il commit di
-  documentazione che contiene questa voce.
-- **Stato della fase 03:** criteri soddisfatti in locale; PASS in attesa della CI su `main`.
+- **Revisione verificata:** `5027211` (codice, dati, test, documenti), in locale e in CI. Il
+  commit che registra l'esito modifica solo Markdown.
+- **Stato della fase 03:** **PASS.** Tutti i criteri sono soddisfatti (sotto).
 - La fase 04 **non** è avviata.
 
 ### Criteri del gate
@@ -1025,7 +1025,13 @@ e un test fallisce se l'elenco cambia.
 
 ### Integrazione e CI
 
-In corso; l'esito è registrato dopo la run su `main`.
+`main` (`e914146`) era antenato della punta di `task/03.03-resolver`: integrazione con
+`git merge --ff-only` e `git push` (`e914146..5027211`), senza force push né reset.
+Run CI 49847539035 su `5027211`: **13/13 success** al primo tentativo. 12 job `core`
+(Ubuntu 24.04 e Windows 2025 × Python 3.10–3.14, macOS 15 Intel × 3.10 e 3.14): 327 test,
+0 falliti, 19 saltati ciascuno, gli stessi del clone pulito; mapping e 6 report di copertura
+identici in tutti e 12. Job `lilypond` (macOS 15 Intel): 5 test, 5 OK, inclusa la
+ricompilazione del corpus essenziale con 2.26.0 e 2.27.6, richieste identiche.
 
 ### Prossimo task autorizzato
 
