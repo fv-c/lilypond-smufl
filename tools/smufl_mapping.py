@@ -437,67 +437,77 @@ def _draw(parts, scale, rotate, font, registry, ink):
     return out
 
 
-def sheets():
-    from cff_outline import Outlines, bounds
+def sheet(title, rows, old, new, registry) -> bytes:
+    """``[(record, targets)]`` drawn with the outlines of LilyPond and of the SMuFL font."""
+    from cff_outline import bounds
+    block = CELL * max(1 + len(targets) for _, targets in rows)
+    columns = max(1, PAGE // block)
+    width, height = block * columns, ROW * -(-len(rows) // columns)
+    body = []
+    for i, (rec, targets) in enumerate(rows):
+        left = old.contours(rec["name"])
+        ink = bounds(left)
+        drawn = [(rec["name"], left)] + [
+            (label if rotate == 0 else f"{label} {rotate}°",
+             _draw(parts, scale, rotate, new, registry, ink))
+            for label, parts, scale, rotate in targets]
+        boxes = [bounds(c) for _, c in drawn if c]
+        w = max(b[2] - b[0] for b in boxes)
+        top, low = max(1.0, *(b[3] for b in boxes)), min(-1.0, *(b[1] for b in boxes))
+        k = min(UNIT, (CELL - 12) / w, (ROW - 30) / (top - low))
+        oy = 4 + top * k
+        cells = []
+        for j, (label, contours) in enumerate(drawn):
+            x = j * CELL
+            lines = "".join(f"M{x + 4} {oy - n * k:.1f}h{CELL - 8}" for n in range(-2, 3)
+                            if 2 <= oy - n * k <= ROW - 24)
+            cells.append(f'<path class="s" d="{lines}"/>')
+            if contours is None:
+                cells.append(f'<text x="{x + 4}" y="{ROW / 2:.0f}">no glyph</text>')
+            else:
+                b = bounds(contours)
+                ox = x + CELL / 2 - (b[0] + b[2]) / 2 * k
+                cells.append(f'<path d="{_path(contours, k, ox, oy)}"/>')
+            size = min(LABEL, (CELL - 6) / max(1, len(label)) / 0.56)
+            cells.append(f'<text x="{x + 3}" y="{ROW - 12}" font-size="{size:.1f}">'
+                         f"{html.escape(label)}</text>")
+        cells.append(f'<text x="3" y="{ROW - 3}" class="n">{rec["status"]}, '
+                     f'{rec["graphic"]}</text>')
+        body.append(f'<g transform="translate({i % columns * block} {i // columns * ROW})" '
+                    f'data-element={_attr(rec["name"])} '
+                    f'data-targets={_attr(" ".join(t[0] for t in targets))}>'
+                    + "".join(cells) + "</g>")
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+        f'viewBox="0 0 {width} {height}" font-family="sans-serif" font-size="{LABEL}">\n'
+        f"<title>{html.escape(title)}</title>\n"
+        "<style>.s{stroke:#bbb;stroke-width:.5;fill:none}.n{fill:#666;font-size:7px}</style>\n"
+        f'<rect width="{width}" height="{height}" fill="#fff"/>\n'
+        + "\n".join(body) + "\n</svg>\n").encode("utf-8")
+
+
+def sheet_outlines():
+    """The pinned outlines of Emmentaler (newest version) and Bravura, and that version."""
+    from cff_outline import Outlines
     if not SHEET_FONT.is_file():
         raise Unavailable(str(SHEET_FONT))
+    newest = list(_load(INVENTORY)[1]["versions"])[-1]
+    return (Outlines(font_dir(newest) / f"emmentaler-{REFERENCE_SIZE}.otf"), Outlines(SHEET_FONT),
+            newest)
+
+
+def sheets():
+    old, new, newest = sheet_outlines()
     _, inventory = _load(INVENTORY)
     registry = load_registry()[0]
     table = mp.load(TABLE, registry)
-    newest = list(inventory["versions"])[-1]
-    old = Outlines(font_dir(newest) / f"emmentaler-{REFERENCE_SIZE}.otf")
-    new = Outlines(SHEET_FONT)
     files = {}
     for family in [f["id"] for f in inventory["families"]]:
-        rows = [r for r in table.elements
+        rows = [(r, sheet_targets(r)) for r in table.elements
                 if r["family"] == family and needs_review(r) and r["name"] in old.names]
-        if not rows:
-            continue
-        block = CELL * max(1 + len(sheet_targets(r)) for r in rows)
-        columns = max(1, PAGE // block)
-        width, height = block * columns, ROW * -(-len(rows) // columns)
-        body = []
-        for i, rec in enumerate(rows):
-            targets = sheet_targets(rec)
-            left = old.contours(rec["name"])
-            ink = bounds(left)
-            drawn = [(rec["name"], left)] + [
-                (label if rotate == 0 else f"{label} {rotate}°",
-                 _draw(parts, scale, rotate, new, registry, ink))
-                for label, parts, scale, rotate in targets]
-            boxes = [bounds(c) for _, c in drawn if c]
-            w = max(b[2] - b[0] for b in boxes)
-            top, low = max(1.0, *(b[3] for b in boxes)), min(-1.0, *(b[1] for b in boxes))
-            k = min(UNIT, (CELL - 12) / w, (ROW - 30) / (top - low))
-            oy = 4 + top * k
-            cells = []
-            for j, (label, contours) in enumerate(drawn):
-                x = j * CELL
-                lines = "".join(f"M{x + 4} {oy - n * k:.1f}h{CELL - 8}" for n in range(-2, 3)
-                                if 2 <= oy - n * k <= ROW - 24)
-                cells.append(f'<path class="s" d="{lines}"/>')
-                if contours is None:
-                    cells.append(f'<text x="{x + 4}" y="{ROW / 2:.0f}">no glyph</text>')
-                else:
-                    b = bounds(contours)
-                    ox = x + CELL / 2 - (b[0] + b[2]) / 2 * k
-                    cells.append(f'<path d="{_path(contours, k, ox, oy)}"/>')
-                size = min(LABEL, (CELL - 6) / max(1, len(label)) / 0.56)
-                cells.append(f'<text x="{x + 3}" y="{ROW - 12}" font-size="{size:.1f}">'
-                             f"{html.escape(label)}</text>")
-            cells.append(f'<text x="3" y="{ROW - 3}" class="n">{rec["status"]}, '
-                         f'{rec["graphic"]}</text>')
-            body.append(f'<g transform="translate({i % columns * block} {i // columns * ROW})" '
-                        f'data-element={_attr(rec["name"])} '
-                        f'data-targets={_attr(" ".join(t[0] for t in targets))}>'
-                        + "".join(cells) + "</g>")
-        files[f"{family}.svg"] = (
-            f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
-            f'viewBox="0 0 {width} {height}" font-family="sans-serif" font-size="{LABEL}">\n'
-            f"<title>Emmentaler {newest} (left) and Bravura: {family}</title>\n"
-            "<style>.s{stroke:#bbb;stroke-width:.5;fill:none}.n{fill:#666;font-size:7px}</style>\n"
-            f'<rect width="{width}" height="{height}" fill="#fff"/>\n'
-            + "\n".join(body) + "\n</svg>\n").encode("utf-8")
+        if rows:
+            files[f"{family}.svg"] = sheet(f"Emmentaler {newest} (left) and Bravura: {family}",
+                                           rows, old, new, registry)
     return files
 
 
