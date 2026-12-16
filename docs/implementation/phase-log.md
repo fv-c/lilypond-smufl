@@ -775,3 +775,103 @@ essenziale, stato esplicito per tutti i 690/694 elementi inventariati.
 ### Prossimo task autorizzato
 
 03.02 — Mapping semantico e strategie, solo su richiesta esplicita. Non avviato.
+
+## Fase 03 / task 03.02 — Mapping semantico e strategie (2026-12-16)
+
+- **Revisione iniziale/finale:** `3ee487e` su `main` / commit `51c8aec`, `db1202b`,
+  `86d44d8` e questo registro sul branch `task/03.02-mapping`.
+- **Stato del task:** PASS. La fase 03 **non** è PASS: resta 03.03.
+- **Prerequisiti:** 03.01 PASS con CI verde su `3bfd49e`. `git status` pulito
+  all'avvio; 206 test verdi prima di iniziare.
+- **Documento:** [03.02-mapping](contract/03.02-mapping.md) (dimensioni, stati,
+  contesto, matrice, scarti, limiti).
+
+### File
+
+- Creati: `src/smufl_core/mapping.py`, `tools/smufl_mapping.py`, `tools/cff_outline.py`,
+  `data/mapping/smufl-rules.json` (curato), `data/mapping/emmentaler-metrics.json` e
+  `data/mapping/lilypond-smufl.json` (generati), `tests/test_smufl_mapping.py`,
+  `docs/implementation/contract/03.02-mapping.md`,
+  `docs/implementation/contract/03.02-confronto/` (8 tavole SVG).
+- Modificati: `.github/workflows/core.yml` (passo `smufl_mapping.py check`), questo
+  registro. Inventario e catalogo di 03.01 non toccati.
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `python3 -m unittest discover -s tests` (prima di iniziare) | 0 | 206 test OK |
+| `cff_outline` contro fontTools (solo oracolo) su emmentaler-20 2.27.6, emmentaler-11 2.26.0, Bravura | — | 668 + 664 + 3715 glifi, 0 riquadri diversi |
+| verifica dei riferimenti dei gruppi | — | 14 ancore ai sorgenti LilyPond inesistenti → corrette; ora verificate da un test |
+| revisione a occhio delle tavole | — | 3 errori nelle regole, invisibili ai test: freccia di arpeggio in giù stampata all'insù (rotazione −90° → 90°); gambo di `noteheads.dM2` sul lato sbagliato; longhe delle ligature ridotte alla sola testa, cioè a una brevis (5 elementi → `mensuralWhiteLonga`, `mensuralBlackLonga` o ricetta con gambo) |
+| `python3 -m unittest tests.test_smufl_mapping` (prima esecuzione) | 1 | `lookup` non trovava gli elementi geometrici con trattino (`percent-repeats` → `percentMrepeats`) → prima il nome esatto, poi la grafia di LilyPond; gli altri errori erano nei test o per il documento non ancora scritto |
+| `libexec/python3.14` di LilyPond 2.26.0 e 2.27.6 (prima esecuzione) | 1 | `xml.sax.saxutils` richiede `_socket`, assente in quell'interprete → `html.escape` |
+| `tools/smufl_mapping.py generate` (finale) / `check` | 0 / 0 | 330927 byte, sha256 `baea052dca56dff7032d90ba49fa848e4c7c7de5c0f81cd8c031c2a1b252f4f3`, identico |
+| `tools/smufl_mapping.py metrics --check` / `sheets --check` | 0 / 0 | misure e 8 tavole identiche |
+| `libexec/python3.14` di LilyPond 2.26.0 e 2.27.6 (finale): `unittest tests.test_smufl_mapping`; `check`; `metrics --check`; `sheets --check` | 0 | 57 test, 56 OK, 1 saltato (fontTools assente); file identici |
+| `python3 -m unittest discover -s tests` (Python 3.13.0) | 0 | **263 test, 263 OK, 0 saltati** (206 precedenti + 57 nuovi) |
+| clone pulito del branch senza `.cache`: unittest; `check`; `metrics --check`; `sheets --check` | 0 / 0 / 3 / 3 | 263 test: 247 OK, 16 saltati con motivo (12 precedenti + 4 nuovi); gli exit 3 sono "input fissati assenti", come documentato |
+| `lily_inventory.py check`; `baseline.py verify`; `smufl_core verify`; `ir_golden.py check` | 0 | inventario identico (stesso sha256 di 03.01); 24 output, 0 problemi; 3 + 6 file OK; golden OK |
+
+Nessun download, nessun font installato o versionato.
+
+### Criteri di accettazione
+
+| Criterio | Evidenza |
+|---|---|
+| Stato per tutti i 690/694 elementi, denominatore invariato | `test_every_element_classified_once`, `test_denominator_is_the_inventory_one`, `test_denominator_cannot_be_reduced` |
+| Equivalenza semantica, grafica e metrica distinte | campi `semantic`, `graphic`, `metric`; `test_metrics_do_not_decide_the_status`, `test_exact_does_not_claim_the_metrics` |
+| Mapping non univoci | 131 elementi `contextual`; `ContextTest` (direzione, durata, stile, notazione, alterazioni, dimensione, ruolo, tecnica), `test_no_default_case` |
+| Alias | `test_name_aliases` (`-` → `M`), `test_many_to_one`, `test_design_alternates_share_the_meaning` |
+| Glifi mancanti | `unknown`, `unsupported`, `no-case`: `test_missing_elements`, `test_unsupported_and_geometric_never_give_a_glyph`, `test_dead_references_stay_outside` |
+| Compositi | 24 ricette; `test_composites`, `test_composite_in_context` |
+| Nessuna sostituzione silenziosa o semanticamente errata | un bersaglio è sempre `equivalent`; i 40 `fallback` e i 5 casi contestuali con disegno specchiato richiedono consenso e riportano la perdita; 105 candidati scartati con motivo; `test_semantically_wrong_neighbours`, `test_substitutes_need_consent_and_state_the_loss` |
+| Giustificazione con la specifica | ogni gruppo ha `reason` e `specRefs` (SMuFL 1.4, commit fissato); `test_specification_references`, `test_lilypond_references` |
+| Confronto visivo | 8 tavole; `test_sheets_show_every_non_trivial_pair` |
+| Generazione deterministica | `test_table_is_current`, `test_hash_seed_independence`, `test_order_of_the_rules_does_not_matter` |
+| Nessun codepoint fuori dai dati canonici | `test_names_only_no_codepoints` |
+| Matrice per famiglia | `coverage.*.byFamily` nella tabella, `test_matrix_by_family`, `test_document_matrix` |
+
+### Matrice (2.27.6; in 2.26.0 cambia solo `special`: 103 / 79 / 1 / 17 / 5 / 13 = 218, totale 690)
+
+| Famiglia | exact | contextual | composite | geometric | fallback | unsupported | totale |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| noteheads | 171 | 15 | 23 | 3 | 20 | 5 | 237 |
+| flags | 34 | 0 | 0 | 1 | 0 | 24 | 59 |
+| clefs | 23 | 19 | 0 | 0 | 14 | 2 | 58 |
+| accidentals | 25 | 12 | 0 | 0 | 0 | 5 | 42 |
+| rests | 34 | 0 | 0 | 1 | 1 | 0 | 36 |
+| articulations | 6 | 4 | 0 | 0 | 0 | 0 | 10 |
+| dynamics | 7 | 0 | 0 | 1 | 0 | 0 | 8 |
+| ornaments | 20 | 1 | 0 | 1 | 0 | 0 | 22 |
+| special | 106 | 80 | 1 | 17 | 5 | 13 | 222 |
+| **totale** | 426 | 131 | 24 | 24 | 40 | 49 | 694 |
+
+### Decisioni / ADR
+
+1. Regole curate senza caratteri jolly e tabella generata, entrambe in `data/mapping/`
+   (ADR-0003: fonte unica; ADR-0002: file generati versionati e confrontati).
+2. La tabella contiene nomi, non codepoint; il lookup non ha casi predefiniti.
+3. Le metriche sono misurate e riportate, mai usate per decidere lo stato.
+4. Chiavi ridotte senza glifo SMuFL proprio: chiave intera × 0,8, come misurato in
+   Emmentaler, e non i 2/3 suggeriti dalla specifica.
+5. Nessuna nuova ADR.
+
+### Rischi e limitazioni
+
+- Il giudizio `graphic` è umano, dato da chi ha svolto il task su Bravura: non
+  rivisto da un esperto di notazione antica, makam o shape-note. I 100 elementi
+  `exact` con `graphic: same` non compaiono nelle tavole.
+- La maggior parte delle coppie non è metricamente compatibile (Bravura: 42 compatibili,
+  121 riposizionate, 601 di altra dimensione): il rendering dovrà usare le metriche SMuFL.
+- Nessuna partitura compilata con i sostituti: la tabella non è ancora collegata a LilyPond.
+- `custosRegister` non ha ancora una regola di calcolo: quei custodes restano Emmentaler.
+- In CI sono saltati i 4 test che richiedono font, sorgenti, specifica o fontTools.
+
+### Gate residuo della fase 03
+
+03.03 (resolver, politiche, report con numeratore su questo denominatore).
+
+### Prossimo task autorizzato
+
+03.03, solo su richiesta esplicita. Non avviato.
