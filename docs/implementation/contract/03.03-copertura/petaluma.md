@@ -1,0 +1,65 @@
+# Coverage of Petaluma 1.065
+
+SMuFL 1.4; mapping `lilypond-smufl.json` (sha256 `df4cc2fc6f175b727207bbbc84fe96f1405c163415df4d17580ccb365a7aebf6`).
+Evidence: metadata+cmap; cmap: `Petaluma.otf` (snapshot, sha256 `33e43610a2a753985b19a9e7bd83dd93aa789f749db7dbed84d3b7f75348d993`).
+
+**Numerator = covered + contextual.** It says that the font has glyphs with the same meaning, not that their metrics fit nor that a score was engraved. Geometric elements stay in the denominator and are not counted as covered.
+
+## LilyPond 2.26.0: 376 / 690
+
+| Family | numerator | denominator | % | covered | contextual | partial | substitute | missing | geometric | unsupported |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| noteheads | 128 | 237 | 54.0 % | 118 | 10 | 4 | 20 | 77 | 3 | 5 |
+| flags | 34 | 59 | 57.6 % | 34 | 0 | 0 | 0 | 0 | 1 | 24 |
+| clefs | 16 | 58 | 27.5 % | 10 | 6 | 0 | 2 | 38 | 0 | 2 |
+| accidentals | 29 | 42 | 69.0 % | 17 | 12 | 0 | 0 | 8 | 0 | 5 |
+| rests | 19 | 36 | 52.7 % | 19 | 0 | 0 | 0 | 16 | 1 | 0 |
+| articulations | 9 | 10 | 90.0 % | 6 | 3 | 0 | 0 | 1 | 0 | 0 |
+| dynamics | 7 | 8 | 87.5 % | 7 | 0 | 0 | 0 | 0 | 1 | 0 |
+| ornaments | 21 | 22 | 95.4 % | 20 | 1 | 0 | 0 | 0 | 1 | 0 |
+| special | 113 | 218 | 51.8 % | 53 | 60 | 1 | 5 | 69 | 17 | 13 |
+| **total** | 376 | 690 | 54.4 % | 284 | 92 | 5 | 27 | 209 | 24 | 49 |
+
+Elements that need a fallback in some or every context: 290 printed with Emmentaler, 0 drawn by LilyPond.
+
+## LilyPond 2.27.6: 380 / 694
+
+| Family | numerator | denominator | % | covered | contextual | partial | substitute | missing | geometric | unsupported |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| noteheads | 128 | 237 | 54.0 % | 118 | 10 | 4 | 20 | 77 | 3 | 5 |
+| flags | 34 | 59 | 57.6 % | 34 | 0 | 0 | 0 | 0 | 1 | 24 |
+| clefs | 16 | 58 | 27.5 % | 10 | 6 | 0 | 2 | 38 | 0 | 2 |
+| accidentals | 29 | 42 | 69.0 % | 17 | 12 | 0 | 0 | 8 | 0 | 5 |
+| rests | 19 | 36 | 52.7 % | 19 | 0 | 0 | 0 | 16 | 1 | 0 |
+| articulations | 9 | 10 | 90.0 % | 6 | 3 | 0 | 0 | 1 | 0 | 0 |
+| dynamics | 7 | 8 | 87.5 % | 7 | 0 | 0 | 0 | 0 | 1 | 0 |
+| ornaments | 21 | 22 | 95.4 % | 20 | 1 | 0 | 0 | 0 | 1 | 0 |
+| special | 117 | 222 | 52.7 % | 56 | 61 | 1 | 5 | 69 | 17 | 13 |
+| **total** | 380 | 694 | 54.7 % | 287 | 93 | 5 | 27 | 209 | 24 | 49 |
+
+Elements that need a fallback in some or every context: 290 printed with Emmentaler, 0 drawn by LilyPond.
+
+## Glyphs that the font cannot print
+
+- `glyph-not-in-font` (111): `accdnCombDot`, `accdnCombLH2RanksEmpty`, `accdnCombLH3RanksEmptySquare`, `accdnCombRH3RanksEmpty`, `accdnCombRH4RanksEmpty`, `accdnPull`, `accdnPush`, `arrowheadBlackDown`, `arrowheadBlackLeft`, `arrowheadBlackRight`, `arrowheadBlackUp`, `arrowheadOpenDown`, `arrowheadOpenLeft`, `arrowheadOpenRight`, `arrowheadOpenUp`, `articSoftAccentAbove`, `articSoftAccentBelow`, `chantAccentusAbove`, `chantAccentusBelow`, `chantAuctumAsc`, `chantAuctumDesc`, `chantAugmentum`, `chantCclef`, `chantCirculusAbove`, `chantCirculusBelow`, `chantConnectingLineAsc3rd`, `chantCustosStemDownPosHigh`, `chantCustosStemDownPosHighest`, `chantCustosStemDownPosMiddle`, `chantCustosStemUpPosLow`, `chantCustosStemUpPosLowest`, `chantCustosStemUpPosMiddle`, `chantDeminutumLower`, `chantDeminutumUpper`, `chantFclef`, `chantIctusAbove`, `chantIctusBelow`, `chantOriscusAscending`, `chantOriscusDescending`, `chantPodatusLower`, `chantPodatusUpper`, `chantPunctum`, `chantPunctumCavum`, `chantPunctumInclinatum`, `chantPunctumInclinatumAuctum`, `chantPunctumInclinatumDeminutum`, `chantPunctumLinea`, `chantPunctumLineaCavum`, `chantQuilisma`, `chantSemicirculusAbove`, `chantSemicirculusBelow`, `chantStrophicus`, `chantStrophicusAuctus`, `kievanAccidentalFlat`, `kievanAccidentalSharp`, `kievanAugmentationDot`, `kievanCClef`, `kievanEndingSymbol`, `kievanNote8thStemDown`, `kievanNote8thStemUp`, `kievanNoteHalfStaffLine`, `kievanNoteHalfStaffSpace`, `kievanNoteQuarterStemDown`, `kievanNoteQuarterStemUp`, `kievanNoteReciting`, `kievanNoteWhole`, `kievanNoteWholeFinal`, `medRenFlatSoftB`, `medRenNatural`, `medRenSharpCroix`, `mensuralBlackBrevis`, `mensuralBlackLonga`, `mensuralBlackMaxima`, `mensuralBlackSemibrevis`, `mensuralCclef`, `mensuralCclefPetrucciPosHigh`, `mensuralCclefPetrucciPosHighest`, `mensuralCclefPetrucciPosLow`, `mensuralCclefPetrucciPosLowest`, `mensuralCclefPetrucciPosMiddle`, `mensuralCustosCheckmark`, `mensuralCustosDown`, `mensuralCustosUp`, `mensuralFclef`, `mensuralFclefPetrucci`, `mensuralGclefPetrucci`, `mensuralProlation1`, `mensuralProlation10`, `mensuralProlation11`, `mensuralProlation2`, `mensuralProlation3`, `mensuralProlation4`, `mensuralProlation5`, `mensuralProlation6`, `mensuralProlation7`, `mensuralProlation8`, `mensuralProlation9`, `mensuralRestBrevis`, `mensuralRestFusa`, `mensuralRestLongaImperfecta`, `mensuralRestMaxima`, `mensuralRestMinima`, `mensuralRestSemibrevis`, `mensuralRestSemifusa`, `mensuralRestSemiminima`, `mensuralSignumDown`, `mensuralSignumUp`, `mensuralWhiteBrevis`, `mensuralWhiteLonga`, `mensuralWhiteMaxima`, `mensuralWhiteSemibrevis`
+- `glyph-blank` (6): `mensuralNoteheadLongaBlack`, `mensuralNoteheadLongaBlackVoid`, `mensuralNoteheadMaximaBlack`, `mensuralNoteheadMaximaBlackVoid`, `mensuralNoteheadSemibrevisBlack`, `mensuralNoteheadSemiminimaWhite`
+
+## Elements covered in part (5)
+
+`noteheads.s0mensural`, `noteheads.s2mensural`, `noteheads.sM1neomensural`, `noteheads.srM1neomensural`, `scripts.snappizzicato`
+
+## Elements with a substitute only (27)
+
+`clefs.varC`, `clefs.varC_change`, `noteheads.d1doWalker`, `noteheads.d1reWalker`, `noteheads.d2doWalker`, `noteheads.d2reWalker`, `noteheads.s0doWalker`, `noteheads.s0reWalker`, `noteheads.s0triangle`, `noteheads.s1triangle`, `noteheads.s2triangle`, `noteheads.u0doFunk`, `noteheads.u0reFunk`, `noteheads.u0tiFunk`, `noteheads.u1doFunk`, `noteheads.u1reFunk`, `noteheads.u1tiFunk`, `noteheads.u1tiWalker`, `noteheads.u2doFunk`, `noteheads.u2reFunk`, `noteheads.u2tiFunk`, `noteheads.u2tiWalker`, `scripts.halfopen`, `scripts.laltcomma`, `scripts.lcomma`, `scripts.lvarcomma`, `scripts.rvarcomma`
+
+## Elements whose glyph is missing (209)
+
+`accidentals.hufnagelM1`, `accidentals.kievan1`, `accidentals.kievanM1`, `accidentals.medicaeaM1`, `accidentals.mensural1`, `accidentals.mensuralM1`, `accidentals.vaticana0`, `accidentals.vaticanaM1`, `accordion.bayanbass`, `accordion.discant`, `accordion.dot`, `accordion.freebass`, `accordion.pull`, `accordion.push`, `accordion.stdbass`, `arrowheads.close.01`, `arrowheads.close.0M1`, `arrowheads.close.11`, `arrowheads.close.1M1`, `arrowheads.open.01`, `arrowheads.open.0M1`, `arrowheads.open.11`, `arrowheads.open.1M1`, `clefs.blackmensural.c`, `clefs.blackmensural.c_change`, `clefs.hufnagel.do`, `clefs.hufnagel.do_change`, `clefs.hufnagel.fa`, `clefs.hufnagel.fa_change`, `clefs.kievan.do`, `clefs.kievan.do_change`, `clefs.medicaea.do`, `clefs.medicaea.do_change`, `clefs.medicaea.fa`, `clefs.medicaea.fa_change`, `clefs.mensural.c`, `clefs.mensural.c_change`, `clefs.mensural.f`, `clefs.mensural.f_change`, `clefs.mensural.g`, `clefs.mensural.g_change`, `clefs.neomensural.c`, `clefs.neomensural.c_change`, `clefs.petrucci.c1`, `clefs.petrucci.c1_change`, `clefs.petrucci.c2`, `clefs.petrucci.c2_change`, `clefs.petrucci.c3`, `clefs.petrucci.c3_change`, `clefs.petrucci.c4`, `clefs.petrucci.c4_change`, `clefs.petrucci.c5`, `clefs.petrucci.c5_change`, `clefs.petrucci.f`, `clefs.petrucci.f_change`, `clefs.petrucci.g`, `clefs.petrucci.g_change`, `clefs.vaticana.do`, `clefs.vaticana.do_change`, `clefs.vaticana.fa`, `clefs.vaticana.fa_change`, `custodes.hufnagel.u0`, `custodes.hufnagel.u1`, `custodes.hufnagel.u2`, `custodes.medicaea.d0`, `custodes.medicaea.d1`, `custodes.medicaea.d2`, `custodes.medicaea.u0`, `custodes.medicaea.u1`, `custodes.medicaea.u2`, `custodes.mensural.d0`, `custodes.mensural.d1`, `custodes.mensural.d2`, `custodes.mensural.u0`, `custodes.mensural.u1`, `custodes.mensural.u2`, `custodes.vaticana.d0`, `custodes.vaticana.d1`, `custodes.vaticana.d2`, `custodes.vaticana.u0`, `custodes.vaticana.u1`, `custodes.vaticana.u2`, `dots.dotkievan`, `dots.dotvaticana`, `noteheads.d2kievan`, `noteheads.d3kievan`, `noteheads.dM2blackmensural`, `noteheads.dM2mensural`, `noteheads.dM2neomensural`, `noteheads.dM2semimensural`, `noteheads.dM3blackmensural`, `noteheads.dM3mensural`, `noteheads.dM3neomensural`, `noteheads.dM3semimensural`, `noteheads.drM2mensural`, `noteheads.drM2neomensural`, `noteheads.drM2semimensural`, `noteheads.drM3mensural`, `noteheads.drM3neomensural`, `noteheads.drM3semimensural`, `noteheads.s0blackmensural`, `noteheads.s0blackpetrucci`, `noteheads.s0kievan`, `noteheads.s0neomensural`, `noteheads.s0petrucci`, `noteheads.s1blackpetrucci`, `noteheads.s1kievan`, `noteheads.s2blackpetrucci`, `noteheads.s2neomensural`, `noteheads.s2petrucci`, `noteheads.sM1blackmensural`, `noteheads.sM1kievan`, `noteheads.sM1mensural`, `noteheads.sM1semimensural`, `noteheads.sM2blackligmensural`, `noteheads.sM2kievan`, `noteheads.sM2ligmensural`, `noteheads.sM2semiligmensural`, `noteheads.sM3blackligmensural`, `noteheads.sM3semiligmensural`, `noteheads.smedicaea.inclinatum`, `noteheads.smedicaea.punctum`, `noteheads.sr1kievan`, `noteheads.srM1mensural`, `noteheads.srM1semimensural`, `noteheads.srM2ligmensural`, `noteheads.srM2semiligmensural`, `noteheads.srM3semiligmensural`, `noteheads.ssolesmes.auct.asc`, `noteheads.ssolesmes.auct.desc`, `noteheads.ssolesmes.incl.auctum`, `noteheads.ssolesmes.incl.parvum`, `noteheads.ssolesmes.oriscus`, `noteheads.ssolesmes.stropha`, `noteheads.ssolesmes.stropha.aucta`, `noteheads.svaticana.cephalicus`, `noteheads.svaticana.epiphonus`, `noteheads.svaticana.inclinatum`, `noteheads.svaticana.inner.cephalicus`, `noteheads.svaticana.linea.punctum`, `noteheads.svaticana.linea.punctum.cavum`, `noteheads.svaticana.lpes`, `noteheads.svaticana.plica`, `noteheads.svaticana.punctum`, `noteheads.svaticana.punctum.cavum`, `noteheads.svaticana.quilisma`, `noteheads.svaticana.reverse.plica`, `noteheads.svaticana.reverse.vplica`, `noteheads.svaticana.upes`, `noteheads.svaticana.vepiphonus`, `noteheads.svaticana.vlpes`, `noteheads.svaticana.vplica`, `noteheads.svaticana.vupes`, `noteheads.u2kievan`, `noteheads.u3kievan`, `noteheads.uM2blackmensural`, `noteheads.uM2semimensural`, `noteheads.uM3blackmensural`, `noteheads.uM3semimensural`, `noteheads.urM2semimensural`, `noteheads.urM3semimensural`, `rests.0mensural`, `rests.0neomensural`, `rests.1mensural`, `rests.1neomensural`, `rests.2mensural`, `rests.2neomensural`, `rests.3mensural`, `rests.3neomensural`, `rests.4mensural`, `rests.4neomensural`, `rests.M1mensural`, `rests.M1neomensural`, `rests.M2mensural`, `rests.M2neomensural`, `rests.M3mensural`, `rests.M3neomensural`, `scripts.barline.kievan`, `scripts.circulus`, `scripts.daccentus`, `scripts.dsemicirculus`, `scripts.dsignumcongruentiae`, `scripts.espr`, `scripts.ictus`, `scripts.uaccentus`, `scripts.usemicirculus`, `scripts.usignumcongruentiae`, `timesig.mensural22`, `timesig.mensural24`, `timesig.mensural32`, `timesig.mensural34`, `timesig.mensural44`, `timesig.mensural48`, `timesig.mensural64`, `timesig.mensural68`, `timesig.mensural68alt`, `timesig.mensural94`, `timesig.mensural98`, `timesig.neomensural22`, `timesig.neomensural24`, `timesig.neomensural32`, `timesig.neomensural34`, `timesig.neomensural44`, `timesig.neomensural48`, `timesig.neomensural64`, `timesig.neomensural68`, `timesig.neomensural68alt`, `timesig.neomensural94`, `timesig.neomensural98`
+
+## Elements that SMuFL does not support (49)
+
+`accidentals.flat.arrowboth`, `accidentals.flatflat.slash`, `accidentals.mirroredflat.backslash`, `accidentals.natural.arrowboth`, `accidentals.sharp.arrowboth`, `accordion.oldEE`, `backslash`, `clefs.hufnagel.do.fa`, `clefs.hufnagel.do.fa_change`, `custodes.hufnagel.d0`, `custodes.hufnagel.d1`, `custodes.hufnagel.d2`, `endash`, `figuredash`, `flags.mensurald03`, `flags.mensurald04`, `flags.mensurald05`, `flags.mensurald06`, `flags.mensurald13`, `flags.mensurald14`, `flags.mensurald15`, `flags.mensurald16`, `flags.mensurald23`, `flags.mensurald24`, `flags.mensurald25`, `flags.mensurald26`, `flags.mensuralu03`, `flags.mensuralu04`, `flags.mensuralu05`, `flags.mensuralu06`, `flags.mensuralu13`, `flags.mensuralu14`, `flags.mensuralu15`, `flags.mensuralu16`, `flags.mensuralu23`, `flags.mensuralu24`, `flags.mensuralu25`, `flags.mensuralu26`, `hyphen`, `noteheads.shufnagel.lpes`, `noteheads.shufnagel.punctum`, `noteheads.shufnagel.virga`, `noteheads.smedicaea.rvirga`, `noteheads.smedicaea.virga`, `period`, `space`, `u2007`, `u2009`, `u200A`
+
+## Elements drawn by LilyPond by design (24)
+
+`arpeggio-bracket`, `bar-lines`, `beams`, `divisio`, `hairpins`, `horizontal-brackets`, `ledger-lines`, `line-spanners`, `lyric-lines`, `measure-grouping`, `mensural-flexa`, `multi-measure-rest-bar`, `ottava-brackets`, `parentheses`, `piano-pedal-brackets`, `slurs`, `staff-lines`, `stem-tremolo`, `stems`, `system-start-bar`, `ties`, `tuplet-brackets`, `vaticana-join`, `volta-brackets`

@@ -9,6 +9,15 @@
   ir-schema [--out FILE]      machine-readable schema of the IR
   query [--font ID | --font-ir FILE [--catalog FILE]] (TERM | --class NAME)
                               look up a glyph by name or U+XXXX, or a class; JSON output
+  resolve (--font ID | --metadata FILE) [--otf FILE] [--policy strict|fallback|unsupported]
+          [--allow-substitutes] NAME [facet=value ...]
+                              what prints a LilyPond element with a SMuFL font; JSON output
+  coverage (--font ID | --metadata FILE) [--otf FILE] [--out FILE] [--markdown FILE]
+                              coverage of the LilyPond inventory; a summary without --out
+
+With --font the glyphs are checked against the recorded cmap of the pinned font file, or
+against --otf; with --metadata and no --otf only the metadata are known. ``resolve``
+exits with 1 when the strict policy refuses the element.
 
 Exit status: 0 ok, 1 data errors, 2 usage errors. Never uses the network.
 Every input is read with a size bound before parsing; bad input gives
@@ -24,7 +33,8 @@ import json
 import sys
 from pathlib import Path
 
-from . import build as b, codepoints as cp, ir, manifest as mf, metadata as md, query as q, safejson
+from . import (build as b, codepoints as cp, coverage as cov, fontview as fv, ir, manifest as mf,
+               mapping as mp, metadata as md, query as q, resolver as rs, safejson)
 from .diagnostics import DataError, Diagnostic
 
 
@@ -208,6 +218,52 @@ def cmd_metadata(args):
     return _report(md.parse_file(args.file, _registry(args)), args.verbose)
 
 
+def _mapping_and_font(args):
+    if (args.font is None) == (args.metadata is None):
+        raise UsageError("give --font or --metadata, not both")
+    catalog = b.load_catalog(args.manifest)
+    mapping = mp.load(args.mapping, catalog.registry)
+    snapshot = None
+    if args.font is not None:
+        font = _fixture_ir(args, args.font, catalog)
+        if args.otf is None:
+            snapshot = fv.load_cmaps().get(args.font)
+    else:
+        font = b.font_ir_from_file(args.metadata, catalog)
+    return mapping, catalog.registry, fv.view(font, args.otf, snapshot)
+
+
+def cmd_resolve(args):
+    mapping, registry, font = _mapping_and_font(args)
+    try:
+        policy = rs.Policy(args.policy, args.allow_substitutes)
+        context = mp.context_from_text(args.context, mapping.facets)
+    except (mp.ContextError, ValueError) as exc:
+        raise UsageError(str(exc)) from None
+    resolver = rs.Resolver(mapping, registry, font, policy)
+    out = resolver.resolve(args.element, context)
+    _print([n.diagnostic for n in resolver.notices], True)
+    document = out.as_dict()
+    if out.uses_smufl:
+        document["codepoints"] = {g: rs.codepoint_text(registry, g) for g in out.glyphs}
+    print(json.dumps(document, ensure_ascii=True, sort_keys=True, indent=1))
+    return 1 if resolver.errors else 0
+
+
+def cmd_coverage(args):
+    document = cov.report(*_mapping_and_font(args))
+    for path, data in ((args.out, cov.dumps(document)),
+                       (args.markdown, cov.markdown(document).encode("utf-8"))):
+        if path:
+            b.write_atomic(path, data)
+            _written(path, data, 0)
+    for version, block in document["coverage"].items():
+        counts = ", ".join(f"{c}={n}" for c, n in block["classes"].items())
+        print(f"{document['font']['name']} {document['font']['version']}, LilyPond {version}: "
+              f"{block['numerator']}/{block['denominator']} ({cov.percent(block)}); {counts}")
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="smufl_core")
     parser.add_argument("--manifest", default=str(b.SPEC_MANIFEST))
@@ -244,6 +300,21 @@ def main(argv=None):
     p.add_argument("--font-ir")
     p.add_argument("--catalog")
     p.set_defaults(func=cmd_query)
+    for name, func in (("resolve", cmd_resolve), ("coverage", cmd_coverage)):
+        p = sub.add_parser(name)
+        p.add_argument("--font", help="id of a versioned fixture")
+        p.add_argument("--metadata", help="metadata file of any SMuFL font")
+        p.add_argument("--otf", help="font file whose cmap decides which glyphs exist")
+        p.add_argument("--mapping", default=str(b.DATA / "mapping" / "lilypond-smufl.json"))
+        p.set_defaults(func=func)
+        if name == "resolve":
+            p.add_argument("--policy", choices=rs.POLICIES, default="fallback")
+            p.add_argument("--allow-substitutes", action="store_true")
+            p.add_argument("element")
+            p.add_argument("context", nargs="*")
+        else:
+            p.add_argument("--out", help="JSON report")
+            p.add_argument("--markdown", help="readable report")
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):   # e.g. a Windows console in cp1252
             stream.reconfigure(errors="backslashreplace")
