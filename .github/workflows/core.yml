@@ -76,6 +76,11 @@ jobs:
       - name: Verify the hashes of the versioned data
         run: python -m smufl_core verify
 
+      - name: LilyPond to SMuFL mapping (regenerated and compared byte for byte)
+        run: |
+          python tools/smufl_mapping.py check
+          python tools/smufl_mapping.py summary
+
       - name: Offline build of the catalog IR
         run: |
           python -m smufl_core build --out "$RUNNER_TEMP/catalog.ir.json"
