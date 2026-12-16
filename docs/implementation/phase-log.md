@@ -868,6 +868,16 @@ Nessun download, nessun font installato o versionato.
 - `custosRegister` non ha ancora una regola di calcolo: quei custodes restano Emmentaler.
 - In CI sono saltati i 4 test che richiedono font, sorgenti, specifica o fontTools.
 
+### Integrazione e CI
+
+`main` (`3ee487e`) era antenato della punta di `task/03.02-mapping`: integrazione con
+`git merge --ff-only` e `git push` (`3ee487e..a33c57c`), senza force push né reset.
+Run CI 49779482368 su `a33c57c`: **13/13 success** al primo tentativo. 12 job `core`
+(Ubuntu 24.04 e Windows 2025 × Python 3.10–3.14, macOS 15 Intel × 3.10 e 3.14): 263
+test, 0 falliti, 16 saltati ciascuno, come nel clone pulito; tabella di mapping
+rigenerata con byte identici in tutti e 12. Job `lilypond` (macOS 15 Intel): 4 test,
+4 OK. Il commit che registra questo esito modifica solo Markdown.
+
 ### Gate residuo della fase 03
 
 03.03 (resolver, politiche, report con numeratore su questo denominatore).
