@@ -1,0 +1,2272 @@
+{
+ "kind": "lilypond-smufl-rules",
+ "formatVersion": [1, 0],
+ "smuflVersion": "1.4",
+ "note": "Curated source of the LilyPond to SMuFL mapping (task 03.02). Every element of lilypond-inventory.json is listed by name exactly once; there are no wildcards. Codepoints never appear here: they come from the SMuFL registry.",
+ "specification": {"root": "markdown", "commit": "753f551ca6f96bf24ba38aa2d8a317e706238c51"},
+ "facets": {
+  "direction": {"type": "enum", "values": ["up", "down", "none"], "description": "Side of the note, or direction of the arpeggio; none only for an arpeggio without arrow.", "source": "grob property direction (Script, Arpeggio.arpeggio-direction)"},
+  "duration": {"type": "integer", "values": [-1, 0, 1], "description": "Duration log, where the name does not fix it: -1 breve, 0 whole, 1 half.", "source": "grob property duration-log"},
+  "style": {"type": "enum", "values": ["harmonic", "harmonic-mixed"], "description": "LilyPond style symbol that selected the glyph.", "source": "grob property style (NoteHead)"},
+  "notation": {"type": "enum", "values": ["common", "shape-note", "mensural"], "description": "Notation system in which the head is used; percussion and style baroque are common notation.", "source": "NoteHead.style together with shapeNoteStyles or drumStyleTable"},
+  "size": {"type": "enum", "values": ["change"], "description": "Reduced size of a clef change.", "source": "suffix _change of the glyph name"},
+  "targetHeight": {"type": "length", "values": ["*"], "description": "Required height in staff spaces; any positive number.", "source": "extent of the staves (SystemStartBrace, \\left-brace)"},
+  "staffLines": {"type": "integer", "values": [4, 6], "description": "Number of lines of the tablature staff.", "source": "StaffSymbol.line-count"},
+  "alterationTable": {"type": "enum", "values": ["standard", "arabic", "persian", "makam", "turkish-makam", "quarter-tone-arrows"], "description": "Table that turned the alteration into the glyph. quarter-tone-arrows is a user table with the Gould arrows.", "source": "alteration-glyph-name-alist, alterationGlyphs"},
+  "alteration": {"type": "fraction", "values": ["-3/4", "-1/4", "1/4", "3/4", "-1/9"], "description": "Alteration in whole tones, reduced fraction.", "source": "grob property alteration"},
+  "role": {"type": "enum", "values": ["time-signature", "figured-bass", "fingering", "bowing", "breath-mark", "augmentation", "repeat"], "description": "What the glyph is printed for.", "source": "grob or markup command that requests it"},
+  "technique": {"type": "enum", "values": ["brass-mute", "percussion", "left-hand-pizzicato", "open-string"], "description": "Playing technique meant by \\stopped and \\open; LilyPond does not know it.", "source": "explicit choice of the user"},
+  "melodicDirection": {"type": "enum", "values": ["ascending", "descending"], "description": "Melodic direction after the oriscus; LilyPond does not know it.", "source": "explicit choice of the user"},
+  "custosRegister": {"type": "enum", "values": ["lowest", "low", "middle", "high", "highest"], "description": "Register of the custos on the staff.", "source": "staff-position of the Custos, with a rule still to be defined"},
+  "followedBy": {"type": "enum", "values": ["pedal..", "other"], "description": "Next glyph of the pedal string.", "source": "pedalSustainStrings"},
+  "repeatUnit": {"type": "enum", "values": ["beat", "mixed-beat", "measure", "two-measures"], "description": "What the percent repeat stands for.", "source": "RepeatSlash, DoubleRepeatSlash, PercentRepeat, DoublePercentRepeat"}
+ },
+ "groups": [
+  {
+   "id": "noteheads-round",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "same",
+   "reason": "Ordinary oval heads selected by duration log; the name already fixes the duration.",
+   "specRefs": ["tables/noteheads.md"],
+   "lilypondRefs": ["scm/output-lib.scm:select-head-glyph"],
+   "elements": {
+    "noteheads.s0": "noteheadWhole",
+    "noteheads.s1": "noteheadHalf",
+    "noteheads.s2": "noteheadBlack"
+   }
+  },
+  {
+   "id": "noteheads-breve",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Breve head. s-1 has one stroke per side, s-1double two; SMuFL encodes one breve with strokes and leaves their number to the font.",
+   "specRefs": ["tables/noteheads.md"],
+   "lilypondRefs": ["scm/output-lib.scm:select-head-glyph"],
+   "rejected": [{"glyph": "noteheadDoubleWholeSquare", "reason": "square breve, a different notational choice (LilyPond style baroque)"}],
+   "elements": {
+    "noteheads.sM1": "noteheadDoubleWhole",
+    "noteheads.sM1double": {"glyph": "noteheadDoubleWhole", "graphic": "same"}
+   }
+  },
+  {
+   "id": "noteheads-longa-cmn",
+   "status": "composite",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Breve head with a stem built into the glyph (u stem up, d stem down). SMuFL has no longa in common notation; its stems are drawn with primitives.",
+   "specRefs": ["tables/noteheads.md", "implementation_notes/noteheads.md"],
+   "lilypondRefs": ["scm/output-lib.scm:select-head-glyph"],
+   "rejected": [{"glyph": "mensuralWhiteLonga", "reason": "square mensural head: another notation"}],
+   "elements": {
+    "noteheads.uM2": {"recipe": [{"glyph": "noteheadDoubleWhole"}, {"primitive": "stem", "side": "right", "direction": "up", "length": "element-bbox"}]},
+    "noteheads.dM2": {"recipe": [{"glyph": "noteheadDoubleWhole"}, {"primitive": "stem", "side": "left", "direction": "down", "length": "element-bbox"}]}
+   }
+  },
+  {
+   "id": "noteheads-cross",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "X heads by duration. s1cross is also what LilyPond prints when an alteration has no glyph: the sign is the same, the request is an error marker.",
+   "specRefs": ["tables/noteheads.md"],
+   "lilypondRefs": ["scm/output-lib.scm:select-head-glyph", "scm/output-lib.scm:noteheads.s1cross"],
+   "elements": {
+    "noteheads.s0cross": "noteheadXWhole",
+    "noteheads.s1cross": "noteheadXHalf",
+    "noteheads.s2cross": "noteheadXBlack"
+   }
+  },
+  {
+   "id": "noteheads-xcircle",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Style xcircle uses this single head for every duration.",
+   "specRefs": ["tables/noteheads.md"],
+   "lilypondRefs": ["scm/output-lib.scm:select-head-glyph"],
+   "rejected": [{"glyph": "noteheadCircleXHalf", "reason": "LilyPond does not distinguish the duration for this style"}, {"glyph": "noteheadCircleXWhole", "reason": "LilyPond does not distinguish the duration for this style"}],
+   "elements": {
+    "noteheads.s2xcircle": "noteheadCircleX"
+   }
+  },
+  {
+   "id": "noteheads-diamond",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Diamond heads by duration.",
+   "specRefs": ["tables/noteheads.md"],
+   "lilypondRefs": ["scm/output-lib.scm:select-head-glyph"],
+   "elements": {
+    "noteheads.s0diamond": "noteheadDiamondWhole",
+    "noteheads.s1diamond": "noteheadDiamondHalf",
+    "noteheads.s2diamond": "noteheadDiamondBlack"
+   }
+  },
+  {
+   "id": "noteheads-harmonic-white",
+   "status": "contextual",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "One white diamond serves two styles: harmonic uses it for every duration, harmonic-mixed only for half notes and longer, where SMuFL separates the durations.",
+   "specRefs": ["tables/noteheads.md"],
+   "lilypondRefs": ["scm/output-lib.scm:select-head-glyph"],
+   "elements": {
+    "noteheads.s0harmonic": {"cases": [{"when": {"style": "harmonic"}, "glyph": "noteheadDiamondWhite"}, {"when": {"style": "harmonic-mixed", "duration": 0}, "glyph": "noteheadDiamondWhole"}, {"when": {"style": "harmonic-mixed", "duration": 1}, "glyph": "noteheadDiamondHalf"}]}
+   }
+  },
+  {
+   "id": "noteheads-harmonic-black",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Black diamond of harmonic-black and harmonic-mixed.",
+   "specRefs": ["tables/noteheads.md"],
+   "lilypondRefs": ["scm/output-lib.scm:select-head-glyph"],
+   "elements": {
+    "noteheads.s2harmonic": "noteheadDiamondBlack"
+   }
+  },
+  {
+   "id": "noteheads-slash",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Slash heads by duration.",
+   "specRefs": ["tables/slash-noteheads.md"],
+   "lilypondRefs": ["scm/output-lib.scm:select-head-glyph"],
+   "rejected": [{"glyph": "noteheadSlashVerticalEnds", "reason": "vertical ends; the Emmentaler slash is cut horizontally"}],
+   "elements": {
+    "noteheads.s0slash": "noteheadSlashWhiteWhole",
+    "noteheads.s1slash": "noteheadSlashWhiteHalf",
+    "noteheads.s2slash": "noteheadSlashHorizontalEnds"
+   }
+  },
+  {
+   "id": "noteheads-triangle-percussion",
+   "status": "fallback",
+   "semantic": "equivalent",
+   "graphic": "different",
+   "reason": "Triangle head of the drum styles (hand clap, cowbell): a concave triangle pointing right, which SMuFL does not encode. The upright triangle keeps the class of head and the duration.",
+   "specRefs": ["tables/noteheads.md"],
+   "lilypondRefs": ["ly/drumpitch-init.ly:(cowbell triangle"],
+   "loss": "orientation and concave sides; a score that also uses upright triangles loses the distinction",
+   "rejected": [{"glyph": "noteheadTriangleRightBlack", "reason": "right-angled triangle, no whole and half forms"}],
+   "elements": {
+    "noteheads.s0triangle": "noteheadTriangleUpWhole",
+    "noteheads.s1triangle": "noteheadTriangleUpHalf",
+    "noteheads.s2triangle": "noteheadTriangleUpBlack"
+   }
+  },
+  {
+   "id": "noteheads-arrow-white",
+   "status": "contextual",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "White arrow head of style arrow, one glyph for half notes and longer; SMuFL separates the durations. The glyph name says where the arrow points (u0arrow points down: the prefix is the stem direction).",
+   "specRefs": ["tables/noteheads.md"],
+   "lilypondRefs": ["scm/output-lib.scm:select-head-glyph"],
+   "elements": {
+    "noteheads.d0arrow": {"cases": [{"when": {"duration": 0}, "glyph": "noteheadLargeArrowUpWhole"}, {"when": {"duration": 1}, "glyph": "noteheadLargeArrowUpHalf"}, {"when": {"duration": -1}, "glyph": "noteheadLargeArrowUpDoubleWhole"}]},
+    "noteheads.u0arrow": {"cases": [{"when": {"duration": 0}, "glyph": "noteheadLargeArrowDownWhole"}, {"when": {"duration": 1}, "glyph": "noteheadLargeArrowDownHalf"}, {"when": {"duration": -1}, "glyph": "noteheadLargeArrowDownDoubleWhole"}]}
+   }
+  },
+  {
+   "id": "noteheads-arrow-black",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Black arrow head of style arrow; the glyph points opposite to the stem direction of its name.",
+   "specRefs": ["tables/noteheads.md"],
+   "lilypondRefs": ["scm/output-lib.scm:select-head-glyph"],
+   "rejected": [{"glyph": "noteheadTriangleUpBlack", "reason": "triangle head: LilyPond names this one an arrow and keeps a separate triangle"}],
+   "elements": {
+    "noteheads.d2arrow": "noteheadLargeArrowUpBlack",
+    "noteheads.u2arrow": "noteheadLargeArrowDownBlack"
+   }
+  },
+  {
+   "id": "noteheads-shape-notes",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Shape-note heads. SMuFL has one white head for the half note and longer (the stem tells them apart) and one black head; Thin, Mirror, Funk and Walker are designs of the same shape. For fa the direction in the name selects the stem direction, as in the SMuFL descriptions.",
+   "specRefs": ["tables/shape-note-noteheads.md", "implementation_notes/shape_note_noteheads.md"],
+   "lilypondRefs": ["scm/output-lib.scm:select-head-glyph", "ly/property-init.ly:funkHeads"],
+   "elements": {
+    "noteheads.s0re": "noteShapeMoonWhite",
+    "noteheads.s1re": "noteShapeMoonWhite",
+    "noteheads.s2re": "noteShapeMoonBlack",
+    "noteheads.s0reThin": "noteShapeMoonWhite",
+    "noteheads.s1reThin": "noteShapeMoonWhite",
+    "noteheads.s2reThin": "noteShapeMoonBlack",
+    "noteheads.s0miThin": "noteShapeDiamondWhite",
+    "noteheads.s1miThin": "noteShapeDiamondWhite",
+    "noteheads.s2miThin": "noteShapeDiamondBlack",
+    "noteheads.s0miMirror": "noteShapeDiamondWhite",
+    "noteheads.s1miMirror": "noteShapeDiamondWhite",
+    "noteheads.s2miMirror": "noteShapeDiamondBlack",
+    "noteheads.s0miWalker": "noteShapeDiamondWhite",
+    "noteheads.s1miWalker": "noteShapeDiamondWhite",
+    "noteheads.s2miWalker": "noteShapeDiamondBlack",
+    "noteheads.d0miFunk": "noteShapeDiamondWhite",
+    "noteheads.d1miFunk": "noteShapeDiamondWhite",
+    "noteheads.u0miFunk": "noteShapeDiamondWhite",
+    "noteheads.u1miFunk": "noteShapeDiamondWhite",
+    "noteheads.s2miFunk": "noteShapeDiamondBlack",
+    "noteheads.s0doThin": "noteShapeTriangleUpWhite",
+    "noteheads.s1doThin": "noteShapeTriangleUpWhite",
+    "noteheads.s2doThin": "noteShapeTriangleUpBlack",
+    "noteheads.d0fa": "noteShapeTriangleRightWhite",
+    "noteheads.d1fa": "noteShapeTriangleRightWhite",
+    "noteheads.d2fa": "noteShapeTriangleRightBlack",
+    "noteheads.d0faThin": "noteShapeTriangleRightWhite",
+    "noteheads.d1faThin": "noteShapeTriangleRightWhite",
+    "noteheads.d2faThin": "noteShapeTriangleRightBlack",
+    "noteheads.d0faFunk": "noteShapeTriangleRightWhite",
+    "noteheads.d1faFunk": "noteShapeTriangleRightWhite",
+    "noteheads.d2faFunk": "noteShapeTriangleRightBlack",
+    "noteheads.s0faWalker": "noteShapeTriangleRightWhite",
+    "noteheads.d1faWalker": "noteShapeTriangleRightWhite",
+    "noteheads.d2faWalker": "noteShapeTriangleRightBlack",
+    "noteheads.u0fa": "noteShapeTriangleLeftWhite",
+    "noteheads.u1fa": "noteShapeTriangleLeftWhite",
+    "noteheads.u2fa": "noteShapeTriangleLeftBlack",
+    "noteheads.u0faThin": "noteShapeTriangleLeftWhite",
+    "noteheads.u1faThin": "noteShapeTriangleLeftWhite",
+    "noteheads.u2faThin": "noteShapeTriangleLeftBlack",
+    "noteheads.u0faFunk": "noteShapeTriangleLeftWhite",
+    "noteheads.u1faFunk": "noteShapeTriangleLeftWhite",
+    "noteheads.u2faFunk": "noteShapeTriangleLeftBlack",
+    "noteheads.u1faWalker": "noteShapeTriangleLeftWhite",
+    "noteheads.u2faWalker": "noteShapeTriangleLeftBlack",
+    "noteheads.s0la": "noteShapeSquareWhite",
+    "noteheads.s1la": "noteShapeSquareWhite",
+    "noteheads.s2la": "noteShapeSquareBlack",
+    "noteheads.s0laThin": "noteShapeSquareWhite",
+    "noteheads.s1laThin": "noteShapeSquareWhite",
+    "noteheads.s2laThin": "noteShapeSquareBlack",
+    "noteheads.s0laFunk": "noteShapeSquareWhite",
+    "noteheads.s1laFunk": "noteShapeSquareWhite",
+    "noteheads.s2laFunk": "noteShapeSquareBlack",
+    "noteheads.s0laWalker": "noteShapeSquareWhite",
+    "noteheads.s1laWalker": "noteShapeSquareWhite",
+    "noteheads.s2laWalker": "noteShapeSquareBlack",
+    "noteheads.s0sol": "noteShapeRoundWhite",
+    "noteheads.s1sol": "noteShapeRoundWhite",
+    "noteheads.s2sol": "noteShapeRoundBlack",
+    "noteheads.s0solFunk": "noteShapeRoundWhite",
+    "noteheads.s1solFunk": "noteShapeRoundWhite",
+    "noteheads.s2solFunk": "noteShapeRoundBlack",
+    "noteheads.s0ti": "noteShapeTriangleRoundWhite",
+    "noteheads.s1ti": "noteShapeTriangleRoundWhite",
+    "noteheads.s2ti": "noteShapeTriangleRoundBlack",
+    "noteheads.s0tiThin": "noteShapeTriangleRoundWhite",
+    "noteheads.s1tiThin": "noteShapeTriangleRoundWhite",
+    "noteheads.s2tiThin": "noteShapeTriangleRoundBlack",
+    "noteheads.d0doFunk": "noteShapeMoonLeftWhite",
+    "noteheads.d1doFunk": "noteShapeMoonLeftWhite",
+    "noteheads.d2doFunk": "noteShapeMoonLeftBlack",
+    "noteheads.d0reFunk": "noteShapeArrowheadLeftWhite",
+    "noteheads.d1reFunk": "noteShapeArrowheadLeftWhite",
+    "noteheads.d2reFunk": "noteShapeArrowheadLeftBlack",
+    "noteheads.d0tiFunk": "noteShapeTriangleRoundLeftWhite",
+    "noteheads.d1tiFunk": "noteShapeTriangleRoundLeftWhite",
+    "noteheads.d2tiFunk": "noteShapeTriangleRoundLeftBlack",
+    "noteheads.u1doWalker": "noteShapeKeystoneWhite",
+    "noteheads.u2doWalker": "noteShapeKeystoneBlack",
+    "noteheads.u1reWalker": "noteShapeQuarterMoonWhite",
+    "noteheads.u2reWalker": "noteShapeQuarterMoonBlack",
+    "noteheads.s0tiWalker": "noteShapeIsoscelesTriangleWhite",
+    "noteheads.d1tiWalker": "noteShapeIsoscelesTriangleWhite",
+    "noteheads.d2tiWalker": "noteShapeIsoscelesTriangleBlack"
+   }
+  },
+  {
+   "id": "noteheads-shape-notes-mirrored",
+   "status": "fallback",
+   "semantic": "equivalent",
+   "graphic": "different",
+   "reason": "Funk heads mirrored for stem up. SMuFL encodes the shape once, pointing left, as LilyPond draws it for stem down.",
+   "specRefs": ["tables/shape-note-noteheads.md"],
+   "lilypondRefs": ["ly/property-init.ly:funkHeads"],
+   "loss": "the mirroring that follows the stem direction; shape and scale degree are kept",
+   "elements": {
+    "noteheads.u0doFunk": "noteShapeMoonLeftWhite",
+    "noteheads.u1doFunk": "noteShapeMoonLeftWhite",
+    "noteheads.u2doFunk": "noteShapeMoonLeftBlack",
+    "noteheads.u0reFunk": "noteShapeArrowheadLeftWhite",
+    "noteheads.u1reFunk": "noteShapeArrowheadLeftWhite",
+    "noteheads.u2reFunk": "noteShapeArrowheadLeftBlack",
+    "noteheads.u0tiFunk": "noteShapeTriangleRoundLeftWhite",
+    "noteheads.u1tiFunk": "noteShapeTriangleRoundLeftWhite",
+    "noteheads.u2tiFunk": "noteShapeTriangleRoundLeftBlack"
+   }
+  },
+  {
+   "id": "noteheads-shape-notes-walker-turned",
+   "status": "fallback",
+   "semantic": "equivalent",
+   "graphic": "different",
+   "reason": "Walker heads turned or mirrored for this stem direction. SMuFL encodes one orientation, the one LilyPond draws for the opposite stem.",
+   "specRefs": ["tables/shape-note-noteheads.md"],
+   "lilypondRefs": ["ly/property-init.ly:walkerHeads"],
+   "loss": "the orientation that follows the stem direction; shape and scale degree are kept",
+   "elements": {
+    "noteheads.s0doWalker": "noteShapeKeystoneWhite",
+    "noteheads.d1doWalker": "noteShapeKeystoneWhite",
+    "noteheads.d2doWalker": "noteShapeKeystoneBlack",
+    "noteheads.s0reWalker": "noteShapeQuarterMoonWhite",
+    "noteheads.d1reWalker": "noteShapeQuarterMoonWhite",
+    "noteheads.d2reWalker": "noteShapeQuarterMoonBlack",
+    "noteheads.u1tiWalker": "noteShapeIsoscelesTriangleWhite",
+    "noteheads.u2tiWalker": "noteShapeIsoscelesTriangleBlack"
+   }
+  },
+  {
+   "id": "noteheads-do-mi",
+   "status": "contextual",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "The same glyphs are shape notes (do, mi) and special heads of common notation (triangle head, drum style mi for the ride bell). SMuFL encodes the two uses apart.",
+   "specRefs": ["tables/shape-note-noteheads.md", "tables/noteheads.md"],
+   "lilypondRefs": ["ly/drumpitch-init.ly:(ridebell"],
+   "elements": {
+    "noteheads.s0do": {"cases": [{"when": {"notation": "shape-note"}, "glyph": "noteShapeTriangleUpWhite"}, {"when": {"notation": "common"}, "glyph": "noteheadTriangleUpWhole"}]},
+    "noteheads.s0mi": {"cases": [{"when": {"notation": "shape-note"}, "glyph": "noteShapeDiamondWhite"}, {"when": {"notation": "common"}, "glyph": "noteheadDiamondWhole"}]},
+    "noteheads.s1do": {"cases": [{"when": {"notation": "shape-note"}, "glyph": "noteShapeTriangleUpWhite"}, {"when": {"notation": "common"}, "glyph": "noteheadTriangleUpHalf"}]},
+    "noteheads.s1mi": {"cases": [{"when": {"notation": "shape-note"}, "glyph": "noteShapeDiamondWhite"}, {"when": {"notation": "common"}, "glyph": "noteheadDiamondHalf"}]},
+    "noteheads.s2do": {"cases": [{"when": {"notation": "shape-note"}, "glyph": "noteShapeTriangleUpBlack"}, {"when": {"notation": "common"}, "glyph": "noteheadTriangleUpBlack"}]},
+    "noteheads.s2mi": {"cases": [{"when": {"notation": "shape-note"}, "glyph": "noteShapeDiamondBlack"}, {"when": {"notation": "common"}, "glyph": "noteheadDiamondBlack"}]}
+   }
+  },
+  {
+   "id": "noteheads-mensural-short",
+   "status": "contextual",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Mensural heads, also used as plain diamonds in the drum styles (Chinese cymbal): the notation decides.",
+   "specRefs": ["tables/medieval-and-renaissance-noteheads-and-stems.md", "tables/medieval-and-renaissance-individual-notes.md", "tables/noteheads.md"],
+   "lilypondRefs": ["ly/drumpitch-init.ly:(chinesecymbal"],
+   "elements": {
+    "noteheads.s0mensural": {"cases": [{"when": {"notation": "mensural"}, "glyph": "mensuralWhiteSemibrevis"}, {"when": {"notation": "common"}, "glyph": "noteheadDiamondWhole"}]},
+    "noteheads.s1mensural": {"cases": [{"when": {"notation": "mensural"}, "glyph": "mensuralNoteheadMinimaWhite"}, {"when": {"notation": "common"}, "glyph": "noteheadDiamondHalf"}]},
+    "noteheads.s2mensural": {"cases": [{"when": {"notation": "mensural"}, "glyph": "mensuralNoteheadSemiminimaWhite"}, {"when": {"notation": "common"}, "glyph": "noteheadDiamondBlack"}]}
+   }
+  },
+  {
+   "id": "noteheads-mensural-white",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Heads of white mensural notation; minima and semiminima take the head without stem because LilyPond draws the stem.",
+   "specRefs": ["tables/medieval-and-renaissance-noteheads-and-stems.md", "tables/medieval-and-renaissance-individual-notes.md"],
+   "lilypondRefs": ["scm/output-lib.scm:select-head-glyph"],
+   "rejected": [{"glyph": "mensuralWhiteMinima", "reason": "includes a stem"}, {"glyph": "mensuralWhiteSemiminima", "reason": "includes a stem"}],
+   "elements": {
+    "noteheads.s0neomensural": "mensuralWhiteSemibrevis",
+    "noteheads.s1neomensural": "mensuralNoteheadMinimaWhite",
+    "noteheads.s2neomensural": "mensuralNoteheadSemiminimaWhite",
+    "noteheads.s0petrucci": "mensuralWhiteSemibrevis",
+    "noteheads.s1petrucci": "mensuralNoteheadMinimaWhite",
+    "noteheads.s2petrucci": "mensuralNoteheadSemiminimaWhite"
+   }
+  },
+  {
+   "id": "noteheads-mensural-coloured",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Filled semibrevis head. Coloured minima and semiminima are this head plus the stem and flag drawn by LilyPond.",
+   "specRefs": ["tables/medieval-and-renaissance-noteheads-and-stems.md", "tables/medieval-and-renaissance-individual-notes.md"],
+   "lilypondRefs": ["scm/output-lib.scm:select-head-glyph"],
+   "rejected": [{"glyph": "mensuralBlackMinima", "reason": "includes a stem"}],
+   "elements": {
+    "noteheads.s0blackmensural": "mensuralBlackSemibrevis",
+    "noteheads.s0blackpetrucci": "mensuralNoteheadSemibrevisBlack",
+    "noteheads.s1blackpetrucci": "mensuralNoteheadSemibrevisBlack",
+    "noteheads.s2blackpetrucci": "mensuralNoteheadSemibrevisBlack"
+   }
+  },
+  {
+   "id": "noteheads-mensural-brevis",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Brevis without context dependence. The r forms have a smaller hole for notes between staff lines; SMuFL has one design.",
+   "specRefs": ["tables/medieval-and-renaissance-noteheads-and-stems.md", "tables/medieval-and-renaissance-individual-notes.md"],
+   "lilypondRefs": ["scm/output-lib.scm:select-head-glyph"],
+   "rejected": [{"glyph": "mensuralBlackBrevisVoid", "reason": "void, not half filled"}],
+   "elements": {
+    "noteheads.sM1mensural": "mensuralWhiteBrevis",
+    "noteheads.srM1mensural": "mensuralWhiteBrevis",
+    "noteheads.sM1blackmensural": "mensuralBlackBrevis",
+    "noteheads.sM1semimensural": "mensuralNoteheadLongaBlackVoid",
+    "noteheads.srM1semimensural": "mensuralNoteheadLongaBlackVoid"
+   }
+  },
+  {
+   "id": "noteheads-brevis-baroque",
+   "status": "contextual",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Brevis of style neomensural and square breve of style baroque, which is common notation.",
+   "specRefs": ["tables/medieval-and-renaissance-individual-notes.md", "tables/noteheads.md"],
+   "lilypondRefs": ["scm/output-lib.scm:select-head-glyph"],
+   "elements": {
+    "noteheads.sM1neomensural": {"cases": [{"when": {"notation": "mensural"}, "glyph": "mensuralWhiteBrevis"}, {"when": {"notation": "common"}, "glyph": "noteheadDoubleWholeSquare"}]},
+    "noteheads.srM1neomensural": {"cases": [{"when": {"notation": "mensural"}, "glyph": "mensuralWhiteBrevis"}, {"when": {"notation": "common"}, "glyph": "noteheadDoubleWholeSquare"}]}
+   }
+  },
+  {
+   "id": "noteheads-longa-maxima-down",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Longa and maxima with the stem down, as in the SMuFL precomposed notes; the stem is part of the glyph on both sides.",
+   "specRefs": ["tables/medieval-and-renaissance-individual-notes.md", "implementation_notes/individual_notes.md"],
+   "lilypondRefs": ["scm/output-lib.scm:select-head-glyph"],
+   "elements": {
+    "noteheads.dM2mensural": "mensuralWhiteLonga",
+    "noteheads.dM3mensural": "mensuralWhiteMaxima",
+    "noteheads.dM2neomensural": "mensuralWhiteLonga",
+    "noteheads.dM3neomensural": "mensuralWhiteMaxima",
+    "noteheads.drM2mensural": "mensuralWhiteLonga",
+    "noteheads.drM3mensural": "mensuralWhiteMaxima",
+    "noteheads.drM2neomensural": "mensuralWhiteLonga",
+    "noteheads.drM3neomensural": "mensuralWhiteMaxima",
+    "noteheads.dM2blackmensural": "mensuralBlackLonga",
+    "noteheads.dM3blackmensural": "mensuralBlackMaxima"
+   }
+  },
+  {
+   "id": "noteheads-longa-maxima-composite",
+   "status": "composite",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Longa and maxima with the stem up, and half-filled ones: SMuFL has only the head, so the stem is a primitive with the extent of the Emmentaler glyph.",
+   "specRefs": ["tables/medieval-and-renaissance-noteheads-and-stems.md", "implementation_notes/stems.md"],
+   "lilypondRefs": ["scm/output-lib.scm:select-head-glyph"],
+   "rejected": [{"glyph": "mensuralCombStemUp", "reason": "fixed length stem, meant for text use"}],
+   "elements": {
+    "noteheads.uM2mensural": {"recipe": [{"glyph": "mensuralNoteheadLongaWhite"}, {"primitive": "stem", "side": "right", "direction": "up", "length": "element-bbox"}]},
+    "noteheads.uM2neomensural": {"recipe": [{"glyph": "mensuralNoteheadLongaWhite"}, {"primitive": "stem", "side": "right", "direction": "up", "length": "element-bbox"}]},
+    "noteheads.uM2blackmensural": {"recipe": [{"glyph": "mensuralNoteheadLongaBlack"}, {"primitive": "stem", "side": "right", "direction": "up", "length": "element-bbox"}]},
+    "noteheads.uM2semimensural": {"recipe": [{"glyph": "mensuralNoteheadLongaBlackVoid"}, {"primitive": "stem", "side": "right", "direction": "up", "length": "element-bbox"}]},
+    "noteheads.dM2semimensural": {"recipe": [{"glyph": "mensuralNoteheadLongaBlackVoid"}, {"primitive": "stem", "side": "right", "direction": "down", "length": "element-bbox"}]},
+    "noteheads.uM3mensural": {"recipe": [{"glyph": "mensuralNoteheadMaximaWhite"}, {"primitive": "stem", "side": "right", "direction": "up", "length": "element-bbox"}]},
+    "noteheads.uM3neomensural": {"recipe": [{"glyph": "mensuralNoteheadMaximaWhite"}, {"primitive": "stem", "side": "right", "direction": "up", "length": "element-bbox"}]},
+    "noteheads.uM3blackmensural": {"recipe": [{"glyph": "mensuralNoteheadMaximaBlack"}, {"primitive": "stem", "side": "right", "direction": "up", "length": "element-bbox"}]},
+    "noteheads.uM3semimensural": {"recipe": [{"glyph": "mensuralNoteheadMaximaBlackVoid"}, {"primitive": "stem", "side": "right", "direction": "up", "length": "element-bbox"}]},
+    "noteheads.dM3semimensural": {"recipe": [{"glyph": "mensuralNoteheadMaximaBlackVoid"}, {"primitive": "stem", "side": "right", "direction": "down", "length": "element-bbox"}]},
+    "noteheads.urM2mensural": {"recipe": [{"glyph": "mensuralNoteheadLongaWhite"}, {"primitive": "stem", "side": "right", "direction": "up", "length": "element-bbox"}]},
+    "noteheads.urM2neomensural": {"recipe": [{"glyph": "mensuralNoteheadLongaWhite"}, {"primitive": "stem", "side": "right", "direction": "up", "length": "element-bbox"}]},
+    "noteheads.urM2semimensural": {"recipe": [{"glyph": "mensuralNoteheadLongaBlackVoid"}, {"primitive": "stem", "side": "right", "direction": "up", "length": "element-bbox"}]},
+    "noteheads.drM2semimensural": {"recipe": [{"glyph": "mensuralNoteheadLongaBlackVoid"}, {"primitive": "stem", "side": "right", "direction": "down", "length": "element-bbox"}]},
+    "noteheads.urM3mensural": {"recipe": [{"glyph": "mensuralNoteheadMaximaWhite"}, {"primitive": "stem", "side": "right", "direction": "up", "length": "element-bbox"}]},
+    "noteheads.urM3neomensural": {"recipe": [{"glyph": "mensuralNoteheadMaximaWhite"}, {"primitive": "stem", "side": "right", "direction": "up", "length": "element-bbox"}]},
+    "noteheads.urM3semimensural": {"recipe": [{"glyph": "mensuralNoteheadMaximaBlackVoid"}, {"primitive": "stem", "side": "right", "direction": "up", "length": "element-bbox"}]},
+    "noteheads.drM3semimensural": {"recipe": [{"glyph": "mensuralNoteheadMaximaBlackVoid"}, {"primitive": "stem", "side": "right", "direction": "down", "length": "element-bbox"}]}
+   }
+  },
+  {
+   "id": "noteheads-ligature-longa",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Longa of mensural ligatures: unlike the other ligature heads it is drawn with its stem, down on the right.",
+   "specRefs": ["tables/medieval-and-renaissance-individual-notes.md", "implementation_notes/individual_notes.md"],
+   "lilypondRefs": ["lily/mensural-ligature-engraver.cc:Mensural_ligature_engraver"],
+   "rejected": [{"glyph": "mensuralNoteheadLongaWhite", "reason": "head without the stem, which would turn the longa into a brevis"}],
+   "elements": {
+    "noteheads.sM2ligmensural": "mensuralWhiteLonga",
+    "noteheads.sM2blackligmensural": "mensuralBlackLonga",
+    "noteheads.srM2ligmensural": "mensuralWhiteLonga"
+   }
+  },
+  {
+   "id": "noteheads-ligature-longa-composite",
+   "status": "composite",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Half-filled longa of mensural ligatures: head plus the stem that the Emmentaler glyph contains.",
+   "specRefs": ["tables/medieval-and-renaissance-noteheads-and-stems.md", "implementation_notes/stems.md"],
+   "lilypondRefs": ["lily/mensural-ligature-engraver.cc:Mensural_ligature_engraver"],
+   "elements": {
+    "noteheads.sM2semiligmensural": {"recipe": [{"glyph": "mensuralNoteheadLongaBlackVoid"}, {"primitive": "stem", "side": "right", "direction": "down", "length": "element-bbox"}]},
+    "noteheads.srM2semiligmensural": {"recipe": [{"glyph": "mensuralNoteheadLongaBlackVoid"}, {"primitive": "stem", "side": "right", "direction": "down", "length": "element-bbox"}]}
+   }
+  },
+  {
+   "id": "noteheads-ligature",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Maxima of mensural ligatures: head without stem.",
+   "specRefs": ["tables/medieval-and-renaissance-noteheads-and-stems.md"],
+   "lilypondRefs": ["lily/mensural-ligature-engraver.cc:Mensural_ligature_engraver"],
+   "elements": {
+    "noteheads.sM3ligmensural": "mensuralNoteheadMaximaWhite",
+    "noteheads.sM3semiligmensural": "mensuralNoteheadMaximaBlackVoid",
+    "noteheads.sM3blackligmensural": "mensuralNoteheadMaximaBlack",
+    "noteheads.srM3ligmensural": "mensuralNoteheadMaximaWhite",
+    "noteheads.srM3semiligmensural": "mensuralNoteheadMaximaBlackVoid"
+   }
+  },
+  {
+   "id": "noteheads-kievan",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Kievan heads by duration. For the half note s1 is drawn on a line and sr1 in a space, as the two SMuFL glyphs; 2 and 3 include the stem.",
+   "specRefs": ["tables/kievan-square-notation.md", "implementation_notes/kievan_notation.md"],
+   "lilypondRefs": ["scm/output-lib.scm:select-head-glyph"],
+   "elements": {
+    "noteheads.sM2kievan": "kievanNoteWholeFinal",
+    "noteheads.sM1kievan": "kievanNoteReciting",
+    "noteheads.s0kievan": "kievanNoteWhole",
+    "noteheads.s1kievan": "kievanNoteHalfStaffLine",
+    "noteheads.sr1kievan": "kievanNoteHalfStaffSpace",
+    "noteheads.u2kievan": "kievanNoteQuarterStemUp",
+    "noteheads.d2kievan": "kievanNoteQuarterStemDown",
+    "noteheads.u3kievan": "kievanNote8thStemUp",
+    "noteheads.d3kievan": "kievanNote8thStemDown"
+   }
+  },
+  {
+   "id": "noteheads-vaticana-simple",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "same",
+   "reason": "Vatican neumes encoded with the same name and shape.",
+   "specRefs": ["tables/medieval-and-renaissance-plainchant-single-note-forms.md"],
+   "lilypondRefs": ["lily/vaticana-ligature-engraver.cc:vaticana.inclinatum"],
+   "elements": {
+    "noteheads.svaticana.punctum": "chantPunctum",
+    "noteheads.svaticana.punctum.cavum": "chantPunctumCavum",
+    "noteheads.svaticana.linea.punctum": "chantPunctumLinea",
+    "noteheads.svaticana.linea.punctum.cavum": "chantPunctumLineaCavum",
+    "noteheads.svaticana.inclinatum": "chantPunctumInclinatum",
+    "noteheads.svaticana.quilisma": "chantQuilisma"
+   }
+  },
+  {
+   "id": "noteheads-vaticana-podatus",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Lower and upper note of a podatus. The v forms are the same heads shifted vertically so that a second does not collide: position, not meaning.",
+   "specRefs": ["tables/medieval-and-renaissance-plainchant-multiple-note-forms.md", "implementation_notes/plainchant_neumes.md"],
+   "lilypondRefs": ["lily/vaticana-ligature-engraver.cc:vaticana.lpes"],
+   "elements": {
+    "noteheads.svaticana.lpes": "chantPodatusLower",
+    "noteheads.svaticana.vlpes": "chantPodatusLower",
+    "noteheads.svaticana.upes": "chantPodatusUpper",
+    "noteheads.svaticana.vupes": "chantPodatusUpper"
+   }
+  },
+  {
+   "id": "noteheads-vaticana-liquescent",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Liquescent neumes: the SMuFL composition table builds the epiphonus with chantAuctumAsc plus the upper deminutum and the cephalicus with chantAuctumDesc plus the lower deminutum. plica is the small upper note, reverse.plica the lower one; v forms are shifted for seconds.",
+   "specRefs": ["tables/medieval-and-renaissance-plainchant-multiple-note-forms.md", "implementation_notes/plainchant_neumes.md"],
+   "lilypondRefs": ["lily/vaticana-ligature-engraver.cc:vaticana.epiphonus"],
+   "elements": {
+    "noteheads.svaticana.epiphonus": "chantAuctumAsc",
+    "noteheads.svaticana.vepiphonus": "chantAuctumAsc",
+    "noteheads.svaticana.inner.cephalicus": "chantAuctumDesc",
+    "noteheads.svaticana.plica": "chantDeminutumUpper",
+    "noteheads.svaticana.vplica": "chantDeminutumUpper",
+    "noteheads.svaticana.reverse.plica": "chantDeminutumLower",
+    "noteheads.svaticana.reverse.vplica": "chantDeminutumLower"
+   }
+  },
+  {
+   "id": "noteheads-vaticana-cephalicus",
+   "status": "composite",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Cephalicus head with its left cauda: the SMuFL table draws the cauda with a connecting line glyph that ends on the head.",
+   "specRefs": ["implementation_notes/plainchant_neumes.md"],
+   "lilypondRefs": ["lily/vaticana-ligature-engraver.cc:vaticana.cephalicus"],
+   "rejected": [{"glyph": "chantAuctumDesc", "reason": "without the cauda it is inner.cephalicus"}, {"glyph": "chantPunctumVirgaReversed", "reason": "plain punctum, not liquescent"}],
+   "elements": {
+    "noteheads.svaticana.cephalicus": {"recipe": [{"glyph": "chantConnectingLineAsc3rd", "staffSteps": -2}, {"glyph": "chantAuctumDesc", "staffSteps": 0}]}
+   }
+  },
+  {
+   "id": "noteheads-solesmes",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Solesmes signs encoded with the same name and shape.",
+   "specRefs": ["tables/medieval-and-renaissance-plainchant-single-note-forms.md", "tables/medieval-and-renaissance-plainchant-multiple-note-forms.md"],
+   "lilypondRefs": ["lily/vaticana-ligature-engraver.cc:solesmes.incl.parvum"],
+   "elements": {
+    "noteheads.ssolesmes.auct.asc": "chantAuctumAsc",
+    "noteheads.ssolesmes.auct.desc": "chantAuctumDesc",
+    "noteheads.ssolesmes.incl.auctum": "chantPunctumInclinatumAuctum",
+    "noteheads.ssolesmes.incl.parvum": "chantPunctumInclinatumDeminutum",
+    "noteheads.ssolesmes.stropha": "chantStrophicus",
+    "noteheads.ssolesmes.stropha.aucta": "chantStrophicusAuctus"
+   }
+  },
+  {
+   "id": "noteheads-solesmes-oriscus",
+   "status": "contextual",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "SMuFL encodes two oriscus by melodic direction, LilyPond draws one neutral sign: without the direction no glyph is chosen.",
+   "specRefs": ["tables/medieval-and-renaissance-plainchant-single-note-forms.md"],
+   "lilypondRefs": ["lily/vaticana-ligature-engraver.cc:solesmes.oriscus"],
+   "elements": {
+    "noteheads.ssolesmes.oriscus": {"cases": [{"when": {"melodicDirection": "ascending"}, "glyph": "chantOriscusAscending"}, {"when": {"melodicDirection": "descending"}, "glyph": "chantOriscusDescending"}]}
+   }
+  },
+  {
+   "id": "noteheads-medicaea",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Punctum and inclinatum of the Medicaea edition: same neumes, squarer design.",
+   "specRefs": ["tables/medieval-and-renaissance-plainchant-single-note-forms.md"],
+   "lilypondRefs": ["mf/parmesan-noteheads.mf:medicaea.virga"],
+   "elements": {
+    "noteheads.smedicaea.punctum": "chantPunctum",
+    "noteheads.smedicaea.inclinatum": "chantPunctumInclinatum"
+   }
+  },
+  {
+   "id": "noteheads-medicaea-virga",
+   "status": "unsupported",
+   "semantic": "none",
+   "graphic": "not-applicable",
+   "reason": "LilyPond calls virga the form with the stem on the left and rvirga the one on the right; SMuFL names them the other way round (chantPunctumVirga has the stem on the right). Name and form point to different glyphs, and a fixed choice would alter one of the two readings.",
+   "specRefs": ["tables/medieval-and-renaissance-plainchant-single-note-forms.md"],
+   "lilypondRefs": ["mf/parmesan-noteheads.mf:medicaea.virga"],
+   "rejected": [{"glyph": "chantPunctumVirga", "reason": "same name, stem on the other side"}, {"glyph": "chantPunctumVirgaReversed", "reason": "same stem side, opposite name"}],
+   "elements": {
+    "noteheads.smedicaea.virga": null,
+    "noteheads.smedicaea.rvirga": null
+   }
+  },
+  {
+   "id": "noteheads-hufnagel",
+   "status": "unsupported",
+   "semantic": "none",
+   "graphic": "not-applicable",
+   "reason": "Hufnagel (Gothic) neumes: SMuFL 1.4 encodes only square notation for plainchant.",
+   "specRefs": ["tables/medieval-and-renaissance-plainchant-single-note-forms.md"],
+   "lilypondRefs": ["mf/parmesan-noteheads.mf:hufnagel.punctum"],
+   "rejected": [{"glyph": "chantPunctum", "reason": "square punctum of another notation"}, {"glyph": "chantPunctumInclinatum", "reason": "a punctum inclinatum is a different neume although it is also a rhomb"}],
+   "elements": {
+    "noteheads.shufnagel.punctum": null,
+    "noteheads.shufnagel.virga": null,
+    "noteheads.shufnagel.lpes": null
+   }
+  },
+  {
+   "id": "geo-stems",
+   "status": "geometric",
+   "semantic": "not-applicable",
+   "graphic": "not-applicable",
+   "reason": "Stems are drawn with primitives to the right length, as the SMuFL notes require.",
+   "specRefs": ["implementation_notes/noteheads.md", "implementation_notes/stems.md"],
+   "lilypondRefs": [],
+   "rejected": [{"glyph": "stem", "reason": "fixed length, for text use"}],
+   "elements": {
+    "stems": null
+   }
+  },
+  {
+   "id": "geo-ancient-joins",
+   "status": "geometric",
+   "semantic": "not-applicable",
+   "graphic": "not-applicable",
+   "reason": "Parallelograms and joins of ligatures have the slope of the interval; SMuFL glyphs cover only fixed intervals.",
+   "specRefs": ["tables/medieval-and-renaissance-oblique-forms.md", "implementation_notes/plainchant_neumes.md"],
+   "lilypondRefs": [],
+   "rejected": [{"glyph": "mensuralObliqueAsc2ndBlack", "reason": "fixed interval"}, {"glyph": "chantLigaturaDesc2nd", "reason": "fixed interval"}, {"glyph": "chantConnectingLineAsc2nd", "reason": "fixed interval"}],
+   "elements": {
+    "mensural-flexa": null,
+    "vaticana-join": null
+   }
+  },
+  {
+   "id": "flags",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "same",
+   "reason": "Flags by stem direction and duration log (3 = eighth).",
+   "specRefs": ["tables/flags.md", "implementation_notes/flags.md"],
+   "lilypondRefs": ["lily/flag.cc:Flag"],
+   "elements": {
+    "flags.u3": "flag8thUp",
+    "flags.u4": "flag16thUp",
+    "flags.u5": "flag32ndUp",
+    "flags.u6": "flag64thUp",
+    "flags.u7": "flag128thUp",
+    "flags.u8": "flag256thUp",
+    "flags.u9": "flag512thUp",
+    "flags.u10": "flag1024thUp",
+    "flags.d3": "flag8thDown",
+    "flags.d4": "flag16thDown",
+    "flags.d5": "flag32ndDown",
+    "flags.d6": "flag64thDown",
+    "flags.d7": "flag128thDown",
+    "flags.d8": "flag256thDown",
+    "flags.d9": "flag512thDown",
+    "flags.d10": "flag1024thDown"
+   }
+  },
+  {
+   "id": "flags-stacked",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Stacked (straight) design of the same flags. SMuFL leaves straight flags to stylistic sets of each font, which are never used implicitly.",
+   "specRefs": ["tables/flags.md", "implementation_notes/flags.md"],
+   "lilypondRefs": ["mf/feta-flags.mf:stacked"],
+   "elements": {
+    "flags.stackedu3": "flag8thUp",
+    "flags.stackedu4": "flag16thUp",
+    "flags.stackedu5": "flag32ndUp",
+    "flags.stackedu6": "flag64thUp",
+    "flags.stackedu7": "flag128thUp",
+    "flags.stackedu8": "flag256thUp",
+    "flags.stackedu9": "flag512thUp",
+    "flags.stackedu10": "flag1024thUp",
+    "flags.stackedd3": "flag8thDown",
+    "flags.stackedd4": "flag16thDown",
+    "flags.stackedd5": "flag32ndDown",
+    "flags.stackedd6": "flag64thDown",
+    "flags.stackedd7": "flag128thDown",
+    "flags.stackedd8": "flag256thDown",
+    "flags.stackedd9": "flag512thDown",
+    "flags.stackedd10": "flag1024thDown"
+   }
+  },
+  {
+   "id": "flags-grace-slash",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Slash through the stem of an acciaccatura, by stem direction.",
+   "specRefs": ["tables/beamed-groups-of-notes.md"],
+   "lilypondRefs": ["lily/flag.cc:Flag"],
+   "elements": {
+    "flags.ugrace": "graceNoteSlashStemUp",
+    "flags.dgrace": "graceNoteSlashStemDown"
+   }
+  },
+  {
+   "id": "flags-mensural",
+   "status": "unsupported",
+   "semantic": "none",
+   "graphic": "not-applicable",
+   "reason": "Flag without stem, in three vertical adjustments to the staff line. SMuFL has only combining stems of fixed length that include the flag: they would print a second stem and lose the adjustment.",
+   "specRefs": ["tables/medieval-and-renaissance-noteheads-and-stems.md"],
+   "lilypondRefs": ["lily/flag.cc:mensural"],
+   "rejected": [{"glyph": "mensuralCombStemUpFlagSemiminima", "reason": "includes a fixed stem"}, {"glyph": "mensuralCombStemDownFlagSemiminima", "reason": "includes a fixed stem"}, {"glyph": "mensuralCombStemUpFlagFusa", "reason": "includes a fixed stem"}, {"glyph": "mensuralCombStemDownFlagFusa", "reason": "includes a fixed stem"}],
+   "elements": {
+    "flags.mensuralu03": null,
+    "flags.mensuralu04": null,
+    "flags.mensuralu05": null,
+    "flags.mensuralu06": null,
+    "flags.mensuralu13": null,
+    "flags.mensuralu14": null,
+    "flags.mensuralu15": null,
+    "flags.mensuralu16": null,
+    "flags.mensuralu23": null,
+    "flags.mensuralu24": null,
+    "flags.mensuralu25": null,
+    "flags.mensuralu26": null,
+    "flags.mensurald03": null,
+    "flags.mensurald04": null,
+    "flags.mensurald05": null,
+    "flags.mensurald06": null,
+    "flags.mensurald13": null,
+    "flags.mensurald14": null,
+    "flags.mensurald15": null,
+    "flags.mensurald16": null,
+    "flags.mensurald23": null,
+    "flags.mensurald24": null,
+    "flags.mensurald25": null,
+    "flags.mensurald26": null
+   }
+  },
+  {
+   "id": "geo-beams",
+   "status": "geometric",
+   "semantic": "not-applicable",
+   "graphic": "not-applicable",
+   "reason": "Beams are parallelograms with the slope of the group.",
+   "specRefs": ["implementation_notes/beamed_groups_of_notes.md"],
+   "lilypondRefs": [],
+   "rejected": [{"glyph": "textCont8thBeamLongStem", "reason": "horizontal, for text use"}],
+   "elements": {
+    "beams": null
+   }
+  },
+  {
+   "id": "clefs-standard",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "same",
+   "reason": "Standard clefs.",
+   "specRefs": ["tables/clefs.md", "implementation_notes/clefs.md"],
+   "lilypondRefs": ["scm/parser-clef.scm:supported-clefs"],
+   "elements": {
+    "clefs.C": "cClef",
+    "clefs.F": "fClef",
+    "clefs.G": "gClef"
+   }
+  },
+  {
+   "id": "clefs-standard-change",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "same",
+   "reason": "Clef changes: the only three clefs with a dedicated small glyph in SMuFL. The implementation note admits also the full clef at a smaller size.",
+   "specRefs": ["tables/clefs.md", "implementation_notes/clefs.md"],
+   "lilypondRefs": ["lily/clef.cc:_change"],
+   "elements": {
+    "clefs.C_change": "cClefChange",
+    "clefs.F_change": "fClefChange",
+    "clefs.G_change": "gClefChange"
+   }
+  },
+  {
+   "id": "clefs-other",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Other clefs with a dedicated glyph. mensural.g and petrucci.g are the same drawing in Emmentaler.",
+   "specRefs": ["tables/clefs.md", "tables/medieval-and-renaissance-clefs.md", "tables/kievan-square-notation.md"],
+   "lilypondRefs": ["scm/parser-clef.scm:supported-clefs"],
+   "rejected": [{"glyph": "mensuralGclef", "reason": "different drawing (Gothic G)"}],
+   "elements": {
+    "clefs.GG": "gClef8vbOld",
+    "clefs.tenorG": "gClef8vbCClef",
+    "clefs.percussion": "unpitchedPercussionClef1",
+    "clefs.varpercussion": "unpitchedPercussionClef2",
+    "clefs.kievan.do": "kievanCClef",
+    "clefs.neomensural.c": {"glyph": "mensuralCclef", "graphic": "same"},
+    "clefs.mensural.f": {"glyph": "mensuralFclef", "graphic": "same"},
+    "clefs.petrucci.f": "mensuralFclefPetrucci",
+    "clefs.mensural.g": "mensuralGclefPetrucci",
+    "clefs.petrucci.g": "mensuralGclefPetrucci",
+    "clefs.vaticana.do": {"glyph": "chantCclef", "graphic": "same"},
+    "clefs.vaticana.fa": {"glyph": "chantFclef", "graphic": "same"},
+    "clefs.petrucci.c1": "mensuralCclefPetrucciPosLowest",
+    "clefs.petrucci.c2": "mensuralCclefPetrucciPosLow",
+    "clefs.petrucci.c3": "mensuralCclefPetrucciPosMiddle",
+    "clefs.petrucci.c4": "mensuralCclefPetrucciPosHigh",
+    "clefs.petrucci.c5": "mensuralCclefPetrucciPosHighest"
+   }
+  },
+  {
+   "id": "clefs-other-change",
+   "status": "contextual",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Clef changes without a dedicated SMuFL glyph: full clef at a reduced size, as the implementation note prescribes. The size is the one LilyPond uses for its own change glyph, measured on the fonts, not the two thirds suggested by the specification.",
+   "specRefs": ["implementation_notes/clefs.md"],
+   "lilypondRefs": ["lily/clef.cc:_change"],
+   "implied": {"size": "change"},
+   "elements": {
+    "clefs.GG_change": {"cases": [{"when": {"size": "change"}, "glyph": "gClef8vbOld", "scale": 0.8}]},
+    "clefs.tenorG_change": {"cases": [{"when": {"size": "change"}, "glyph": "gClef8vbCClef", "scale": 0.8}]},
+    "clefs.percussion_change": {"cases": [{"when": {"size": "change"}, "glyph": "unpitchedPercussionClef1", "scale": 0.8}]},
+    "clefs.varpercussion_change": {"cases": [{"when": {"size": "change"}, "glyph": "unpitchedPercussionClef2", "scale": 0.8}]},
+    "clefs.kievan.do_change": {"cases": [{"when": {"size": "change"}, "glyph": "kievanCClef", "scale": 1.0}]},
+    "clefs.neomensural.c_change": {"cases": [{"when": {"size": "change"}, "glyph": "mensuralCclef", "scale": 0.8, "graphic": "same"}]},
+    "clefs.mensural.f_change": {"cases": [{"when": {"size": "change"}, "glyph": "mensuralFclef", "scale": 0.8, "graphic": "same"}]},
+    "clefs.petrucci.f_change": {"cases": [{"when": {"size": "change"}, "glyph": "mensuralFclefPetrucci", "scale": 0.8}]},
+    "clefs.mensural.g_change": {"cases": [{"when": {"size": "change"}, "glyph": "mensuralGclefPetrucci", "scale": 0.8}]},
+    "clefs.petrucci.g_change": {"cases": [{"when": {"size": "change"}, "glyph": "mensuralGclefPetrucci", "scale": 0.8}]},
+    "clefs.vaticana.do_change": {"cases": [{"when": {"size": "change"}, "glyph": "chantCclef", "scale": 1.0, "graphic": "same"}]},
+    "clefs.vaticana.fa_change": {"cases": [{"when": {"size": "change"}, "glyph": "chantFclef", "scale": 1.0, "graphic": "same"}]},
+    "clefs.petrucci.c1_change": {"cases": [{"when": {"size": "change"}, "glyph": "mensuralCclefPetrucciPosLowest", "scale": 0.8}]},
+    "clefs.petrucci.c2_change": {"cases": [{"when": {"size": "change"}, "glyph": "mensuralCclefPetrucciPosLow", "scale": 0.8}]},
+    "clefs.petrucci.c3_change": {"cases": [{"when": {"size": "change"}, "glyph": "mensuralCclefPetrucciPosMiddle", "scale": 0.8}]},
+    "clefs.petrucci.c4_change": {"cases": [{"when": {"size": "change"}, "glyph": "mensuralCclefPetrucciPosHigh", "scale": 0.8}]},
+    "clefs.petrucci.c5_change": {"cases": [{"when": {"size": "change"}, "glyph": "mensuralCclefPetrucciPosHighest", "scale": 0.8}]}
+   }
+  },
+  {
+   "id": "clefs-historical-forms",
+   "status": "fallback",
+   "semantic": "equivalent",
+   "graphic": "different",
+   "reason": "Same clef, same reference note, another historical form: SMuFL 1.4 encodes only one of them.",
+   "specRefs": ["tables/clefs.md", "tables/medieval-and-renaissance-clefs.md"],
+   "lilypondRefs": ["scm/parser-clef.scm:supported-clefs"],
+   "elements": {
+    "clefs.varC": {"glyph": "cClef", "loss": "the open form with two bulbs (French tradition) becomes the usual C clef", "rejected": [{"glyph": "cClefSquare", "reason": "19th century square C clef, another form"}, {"glyph": "cClefCombining", "reason": "only the right half, for ligatures"}]},
+    "clefs.mensural.c": {"glyph": "mensuralCclef", "loss": "the single-stroke form becomes the ladder form; the line it marks is the same", "rejected": [{"glyph": "mensuralCclefPetrucciPosMiddle", "reason": "closer drawing, but tied to one staff position"}]},
+    "clefs.blackmensural.c": {"glyph": "mensuralCclef", "loss": "the filled form becomes the void ladder form", "rejected": [{"glyph": "chantCclef", "reason": "plainchant clef"}]},
+    "clefs.hufnagel.do": {"glyph": "chantCclef", "loss": "Gothic design replaced by the square one"},
+    "clefs.hufnagel.fa": {"glyph": "chantFclef", "loss": "Gothic design replaced by the square one"},
+    "clefs.medicaea.do": {"glyph": "chantCclef", "loss": "Medicaea design replaced by the Vatican one"},
+    "clefs.medicaea.fa": {"glyph": "chantFclef", "loss": "Medicaea design replaced by the Vatican one"}
+   }
+  },
+  {
+   "id": "clefs-historical-forms-change",
+   "status": "fallback",
+   "semantic": "equivalent",
+   "graphic": "different",
+   "reason": "As above, at the reduced size of clef changes.",
+   "specRefs": ["tables/clefs.md", "tables/medieval-and-renaissance-clefs.md", "implementation_notes/clefs.md"],
+   "lilypondRefs": ["lily/clef.cc:_change"],
+   "implied": {"size": "change"},
+   "elements": {
+    "clefs.varC_change": {"cases": [{"when": {"size": "change"}, "glyph": "cClef", "scale": 0.8}], "loss": "the open form with two bulbs (French tradition) becomes the usual C clef", "rejected": [{"glyph": "cClefSquare", "reason": "19th century square C clef, another form"}, {"glyph": "cClefCombining", "reason": "only the right half, for ligatures"}]},
+    "clefs.mensural.c_change": {"cases": [{"when": {"size": "change"}, "glyph": "mensuralCclef", "scale": 0.8}], "loss": "the single-stroke form becomes the ladder form; the line it marks is the same", "rejected": [{"glyph": "mensuralCclefPetrucciPosMiddle", "reason": "closer drawing, but tied to one staff position"}]},
+    "clefs.blackmensural.c_change": {"cases": [{"when": {"size": "change"}, "glyph": "mensuralCclef", "scale": 0.8}], "loss": "the filled form becomes the void ladder form", "rejected": [{"glyph": "chantCclef", "reason": "plainchant clef"}]},
+    "clefs.hufnagel.do_change": {"cases": [{"when": {"size": "change"}, "glyph": "chantCclef", "scale": 0.8}], "loss": "Gothic design replaced by the square one"},
+    "clefs.hufnagel.fa_change": {"cases": [{"when": {"size": "change"}, "glyph": "chantFclef", "scale": 0.8}], "loss": "Gothic design replaced by the square one"},
+    "clefs.medicaea.do_change": {"cases": [{"when": {"size": "change"}, "glyph": "chantCclef", "scale": 0.8}], "loss": "Medicaea design replaced by the Vatican one"},
+    "clefs.medicaea.fa_change": {"cases": [{"when": {"size": "change"}, "glyph": "chantFclef", "scale": 0.8}], "loss": "Medicaea design replaced by the Vatican one"}
+   }
+  },
+  {
+   "id": "clefs-hufnagel-double",
+   "status": "unsupported",
+   "semantic": "none",
+   "graphic": "not-applicable",
+   "reason": "Combined Gothic clef that marks C and F together. SMuFL has no double clef and a recipe with two square clefs would be a new sign.",
+   "specRefs": ["tables/medieval-and-renaissance-clefs.md"],
+   "lilypondRefs": ["scm/parser-clef.scm:supported-clefs"],
+   "rejected": [{"glyph": "chantCclef", "reason": "marks only C"}, {"glyph": "chantFclef", "reason": "marks only F"}],
+   "elements": {
+    "clefs.hufnagel.do.fa": null,
+    "clefs.hufnagel.do.fa_change": null
+   }
+  },
+  {
+   "id": "clefs-tab",
+   "status": "contextual",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "TAB clef: SMuFL has one glyph for six lines and one for four. For other numbers of strings no glyph is declared.",
+   "specRefs": ["tables/clefs.md", "implementation_notes/clefs.md"],
+   "lilypondRefs": ["ly/engraver-init.ly:clefs.tab"],
+   "elements": {
+    "clefs.tab": {"cases": [{"when": {"staffLines": 6}, "glyph": "6stringTabClef"}, {"when": {"staffLines": 4}, "glyph": "4stringTabClef"}]},
+    "clefs.tab_change": {"cases": [{"when": {"size": "change", "staffLines": 6}, "glyph": "6stringTabClef", "scale": 0.8}, {"when": {"size": "change", "staffLines": 4}, "glyph": "4stringTabClef", "scale": 0.8}], "implied": {"size": "change"}}
+   }
+  },
+  {
+   "id": "accidentals-standard",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "same",
+   "reason": "Same sign and same meaning in every alteration table of LilyPond.",
+   "specRefs": ["tables/standard-accidentals-12-edo.md"],
+   "lilypondRefs": ["scm/output-lib.scm:standard-alteration-glyph-name-alist", "ly/makam.ly:makamGlyphs"],
+   "rejected": [{"glyph": "accidentalNaturalArabic", "reason": "duplicate for Arabic fonts"}, {"glyph": "accidentalDoubleSharpArabic", "reason": "duplicate for Arabic fonts"}, {"glyph": "accidentalDoubleFlatArabic", "reason": "duplicate for Arabic fonts"}],
+   "elements": {
+    "accidentals.natural": "accidentalNatural",
+    "accidentals.doublesharp": "accidentalDoubleSharp",
+    "accidentals.flatflat": "accidentalDoubleFlat"
+   }
+  },
+  {
+   "id": "accidentals-flat-sharp",
+   "status": "contextual",
+   "semantic": "equivalent",
+   "graphic": "same",
+   "reason": "Flat and sharp also stand for other intervals in the makam tables, where SMuFL has its own names: the alteration table decides.",
+   "specRefs": ["tables/standard-accidentals-12-edo.md", "tables/arel-ezgi-uzdilek-aeu-accidentals.md"],
+   "lilypondRefs": ["scm/output-lib.scm:standard-alteration-glyph-name-alist", "ly/makam.ly:makamGlyphs", "ly/turkish-makam.ly:BUYUKMUCENNEB"],
+   "rejected": [{"glyph": "accidentalFlatArabic", "reason": "duplicate of the flat for Arabic fonts"}, {"glyph": "accidentalSharpArabic", "reason": "duplicate of the sharp for Arabic fonts"}],
+   "elements": {
+    "accidentals.flat": {"cases": [{"when": {"alterationTable": ["standard", "arabic", "persian", "quarter-tone-arrows"]}, "glyph": "accidentalFlat"}, {"when": {"alterationTable": ["makam", "turkish-makam"]}, "glyph": "accidentalKucukMucennebFlat"}]},
+    "accidentals.sharp": {"cases": [{"when": {"alterationTable": ["standard", "arabic", "persian", "quarter-tone-arrows"]}, "glyph": "accidentalSharp"}, {"when": {"alterationTable": ["makam", "turkish-makam"]}, "glyph": "accidentalBakiyeSharp"}]}
+   }
+  },
+  {
+   "id": "accidentals-flat-slash",
+   "status": "contextual",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Slashed flat: quarter tone in the Arabic table, bakiye (four commas) in the makam tables.",
+   "specRefs": ["tables/arabic-accidentals.md", "tables/arel-ezgi-uzdilek-aeu-accidentals.md"],
+   "lilypondRefs": ["ly/arabic.ly:accidentals.flat.slash", "ly/makam.ly:makamGlyphs", "ly/turkish-makam.ly:BUYUKMUCENNEB"],
+   "rejected": [{"glyph": "accidentalQuarterToneFlatVanBlankenburg", "reason": "different sign"}],
+   "elements": {
+    "accidentals.flat.slash": {"cases": [{"when": {"alterationTable": ["arabic"]}, "glyph": "accidentalQuarterToneFlatArabic"}, {"when": {"alterationTable": ["makam", "turkish-makam"]}, "glyph": "accidentalBakiyeFlat"}]}
+   }
+  },
+  {
+   "id": "accidentals-makam",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Signs used only by the makam tables.",
+   "specRefs": ["tables/arel-ezgi-uzdilek-aeu-accidentals.md"],
+   "lilypondRefs": ["ly/makam.ly:makamGlyphs", "ly/turkish-makam.ly:BUYUKMUCENNEB"],
+   "elements": {
+    "accidentals.flat.slashslash": "accidentalBuyukMucennebFlat",
+    "accidentals.sharp.slashslashslash.stem": "accidentalKucukMucennebSharp",
+    "accidentals.sharp.slashslashslash.stemstem": "accidentalBuyukMucennebSharp"
+   }
+  },
+  {
+   "id": "accidentals-mirrored-flat",
+   "status": "contextual",
+   "semantic": "equivalent",
+   "graphic": "same",
+   "reason": "Reversed flat: quarter tone in the standard table, koma in the makam tables. makam.ly reuses it for the diminished bakiye (-5/18, -6/18), which has no SMuFL glyph: those values find no case.",
+   "specRefs": ["tables/stein-zimmermann-accidentals-24-edo.md", "tables/arel-ezgi-uzdilek-aeu-accidentals.md"],
+   "lilypondRefs": ["scm/output-lib.scm:standard-alteration-glyph-name-alist", "ly/makam.ly:makamGlyphs", "ly/turkish-makam.ly:BUYUKMUCENNEB"],
+   "rejected": [{"glyph": "accidentalNarrowReversedFlat", "reason": "narrow design of the same quarter tone"}],
+   "elements": {
+    "accidentals.mirroredflat": {"cases": [{"when": {"alterationTable": ["standard"]}, "glyph": "accidentalQuarterToneFlatStein"}, {"when": {"alterationTable": "makam", "alteration": "-1/9"}, "glyph": "accidentalKomaFlat"}, {"when": {"alterationTable": ["turkish-makam"]}, "glyph": "accidentalKomaFlat"}]}
+   }
+  },
+  {
+   "id": "accidentals-half-sharp",
+   "status": "contextual",
+   "semantic": "equivalent",
+   "graphic": "same",
+   "reason": "Half sharp: quarter tone in the standard and Arabic tables, koma in the makam tables.",
+   "specRefs": ["tables/stein-zimmermann-accidentals-24-edo.md", "tables/arel-ezgi-uzdilek-aeu-accidentals.md"],
+   "lilypondRefs": ["scm/output-lib.scm:standard-alteration-glyph-name-alist", "ly/arabic.ly:accidentals.sharp.slashslash.stem", "ly/makam.ly:makamGlyphs", "ly/turkish-makam.ly:BUYUKMUCENNEB"],
+   "rejected": [{"glyph": "accidentalQuarterToneSharpArabic", "reason": "duplicate for Arabic fonts"}],
+   "elements": {
+    "accidentals.sharp.slashslash.stem": {"cases": [{"when": {"alterationTable": ["standard", "arabic"]}, "glyph": "accidentalQuarterToneSharpStein"}, {"when": {"alterationTable": ["makam", "turkish-makam"]}, "glyph": "accidentalKomaSharp"}]}
+   }
+  },
+  {
+   "id": "accidentals-three-quarter",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Three quarter tones, same sign in the standard and Arabic tables.",
+   "specRefs": ["tables/stein-zimmermann-accidentals-24-edo.md"],
+   "lilypondRefs": ["scm/output-lib.scm:standard-alteration-glyph-name-alist"],
+   "rejected": [{"glyph": "accidentalThreeQuarterTonesFlatArabic", "reason": "different drawing (flat with double stem)"}, {"glyph": "accidentalThreeQuarterTonesSharpArabic", "reason": "duplicate for Arabic fonts"}],
+   "elements": {
+    "accidentals.sharp.slashslash.stemstemstem": {"glyph": "accidentalThreeQuarterTonesSharpStein", "graphic": "same"},
+    "accidentals.mirroredflat.flat": "accidentalThreeQuarterTonesFlatZimmermann"
+   }
+  },
+  {
+   "id": "accidentals-arrows",
+   "status": "contextual",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "No LilyPond table uses these signs as quarter tones: they come from user tables. The SMuFL glyphs mean a quarter tone, so both the table and the alteration must say it. turkish-makam.ly uses sharp.arrowdown for the diminished bakiye, which has no SMuFL glyph and finds no case.",
+   "specRefs": ["tables/gould-arrow-quartertone-accidentals-24-edo.md"],
+   "lilypondRefs": ["ly/turkish-makam.ly:accidentals.sharp.arrowdown"],
+   "elements": {
+    "accidentals.flat.arrowup": {"cases": [{"when": {"alterationTable": "quarter-tone-arrows", "alteration": "-1/4"}, "glyph": "accidentalQuarterToneFlatArrowUp"}]},
+    "accidentals.flat.arrowdown": {"cases": [{"when": {"alterationTable": "quarter-tone-arrows", "alteration": "-3/4"}, "glyph": "accidentalThreeQuarterTonesFlatArrowDown"}]},
+    "accidentals.natural.arrowup": {"cases": [{"when": {"alterationTable": "quarter-tone-arrows", "alteration": "1/4"}, "glyph": "accidentalQuarterToneSharpNaturalArrowUp"}]},
+    "accidentals.natural.arrowdown": {"cases": [{"when": {"alterationTable": "quarter-tone-arrows", "alteration": "-1/4"}, "glyph": "accidentalQuarterToneFlatNaturalArrowDown"}]},
+    "accidentals.sharp.arrowup": {"cases": [{"when": {"alterationTable": "quarter-tone-arrows", "alteration": "3/4"}, "glyph": "accidentalThreeQuarterTonesSharpArrowUp"}]},
+    "accidentals.sharp.arrowdown": {"cases": [{"when": {"alterationTable": "quarter-tone-arrows", "alteration": "1/4"}, "glyph": "accidentalQuarterToneSharpArrowDown"}]}
+   }
+  },
+  {
+   "id": "accidentals-one-beam-sharp",
+   "status": "contextual",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Sharp with one beam and one stem, named \"1/2 sharp\" by its designer; no LilyPond table uses it. It is the Bussotti quarter tone only if the alteration says so.",
+   "specRefs": ["tables/other-accidentals.md"],
+   "lilypondRefs": ["mf/feta-sharps.mf:sharp.slash.stem"],
+   "rejected": [{"glyph": "accidentalSharpOneHorizontalStroke", "reason": "two stems"}],
+   "elements": {
+    "accidentals.sharp.slash.stem": {"cases": [{"when": {"alteration": "1/4"}, "glyph": "accidentalQuarterToneSharpBusotti"}]}
+   }
+  },
+  {
+   "id": "accidentals-no-counterpart",
+   "status": "unsupported",
+   "semantic": "none",
+   "graphic": "not-applicable",
+   "reason": "Signs without a SMuFL 1.4 glyph: arrows on both ends, slashed double flat, slashed reversed flat. Similar glyphs mean other intervals.",
+   "specRefs": ["tables/gould-arrow-quartertone-accidentals-24-edo.md", "tables/other-accidentals.md"],
+   "lilypondRefs": ["mf/feta-flats.mf:flatflat.slash", "ly/turkish-makam.ly:BUYUKMUCENNEB"],
+   "rejected": [{"glyph": "accidentalThreeQuarterTonesFlatZimmermann", "reason": "same interval as flatflat.slash, unrelated sign"}, {"glyph": "accidentalKomaFlat", "reason": "one koma, not the diminished bakiye"}],
+   "elements": {
+    "accidentals.flat.arrowboth": null,
+    "accidentals.natural.arrowboth": null,
+    "accidentals.sharp.arrowboth": null,
+    "accidentals.flatflat.slash": null,
+    "accidentals.mirroredflat.backslash": null
+   }
+  },
+  {
+   "id": "accidentals-persian",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Koron and sori.",
+   "specRefs": ["tables/persian-accidentals.md"],
+   "lilypondRefs": ["ly/persian.ly:accidentals.flat.koron"],
+   "elements": {
+    "accidentals.flat.koron": "accidentalKoron",
+    "accidentals.sharp.sori": "accidentalSori"
+   }
+  },
+  {
+   "id": "accidentals-figured-bass",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Accidentals designed for figured bass.",
+   "specRefs": ["tables/figured-bass.md"],
+   "lilypondRefs": ["scm/translation-functions.scm:figbass-accidental-alist"],
+   "elements": {
+    "accidentals.flat.figbass": "figbassFlat",
+    "accidentals.natural.figbass": "figbassNatural",
+    "accidentals.sharp.figbass": "figbassSharp",
+    "accidentals.doublesharp.figbass": "figbassDoubleSharp",
+    "accidentals.flatflat.figbass": "figbassDoubleFlat"
+   }
+  },
+  {
+   "id": "accidentals-parentheses",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Parentheses around an accidental.",
+   "specRefs": ["tables/standard-accidentals-12-edo.md"],
+   "lilypondRefs": ["lily/accidental.cc:accidentals.leftparen"],
+   "elements": {
+    "accidentals.leftparen": "accidentalParensLeft",
+    "accidentals.rightparen": "accidentalParensRight"
+   }
+  },
+  {
+   "id": "accidentals-kievan",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Kievan accidentals.",
+   "specRefs": ["tables/kievan-square-notation.md"],
+   "lilypondRefs": ["scm/output-lib.scm:alteration-kievan-glyph-name-alist"],
+   "elements": {
+    "accidentals.kievan1": "kievanAccidentalSharp",
+    "accidentals.kievanM1": "kievanAccidentalFlat"
+   }
+  },
+  {
+   "id": "accidentals-ancient",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Ancient accidentals: b molle in the designs of four editions, b quadratum, croix. SMuFL encodes each sign once.",
+   "specRefs": ["tables/medieval-and-renaissance-accidentals.md"],
+   "lilypondRefs": ["scm/output-lib.scm:alteration-hufnagel-glyph-name-alist", "scm/output-lib.scm:alteration-mensural-glyph-name-alist"],
+   "rejected": [{"glyph": "medRenFlatHardB", "reason": "b durum, that is mi: another meaning"}, {"glyph": "medRenFlatWithDot", "reason": "different sign"}],
+   "elements": {
+    "accidentals.mensural1": "medRenSharpCroix",
+    "accidentals.vaticana0": "medRenNatural",
+    "accidentals.vaticanaM1": "medRenFlatSoftB",
+    "accidentals.mensuralM1": "medRenFlatSoftB",
+    "accidentals.hufnagelM1": "medRenFlatSoftB",
+    "accidentals.medicaeaM1": "medRenFlatSoftB"
+   }
+  },
+  {
+   "id": "rests",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "same",
+   "reason": "Rests by duration log.",
+   "specRefs": ["tables/rests.md"],
+   "lilypondRefs": ["lily/rest.cc:Rest::glyph_name"],
+   "elements": {
+    "rests.0": "restWhole",
+    "rests.1": "restHalf",
+    "rests.2": "restQuarter",
+    "rests.M1": "restDoubleWhole",
+    "rests.M2": "restLonga",
+    "rests.M3": "restMaxima",
+    "rests.3": "rest8th",
+    "rests.4": "rest16th",
+    "rests.5": "rest32nd",
+    "rests.6": "rest64th",
+    "rests.7": "rest128th",
+    "rests.8": "rest256th",
+    "rests.9": "rest512th",
+    "rests.10": "rest1024th"
+   }
+  },
+  {
+   "id": "rests-ledgered",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Rests outside the staff, with their ledger line in the glyph.",
+   "specRefs": ["tables/rests.md"],
+   "lilypondRefs": ["lily/rest.cc:Rest::glyph_name"],
+   "elements": {
+    "rests.0o": "restWholeLegerLine",
+    "rests.1o": "restHalfLegerLine",
+    "rests.M1o": "restDoubleWholeLegerLine"
+   }
+  },
+  {
+   "id": "rests-quarter-styles",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "same",
+   "reason": "Alternative quarter rests with their own SMuFL glyph.",
+   "specRefs": ["tables/rests.md"],
+   "lilypondRefs": ["lily/rest.cc:Rest::glyph_name"],
+   "elements": {
+    "rests.2classical": "restQuarterOld",
+    "rests.2z": "restQuarterZ"
+   }
+  },
+  {
+   "id": "rests-mensural",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Mensural rests by duration. The longa covers two spaces: longa imperfecta.",
+   "specRefs": ["tables/medieval-and-renaissance-rests.md"],
+   "lilypondRefs": ["lily/rest.cc:Rest::glyph_name"],
+   "rejected": [{"glyph": "mensuralRestLongaPerfecta", "reason": "three spaces: LilyPond writes the imperfect longa"}],
+   "elements": {
+    "rests.M2mensural": "mensuralRestLongaImperfecta",
+    "rests.M1mensural": "mensuralRestBrevis",
+    "rests.0mensural": "mensuralRestSemibrevis",
+    "rests.1mensural": "mensuralRestMinima",
+    "rests.2mensural": "mensuralRestSemiminima",
+    "rests.3mensural": "mensuralRestFusa",
+    "rests.4mensural": "mensuralRestSemifusa",
+    "rests.M2neomensural": "mensuralRestLongaImperfecta",
+    "rests.M1neomensural": "mensuralRestBrevis",
+    "rests.0neomensural": "mensuralRestSemibrevis",
+    "rests.1neomensural": "mensuralRestMinima",
+    "rests.2neomensural": "mensuralRestSemiminima",
+    "rests.3neomensural": "mensuralRestFusa",
+    "rests.4neomensural": "mensuralRestSemifusa",
+    "rests.M3neomensural": "mensuralRestMaxima"
+   }
+  },
+  {
+   "id": "rests-mensural-maxima",
+   "status": "fallback",
+   "semantic": "equivalent",
+   "graphic": "different",
+   "reason": "LilyPond draws the maxima rest of style mensural as one stroke over three spaces, which in SMuFL is the shape of the longa perfecta. The glyph of the same value is declared, not the one of the same shape.",
+   "specRefs": ["tables/medieval-and-renaissance-rests.md"],
+   "lilypondRefs": ["lily/rest.cc:Rest::glyph_name"],
+   "loss": "one stroke becomes two; the value (maxima) is kept",
+   "rejected": [{"glyph": "mensuralRestLongaPerfecta", "reason": "same shape, another duration: semantically wrong"}],
+   "elements": {
+    "rests.M3mensural": "mensuralRestMaxima"
+   }
+  },
+  {
+   "id": "geo-multi-measure-rest",
+   "status": "geometric",
+   "semantic": "not-applicable",
+   "graphic": "not-applicable",
+   "reason": "The bar of a multi-measure rest has variable width; the SMuFL note asks for primitives.",
+   "specRefs": ["implementation_notes/rests.md"],
+   "lilypondRefs": [],
+   "rejected": [{"glyph": "restHBar", "reason": "fixed width"}],
+   "elements": {
+    "multi-measure-rest-bar": null
+   }
+  },
+  {
+   "id": "articulations-symmetric",
+   "status": "contextual",
+   "semantic": "equivalent",
+   "graphic": "same",
+   "reason": "LilyPond has one glyph for both sides of the note, SMuFL one per side with a different origin.",
+   "specRefs": ["tables/articulation.md", "tables/articulation-supplement.md"],
+   "lilypondRefs": ["scm/script.scm:(accent", "scm/script.scm:(staccato", "scm/script.scm:(tenuto", "scm/script.scm:(espressivo"],
+   "elements": {
+    "scripts.sforzato": {"cases": [{"when": {"direction": "up"}, "glyph": "articAccentAbove"}, {"when": {"direction": "down"}, "glyph": "articAccentBelow"}]},
+    "scripts.staccato": {"cases": [{"when": {"direction": "up"}, "glyph": "articStaccatoAbove"}, {"when": {"direction": "down"}, "glyph": "articStaccatoBelow"}]},
+    "scripts.tenuto": {"cases": [{"when": {"direction": "up"}, "glyph": "articTenutoAbove"}, {"when": {"direction": "down"}, "glyph": "articTenutoBelow"}]},
+    "scripts.espr": {"cases": [{"when": {"direction": "up"}, "glyph": "articSoftAccentAbove"}, {"when": {"direction": "down"}, "glyph": "articSoftAccentBelow"}]}
+   }
+  },
+  {
+   "id": "articulations-directional",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "same",
+   "reason": "Signs already drawn for one side. uportato has the dot above the line and is the sign printed below the note (script.scm lists the down form first): the pairing follows the drawing and the use, not the letter.",
+   "specRefs": ["tables/articulation.md"],
+   "lilypondRefs": ["scm/script.scm:(marcato", "scm/script.scm:(portato", "scm/script.scm:(staccatissimo"],
+   "rejected": [{"glyph": "articStaccatissimoWedgeAbove", "reason": "thin wedge, a separate sign"}, {"glyph": "articStaccatissimoStrokeAbove", "reason": "plain stroke, a separate sign"}],
+   "elements": {
+    "scripts.umarcato": "articMarcatoAbove",
+    "scripts.dmarcato": "articMarcatoBelow",
+    "scripts.ustaccatissimo": "articStaccatissimoAbove",
+    "scripts.dstaccatissimo": "articStaccatissimoBelow",
+    "scripts.uportato": "articTenutoStaccatoBelow",
+    "scripts.dportato": "articTenutoStaccatoAbove"
+   }
+  },
+  {
+   "id": "dynamics",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "same",
+   "reason": "Dynamic letters, composed letter by letter as LilyPond does; the note admits both ways.",
+   "specRefs": ["tables/dynamics.md", "implementation_notes/dynamics.md"],
+   "lilypondRefs": ["scm/define-grobs.scm:DynamicText"],
+   "rejected": [{"glyph": "dynamicFF", "reason": "precomposed: a choice of the text layer, not of the glyph"}],
+   "elements": {
+    "f": "dynamicForte",
+    "m": "dynamicMezzo",
+    "n": "dynamicNiente",
+    "p": "dynamicPiano",
+    "r": "dynamicRinforzando",
+    "s": "dynamicSforzando",
+    "z": "dynamicZ"
+   }
+  },
+  {
+   "id": "geo-hairpins",
+   "status": "geometric",
+   "semantic": "not-applicable",
+   "graphic": "not-applicable",
+   "reason": "Variable width, thickness and aperture: the note asks for primitives.",
+   "specRefs": ["implementation_notes/dynamics.md"],
+   "lilypondRefs": [],
+   "rejected": [{"glyph": "dynamicCrescendoHairpin", "reason": "fixed"}, {"glyph": "dynamicDiminuendoHairpin", "reason": "fixed"}],
+   "elements": {
+    "hairpins": null
+   }
+  },
+  {
+   "id": "ornaments-common",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Common ornaments.",
+   "specRefs": ["tables/common-ornaments.md", "implementation_notes/common_ornaments.md"],
+   "lilypondRefs": ["scm/script.scm:(prall", "scm/script.scm:(haydnturn"],
+   "rejected": [{"glyph": "ornamentPrecompSlide", "reason": "slide with an upper curve to the right, not the Schleifer of the common range"}],
+   "elements": {
+    "scripts.trill": {"glyph": "ornamentTrill", "graphic": "same"},
+    "scripts.turn": {"glyph": "ornamentTurn", "graphic": "same"},
+    "scripts.reverseturn": {"glyph": "ornamentTurnInverted", "graphic": "same"},
+    "scripts.slashturn": "ornamentTurnSlash",
+    "scripts.haydnturn": "ornamentHaydn",
+    "scripts.prall": "ornamentShortTrill",
+    "scripts.mordent": "ornamentMordent",
+    "scripts.prallprall": "ornamentTremblement",
+    "scripts.bachschleifer": "ornamentSchleifer"
+   }
+  },
+  {
+   "id": "ornaments-precomposed",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Trills with prefix or suffix, matched by drawing: position and side of the curve, number of waves, mordent stroke. SMuFL names them after the treatises.",
+   "specRefs": ["tables/precomposed-trills-and-mordents.md", "implementation_notes/precomposed_trills_and_mordents.md"],
+   "lilypondRefs": ["scm/script.scm:(upprall", "scm/script.scm:(downmordent"],
+   "rejected": [{"glyph": "ornamentPrecompTurnTrillBach", "reason": "closed hook: turn at the start"}, {"glyph": "ornamentPrecompCadenceUpperPrefix", "reason": "prefix rising from the left, a cadence"}],
+   "elements": {
+    "scripts.prallmordent": "ornamentPrecompTrillWithMordent",
+    "scripts.upprall": "ornamentPrecompSlideTrillDAnglebert",
+    "scripts.upmordent": "ornamentPrecompSlideTrillBach",
+    "scripts.downprall": "ornamentPrecompMordentUpperPrefix",
+    "scripts.downmordent": "ornamentPrecompInvertedMordentUpperPrefix",
+    "scripts.lineprall": "ornamentPrecompAppoggTrill",
+    "scripts.pralldown": "ornamentPrecompTrillLowerSuffix",
+    "scripts.prallup": "ornamentPrecompTrillSuffixDandrieu"
+   }
+  },
+  {
+   "id": "ornaments-trill-segment",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Repeated segment of the trill line.",
+   "specRefs": ["tables/multi-segment-lines.md", "implementation_notes/multi-segment_lines.md"],
+   "lilypondRefs": ["scm/define-grobs.scm:TrillSpanner"],
+   "elements": {
+    "scripts.trill_element": "wiggleTrill"
+   }
+  },
+  {
+   "id": "ornaments-arpeggio",
+   "status": "contextual",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "LilyPond stacks a vertical wave; the SMuFL segments are horizontal and are rotated. They differ by playing direction; without arrow LilyPond prints the plain sign, played upwards.",
+   "specRefs": ["tables/multi-segment-lines.md"],
+   "lilypondRefs": ["lily/arpeggio.cc:scripts.arpeggio"],
+   "elements": {
+    "scripts.arpeggio": {"cases": [{"when": {"direction": ["up", "none"]}, "glyph": "wiggleArpeggiatoUp", "rotate": 90}, {"when": {"direction": "down"}, "glyph": "wiggleArpeggiatoDown", "rotate": 90}]}
+   }
+  },
+  {
+   "id": "ornaments-arpeggio-arrow",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Arrow heads that end the arpeggio, rotated like the segments. In the fonts the upward arrow points right and the downward one left: the same rotation brings both upright.",
+   "specRefs": ["tables/multi-segment-lines.md"],
+   "lilypondRefs": ["lily/arpeggio.cc:scripts.arpeggio.arrow"],
+   "elements": {
+    "scripts.arpeggio.arrow.1": {"glyph": "wiggleArpeggiatoUpArrow", "rotate": 90},
+    "scripts.arpeggio.arrow.M1": {"glyph": "wiggleArpeggiatoDownArrow", "rotate": 90}
+   }
+  },
+  {
+   "id": "geo-arpeggio-bracket",
+   "status": "geometric",
+   "semantic": "not-applicable",
+   "graphic": "not-applicable",
+   "reason": "Bracket or slur as tall as the chord.",
+   "specRefs": ["tables/plucked-techniques.md"],
+   "lilypondRefs": [],
+   "rejected": [{"glyph": "wiggleArpeggiatoUp", "reason": "a wave: another execution"}],
+   "elements": {
+    "arpeggio-bracket": null
+   }
+  },
+  {
+   "id": "accordion",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Register diagrams and dots, to be combined. SMuFL calls the four-rank circle a right-hand one; LilyPond uses it for the standard bass. The drawing and the registers (soprano to soft tenor) are the same.",
+   "specRefs": ["tables/accordion.md"],
+   "lilypondRefs": ["scm/accreg.scm:stdBass", "scm/accreg.scm:accordion.dot"],
+   "elements": {
+    "accordion.discant": "accdnCombRH3RanksEmpty",
+    "accordion.stdbass": "accdnCombRH4RanksEmpty",
+    "accordion.freebass": "accdnCombLH2RanksEmpty",
+    "accordion.bayanbass": "accdnCombLH3RanksEmptySquare",
+    "accordion.dot": "accdnCombDot",
+    "accordion.push": "accdnPush",
+    "accordion.pull": "accdnPull"
+   }
+  },
+  {
+   "id": "accordion-old-ee",
+   "status": "unsupported",
+   "semantic": "none",
+   "graphic": "not-applicable",
+   "reason": "Obsolete diagram (EE) with no SMuFL glyph.",
+   "specRefs": ["tables/accordion.md"],
+   "lilypondRefs": ["mf/feta-accordion.mf:oldEE"],
+   "elements": {
+    "accordion.oldEE": null
+   }
+  },
+  {
+   "id": "arrowheads",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Arrow heads by axis (0 horizontal, 1 vertical) and direction; close is the filled head.",
+   "specRefs": ["tables/arrows-and-arrowheads.md"],
+   "lilypondRefs": ["scm/define-markup-commands.scm:arrow-head"],
+   "rejected": [{"glyph": "arrowheadWhiteUp", "reason": "outline of a closed head, not an open one"}],
+   "elements": {
+    "arrowheads.open.01": "arrowheadOpenRight",
+    "arrowheads.open.0M1": "arrowheadOpenLeft",
+    "arrowheads.open.11": "arrowheadOpenUp",
+    "arrowheads.open.1M1": "arrowheadOpenDown",
+    "arrowheads.close.01": "arrowheadBlackRight",
+    "arrowheads.close.0M1": "arrowheadBlackLeft",
+    "arrowheads.close.11": "arrowheadBlackUp",
+    "arrowheads.close.1M1": "arrowheadBlackDown"
+   }
+  },
+  {
+   "id": "kievan-bar-line",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Closing sign of Kievan notation.",
+   "specRefs": ["tables/kievan-square-notation.md", "implementation_notes/kievan_notation.md"],
+   "lilypondRefs": ["scm/bar-line.scm:scripts.barline.kievan"],
+   "elements": {
+    "scripts.barline.kievan": "kievanEndingSymbol"
+   }
+  },
+  {
+   "id": "bracket-tips",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Tips of the system bracket, joined by a rectangle.",
+   "specRefs": ["tables/staff-brackets-and-dividers.md", "implementation_notes/staff_brackets.md"],
+   "lilypondRefs": ["lily/system-start-delimiter.cc:brackettips"],
+   "elements": {
+    "brackettips.up": "bracketTop",
+    "brackettips.down": "bracketBottom"
+   }
+  },
+  {
+   "id": "breath-marks",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Breath marks and caesuras with the same drawing. raltcomma is the alternative design of the comma.",
+   "specRefs": ["tables/holds-and-pauses.md"],
+   "lilypondRefs": ["scm/breath.scm:default-breath-alist"],
+   "elements": {
+    "scripts.rcomma": {"glyph": "breathMarkComma", "graphic": "same"},
+    "scripts.raltcomma": "breathMarkComma",
+    "scripts.tickmark": "breathMarkTick",
+    "scripts.caesura.curved": {"glyph": "caesuraCurved", "graphic": "same"},
+    "scripts.caesura.straight": {"glyph": "caesura", "graphic": "same"}
+   }
+  },
+  {
+   "id": "breath-marks-fallback",
+   "status": "fallback",
+   "semantic": "equivalent",
+   "graphic": "different",
+   "reason": "Breath mark in forms that SMuFL does not encode: the straight comma (varcomma) and the mirrored signs that the scripts use below the staff.",
+   "specRefs": ["tables/holds-and-pauses.md"],
+   "lilypondRefs": ["scm/breath.scm:default-breath-alist", "scm/script.scm:(varcomma"],
+   "rejected": [{"glyph": "caesuraSingleStroke", "reason": "similar stroke, but a pause and not a breath"}, {"glyph": "breathMarkTick", "reason": "another sign"}],
+   "elements": {
+    "scripts.rvarcomma": {"glyph": "breathMarkComma", "loss": "the straight stroke becomes a comma"},
+    "scripts.lvarcomma": {"glyph": "breathMarkComma", "loss": "the straight stroke becomes a comma; mirroring"},
+    "scripts.lcomma": {"glyph": "breathMarkComma", "loss": "mirroring below the staff"},
+    "scripts.laltcomma": {"glyph": "breathMarkComma", "loss": "mirroring below the staff and alternative design"}
+   }
+  },
+  {
+   "id": "plainchant-articulations",
+   "status": "contextual",
+   "semantic": "equivalent",
+   "graphic": "same",
+   "reason": "One LilyPond glyph per sign and for both sides of the note, two SMuFL glyphs.",
+   "specRefs": ["tables/medieval-and-renaissance-plainchant-articulations.md"],
+   "lilypondRefs": ["scm/script.scm:(ictus", "scm/script.scm:(circulus"],
+   "elements": {
+    "scripts.ictus": {"cases": [{"when": {"direction": "up"}, "glyph": "chantIctusAbove"}, {"when": {"direction": "down"}, "glyph": "chantIctusBelow"}]},
+    "scripts.circulus": {"cases": [{"when": {"direction": "up"}, "glyph": "chantCirculusAbove"}, {"when": {"direction": "down"}, "glyph": "chantCirculusBelow"}]}
+   }
+  },
+  {
+   "id": "plainchant-articulations-mirrored",
+   "status": "contextual",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Accentus and semicirculus: LilyPond uses one drawing on both sides, SMuFL mirrors it. The meaning is the same; the case where the drawing changes says so.",
+   "specRefs": ["tables/medieval-and-renaissance-plainchant-articulations.md"],
+   "lilypondRefs": ["scm/script.scm:(accentus", "scm/script.scm:(semicirculus"],
+   "elements": {
+    "scripts.uaccentus": {"cases": [{"when": {"direction": "up"}, "glyph": "chantAccentusAbove", "graphic": "same"}, {"when": {"direction": "down"}, "glyph": "chantAccentusBelow", "graphic": "different", "loss": "LilyPond prints the same drawing on both sides, SMuFL the mirrored one on this side"}]},
+    "scripts.daccentus": {"cases": [{"when": {"direction": "up"}, "glyph": "chantAccentusAbove", "graphic": "different", "loss": "LilyPond prints the same drawing on both sides, SMuFL the mirrored one on this side"}, {"when": {"direction": "down"}, "glyph": "chantAccentusBelow", "graphic": "same"}]},
+    "scripts.dsemicirculus": {"cases": [{"when": {"direction": "up"}, "glyph": "chantSemicirculusAbove", "graphic": "different", "loss": "LilyPond prints the same drawing on both sides, SMuFL the mirrored one on this side"}, {"when": {"direction": "down"}, "glyph": "chantSemicirculusBelow", "graphic": "same"}]},
+    "scripts.usemicirculus": {"cases": [{"when": {"direction": "up"}, "glyph": "chantSemicirculusAbove", "graphic": "same"}, {"when": {"direction": "down"}, "glyph": "chantSemicirculusBelow", "graphic": "different", "loss": "LilyPond prints the same drawing on both sides, SMuFL the mirrored one on this side"}]}
+   }
+  },
+  {
+   "id": "signum-congruentiae",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Signum congruentiae by direction.",
+   "specRefs": ["tables/medieval-and-renaissance-miscellany.md"],
+   "lilypondRefs": ["scm/script.scm:(signumcongruentiae"],
+   "elements": {
+    "scripts.usignumcongruentiae": "mensuralSignumUp",
+    "scripts.dsignumcongruentiae": "mensuralSignumDown"
+   }
+  },
+  {
+   "id": "navigation-signs",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Segno and coda. The serpent segno has more turns in Emmentaler.",
+   "specRefs": ["tables/repeats.md"],
+   "lilypondRefs": ["scm/script.scm:(segno", "scm/script.scm:(varcoda"],
+   "rejected": [{"glyph": "segnoSerpent2", "reason": "with two vertical strokes"}],
+   "elements": {
+    "scripts.segno": {"glyph": "segno", "graphic": "same"},
+    "scripts.varsegno": "segnoSerpent1",
+    "scripts.coda": {"glyph": "coda", "graphic": "same"},
+    "scripts.varcoda": "codaSquare"
+   }
+  },
+  {
+   "id": "bowing",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "same",
+   "reason": "Bow directions. The u form of the down bow is the upright one.",
+   "specRefs": ["tables/string-techniques.md"],
+   "lilypondRefs": ["scm/script.scm:(downbow"],
+   "elements": {
+    "scripts.udownbow": "stringsDownBow",
+    "scripts.ddownbow": "stringsDownBowTurned",
+    "scripts.dupbow": "stringsUpBowTurned"
+   }
+  },
+  {
+   "id": "bowing-or-breath",
+   "status": "contextual",
+   "semantic": "equivalent",
+   "graphic": "same",
+   "reason": "Upright up bow, also used as a breath mark: SMuFL keeps the two apart.",
+   "specRefs": ["tables/string-techniques.md", "tables/holds-and-pauses.md"],
+   "lilypondRefs": ["scm/script.scm:(upbow", "scm/breath.scm:default-breath-alist"],
+   "elements": {
+    "scripts.uupbow": {"cases": [{"when": {"role": "bowing"}, "glyph": "stringsUpBow"}, {"when": {"role": "breath-mark"}, "glyph": "breathMarkUpbow"}]}
+   }
+  },
+  {
+   "id": "string-signs",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Harmonic and thumb position.",
+   "specRefs": ["tables/string-techniques.md"],
+   "lilypondRefs": ["scm/script.scm:(flageolet", "mf/feta-scripts.mf:thumb"],
+   "elements": {
+    "scripts.flageolet": "stringsHarmonic",
+    "scripts.thumb": "stringsThumbPosition"
+   }
+  },
+  {
+   "id": "snap-pizzicato",
+   "status": "contextual",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "LilyPond prints one drawing on both sides, SMuFL turns it below the note.",
+   "specRefs": ["tables/plucked-techniques.md"],
+   "lilypondRefs": ["scm/script.scm:(snappizzicato"],
+   "elements": {
+    "scripts.snappizzicato": {"cases": [{"when": {"direction": "up"}, "glyph": "pluckedSnapPizzicatoAbove", "graphic": "same"}, {"when": {"direction": "down"}, "glyph": "pluckedSnapPizzicatoBelow", "graphic": "different", "loss": "LilyPond prints the same drawing on both sides, SMuFL the mirrored one on this side"}]}
+   }
+  },
+  {
+   "id": "stopped-open",
+   "status": "contextual",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Generic signs + and o. Their meaning depends on the instrument and SMuFL has a glyph for each: without the technique no glyph is chosen.",
+   "specRefs": ["tables/brass-techniques.md", "tables/percussion-playing-technique-pictograms.md", "tables/plucked-techniques.md", "tables/fingering.md"],
+   "lilypondRefs": ["scm/script.scm:(stopped", "scm/script.scm:(open"],
+   "rejected": [{"glyph": "stringsHarmonic", "reason": "the harmonic has its own LilyPond glyph (flageolet)"}],
+   "elements": {
+    "scripts.stopped": {"cases": [{"when": {"technique": "brass-mute"}, "glyph": "brassMuteClosed"}, {"when": {"technique": "percussion"}, "glyph": "pictOpenRimShot"}, {"when": {"technique": "left-hand-pizzicato"}, "glyph": "pluckedLeftHandPizzicato"}]},
+    "scripts.open": {"cases": [{"when": {"technique": "brass-mute"}, "glyph": "brassMuteOpen"}, {"when": {"technique": "percussion"}, "glyph": "pictOpen"}, {"when": {"technique": "open-string"}, "glyph": "fingering0"}]}
+   }
+  },
+  {
+   "id": "half-open-vertical",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Half open with a vertical stroke (percussion).",
+   "specRefs": ["tables/percussion-playing-technique-pictograms.md"],
+   "lilypondRefs": ["scm/script.scm:(halfopenvertical"],
+   "elements": {
+    "scripts.halfopenvertical": "pictHalfOpen2"
+   }
+  },
+  {
+   "id": "half-open",
+   "status": "fallback",
+   "semantic": "equivalent",
+   "graphic": "different",
+   "reason": "Half open with an oblique stroke (hi-hat): SMuFL has the same sign with a vertical stroke.",
+   "specRefs": ["tables/percussion-playing-technique-pictograms.md"],
+   "lilypondRefs": ["scm/script.scm:(halfopen"],
+   "loss": "the stroke is vertical instead of oblique",
+   "rejected": [{"glyph": "pictHalfOpen1", "reason": "circle with a cross, farther from the drawing"}, {"glyph": "brassMuteHalfClosed", "reason": "brass mute: another meaning"}],
+   "elements": {
+    "scripts.halfopen": "pictHalfOpen2"
+   }
+  },
+  {
+   "id": "organ-pedal",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Toe and heel; u and d are the orientation of the sign, used for the right and left foot.",
+   "specRefs": ["tables/keyboard-techniques.md"],
+   "lilypondRefs": ["scm/script.scm:(varheel", "scm/script.scm:(ltoe"],
+   "elements": {
+    "scripts.upedalheel": "keyboardPedalHeel1",
+    "scripts.dpedalheel": "keyboardPedalHeel2",
+    "scripts.pedalheelcircle": "keyboardPedalHeel3",
+    "scripts.upedaltoe": "keyboardPedalToe1",
+    "scripts.dpedaltoe": "keyboardPedalToe2"
+   }
+  },
+  {
+   "id": "fermatas",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "same",
+   "reason": "Fermatas by side and length.",
+   "specRefs": ["tables/holds-and-pauses.md"],
+   "lilypondRefs": ["scm/script.scm:(fermata"],
+   "elements": {
+    "scripts.ufermata": "fermataAbove",
+    "scripts.ushortfermata": "fermataShortAbove",
+    "scripts.ulongfermata": "fermataLongAbove",
+    "scripts.uveryshortfermata": "fermataVeryShortAbove",
+    "scripts.uverylongfermata": "fermataVeryLongAbove",
+    "scripts.uhenzeshortfermata": "fermataShortHenzeAbove",
+    "scripts.uhenzelongfermata": "fermataLongHenzeAbove",
+    "scripts.dfermata": "fermataBelow",
+    "scripts.dshortfermata": "fermataShortBelow",
+    "scripts.dlongfermata": "fermataLongBelow",
+    "scripts.dveryshortfermata": "fermataVeryShortBelow",
+    "scripts.dverylongfermata": "fermataVeryLongBelow",
+    "scripts.dhenzeshortfermata": "fermataShortHenzeBelow",
+    "scripts.dhenzelongfermata": "fermataLongHenzeBelow"
+   }
+  },
+  {
+   "id": "custodes-vaticana",
+   "status": "contextual",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Plainchant custos. LilyPond chooses the stem direction and aligns its end to the staff line (suffix 0, 1, 2); SMuFL lengthens the stem by register. The specification does not say which staff positions form a register, so the caller must give it.",
+   "specRefs": ["tables/medieval-and-renaissance-miscellany.md"],
+   "lilypondRefs": ["scm/output-lib.scm:custos::print"],
+   "elements": {
+    "custodes.vaticana.u0": {"cases": [{"when": {"custosRegister": "lowest"}, "glyph": "chantCustosStemUpPosLowest"}, {"when": {"custosRegister": "low"}, "glyph": "chantCustosStemUpPosLow"}, {"when": {"custosRegister": "middle"}, "glyph": "chantCustosStemUpPosMiddle"}]},
+    "custodes.vaticana.u1": {"cases": [{"when": {"custosRegister": "lowest"}, "glyph": "chantCustosStemUpPosLowest"}, {"when": {"custosRegister": "low"}, "glyph": "chantCustosStemUpPosLow"}, {"when": {"custosRegister": "middle"}, "glyph": "chantCustosStemUpPosMiddle"}]},
+    "custodes.vaticana.u2": {"cases": [{"when": {"custosRegister": "lowest"}, "glyph": "chantCustosStemUpPosLowest"}, {"when": {"custosRegister": "low"}, "glyph": "chantCustosStemUpPosLow"}, {"when": {"custosRegister": "middle"}, "glyph": "chantCustosStemUpPosMiddle"}]},
+    "custodes.vaticana.d0": {"cases": [{"when": {"custosRegister": "middle"}, "glyph": "chantCustosStemDownPosMiddle"}, {"when": {"custosRegister": "high"}, "glyph": "chantCustosStemDownPosHigh"}, {"when": {"custosRegister": "highest"}, "glyph": "chantCustosStemDownPosHighest"}]},
+    "custodes.vaticana.d1": {"cases": [{"when": {"custosRegister": "middle"}, "glyph": "chantCustosStemDownPosMiddle"}, {"when": {"custosRegister": "high"}, "glyph": "chantCustosStemDownPosHigh"}, {"when": {"custosRegister": "highest"}, "glyph": "chantCustosStemDownPosHighest"}]},
+    "custodes.vaticana.d2": {"cases": [{"when": {"custosRegister": "middle"}, "glyph": "chantCustosStemDownPosMiddle"}, {"when": {"custosRegister": "high"}, "glyph": "chantCustosStemDownPosHigh"}, {"when": {"custosRegister": "highest"}, "glyph": "chantCustosStemDownPosHighest"}]}
+   }
+  },
+  {
+   "id": "custodes-medicaea",
+   "status": "contextual",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Plainchant custos. LilyPond chooses the stem direction and aligns its end to the staff line (suffix 0, 1, 2); SMuFL lengthens the stem by register. The specification does not say which staff positions form a register, so the caller must give it. The Medicaea head has no notch.",
+   "specRefs": ["tables/medieval-and-renaissance-miscellany.md"],
+   "lilypondRefs": ["scm/output-lib.scm:custos::print"],
+   "elements": {
+    "custodes.medicaea.u0": {"cases": [{"when": {"custosRegister": "lowest"}, "glyph": "chantCustosStemUpPosLowest"}, {"when": {"custosRegister": "low"}, "glyph": "chantCustosStemUpPosLow"}, {"when": {"custosRegister": "middle"}, "glyph": "chantCustosStemUpPosMiddle"}]},
+    "custodes.medicaea.u1": {"cases": [{"when": {"custosRegister": "lowest"}, "glyph": "chantCustosStemUpPosLowest"}, {"when": {"custosRegister": "low"}, "glyph": "chantCustosStemUpPosLow"}, {"when": {"custosRegister": "middle"}, "glyph": "chantCustosStemUpPosMiddle"}]},
+    "custodes.medicaea.u2": {"cases": [{"when": {"custosRegister": "lowest"}, "glyph": "chantCustosStemUpPosLowest"}, {"when": {"custosRegister": "low"}, "glyph": "chantCustosStemUpPosLow"}, {"when": {"custosRegister": "middle"}, "glyph": "chantCustosStemUpPosMiddle"}]},
+    "custodes.medicaea.d0": {"cases": [{"when": {"custosRegister": "middle"}, "glyph": "chantCustosStemDownPosMiddle"}, {"when": {"custosRegister": "high"}, "glyph": "chantCustosStemDownPosHigh"}, {"when": {"custosRegister": "highest"}, "glyph": "chantCustosStemDownPosHighest"}]},
+    "custodes.medicaea.d1": {"cases": [{"when": {"custosRegister": "middle"}, "glyph": "chantCustosStemDownPosMiddle"}, {"when": {"custosRegister": "high"}, "glyph": "chantCustosStemDownPosHigh"}, {"when": {"custosRegister": "highest"}, "glyph": "chantCustosStemDownPosHighest"}]},
+    "custodes.medicaea.d2": {"cases": [{"when": {"custosRegister": "middle"}, "glyph": "chantCustosStemDownPosMiddle"}, {"when": {"custosRegister": "high"}, "glyph": "chantCustosStemDownPosHigh"}, {"when": {"custosRegister": "highest"}, "glyph": "chantCustosStemDownPosHighest"}]}
+   }
+  },
+  {
+   "id": "custodes-mensural",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Mensural custos by stem direction; the suffix only shifts the end of the stem.",
+   "specRefs": ["tables/medieval-and-renaissance-miscellany.md"],
+   "lilypondRefs": ["scm/output-lib.scm:custos::print"],
+   "elements": {
+    "custodes.mensural.u0": "mensuralCustosUp",
+    "custodes.mensural.u1": "mensuralCustosUp",
+    "custodes.mensural.u2": "mensuralCustosUp",
+    "custodes.mensural.d0": "mensuralCustosDown",
+    "custodes.mensural.d1": "mensuralCustosDown",
+    "custodes.mensural.d2": "mensuralCustosDown"
+   }
+  },
+  {
+   "id": "custodes-hufnagel-up",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Rhomb with a rising stroke.",
+   "specRefs": ["tables/medieval-and-renaissance-miscellany.md"],
+   "lilypondRefs": ["scm/output-lib.scm:custos::print"],
+   "elements": {
+    "custodes.hufnagel.u0": "mensuralCustosCheckmark",
+    "custodes.hufnagel.u1": "mensuralCustosCheckmark",
+    "custodes.hufnagel.u2": "mensuralCustosCheckmark"
+   }
+  },
+  {
+   "id": "custodes-hufnagel-down",
+   "status": "unsupported",
+   "semantic": "none",
+   "graphic": "not-applicable",
+   "reason": "Rhomb with a falling stroke: SMuFL has only the rising one.",
+   "specRefs": ["tables/medieval-and-renaissance-miscellany.md"],
+   "lilypondRefs": ["scm/output-lib.scm:custos::print"],
+   "rejected": [{"glyph": "mensuralCustosCheckmark", "reason": "stroke in the opposite direction"}, {"glyph": "mensuralCustosDown", "reason": "another head (zigzag)"}],
+   "elements": {
+    "custodes.hufnagel.d0": null,
+    "custodes.hufnagel.d1": null,
+    "custodes.hufnagel.d2": null
+   }
+  },
+  {
+   "id": "dots",
+   "status": "contextual",
+   "semantic": "equivalent",
+   "graphic": "same",
+   "reason": "One dot for durations and for bar lines and percent repeats.",
+   "specRefs": ["tables/individual-notes.md", "tables/repeats.md", "implementation_notes/repeats.md"],
+   "lilypondRefs": ["scm/output-lib.scm:dots::calc-glyph-name", "scm/bar-line.scm:dots.dot"],
+   "elements": {
+    "dots.dot": {"cases": [{"when": {"role": "augmentation"}, "glyph": "augmentationDot"}, {"when": {"role": "repeat"}, "glyph": "repeatDot"}]}
+   }
+  },
+  {
+   "id": "dots-ancient",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "same",
+   "reason": "Augmentation dots of plainchant and Kievan notation.",
+   "specRefs": ["tables/medieval-and-renaissance-plainchant-articulations.md", "tables/kievan-square-notation.md"],
+   "lilypondRefs": ["scm/output-lib.scm:dots::calc-glyph-name"],
+   "elements": {
+    "dots.dotvaticana": "chantAugmentum",
+    "dots.dotkievan": "kievanAugmentationDot"
+   }
+  },
+  {
+   "id": "piano-pedal",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Letters and signs of the pedal.",
+   "specRefs": ["tables/keyboard-techniques.md"],
+   "lilypondRefs": ["lily/sustain-pedal.cc:Ped"],
+   "elements": {
+    "pedal.*": "keyboardPedalUp",
+    "pedal..": "keyboardPedalDot",
+    "pedal.M": "keyboardPedalHyphen",
+    "pedal.P": "keyboardPedalP",
+    "pedal.e": "keyboardPedalE",
+    "pedal.d": "keyboardPedalD"
+   }
+  },
+  {
+   "id": "piano-pedal-ped",
+   "status": "contextual",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "The SMuFL mark includes the full stop that LilyPond prints as a separate glyph: it replaces both when the stop follows; otherwise the three letters are composed.",
+   "specRefs": ["tables/keyboard-techniques.md"],
+   "lilypondRefs": ["lily/sustain-pedal.cc:Ped"],
+   "elements": {
+    "pedal.Ped": {"cases": [{"when": {"followedBy": "pedal.."}, "glyph": "keyboardPedalPed", "consumes": ["pedal.."]}, {"when": {"followedBy": "other"}, "recipe": [{"glyph": "keyboardPedalP"}, {"glyph": "keyboardPedalE"}, {"glyph": "keyboardPedalD"}]}]}
+   }
+  },
+  {
+   "id": "lyric-ties",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Elisions in lyrics, two widths.",
+   "specRefs": ["tables/lyrics.md"],
+   "lilypondRefs": ["scm/define-markup-commands.scm:ties.lyric"],
+   "elements": {
+    "ties.lyric.default": "lyricsElision",
+    "ties.lyric.short": "lyricsElisionNarrow"
+   }
+  },
+  {
+   "id": "time-signs",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "same",
+   "reason": "Common and cut time. The text forms of 2.27.6 stand on the baseline: position, not meaning. timesig.X is the open (senza misura) signature.",
+   "specRefs": ["tables/time-signatures.md"],
+   "lilypondRefs": ["mf/feta-timesignatures.mf:timesig"],
+   "elements": {
+    "timesig.C44": "timeSigCommon",
+    "timesig.C22": "timeSigCutCommon",
+    "timesig.C44.text": "timeSigCommon",
+    "timesig.C22.text": "timeSigCutCommon",
+    "timesig.X": {"glyph": "timeSigX", "graphic": "variant"}
+   }
+  },
+  {
+   "id": "time-signs-mensural",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Mensural signs, matched by the sign itself (circle or half circle, its side, stroke, dot). The names of LilyPond are modern fractions and do not follow the durations listed by SMuFL; the description of mensuralProlation8 omits the dot that its drawing shows.",
+   "specRefs": ["tables/medieval-and-renaissance-prolations.md"],
+   "lilypondRefs": ["mf/parmesan-timesignatures.mf:mensural"],
+   "elements": {
+    "timesig.mensural44": "mensuralProlation6",
+    "timesig.mensural22": "mensuralProlation9",
+    "timesig.mensural24": "mensuralProlation10",
+    "timesig.mensural32": "mensuralProlation2",
+    "timesig.mensural34": "mensuralProlation3",
+    "timesig.mensural48": "mensuralProlation7",
+    "timesig.mensural64": "mensuralProlation5",
+    "timesig.mensural68": "mensuralProlation8",
+    "timesig.mensural68alt": "mensuralProlation11",
+    "timesig.mensural94": "mensuralProlation1",
+    "timesig.mensural98": "mensuralProlation4",
+    "timesig.neomensural44": "mensuralProlation6",
+    "timesig.neomensural22": "mensuralProlation9",
+    "timesig.neomensural24": "mensuralProlation10",
+    "timesig.neomensural32": "mensuralProlation2",
+    "timesig.neomensural34": "mensuralProlation3",
+    "timesig.neomensural48": "mensuralProlation7",
+    "timesig.neomensural64": "mensuralProlation5",
+    "timesig.neomensural68": "mensuralProlation8",
+    "timesig.neomensural68alt": "mensuralProlation11",
+    "timesig.neomensural94": "mensuralProlation1",
+    "timesig.neomensural98": "mensuralProlation4"
+   }
+  },
+  {
+   "id": "digits",
+   "status": "contextual",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Digits of the music font. SMuFL has a set for each use and no neutral one. Other uses of LilyPond (volta, string numbers, counters, free text) have no declared glyph. Fixed width, fattened and alternative 4 and 7 are designs of the same digit.",
+   "specRefs": ["tables/time-signatures.md", "tables/figured-bass.md", "tables/fingering.md"],
+   "lilypondRefs": ["scm/define-grobs.scm:cv47"],
+   "cases": [{"when": {"role": "time-signature"}, "glyph": "timeSig{}"}, {"when": {"role": "figured-bass"}, "glyph": "figbass{}"}, {"when": {"role": "fingering"}, "glyph": "fingering{}"}],
+   "rejected": [{"glyph": "tuplet0", "reason": "LilyPond prints tuplet numbers in a text font"}, {"glyph": "guitarString0", "reason": "includes the circle"}, {"glyph": "clef8", "reason": "modifier of the clefs"}],
+   "elements": {
+    "zero": {"arg": "0"},
+    "one": {"arg": "1"},
+    "two": {"arg": "2"},
+    "three": {"arg": "3"},
+    "four": {"arg": "4"},
+    "four.alt": {"arg": "4"},
+    "five": {"arg": "5"},
+    "six": {"arg": "6"},
+    "seven": {"arg": "7"},
+    "seven.alt": {"arg": "7"},
+    "eight": {"arg": "8"},
+    "nine": {"arg": "9"},
+    "fattened.zero": {"arg": "0"},
+    "fattened.one": {"arg": "1"},
+    "fattened.two": {"arg": "2"},
+    "fattened.three": {"arg": "3"},
+    "fattened.four": {"arg": "4"},
+    "fattened.four.alt": {"arg": "4"},
+    "fattened.five": {"arg": "5"},
+    "fattened.six": {"arg": "6"},
+    "fattened.seven": {"arg": "7"},
+    "fattened.seven.alt": {"arg": "7"},
+    "fattened.eight": {"arg": "8"},
+    "fattened.nine": {"arg": "9"},
+    "fixedwidth.zero": {"arg": "0"},
+    "fixedwidth.one": {"arg": "1"},
+    "fixedwidth.two": {"arg": "2"},
+    "fixedwidth.three": {"arg": "3"},
+    "fixedwidth.four": {"arg": "4"},
+    "fixedwidth.four.alt": {"arg": "4"},
+    "fixedwidth.five": {"arg": "5"},
+    "fixedwidth.six": {"arg": "6"},
+    "fixedwidth.seven": {"arg": "7"},
+    "fixedwidth.seven.alt": {"arg": "7"},
+    "fixedwidth.eight": {"arg": "8"},
+    "fixedwidth.nine": {"arg": "9"},
+    "fattened.fixedwidth.zero": {"arg": "0"},
+    "fattened.fixedwidth.one": {"arg": "1"},
+    "fattened.fixedwidth.two": {"arg": "2"},
+    "fattened.fixedwidth.three": {"arg": "3"},
+    "fattened.fixedwidth.four": {"arg": "4"},
+    "fattened.fixedwidth.four.alt": {"arg": "4"},
+    "fattened.fixedwidth.five": {"arg": "5"},
+    "fattened.fixedwidth.six": {"arg": "6"},
+    "fattened.fixedwidth.seven": {"arg": "7"},
+    "fattened.fixedwidth.seven.alt": {"arg": "7"},
+    "fattened.fixedwidth.eight": {"arg": "8"},
+    "fattened.fixedwidth.nine": {"arg": "9"}
+   }
+  },
+  {
+   "id": "figured-bass-raised",
+   "status": "exact",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Figures with the raising stroke; among several SMuFL forms the one with the same position of the stroke.",
+   "specRefs": ["tables/figured-bass.md"],
+   "lilypondRefs": ["scm/define-markup-commands.scm:cv47"],
+   "rejected": [{"glyph": "figbass6Raised", "reason": "long stroke through the digit"}, {"glyph": "figbass7Raised2", "reason": "described as lowered by a half-step: opposite meaning"}, {"glyph": "figbass5Raised3", "reason": "described as diminished 5: opposite meaning"}, {"glyph": "figbass7Diminished", "reason": "diminished seventh: opposite meaning"}],
+   "elements": {
+    "figbass.twoplus": "figbass2Raised",
+    "figbass.fourplus": "figbass4Raised",
+    "figbass.fiveplus": "figbass5Raised1",
+    "figbass.sixstroked": "figbass6Raised2",
+    "figbass.sevenstroked": "figbass7Raised1",
+    "figbass.ninestroked": "figbass9Raised"
+   }
+  },
+  {
+   "id": "text-signs",
+   "status": "contextual",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Punctuation of the music font with a SMuFL glyph for some uses.",
+   "specRefs": ["tables/time-signatures.md", "tables/figured-bass.md", "tables/fingering-supplement.md"],
+   "lilypondRefs": ["mf/feta-numbers.mf:numeral comma"],
+   "elements": {
+    "plus": {"cases": [{"when": {"role": "time-signature"}, "glyph": "timeSigPlus"}, {"when": {"role": "figured-bass"}, "glyph": "figbassPlus"}]},
+    "equal": {"cases": [{"when": {"role": "time-signature"}, "glyph": "timeSigEquals"}]},
+    "comma": {"cases": [{"when": {"role": "time-signature"}, "glyph": "timeSigComma"}]},
+    "parenleft": {"cases": [{"when": {"role": "time-signature"}, "glyph": "timeSigParensLeft"}, {"when": {"role": "figured-bass"}, "glyph": "figbassParensLeft"}, {"when": {"role": "fingering"}, "glyph": "fingeringLeftParenthesis"}]},
+    "parenright": {"cases": [{"when": {"role": "time-signature"}, "glyph": "timeSigParensRight"}, {"when": {"role": "figured-bass"}, "glyph": "figbassParensRight"}, {"when": {"role": "fingering"}, "glyph": "fingeringRightParenthesis"}]},
+    "slash": {"cases": [{"when": {"role": "time-signature"}, "glyph": "timeSigFractionalSlash"}, {"when": {"role": "fingering"}, "glyph": "fingeringSeparatorSlash"}]}
+   }
+  },
+  {
+   "id": "text-dashes",
+   "status": "unsupported",
+   "semantic": "none",
+   "graphic": "not-applicable",
+   "reason": "Dashes and full stop of text in the music font. The SMuFL candidates are other signs.",
+   "specRefs": ["tables/time-signatures.md", "tables/fingering.md"],
+   "lilypondRefs": ["mf/feta-numbers.mf:numeral dash"],
+   "rejected": [{"glyph": "timeSigMinus", "reason": "minus sign, an operator"}, {"glyph": "fingeringSubstitutionDash", "reason": "finger substitution"}, {"glyph": "keyboardPedalHyphen", "reason": "pedal hyphen"}, {"glyph": "augmentationDot", "reason": "lengthens a note"}, {"glyph": "keyboardPedalDot", "reason": "part of the pedal mark"}],
+   "elements": {
+    "hyphen": null,
+    "endash": null,
+    "figuredash": null,
+    "period": null
+   }
+  },
+  {
+   "id": "text-blanks",
+   "status": "unsupported",
+   "semantic": "none",
+   "graphic": "not-applicable",
+   "reason": "Glyphs without ink: spaces of the text layer, and the backslash that exists only to form the ligatures of figured bass.",
+   "specRefs": ["tables/figured-bass.md"],
+   "lilypondRefs": ["mf/feta-numbers.mf:space"],
+   "elements": {
+    "space": null,
+    "u2007": null,
+    "u2009": null,
+    "u200A": null,
+    "backslash": null
+   }
+  },
+  {
+   "id": "brace",
+   "status": "contextual",
+   "semantic": "equivalent",
+   "graphic": "same",
+   "reason": "576 sizes of one sign. SMuFL has one brace, to be scaled to the height of the staves.",
+   "specRefs": ["implementation_notes/staff_brackets.md", "tables/staff-brackets-and-dividers.md"],
+   "lilypondRefs": ["scm/define-markup-commands.scm:left-brace"],
+   "elements": {
+    "brace": {"cases": [{"when": {"targetHeight": "*"}, "glyph": "brace", "scale": "target-height"}]}
+   }
+  },
+  {
+   "id": "geo-staff-lines",
+   "status": "geometric",
+   "semantic": "not-applicable",
+   "graphic": "not-applicable",
+   "reason": "Rectangles as wide as the system.",
+   "specRefs": ["tables/staves.md"],
+   "lilypondRefs": [],
+   "rejected": [{"glyph": "staff5Lines", "reason": "fixed width"}],
+   "elements": {
+    "staff-lines": null
+   }
+  },
+  {
+   "id": "geo-ledger-lines",
+   "status": "geometric",
+   "semantic": "not-applicable",
+   "graphic": "not-applicable",
+   "reason": "Rectangles cut to the width of the heads.",
+   "specRefs": ["tables/staves.md"],
+   "lilypondRefs": [],
+   "rejected": [{"glyph": "legerLine", "reason": "fixed width"}],
+   "elements": {
+    "ledger-lines": null
+   }
+  },
+  {
+   "id": "geo-stem-tremolo",
+   "status": "geometric",
+   "semantic": "not-applicable",
+   "graphic": "not-applicable",
+   "reason": "Beams across the stem with slope and length of their own; the SMuFL note admits repeated tremolo1 for one-note tremolos, with another design, and asks for beams in two-note tremolos.",
+   "specRefs": ["implementation_notes/tremolos.md"],
+   "lilypondRefs": [],
+   "rejected": [{"glyph": "tremolo1", "reason": "possible for one-note tremolos only; decision left to phase 06"}],
+   "elements": {
+    "stem-tremolo": null
+   }
+  },
+  {
+   "id": "geo-slurs-ties",
+   "status": "geometric",
+   "semantic": "not-applicable",
+   "graphic": "not-applicable",
+   "reason": "Curves computed for each note group.",
+   "specRefs": ["implementation_notes/beams_and_slurs.md"],
+   "lilypondRefs": [],
+   "rejected": [{"glyph": "textTie", "reason": "fixed width, for text use"}],
+   "elements": {
+    "slurs": null,
+    "ties": null
+   }
+  },
+  {
+   "id": "geo-bar-lines",
+   "status": "geometric",
+   "semantic": "not-applicable",
+   "graphic": "not-applicable",
+   "reason": "The note asks for primitives with repeatDots; segno and Kievan signs are separate elements.",
+   "specRefs": ["implementation_notes/repeats.md", "tables/barlines.md"],
+   "lilypondRefs": [],
+   "rejected": [{"glyph": "barlineSingle", "reason": "fixed height"}, {"glyph": "repeatLeft", "reason": "fixed height"}],
+   "elements": {
+    "bar-lines": null
+   }
+  },
+  {
+   "id": "geo-system-start-bar",
+   "status": "geometric",
+   "semantic": "not-applicable",
+   "graphic": "not-applicable",
+   "reason": "Rectangle as tall as the system.",
+   "specRefs": ["implementation_notes/staff_brackets.md"],
+   "lilypondRefs": [],
+   "elements": {
+    "system-start-bar": null
+   }
+  },
+  {
+   "id": "geo-brackets",
+   "status": "geometric",
+   "semantic": "not-applicable",
+   "graphic": "not-applicable",
+   "reason": "Brackets with the width of the group, drawn as lines.",
+   "specRefs": ["implementation_notes/tuplets.md", "implementation_notes/octaves.md"],
+   "lilypondRefs": [],
+   "rejected": [{"glyph": "textTupletBracketStartShortStem", "reason": "fixed, for text use"}],
+   "elements": {
+    "tuplet-brackets": null,
+    "volta-brackets": null,
+    "horizontal-brackets": null,
+    "ottava-brackets": null
+   }
+  },
+  {
+   "id": "geo-line-spanners",
+   "status": "geometric",
+   "semantic": "not-applicable",
+   "graphic": "not-applicable",
+   "reason": "Lines with free slope and length; the trill style repeats its own element.",
+   "specRefs": ["implementation_notes/multi-segment_lines.md"],
+   "lilypondRefs": [],
+   "elements": {
+    "line-spanners": null
+   }
+  },
+  {
+   "id": "geo-piano-pedal-brackets",
+   "status": "geometric",
+   "semantic": "not-applicable",
+   "graphic": "not-applicable",
+   "reason": "Bracket with the width of the passage.",
+   "specRefs": ["tables/keyboard-techniques.md"],
+   "lilypondRefs": [],
+   "rejected": [{"glyph": "keyboardPedalHookStart", "reason": "fixed width"}, {"glyph": "keyboardPedalUpNotch", "reason": "fixed width"}],
+   "elements": {
+    "piano-pedal-brackets": null
+   }
+  },
+  {
+   "id": "geo-lyric-lines",
+   "status": "geometric",
+   "semantic": "not-applicable",
+   "graphic": "not-applicable",
+   "reason": "Hyphens and extenders with variable width.",
+   "specRefs": ["tables/lyrics.md"],
+   "lilypondRefs": [],
+   "rejected": [{"glyph": "lyricsHyphenBaseline", "reason": "fixed width"}],
+   "elements": {
+    "lyric-lines": null
+   }
+  },
+  {
+   "id": "geo-parentheses",
+   "status": "geometric",
+   "semantic": "not-applicable",
+   "graphic": "not-applicable",
+   "reason": "Curves as tall as the enclosed object.",
+   "specRefs": ["tables/noteheads.md"],
+   "lilypondRefs": [],
+   "rejected": [{"glyph": "noteheadParenthesis", "reason": "notehead only, fixed size"}, {"glyph": "accidentalParensLeft", "reason": "accidentals only, fixed size"}],
+   "elements": {
+    "parentheses": null
+   }
+  },
+  {
+   "id": "geo-measure-grouping",
+   "status": "geometric",
+   "semantic": "not-applicable",
+   "graphic": "not-applicable",
+   "reason": "Bracket or triangle as wide as the beats.",
+   "specRefs": ["tables/conductor-symbols.md"],
+   "lilypondRefs": [],
+   "rejected": [{"glyph": "conductorBeat2Simple", "reason": "fixed width, no direct correspondence of the triangle"}],
+   "elements": {
+    "measure-grouping": null
+   }
+  },
+  {
+   "id": "geo-divisio",
+   "status": "geometric",
+   "semantic": "not-applicable",
+   "graphic": "not-applicable",
+   "reason": "Strokes placed on the actual staff lines; SMuFL glyphs assume a four-line staff and a fixed position.",
+   "specRefs": ["tables/medieval-and-renaissance-staves.md"],
+   "lilypondRefs": [],
+   "rejected": [{"glyph": "chantDivisioMinima", "reason": "fixed position"}, {"glyph": "chantDivisioMaior", "reason": "fixed height"}, {"glyph": "chantDivisioMaxima", "reason": "fixed height"}, {"glyph": "chantDivisioFinalis", "reason": "fixed height"}],
+   "elements": {
+    "divisio": null
+   }
+  },
+  {
+   "id": "system-start-bracket",
+   "status": "composite",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Two tips and a rectangle as tall as the group of staves.",
+   "specRefs": ["implementation_notes/staff_brackets.md"],
+   "lilypondRefs": [],
+   "rejected": [{"glyph": "bracket", "reason": "fixed height"}],
+   "elements": {
+    "system-start-bracket": {"recipe": [{"glyph": "bracketTop"}, {"primitive": "rectangle", "length": "staff-group"}, {"glyph": "bracketBottom"}]}
+   }
+  },
+  {
+   "id": "percent-repeats",
+   "status": "contextual",
+   "semantic": "equivalent",
+   "graphic": "variant",
+   "reason": "Repeat signs drawn by LilyPond with slashes and dots; SMuFL has the whole sign for one and two bars and a slash for beats, with a repeat count.",
+   "specRefs": ["tables/bar-repeats.md"],
+   "lilypondRefs": ["lily/percent-repeat-interface.cc:double_percent", "lily/slash-repeat-engraver.cc:DoubleRepeatSlash"],
+   "elements": {
+    "percent-repeats": {"cases": [{"when": {"repeatUnit": "measure"}, "glyph": "repeat1Bar"}, {"when": {"repeatUnit": "two-measures"}, "glyph": "repeat2Bars"}, {"when": {"repeatUnit": "beat"}, "recipe": [{"glyph": "repeatBarSlash", "repeat": "slash-count"}]}, {"when": {"repeatUnit": "mixed-beat"}, "recipe": [{"glyph": "repeatBarUpperDot"}, {"glyph": "repeatBarSlash", "repeat": 2}, {"glyph": "repeatBarLowerDot"}]}]}
+   }
+  }
+ ]
+}
