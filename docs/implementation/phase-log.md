@@ -1132,3 +1132,67 @@ font. Entro il gate vanno chiuse anche le due riserve di ADR-0003 sul formato de
 ### Prossimo task autorizzato
 
 04.02, solo su richiesta esplicita. Non avviato.
+
+## Fase 02 / revisione del parser 02.02 — Metadata di font reali (2026-12-17)
+
+Task straordinario, richiesto dopo 04.01, che aveva trovato font reali identificati ma con
+metadata rifiutati per intero.
+
+- **Revisione iniziale/finale:** `445c37b` su `main` / commit `8d12fcb` e questo registro sul
+  branch `task/02.02-real-metadata`, solo in locale.
+- **Stato:** PASS in locale. CI non eseguita: nessun push. Stato di fasi e gate invariato.
+- **Documento:** [02.02-parser](contract/02.02-parser.md), sezioni "Policy" ed "Esiti sui font
+  reali".
+
+### File
+
+`src/smufl_core/registry.py`, `src/smufl_core/metadata.py`; `tests/test_core_registry.py`,
+`test_core_metadata.py`, `test_core_ir.py` (8 test nuovi); `contract/02.02-parser.md`,
+`contract/04.01-discovery.md`; questo registro. Schema dell'IR, golden e dati non toccati.
+
+### Decisioni
+
+| Caso | Font | Prima | Ora |
+|---|---|---|---|
+| chiave `U+XXXX` in `optionalGlyphs`, uguale al `codepoint` | quattro Finale | `invalid-name`, errore | `unnamed-optional-glyph`, avviso, voce esclusa |
+| nome di produzione in `optionalGlyphs` (`0.0`) | Sebastian | `invalid-name`, errore | `noncanonical-name`, avviso, come già nelle sezioni per glifo |
+| bbox `null` | Sebastian | `missing-field`, errore | `empty-value`, avviso, glifo senza bbox |
+| `sizeRange` vuoto | Sebastian, Golden Age | `wrong-type`, errore | `empty-value`, avviso, come se mancasse |
+
+Restano errori i dati parziali o contraddittori: chiave diversa dal `codepoint`, codepoint non
+canonico, standard o fuori dalla PUA, lo stesso codepoint con e senza nome, un solo angolo di
+bbox, un solo estremo. Nessun nome inventato, nessun valore assente diventato zero.
+
+**Asserzione esistente cambiata di proposito:** in `test_duplicates_and_types` la voce
+`bad.name`, ora avviso, è diventata `bad name`, che resta errore. Il caso con il punto ha un
+test suo. Nessun'altra asserzione è cambiata.
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `smufl_core metadata` sui 10 file installati (prima) | 1 | 6 con errori: oltre ai cinque noti anche Golden Age, che 04.01 fermava prima per la versione |
+| idem (dopo) | 0 | 10 su 10 ok |
+| `ir-font` e `ir-check` sui 6 font | 0 | IR scritti e riletti |
+| `locate --system` sui 6 font | 0 / 1 | 5 associati; Golden Age ancora rifiutato per versione (font 1.005, metadata 1.4) |
+| `coverage --otf`, LilyPond 2.27.6 | 0 | Maestro 504/694, Sebastian 373, Broadway e Jazz 103, Ash 88; Golden Age 133 con `--allow-version-mismatch` |
+| 9 mutazioni delle nuove regole, su una copia | — | 9 su 9 scoperte dai test |
+| `python3 -m unittest discover -s tests` (Python 3.13.0) | 0 | **379 test, 379 OK** (371 precedenti + 8 nuovi) |
+| clone pulito di `8d12fcb` senza `.cache` | 0 | 379 test: 357 OK, 22 saltati, gli stessi di 04.01 |
+| `libexec/python3.14` di LilyPond 2.26.0 e 2.27.6: test di metadata, registro e IR | 0 / 0 | OK |
+| `ir_golden.py check`; `smufl_coverage.py reports --check`, `cmaps --check` | 0 | Bravura, Leland e Petaluma identici byte per byte |
+| `smufl_mapping.py check`; `corpus_requests.py check`; `lily_inventory.py check`; `baseline.py verify`; `smufl_core verify`; `ir-schema` | 0 | identici |
+
+I file installati sono stati solo letti; nessuno è stato copiato nel repository. I test usano
+fixture sintetiche.
+
+### Limiti
+
+- I glifi senza nome dei Finale non sono utilizzabili finché nessuno dà loro un nome: in Jazz
+  sono 324 su 713 voci con bbox. Nessuno è un glifo standard, quindi la copertura non cambia.
+- `null` è ammesso solo per la bbox di un glifo e, come prima, per una sezione intera; altrove
+  resta un errore. Si estenderà se un font reale lo richiede.
+
+### Prossimo task autorizzato
+
+Invariato: 04.02, solo su richiesta esplicita.
