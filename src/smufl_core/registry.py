@@ -26,6 +26,9 @@ from .diagnostics import Diagnostics, pointer
 
 # Glyph names: ASCII letters and digits ("4stringTabClef" starts with a digit).
 NAME = re.compile(r"[A-Za-z0-9]{1,64}")
+# Production glyph names of a font ("csymMinorSmall.minorsmall" in Petaluma):
+# not SMuFL names, cannot be resolved, but not malformed either.
+PRODUCTION_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
 # Class and range names are only keys, not glyph identifiers: SMuFL 1.4 uses
 # underscores ("tf_ornaments") and non-ASCII letters ("kodályHandSigns").
 # Accept 1-64 Unicode word characters. ``\w`` excludes combining marks, so
@@ -342,15 +345,53 @@ def font_glyphs(metadata, registry: Registry, source="metadata.json", check_unde
     if not isinstance(declared, dict):
         diags.error("wrong-type", source, "/optionalGlyphs", "must be an object")
         declared = {}
+    unnamed = {}                    # codepoint -> pointer of an entry that gives no name
     for name, entry in declared.items():
-        _optional(result, registry, name, entry, source, diags)
+        if name.startswith("U+"):
+            _unnamed(unnamed, registry, name, entry, source, diags)
+        else:
+            _optional(result, registry, name, entry, source, diags)
+    for value, where in unnamed.items():    # after the loop: the order of the entries is irrelevant
+        if (other := result._by_codepoint.get(value)) is not None:
+            diags.error("duplicate-codepoint", source, where,
+                        f"{cp.format_(value)} already used by font glyph {other}; entry ignored")
     if check_undeclared:
         _undeclared(result, registry, metadata, source, diags)
     return result, diags
 
 
+def _unnamed(unnamed, registry, key, entry, source, diags):
+    """An optional glyph whose key is its codepoint, as the Finale fonts write those
+    without a name. It is valid but cannot be referred to: left out, no name is invented.
+    """
+    where = pointer("optionalGlyphs", key)
+    if not isinstance(entry, dict):
+        diags.error("wrong-type", source, where, "optional glyph must be an object")
+        return
+    try:
+        value, declared = cp.parse(key), cp.parse(entry.get("codepoint"))
+    except cp.CodepointError as exc:
+        diags.error("invalid-codepoint", source, where, str(exc))
+        return
+    if value != declared:
+        diags.error("inconsistent-codepoint", source, where,
+                    f"the key says {cp.format_(value)}, the entry {cp.format_(declared)}")
+    elif (standard := registry.by_codepoint(value)) is not None:
+        diags.error("optional-codepoint-collision", source, where,
+                    f"{cp.format_(value)} is the standard glyph {standard.name}; entry ignored")
+    elif not cp.within(value, cp.PUA):
+        diags.error("codepoint-outside-pua", source, where,
+                    f"{cp.format_(value)} is outside U+E000–U+F8FF; entry ignored")
+    else:
+        unnamed[value] = where
+        diags.warning("unnamed-optional-glyph", source, where, "optional glyph without a name; entry ignored")
+
+
 def _optional(result, registry, name, entry, source, diags):
     where = pointer("optionalGlyphs", name)
+    if not NAME.fullmatch(name) and PRODUCTION_NAME.fullmatch(name):
+        diags.warning("noncanonical-name", source, where, "not a SMuFL glyph name; entry ignored")
+        return
     if not NAME.fullmatch(name):
         diags.error("invalid-name", source, where, "glyph name must match [A-Za-z0-9]{1,64}")
         return

@@ -180,6 +180,40 @@ class StructuredErrorTest(unittest.TestCase):
         self.assertProblem(with_(sets__ss01__glyphs__0__codepoint=DELETE),
                            "invalid-codepoint", "/sets/ss01/glyphs/0")
 
+    def test_values_declared_absent(self):
+        """Sebastian and Golden Age: no data, hence nothing wrong to use; never zero."""
+        r = parse(with_(glyphBBoxes__noteheadBlack=None, sizeRange=[]))
+        self.assertTrue(r.ok, [str(d) for d in r.diagnostics.errors])
+        self.assertEqual([(d.severity, d.pointer) for d in r.diagnostics if d.code == "empty-value"],
+                         [("warning", "/sizeRange"), ("warning", "/glyphBBoxes/noteheadBlack")])
+        self.assertIsNone(r.metadata.size_range)
+        self.assertNotIn("noteheadBlack", r.metadata.bboxes)
+        self.assertEqual(r.metadata.advance_widths["noteheadBlack"], 1.18)
+
+    def test_values_given_in_part_stay_errors(self):
+        for value in ([100], [100, None], None, {}, "", 0, [[]]):
+            self.assertProblem(with_(sizeRange=value), "wrong-type", "/sizeRange")
+        for value in ({}, [], 0, False, "", {"bBoxSW": [0, 0]}):
+            self.assertProblem(with_(glyphBBoxes__noteheadBlack=value), "missing-field", "/glyphBBoxes/noteheadBlack")
+        for corner in ("bBoxSW", "bBoxNE"):
+            self.assertProblem(with_(**{f"glyphBBoxes__noteheadBlack__{corner}": None}), "wrong-type",
+                               f"/glyphBBoxes/noteheadBlack/{corner}")
+
+    def test_glyphs_without_a_name(self):
+        """Their boxes and anchors have no name to belong to, unless another section gives it."""
+        box = {"bBoxSW": [0, 0], "bBoxNE": [1, 1]}
+        doc = with_(**{"optionalGlyphs__U+F472": {"codepoint": "U+F472"}, "glyphBBoxes__U+F472": box,
+                       "optionalGlyphs__U+F43F": {"codepoint": "U+F43F"}, "glyphBBoxes__U+F43F": box,
+                       "glyphsWithAnchors__U+F43F": {"stemUpSE": [1, 1]}})
+        r = parse(doc)
+        self.assertTrue(r.ok, [str(d) for d in r.diagnostics.errors])
+        self.assertEqual([d.pointer for d in r.diagnostics if d.code == "unknown-codepoint-key"],
+                         ["/glyphBBoxes/U+F43F", "/glyphsWithAnchors/U+F43F"])
+        self.assertEqual(r.metadata.source_keys["glyphBBoxes"],
+                         {REGISTRY.by_codepoint(0xE0A2).name: "U+E0A2",
+                          "gClefSmall": "U+F472"})     # named by glyphsWithAlternates
+        self.assertFalse(any("F43F" in name for name in (*r.metadata.bboxes, *r.metadata.anchors)))
+
     # malformed / wrong types
     def test_wrong_types(self):
         cases = [

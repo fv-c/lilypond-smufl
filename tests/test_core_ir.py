@@ -459,6 +459,26 @@ class ValidationTest(unittest.TestCase):
         self.assertIn("file-too-large", codes(ir.read(b" " * (ir.LIMITS.max_bytes + 1), "x", CATALOG)))
         self.assertIn("invalid-json", codes(ir.read(b"{", "x", CATALOG)))
 
+    def test_left_out_entries_do_not_reach_the_ir(self):
+        """Irregular entries of real fonts (Finale, Sebastian): warnings, never data."""
+        from smufl_core import metadata as md
+        box = {"bBoxSW": [0, 0], "bBoxNE": [1, 1]}
+        data = json.dumps({"fontName": "X", "fontVersion": "1", "sizeRange": [],
+                           "optionalGlyphs": {"U+F43F": {"codepoint": "U+F43F"}, "0.0": {"codepoint": "U+F4E1"}},
+                           "glyphBBoxes": {"U+F43F": box, "0.0": box, "noteheadNull": None,
+                                           "noteheadBlack": box}}).encode()
+        font = ir.make_font(md.parse(data, "x.json", CATALOG.registry), CATALOG,
+                            ir.Source("metadata", "x.json", "0" * 64, len(data)))
+        written = ir.serialize_checked(font, CATALOG)
+        result = read(written)
+        self.assertTrue(result.ok, [str(d) for d in result.diagnostics])
+        self.assertEqual(ir.serialize(result.ir), written)
+        doc = json.loads(written)
+        self.assertEqual(list(doc["glyphBBoxes"]), ["noteheadBlack"])
+        self.assertNotIn("sizeRange", doc["font"])
+        self.assertEqual(sorted({d["code"] for d in doc["diagnostics"]}),
+                         ["empty-value", "noncanonical-name", "unknown-codepoint-key", "unnamed-optional-glyph"])
+
     def test_make_font_refuses_errors(self):
         from smufl_core import metadata as md
         result = md.parse(b'{"fontName": "X"}', "x.json", CATALOG.registry)

@@ -11,7 +11,9 @@ Policy (documented in ``docs/implementation/contract/02.02-parser.md``):
   ``fontName`` and ``fontVersion`` are mandatory, everything else optional;
 * an entry with an error is left out, never partially used; :attr:`Result.ok`
   is true only without errors, and consumers must refuse metadata that is not ok;
-* absent values stay absent (``None`` / missing key), never become zero;
+* absent values stay absent (``None`` / missing key), never become zero; a ``null``
+  bounding box and an empty ``sizeRange`` say "no value" and count as absent, with a
+  warning, while a value given in part is an error;
 * unknown keys are *preserved* where they carry font data that later phases may
   want (top-level sections, ``engravingDefaults`` numbers, anchors) and
   *ignored* inside fixed records (bbox, alternate, ligature, set entries); both
@@ -23,7 +25,6 @@ Policy (documented in ``docs/implementation/contract/02.02-parser.md``):
 from __future__ import annotations
 
 import math
-import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -31,10 +32,6 @@ from . import codepoints as cp, registry as reg, safejson
 from .diagnostics import DataError, Diagnostics, pointer
 
 Point = tuple  # (x, y) in staff spaces
-
-# Production glyph names of a font ("csymMinorSmall.minorsmall" in Petaluma):
-# not SMuFL names, cannot be resolved, but not malformed either.
-_PRODUCTION_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
 
 
 @dataclass(frozen=True)
@@ -293,7 +290,7 @@ class _Parser:
                 return None
             name = glyph.name
         elif not reg.NAME.fullmatch(key):
-            if _PRODUCTION_NAME.fullmatch(key):
+            if reg.PRODUCTION_NAME.fullmatch(key):
                 self.warning("noncanonical-name", where, "not a SMuFL glyph name; entry ignored")
             else:
                 self.error("invalid-name", where, "glyph name must match [A-Za-z0-9]{1,64}")
@@ -359,7 +356,9 @@ class _Parser:
                 self.meta.design_size = value
         if "sizeRange" in doc:
             value = doc["sizeRange"]
-            if (not isinstance(value, list) or len(value) != 2
+            if value == []:
+                self.warning("empty-value", "/sizeRange", "empty list: no size range")
+            elif (not isinstance(value, list) or len(value) != 2
                     or any(isinstance(v, bool) or not isinstance(v, int) or not 0 < v <= MAX_DESIGN_SIZE
                            for v in value)):
                 self.error("wrong-type", "/sizeRange", "must be two integers (decipoints)")
@@ -498,6 +497,9 @@ class _Parser:
             if name is None:
                 continue
             where = pointer("glyphBBoxes", key)
+            if entry is None:
+                self.warning("empty-value", where, "null: the glyph has no bounding box")
+                continue
             if not isinstance(entry, dict) or "bBoxSW" not in entry or "bBoxNE" not in entry:
                 self.error("missing-field", where, "bbox needs bBoxSW and bBoxNE")
                 continue

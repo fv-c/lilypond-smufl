@@ -174,12 +174,46 @@ class OptionalGlyphTest(unittest.TestCase):
             "a1": {"codepoint": "U+F400"}, "a2": {"codepoint": "U+F400"},
             "a3": {"codepoint": "U+F402", "classes": "noteheads", "description": 5, "foo": 1},
             "a4": {"codepoint": "U+F403", "classes": ["fontOnlyClass"]},
-            "bad.name": {"codepoint": "U+F404"}, "a5": [],
+            "bad name": {"codepoint": "U+F404"}, "a5": [],
         })
         self.assertEqual(sorted(diags.codes()), ["duplicate-codepoint", "invalid-name", "unknown-class",
                                                  "unknown-field", "wrong-type", "wrong-type", "wrong-type"])
         self.assertEqual(sorted(glyphs.optional), ["a1", "a3", "a4"])
         self.assertEqual(glyphs.glyph("a4").classes, ("fontOnlyClass",))
+
+    def test_glyphs_without_a_name(self):
+        """Finale fonts use the codepoint as key: valid, but nothing can refer to it."""
+        entries = {"U+F43F": {"classes": [], "codepoint": "U+F43F"}, "a1": {"codepoint": "U+F400"}}
+        glyphs, diags = self.font(entries)
+        self.assertEqual([(d.severity, d.code, d.pointer) for d in diags],
+                         [("warning", "unnamed-optional-glyph", "/optionalGlyphs/U+F43F")])
+        self.assertEqual(list(glyphs.optional), ["a1"])
+        self.assertIsNone(glyphs.by_codepoint(0xF43F))
+
+    def test_malformed_glyphs_without_a_name_stay_errors(self):
+        for key, entry, code in (("U+F43F", {"codepoint": "U+F440"}, "inconsistent-codepoint"),
+                                 ("U+F43F", {}, "invalid-codepoint"), ("U+F43F", None, "wrong-type"),
+                                 ("U+f43f", {"codepoint": "U+F43F"}, "invalid-codepoint"),
+                                 ("U+XYZ", {"codepoint": "U+F43F"}, "invalid-codepoint"),
+                                 ("U+E0A4", {"codepoint": "U+E0A4"}, "optional-codepoint-collision"),
+                                 ("U+0041", {"codepoint": "U+0041"}, "codepoint-outside-pua")):
+            glyphs, diags = self.font({key: entry})
+            self.assertEqual([(d.severity, d.code) for d in diags], [("error", code)], (key, entry))
+            self.assertEqual(glyphs.optional, {})
+
+    def test_a_codepoint_given_with_and_without_a_name(self):
+        pair = [("U+F43F", {"codepoint": "U+F43F"}), ("a1", {"codepoint": "U+F43F"})]
+        for entries in (pair, pair[::-1]):
+            glyphs, diags = self.font(dict(entries))
+            self.assertEqual([(d.code, d.pointer) for d in diags.errors],
+                             [("duplicate-codepoint", "/optionalGlyphs/U+F43F")])
+            self.assertEqual(list(glyphs.optional), ["a1"])
+
+    def test_production_names_are_left_out(self):
+        glyphs, diags = self.font({"0.0": {"codepoint": "U+F4E1", "description": 0.0},
+                                   "gClef.alt": {"codepoint": "U+F404"}})
+        self.assertEqual([(d.severity, d.code) for d in diags], [("warning", "noncanonical-name")] * 2)
+        self.assertEqual(glyphs.optional, {})
 
     def test_font_identity(self):
         glyphs, diags = reg.font_glyphs({"fontVersion": 1.5}, self.registry)
