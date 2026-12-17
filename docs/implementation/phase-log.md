@@ -1205,3 +1205,98 @@ Run CI 50005064264 su `98a3220`: **13/13 success** al primo tentativo. 12 job `c
 ### Prossimo task autorizzato
 
 Invariato: 04.02, solo su richiesta esplicita.
+
+## Fase 04 / task 04.02 — Metriche e sistema di coordinate (2026-12-17)
+
+- **Revisione iniziale/finale:** `e8ad5f6` su `main` / commit `0567cae` (codice), `51ada60`
+  (documenti) e questo registro sul branch `task/04.02-metrics`.
+- **Stato del task:** PASS in locale. CI non eseguita: il branch non è pubblicato. La fase 04
+  **non** è PASS: resta 04.03.
+- **Prerequisiti:** 04.01 PASS; `git status` pulito; 379 test verdi prima di aggiungere i nuovi.
+- **Documenti:** [04.02-metriche](contract/04.02-metriche.md),
+  [ADR-0008](adr/ADR-0008-metriche.md).
+
+### File
+
+- Creati: `src/smufl_core/units.py`, `outline.py`, `fontmetrics.py`; `tools/font_metrics.py`;
+  `tests/test_font_metrics.py`; `contract/04.02-metriche.md`, `contract/04.02-metriche.json`;
+  `adr/ADR-0008-metriche.md`.
+- Modificati: `src/smufl_core/__main__.py` (comando `metrics`), `otf.py` (sotto), `fontfile.py` e
+  `__init__.py` (solo docstring); `tools/cff_outline.py` (ora usa l'interprete del core);
+  `tests/test_core_otf.py` (solo il costruttore di font di prova); `.github/workflows/core.yml`
+  (un test in più nel job `lilypond`); `adr/README.md`, `contract/03.02-mapping.md`,
+  `contract/04.01-discovery.md`; questo registro. Nessuna asserzione esistente e nessun dato
+  versionato modificati.
+
+### Difetti corretti nel codice esistente
+
+| File | Difetto | Correzione |
+|---|---|---|
+| `otf.py` | i numeri reali dei DICT CFF valevano sempre 0, quindi `FontMatrix` era illeggibile | letti; malformati o infiniti: `invalid-font` |
+| `otf.py` | un operatore `charset` senza operando, o non intero, causava un'eccezione non gestita | `invalid-font` |
+| `cff_outline.py` | `endchar` con quattro operandi (accento `seac`) dava un glifo vuoto | rifiutato come non supportato |
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `python3 -m unittest discover -s tests` (prima dei test nuovi) | 0 | 379 test OK |
+| confronto con fontTools su 493 font installati o in `.cache`, 461 878 glifi (prima esecuzione) | — | 481 riquadri diversi: `USE_MY_METRICS` non gestito → corretto |
+| idem (finale) | — | avanzamenti tutti uguali; 61 riquadri diversi, dove il core segue FreeType, e 3 glifi senza estensione; 30 file rifiutati con motivo |
+| confronto con FreeType 2.13.2 su 142 glifi spostati dal margine o candidati a esserlo | — | 0 diversi |
+| `font_metrics.py report`, poi `report --check` | 0 | 3 disaccordi nei metadata di Bravura e Leland; identico |
+| `font_metrics.py lilypond` (prime esecuzioni) | 1 | altezze fuori tolleranza: Pango misura i punti di controllo, non le curve → modello corretto nello strumento, tolleranza invariata |
+| `font_metrics.py lilypond` su Bravura, Leland, Petaluma, Ekmelos, con 2.26.0 e 2.27.6 | 0 | 3456 misure, 0 fuori tolleranza |
+| 41 mutazioni di `units`, `fontmetrics`, `outline` e `otf`, su una copia (prima) | — | 33 scoperte, 8 sopravvissute → 3 test nuovi e 4 rafforzati |
+| le 8 sopravvissute, ripetute | — | 8 su 8 scoperte |
+| `python3 -m unittest discover -s tests` (Python 3.13.0) | 0 | **416 test, 416 OK** (379 precedenti + 37 nuovi) |
+| clone pulito di `51ada60` senza `.cache` | 0 | 416 test: 390 OK, 26 saltati (22 precedenti + 4 nuovi) |
+| `libexec/python3.14` di LilyPond 2.26.0 e 2.27.6: test nuovi e `test_core_otf` | 0 / 0 | OK, 2 saltati |
+| il nuovo test del job `lilypond`, con `SMUFL_REQUIRE_LILYPOND=1` | 0 | OK |
+| `lily_inventory.py check`; `smufl_mapping.py check`, `metrics --check`, `sheets --check` | 0 | identici |
+| `smufl_coverage.py cmaps --check`, `reports --check`; `corpus_requests.py check`, `sheet --check` | 0 | identici |
+| `baseline.py verify`; `smufl_core verify`; `ir_golden.py check`; `ir-schema` | 0 | 24 output, 0 problemi; dati, golden e schema identici |
+
+Nessun download, nessun font installato, modificato o versionato. Nessun artefatto visivo: le
+tavole di 03.02, ridisegnate con l'interprete spostato, sono identiche byte per byte.
+
+### Criteri di accettazione
+
+| Criterio | Evidenza |
+|---|---|
+| UPEM differenti | `test_same_drawing_at_other_units_per_em` (400–8000); `test_fonts_with_different_units_per_em` in LilyPond (1000 CFF, 2048 TrueType); 493 font reali |
+| Valori negativi | `test_advance_and_ink_are_different_things`, `test_scaling_a_box_keeps_the_signs`, `test_composites` |
+| Scala | `UnitsTest`; LilyPond a 4 misure di rigo e 3 `font-size` |
+| Bbox | `test_ink_is_the_curve_not_its_control_points`, `test_quadratic_curves`, `CompareTest` |
+| Metriche reali e tolleranze dichiarate | `04.02-metriche.json`, `test_report_is_current`, `test_same_as_fonttools`, `test_pinned_font`; tolleranze in [04.02](contract/04.02-metriche.md) |
+| Nessun nome PostScript richiesto | `test_cid_keyed_font_without_glyph_names` |
+| Avanzamento e inchiostro distinti; ottiche e fisiche distinte | `test_advance_is_compared_with_the_advance`, `test_optical_metrics_are_only_declarations` |
+
+### Decisioni / ADR
+
+ADR-0008, **proposta**, da confermare al gate di fase: misure dal file del font con un lettore
+proprio, verificato contro fontTools, FreeType e LilyPond; metadata confrontati e mai
+sostituiti; staff space con y in alto; `font-size` 5,17498 per i font SMuFL.
+
+### Rischi e lavoro residuo
+
+- La soglia M3 di 01.03 (0,03 sp) non può valere per 44 glifi di Petaluma e uno di Bravura se
+  l'inchiostro è misurato con Pango, che usa i punti di controllo (fino a 0,115 sp in più). Soglia
+  non cambiata; la fase 05 deve confrontare con le misure del core.
+- Il rischio di 04.01 sugli omonimi si riduce ma resta da chiudere in fase 05: il file aggiunto
+  dopo `set-global-staff-size` ha prevalso su quello installato in tutte le prove.
+- I metadata di Bravura 1.482 e Leland 0.80 hanno tre glifi con misure sbagliate: segnalati, non
+  corretti. Il resolver non usa ancora questi avvisi.
+- Il lavoro è limitato per glifo, non per font: da chiudere in 04.03.
+- `seac` e operatori aritmetici Type 2 rifiutati; metriche verticali non lette. Nessun font
+  SMuFL provato ne ha bisogno.
+- Scala di LilyPond misurata solo su macOS.
+
+### Gate residuo della fase 04
+
+04.03 (cache e robustezza), poi M1 su Bravura e un secondo font. Entro il gate vanno confermate
+ADR-0007 e ADR-0008 e chiuse le due riserve di ADR-0003 sul formato del profilo.
+
+### Prossimo task autorizzato
+
+04.03, solo su richiesta esplicita. Non avviato.
