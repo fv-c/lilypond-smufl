@@ -1036,3 +1036,90 @@ ricompilazione del corpus essenziale con 2.26.0 e 2.27.6, richieste identiche.
 ### Prossimo task autorizzato
 
 Fase 04 (04.01), solo su richiesta esplicita. Non avviata.
+
+## Fase 04 / task 04.01 — Discovery e identificazione font (2026-12-17)
+
+- **Revisione iniziale/finale:** `10f5d79` su `main` / commit `a331afe` e questo registro sul
+  branch `task/04.01-discovery`, solo in locale.
+- **Stato del task:** PASS in locale. CI non eseguita: nessun push. La fase 04 **non** è
+  PASS: restano 04.02 e 04.03.
+- **Prerequisiti:** fasi 01–03 PASS (GATE-03, CI verde su `5027211`); `git status` pulito; 327
+  test verdi prima di iniziare.
+- **Documenti:** [04.01-discovery](contract/04.01-discovery.md),
+  [ADR-0007](adr/ADR-0007-discovery-font.md).
+
+### File
+
+- Creati: `src/smufl_core/fontfile.py`, `src/smufl_core/fontfinder.py`,
+  `tests/test_font_discovery.py`, `contract/04.01-discovery.md`, `adr/ADR-0007-discovery-font.md`.
+- Modificati: `src/smufl_core/__main__.py` (comandi `fonts` e `locate`,
+  `--allow-version-mismatch`), `fontview.py` (verifica tra font e metadata, lettura TrueType),
+  `otf.py` (sotto), `__init__.py`, `adr/README.md`, `contract/03.03-resolver.md`, questo
+  registro. Nessun test esistente e nessun dato versionato modificati.
+
+### Difetti corretti nel codice esistente
+
+| File | Difetto | Correzione |
+|---|---|---|
+| `otf.py` | segmenti `cmap` sovrapposti: fino a circa 2³¹ passi con un file piccolo | al più 262 144 codepoint per sottotabella |
+| `otf.py` | con due sottotabelle di formato 4 diverse vinceva la prima del file (Chalkduster: 766 codepoint invece di 621) | ordine di preferenza di fontTools |
+| `fontview.py` | `resolve` e `coverage` con `--otf` accettavano il file di un altro font | `font-metadata-mismatch`, `font-version-mismatch` |
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `python3 -m unittest discover -s tests` (prima di iniziare) | 0 | 327 test OK |
+| `unittest tests.test_font_discovery` (prima esecuzione) | 1 | un errore nel test: il font di prova aveva il nome PostScript cercato |
+| stesso file con `libexec/python3.14` di LilyPond 2.26.0 e 2.27.6 (prime due esecuzioni) | 1 | quell'interprete non ha `_socket`, richiesto da `socket` e da `unittest.mock` → il test non li usa più |
+| stesso file con gli stessi interpreti (finale) | 0 / 0 | 44 test, 43 OK, 1 saltato (fontTools assente) |
+| confronto con fontTools su 562 file OTF e TTF installati o in `.cache` | — | 532 letti con `cmap` e numero di glifi identici; 30 rifiutati con motivo (24 variabili, 5 senza `cmap` Unicode, 1 senza contorni) |
+| 21 mutazioni di `fontfile`, `fontfinder`, `fontview` e `otf`, su una copia | — | 21 su 21 scoperte dai test |
+| `python3 -m unittest discover -s tests` (Python 3.13.0) | 0 | **371 test, 371 OK, 0 saltati** (327 precedenti + 44 nuovi) |
+| clone pulito di `a331afe` senza `.cache` | 0 | 371 test: 349 OK, 22 saltati con motivo (19 precedenti + 3 nuovi) |
+| `lily_inventory.py check`; `smufl_mapping.py check`, `metrics --check`, `sheets --check` | 0 | identici |
+| `smufl_coverage.py cmaps --check`, `reports --check`; `corpus_requests.py check`, `sheet --check` | 0 | identici |
+| `baseline.py verify`; `smufl_core verify`; `ir_golden.py check` | 0 | 24 output, 0 problemi; dati OK; golden OK |
+| `smufl_core locate` con `--system` sui 10 font SMuFL installati | 0 / 1 | 3 associati; 2 rifiutati per versione; 5 con metadata rifiutati dal parser di 02.02 |
+| LilyPond 2.26.0 su un `\markup` con `font-name` Leipzig (TrueType) | 0 | Leipzig incorporato nel PDF |
+
+Nessun download, nessun font installato, modificato o versionato. Nessun artefatto visivo.
+
+### Criteri di accettazione
+
+| Criterio | Evidenza |
+|---|---|
+| Percorsi con spazi e Unicode | `test_spaces_and_unicode_in_paths`, `test_command_line` |
+| Omonimi | `test_homonyms_must_be_chosen`, `test_same_bytes_twice_are_one_font`, `test_tiers`, `test_unsupported_homonym`; Ekmelos: `test_the_family_ekmelos_has_four_files_and_one_font` |
+| Mismatch tra metadata e font | `AssociationTest`, `test_resolve_refuses_the_font_of_other_metadata` |
+| File non validi | `test_damaged_files`, `test_invalid_files_are_reported_not_fatal`, `test_mutations_never_crash` (1200 file alterati) |
+| Nessun download implicito | `test_no_network_no_process_no_writes`: socket, processi e aperture in scrittura falliscono durante il test |
+| Percorsi espliciti, directory configurate, meccanismi di piattaforma | `ScanTest`, `PlatformTest`, `test_platform_directories_only_on_request` |
+| Identità, versione, hash | `IdentityTest`, `test_identity_version_and_hash`, `test_real_fonts_with_their_metadata` |
+| OTF e TTF; collection e variabili rifiutate | `test_cff_and_truetype`, `test_unsupported_files_are_refused_with_the_reason`, `test_variable_truetype` |
+
+### Decisioni / ADR
+
+ADR-0007, **proposta**, da confermare al gate di fase: si cerca solo dove indicato, le
+directory di sistema solo su richiesta; nessuna scelta silenziosa tra omonimi; metadata di
+un'altra versione rifiutati salvo richiesta; sola libreria standard anche per la `cmap`, la
+scelta che ADR-0003 rimandava a questa fase.
+
+### Rischi e lavoro residuo
+
+- Pango sceglie il font per nome: con due versioni installate LilyPond potrebbe stampare un
+  file diverso da quello identificato. Da chiudere nella fase 05.
+- Cinque font reali (i quattro Finale e Sebastian) hanno metadata che il parser di 02.02
+  rifiuta per intero: i Finale per nomi opzionali scritti come codepoint. Non corretto qui:
+  riguarda la politica del parser.
+- Windows e Linux: percorsi calcolati e provati, nessun font installato provato.
+- Limiti del lettore GSUB (non usato dalla discovery) da rivedere in 04.03.
+
+### Gate residuo della fase 04
+
+04.02 (metriche e coordinate), 04.03 (cache e robustezza), poi M1 su Bravura e un secondo
+font. Entro il gate vanno chiuse anche le due riserve di ADR-0003 sul formato del profilo.
+
+### Prossimo task autorizzato
+
+04.02, solo su richiesta esplicita. Non avviato.
