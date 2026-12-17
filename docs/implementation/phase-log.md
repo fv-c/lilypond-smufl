@@ -1139,8 +1139,8 @@ Task straordinario, richiesto dopo 04.01, che aveva trovato font reali identific
 metadata rifiutati per intero.
 
 - **Revisione iniziale/finale:** `445c37b` su `main` / commit `8d12fcb` e questo registro sul
-  branch `task/02.02-real-metadata`, solo in locale.
-- **Stato:** PASS in locale. CI non eseguita: nessun push. Stato di fasi e gate invariato.
+  branch `task/02.02-real-metadata`.
+- **Stato:** PASS, in locale e in CI. Stato di fasi e gate invariato.
 - **Documento:** [02.02-parser](contract/02.02-parser.md), sezioni "Policy" ed "Esiti sui font
   reali".
 
@@ -1192,6 +1192,15 @@ fixture sintetiche.
   sono 324 su 713 voci con bbox. Nessuno è un glifo standard, quindi la copertura non cambia.
 - `null` è ammesso solo per la bbox di un glifo e, come prima, per una sezione intera; altrove
   resta un errore. Si estenderà se un font reale lo richiede.
+
+### Integrazione e CI
+
+`main` (`445c37b`) era antenato della punta di `task/02.02-real-metadata`: integrazione con
+`git merge --ff-only` e `git push` (`445c37b..98a3220`), senza force push né reset.
+Run CI 50005064264 su `98a3220`: **13/13 success** al primo tentativo. 12 job `core`
+(Ubuntu 24.04 e Windows 2025 × Python 3.10–3.14, macOS 15 Intel × 3.10 e 3.14): 379 test,
+0 falliti, 22 saltati su Ubuntu e macOS e 25 su Windows, come in 04.01. Job `lilypond`
+(macOS 15 Intel): 5 test, 5 OK. Il commit che registra questo esito modifica solo Markdown.
 
 ### Prossimo task autorizzato
 
