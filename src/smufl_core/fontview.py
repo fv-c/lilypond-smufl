@@ -13,7 +13,7 @@ failing has its own reason:
                            Right for ``noteheadNull`` or a combining control,
                            which are not targets; a target must leave ink.
 
-The ``cmap`` comes from the font file (:mod:`.otf`) or, for the versioned fixtures, whose
+The ``cmap`` comes from the font file (:mod:`.fontfile`) or, for the versioned fixtures, whose
 font files are not in the repository, from the snapshot
 ``data/mapping/reference-cmaps.json``: the mapped codepoints of the pinned files, bound
 to the file and to the metadata by SHA-256. Without either, ``evidence`` is ``metadata``
@@ -23,12 +23,11 @@ optional glyphs and stylistic sets of a font are never used implicitly (contract
 
 from __future__ import annotations
 
-import hashlib
 import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import build, otf, safejson
+from . import build, fontfile, safejson
 from .diagnostics import DataError, Diagnostic, ERROR, pointer
 
 CMAPS = build.DATA / "mapping" / "reference-cmaps.json"
@@ -117,17 +116,20 @@ def load_cmaps(path=CMAPS) -> dict:
     return out
 
 
-def view(font_ir, font_file=None, snapshot=None) -> FontView:
-    """View of a font IR, with the ``cmap`` of ``font_file`` or of a snapshot entry."""
+def view(font_ir, font_file=None, snapshot=None, allow_version_mismatch=False) -> FontView:
+    """View of a font IR, with the ``cmap`` of ``font_file`` or of a snapshot entry.
+
+    ``font_file`` is a path or an already read :class:`.fontfile.FontFile`. A file that the
+    metadata do not describe is refused (task 04.01).
+    """
     m, source = font_ir.metadata, font_ir.sources["metadata"]
     provenance = {"metadata": {"path": source.path, "sha256": source.sha256}, "cmap": None}
     cmap = None
     if font_file is not None:
-        data = safejson.read_bounded(font_file, otf.MAX_FONT_BYTES)
-        name = Path(font_file).name
-        cmap = frozenset(otf.parse(data, name).cmap)
-        provenance["cmap"] = {"from": "font-file", "file": name,
-                              "sha256": hashlib.sha256(data).hexdigest()}
+        file = font_file if isinstance(font_file, fontfile.FontFile) else fontfile.read(font_file)
+        fontfile.check_metadata(file, m.font_name, m.font_version, source.path, allow_version_mismatch)
+        cmap = frozenset(file.cmap)
+        provenance["cmap"] = {"from": "font-file", "file": Path(file.source).name, "sha256": file.sha256}
     elif snapshot is not None:
         cmap, record = snapshot
         if record["metadataSha256"] != source.sha256:

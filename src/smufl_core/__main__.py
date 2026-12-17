@@ -14,6 +14,14 @@
                               what prints a LilyPond element with a SMuFL font; JSON output
   coverage (--font ID | --metadata FILE) [--otf FILE] [--out FILE] [--markdown FILE]
                               coverage of the LilyPond inventory; a summary without --out
+  fonts [--font-dir DIR ...] [--system]       fonts and metadata found, as JSON
+  locate (NAME | --file F) [--font-dir DIR ...] [--system] [--version V] [--sha256 H]
+         [--metadata FILE]    identify one font and the metadata written for it; JSON output
+
+``fonts`` and ``locate`` search only the directories given with --font-dir and, with
+--system, the standard ones of the platform. Nothing is downloaded or installed. Metadata
+of another version of the font are refused unless --allow-version-mismatch is given, here
+and with --otf.
 
 With --font the glyphs are checked against the recorded cmap of the pinned font file, or
 against --otf; with --metadata and no --otf only the metadata are known. ``resolve``
@@ -33,8 +41,8 @@ import json
 import sys
 from pathlib import Path
 
-from . import (build as b, codepoints as cp, coverage as cov, fontview as fv, ir, manifest as mf,
-               mapping as mp, metadata as md, query as q, resolver as rs, safejson)
+from . import (build as b, codepoints as cp, coverage as cov, fontfinder as fd, fontview as fv, ir,
+               manifest as mf, mapping as mp, metadata as md, query as q, resolver as rs, safejson)
 from .diagnostics import DataError, Diagnostic
 
 
@@ -230,7 +238,7 @@ def _mapping_and_font(args):
             snapshot = fv.load_cmaps().get(args.font)
     else:
         font = b.font_ir_from_file(args.metadata, catalog)
-    return mapping, catalog.registry, fv.view(font, args.otf, snapshot)
+    return mapping, catalog.registry, fv.view(font, args.otf, snapshot, args.allow_version_mismatch)
 
 
 def cmd_resolve(args):
@@ -262,6 +270,66 @@ def cmd_coverage(args):
         print(f"{document['font']['name']} {document['font']['version']}, LilyPond {version}: "
               f"{block['numerator']}/{block['denominator']} ({cov.percent(block)}); {counts}")
     return 0
+
+
+def _index(args):
+    locations = [fd.Location(Path(d)) for d in args.font_dir]
+    if args.system:
+        locations += fd.platform_locations()
+    return fd.scan(locations) if locations else None
+
+
+def _json(document):
+    print(json.dumps(document, ensure_ascii=True, sort_keys=True, indent=1))
+
+
+def cmd_fonts(args):
+    index = _index(args)
+    if index is None:
+        raise UsageError("give --font-dir or --system")
+    _print(index.diagnostics, args.verbose)
+    _json({"fonts": [{"path": str(e.path), "tier": e.tier, "refused": e.refusal,
+                      "faces": [{"family": f.family, "style": f.style, "fullName": f.full_name,
+                                 "postScriptName": f.postscript_name, "version": f.version}
+                                for f in e.faces]} for e in index.fonts],
+           "metadata": [{"path": str(m.path), "tier": m.tier, "fontName": m.font_name,
+                         "fontVersion": m.font_version, "sha256": m.sha256} for m in index.metadata],
+           "unreadable": len(index.diagnostics)})
+    return 0
+
+
+def cmd_locate(args):
+    if (args.name is None) == (args.file is None):
+        raise UsageError("give a NAME or --file, not both")
+    if args.file is not None and (args.version or args.sha256):
+        raise UsageError("--version and --sha256 select among fonts with one NAME")
+    index = _index(args)
+    if args.file is not None:
+        font = fd.open_font(args.file)
+    elif index is None:
+        raise UsageError("give --font-dir or --system")
+    else:
+        _print(index.diagnostics, args.verbose)
+        font = index.font(args.name, args.version, args.sha256)
+    _print(font.diagnostics, True)
+    document = {"font": {"path": str(font.path), "tier": font.tier,
+                         "copies": [str(p) for p in font.copies], **font.file.identity()},
+                "metadata": None}
+    status = 0
+    try:
+        loaded = fd.load(font, b.load_catalog(args.manifest), index, args.metadata,
+                         args.allow_version_mismatch)
+    except DataError as exc:                 # the font is identified, but unusable as SMuFL
+        _print(exc.diagnostics, True)
+        status = 1
+    else:
+        _print(loaded.diagnostics, True)
+        m, source = loaded.metadata.metadata, loaded.metadata.sources["metadata"]
+        document["metadata"] = {"path": str(loaded.metadata_path), "fontName": m.font_name,
+                                "fontVersion": m.font_version, "versions": loaded.versions,
+                                "sha256": source.sha256, "size": source.size}
+    _json(document)
+    return status
 
 
 def main(argv=None):
@@ -305,6 +373,8 @@ def main(argv=None):
         p.add_argument("--font", help="id of a versioned fixture")
         p.add_argument("--metadata", help="metadata file of any SMuFL font")
         p.add_argument("--otf", help="font file whose cmap decides which glyphs exist")
+        p.add_argument("--allow-version-mismatch", action="store_true",
+                       help="accept metadata of another version than the font file")
         p.add_argument("--mapping", default=str(b.DATA / "mapping" / "lilypond-smufl.json"))
         p.set_defaults(func=func)
         if name == "resolve":
@@ -315,6 +385,18 @@ def main(argv=None):
         else:
             p.add_argument("--out", help="JSON report")
             p.add_argument("--markdown", help="readable report")
+    for name, func in (("fonts", cmd_fonts), ("locate", cmd_locate)):
+        p = sub.add_parser(name)
+        p.add_argument("--font-dir", action="append", default=[], help="directory to search (repeatable)")
+        p.add_argument("--system", action="store_true", help="also the standard directories of the platform")
+        p.set_defaults(func=func)
+        if name == "locate":
+            p.add_argument("name", nargs="?")
+            p.add_argument("--file", help="font file, instead of a name")
+            p.add_argument("--version", help="which version, among fonts with one name")
+            p.add_argument("--sha256", help="which file, among fonts with one name")
+            p.add_argument("--metadata", help="metadata file, instead of searching for it")
+            p.add_argument("--allow-version-mismatch", action="store_true")
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):   # e.g. a Windows console in cp1252
             stream.reconfigure(errors="backslashreplace")

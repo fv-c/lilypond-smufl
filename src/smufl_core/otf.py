@@ -23,6 +23,7 @@ MAX_FONT_BYTES = 32 * 1024 * 1024
 MAX_GLYPHS = 65535
 MAX_TABLES = 256
 MAX_NAME_LENGTH = 255
+MAX_CMAP_ENTRIES = 0x40000      # codepoints one cmap subtable may spell out
 
 # Adobe Technical Note #5176 (The Compact Font Format Specification), Appendix A:
 # the 391 standard strings, SID 0-390.
@@ -146,10 +147,19 @@ class _Reader:
 
 # --- sfnt -------------------------------------------------------------------
 
+NOT_SINGLE_FONTS = {            # first four bytes -> why the file is refused
+    0x74746366: "font collections are not supported",                           # 'ttcf'
+    0x774F4646: "WOFF web fonts are not supported",                             # 'wOFF'
+    0x774F4632: "WOFF2 web fonts are not supported",                            # 'wOF2'
+    0x74797031: "PostScript Type 1 fonts are not supported",                    # 'typ1'
+    0x25215053: "PostScript Type 1 fonts are not supported",                    # '%!PS'
+}
+
+
 def _tables(r: _Reader):
     version = r.u32(0)
-    if version == 0x74746366:  # 'ttcf'
-        raise _Unsupported("font collections are not supported")
+    if version in NOT_SINGLE_FONTS:
+        raise _Unsupported(NOT_SINGLE_FONTS[version])
     if version not in (0x4F54544F, 0x00010000, 0x74727565):  # 'OTTO', 1.0, 'true'
         raise _Bad("not an OpenType font")
     count = r.u16(4)
@@ -317,29 +327,38 @@ def _cff_names(cff: _Reader):
 
 # --- cmap -------------------------------------------------------------------
 
+CMAP_ORDER = ((3, 10), (0, 6), (0, 4), (3, 1), (0, 3), (0, 2), (0, 1), (0, 0))  # (platform, encoding)
+
+
 def _cmap(r: _Reader, names):
+    return {cp: names[gid] for cp, gid in (_cmap_gids(r, len(names)) or {}).items()}
+
+
+def _cmap_gids(r: _Reader, glyph_count):
+    """Codepoint -> glyph id of the best Unicode subtable; ``None`` if there is none.
+
+    Subtables can differ (Chalkduster maps 766 or 621 codepoints), so the order matters: the
+    full repertoire first, then Windows before Unicode, as fontTools and HarfBuzz choose.
+    """
     count = r.u16(2)
-    chosen = {}
+    chosen = []
     for i in range(count):
         platform, encoding, offset = r.unpack(">HHI", 4 + 8 * i)
         sub = r.sub(offset)
         fmt = sub.u16(0)
-        unicode = platform == 0 or (platform == 3 and encoding in (1, 10))
-        if unicode and fmt in (4, 12):
-            chosen.setdefault(fmt, sub)
-    if 12 in chosen:
-        mapping = _cmap12(chosen[12])
-    elif 4 in chosen:
-        mapping = _cmap4(chosen[4])
-    else:
-        return {}
+        if (platform, encoding) in CMAP_ORDER and fmt in (4, 12):
+            chosen.append((CMAP_ORDER.index((platform, encoding)), i, fmt, sub))
+    if not chosen:
+        return None
+    _rank, _i, fmt, sub = min(chosen, key=lambda c: c[:2])
+    mapping = _cmap12(sub) if fmt == 12 else _cmap4(sub)
     result = {}
     for cp, gid in mapping.items():
         if gid == 0:
             continue
-        if gid >= len(names):
+        if gid >= glyph_count:
             raise _Bad(f"cmap maps U+{cp:04X} to glyph id {gid}, beyond the glyph count")
-        result[cp] = names[gid]
+        result[cp] = gid
     return result
 
 
@@ -350,11 +369,15 @@ def _cmap4(r: _Reader):
     deltas = starts + 2 * segs
     ranges = deltas + 2 * segs
     out = {}
+    spelled = 0
     for s in range(segs):
         end, start = r.u16(ends + 2 * s), r.u16(starts + 2 * s)
         delta, rng = r.u16(deltas + 2 * s), r.u16(ranges + 2 * s)
         if start > end or start == 0xFFFF:
             continue
+        spelled += end - start + 1          # overlapping segments would cost 2^31 steps
+        if spelled > MAX_CMAP_ENTRIES:
+            raise _Bad("cmap segments overlap too much")
         for cp in range(start, end + 1):
             if rng == 0:
                 gid = (cp + delta) & 0xFFFF
@@ -372,10 +395,14 @@ def _cmap12(r: _Reader):
     if groups > MAX_GLYPHS * 4:
         raise _Bad(f"{groups} cmap groups")
     out = {}
+    spelled = 0
     for g in range(groups):
         start, end, gid = r.unpack(">III", 16 + 12 * g)
         if start > end or end > 0x10FFFF or end - start > MAX_GLYPHS:
             raise _Bad("invalid cmap group")
+        spelled += end - start + 1
+        if spelled > MAX_CMAP_ENTRIES:
+            raise _Bad(f"cmap groups spell out more than {MAX_CMAP_ENTRIES} codepoints")
         for k in range(end - start + 1):
             out[start + k] = gid + k
     return out
