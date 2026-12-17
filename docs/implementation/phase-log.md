@@ -1040,9 +1040,8 @@ Fase 04 (04.01), solo su richiesta esplicita. Non avviata.
 ## Fase 04 / task 04.01 — Discovery e identificazione font (2026-12-17)
 
 - **Revisione iniziale/finale:** `10f5d79` su `main` / commit `a331afe` e questo registro sul
-  branch `task/04.01-discovery`, solo in locale.
-- **Stato del task:** PASS in locale. CI non eseguita: nessun push. La fase 04 **non** è
-  PASS: restano 04.02 e 04.03.
+  branch `task/04.01-discovery`.
+- **Stato del task:** PASS, in locale e in CI. La fase 04 **non** è PASS: restano 04.02 e 04.03.
 - **Prerequisiti:** fasi 01–03 PASS (GATE-03, CI verde su `5027211`); `git status` pulito; 327
   test verdi prima di iniziare.
 - **Documenti:** [04.01-discovery](contract/04.01-discovery.md),
@@ -1114,6 +1113,16 @@ scelta che ADR-0003 rimandava a questa fase.
   riguarda la politica del parser.
 - Windows e Linux: percorsi calcolati e provati, nessun font installato provato.
 - Limiti del lettore GSUB (non usato dalla discovery) da rivedere in 04.03.
+
+### Integrazione e CI
+
+`main` (`10f5d79`) era antenato della punta di `task/04.01-discovery`: integrazione con
+`git merge --ff-only` e `git push` (`10f5d79..061eb18`), senza force push né reset.
+Run CI 50002304148 su `061eb18`: **13/13 success** al primo tentativo. 12 job `core`
+(Ubuntu 24.04 e Windows 2025 × Python 3.10–3.14, macOS 15 Intel × 3.10 e 3.14): 371 test,
+0 falliti; 22 saltati su Ubuntu e macOS, gli stessi del clone pulito, 25 su Windows (in più
+collegamenti simbolici, FIFO e percorsi Linux). Job `lilypond` (macOS 15 Intel): 5 test, 5 OK.
+Il commit che registra questo esito modifica solo Markdown.
 
 ### Gate residuo della fase 04
 
