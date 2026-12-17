@@ -6,7 +6,8 @@ standard glyph registry and font-specific optional glyphs (:mod:`.registry`)
 and the offline build (:mod:`.build`); task 02.02 the typed metadata parser
 (:mod:`.metadata`); task 02.03 the versioned IR (:mod:`.ir`) and the query API
 (:mod:`.query`); task 04.01 font identity (:mod:`.fontfile`) and discovery
-(:mod:`.fontfinder`). This package never uses the network.
+(:mod:`.fontfinder`); task 04.02 units (:mod:`.units`), outlines (:mod:`.outline`) and
+glyph metrics (:mod:`.fontmetrics`). This package never uses the network.
 """
 
 __version__ = "0.2.0"

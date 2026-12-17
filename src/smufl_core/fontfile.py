@@ -3,7 +3,7 @@
 Reads single-face OpenType fonts with CFF (``.otf``) or TrueType (``.ttf``) outlines:
 names and version from the ``name`` table, codepoint -> glyph id from the ``cmap``, size
 and SHA-256 of the bytes that were parsed. No glyph name is needed: TrueType fonts may
-have none. Metrics are read in task 04.02.
+have none. Metrics are in :mod:`.fontmetrics`.
 
 Refused explicitly, with code ``unsupported-font``: collections, variable fonts (the
 metadata describe one set of outlines, not a design space), CFF2, WOFF, Type 1, bitmap

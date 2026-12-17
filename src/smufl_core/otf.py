@@ -13,6 +13,7 @@ before it is used, the file size is bounded, and a malformed font raises
 
 from __future__ import annotations
 
+import math
 import struct
 from dataclasses import dataclass, field
 
@@ -214,6 +215,29 @@ def _index(r: _Reader, offset):
     return items, data_at + previous
 
 
+_NIBBLES = "0123456789.EE -"     # 0xb is "E", 0xc "E-", 0xd is reserved, 0xe is "-"
+
+
+def _real(r: _Reader, i):
+    """A DICT real number, as nibbles up to 0xf; return (value, offset after it)."""
+    text = ""
+    while True:
+        byte = r.u8(i)
+        i += 1
+        for nibble in (byte >> 4, byte & 0xF):
+            if nibble == 0xF:
+                try:
+                    value = float(text)
+                except ValueError:
+                    raise _Bad(f"invalid real number {text[:20]!r} in a DICT") from None
+                if not math.isfinite(value):
+                    raise _Bad("real number out of range in a DICT")
+                return value, i
+            text += "E-" if nibble == 0xC else _NIBBLES[nibble]
+        if len(text) > 64:
+            raise _Bad("real number too long in a DICT")
+
+
 def _dict(r: _Reader):
     """Parse a CFF DICT into {operator: [operands]}; operator 12 x becomes 1200 + x."""
     result = {}
@@ -237,13 +261,8 @@ def _dict(r: _Reader):
             operands.append(r.unpack(">i", i + 1)[0])
             i += 5
         elif b0 == 30:
-            i += 1
-            while True:  # real number: skip nibbles until 0xf terminator
-                byte = r.u8(i)
-                i += 1
-                if (byte >> 4) == 0xF or (byte & 0xF) == 0xF:
-                    break
-            operands.append(0.0)
+            value, i = _real(r, i + 1)
+            operands.append(value)
         elif 32 <= b0 <= 246:
             operands.append(b0 - 139)
             i += 1
@@ -260,9 +279,9 @@ def _dict(r: _Reader):
     return result
 
 
-def _int_operand(top, op, what):
-    values = top.get(op)
-    if not values or not isinstance(values[0], int) or values[-1] < 0:
+def _int_operand(top, op, what, default=None):
+    values = top.get(op, default)
+    if not values or not all(isinstance(v, int) for v in values) or values[-1] < 0:
         raise _Bad(f"missing or invalid {what}")
     return values[-1]
 
@@ -283,7 +302,7 @@ def _cff_names(cff: _Reader):
     count = len(charstrings)
     if not 1 <= count <= MAX_GLYPHS:
         raise _Bad(f"{count} glyphs")
-    charset = top.get(15, [0])[-1]
+    charset = _int_operand(top, 15, "charset", [0])
 
     def sid_name(sid):
         if sid < len(CFF_STANDARD_STRINGS):

@@ -38,18 +38,21 @@ def dict_int(value, op):
     return b"\x1d" + struct.pack(">i", value) + bytes([op])
 
 
-def make_cff(names):
-    """CFF with .notdef + ``names`` (custom strings), charset format 0."""
+def make_cff(names, programs=None, top_extra=b"", subrs=()):
+    """CFF with .notdef + ``names`` (custom strings), charset format 0.
+
+    ``programs``: one charstring per glyph, .notdef included; empty glyphs without it.
+    ``subrs``: global subroutines."""
     header = bytes([1, 0, 4, 1])
     name_index = index([b"Test"])
     strings = index([n.encode() for n in names])
-    gsubrs = index([])
-    charstrings = index([b"\x0e"] * (len(names) + 1))
+    gsubrs = index(list(subrs))
+    charstrings = index(programs or [b"\x0e"] * (len(names) + 1))
     charset = b"\x00" + b"".join(struct.pack(">H", 391 + k) for k in range(len(names)))
-    top_len = len(index([dict_int(0, 15) + dict_int(0, 17)]))
+    top_len = len(index([dict_int(0, 15) + dict_int(0, 17) + top_extra]))
     base = len(header) + len(name_index) + top_len + len(strings) + len(gsubrs)
     charset_at, charstrings_at = base, base + len(charset)
-    top = index([dict_int(charset_at, 15) + dict_int(charstrings_at, 17)])
+    top = index([dict_int(charset_at, 15) + dict_int(charstrings_at, 17) + top_extra])
     assert len(top) == top_len
     return header + name_index + top + strings + gsubrs + charset + charstrings
 

@@ -17,11 +17,15 @@
   fonts [--font-dir DIR ...] [--system]       fonts and metadata found, as JSON
   locate (NAME | --file F) [--font-dir DIR ...] [--system] [--version V] [--sha256 H]
          [--metadata FILE]    identify one font and the metadata written for it; JSON output
+  metrics FILE [--metadata FILE] [--staff-size PT] [--font-size STEPS] [GLYPH ...]
+                              advance and ink of glyphs, by SMuFL name or U+XXXX, in font units,
+                              staff spaces and millimetres; with --metadata also how far the
+                              metadata are from the font file; JSON output
 
 ``fonts`` and ``locate`` search only the directories given with --font-dir and, with
 --system, the standard ones of the platform. Nothing is downloaded or installed. Metadata
-of another version of the font are refused unless --allow-version-mismatch is given, here
-and with --otf.
+of another version of the font are refused unless --allow-version-mismatch is given, here,
+in ``metrics`` and with --otf.
 
 With --font the glyphs are checked against the recorded cmap of the pinned font file, or
 against --otf; with --metadata and no --otf only the metadata are known. ``resolve``
@@ -41,8 +45,9 @@ import json
 import sys
 from pathlib import Path
 
-from . import (build as b, codepoints as cp, coverage as cov, fontfinder as fd, fontview as fv, ir,
-               manifest as mf, mapping as mp, metadata as md, query as q, resolver as rs, safejson)
+from . import (build as b, codepoints as cp, coverage as cov, fontfile as ff, fontfinder as fd,
+               fontmetrics as fm, fontview as fv, ir, manifest as mf, mapping as mp, metadata as md,
+               query as q, resolver as rs, safejson, units)
 from .diagnostics import DataError, Diagnostic
 
 
@@ -332,6 +337,55 @@ def cmd_locate(args):
     return status
 
 
+def _glyph_json(glyph):
+    return {"advance": glyph.advance, "ink": glyph.ink and list(glyph.ink.edges)}
+
+
+def cmd_metrics(args):
+    if not 1 <= args.staff_size <= 1000 or not -60 <= args.font_size <= 60:
+        raise UsageError("--staff-size must be in 1..1000 points, --font-size in -60..60 steps")
+    metrics = fm.read(args.file, args.file)
+    document = {"font": metrics.file.identity(), "unitsPerEm": metrics.units_per_em,
+                "staffSpaceMm": units.staff_space_mm(args.staff_size) * units.magstep(args.font_size),
+                "glyphs": {}, "metadata": None}
+    catalog, meta = None, None
+    if args.metadata is not None or any(not g.startswith("U+") for g in args.glyphs):
+        catalog = b.load_catalog(args.manifest)
+    if args.metadata is not None:
+        meta = b.font_ir_from_file(args.metadata, catalog).metadata
+        versions = ff.check_metadata(metrics.file, meta.font_name, meta.font_version, args.metadata,
+                                     args.allow_version_mismatch)
+        _print(ff.version_warning(metrics.file, meta.font_version, args.metadata, versions), True)
+        rows = fm.compare(metrics, meta, catalog.registry)
+        off = fm.disagreements(rows, args.metadata)
+        _print(off, True)
+        document["metadata"] = {"compared": len(rows), "toleranceStaffSpaces": fm.TOLERANCE,
+                                "disagreements": len(off), "optical": fm.optical(meta)}
+    status = 0
+    for term in args.glyphs:
+        if term.startswith("U+"):
+            try:
+                value = q.codepoint(term)
+            except ValueError as exc:
+                raise UsageError(str(exc)) from None
+        else:
+            known = catalog.registry.glyph(term) or (meta and meta.glyphs.glyph(term))
+            if not known:
+                raise UsageError(f"unknown glyph {term!r}")
+            value = known.codepoint
+        glyph = metrics.codepoint(value)
+        if glyph is None:
+            status = 1
+            document["glyphs"][term] = None
+            continue
+        document["glyphs"][term] = {
+            "codepoint": cp.format_(value), "glyphId": glyph.gid, "fontUnits": _glyph_json(glyph),
+            "staffSpaces": _glyph_json(metrics.staff_spaces(glyph)),
+            "millimetres": _glyph_json(metrics.millimetres(glyph, args.staff_size, args.font_size))}
+    _json(document)
+    return status
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="smufl_core")
     parser.add_argument("--manifest", default=str(b.SPEC_MANIFEST))
@@ -397,6 +451,14 @@ def main(argv=None):
             p.add_argument("--sha256", help="which file, among fonts with one name")
             p.add_argument("--metadata", help="metadata file, instead of searching for it")
             p.add_argument("--allow-version-mismatch", action="store_true")
+    p = sub.add_parser("metrics")
+    p.add_argument("file", help="font file")
+    p.add_argument("glyphs", nargs="*", metavar="GLYPH")
+    p.add_argument("--metadata", help="metadata file to compare with the font")
+    p.add_argument("--allow-version-mismatch", action="store_true")
+    p.add_argument("--staff-size", type=float, default=20.0, help="LilyPond staff size in points (20)")
+    p.add_argument("--font-size", type=float, default=0.0, help="relative font-size, 6 steps double it (0)")
+    p.set_defaults(func=cmd_metrics)
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):   # e.g. a Windows console in cp1252
             stream.reconfigure(errors="backslashreplace")

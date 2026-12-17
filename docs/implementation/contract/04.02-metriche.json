@@ -1,0 +1,98 @@
+{
+ "kind": "font-metrics-report",
+ "formatVersion": [
+  1,
+  0
+ ],
+ "generator": "tools/font_metrics.py report",
+ "unit": "staff space",
+ "tolerance": 0.01,
+ "fonts": {
+  "bravura": {
+   "file": "Bravura.otf",
+   "sha256": "cdf0f893ee1fdb64b7f6713d71ee0dcfc349c0ac01429a8e451b01a9e79f5f3b",
+   "metadataSha256": "489fb4d734fc0b72a3cc601b50ebdf0bf8c57802ab9893e52ce030b86bf2ce11",
+   "unitsPerEm": 1000,
+   "boxesCompared": 3426,
+   "advancesCompared": 3459,
+   "withoutInk": 33,
+   "largestDifferenceWithinTolerance": 0.0,
+   "disagreements": [
+    {
+     "glyph": "caesuraSingleStroke",
+     "codepoint": "U+E4D7",
+     "fontBox": [
+      0.0,
+      0.0,
+      0.204,
+      1.132
+     ],
+     "boxDifference": [
+      0.0,
+      -0.004,
+      0.692,
+      0.996
+     ],
+     "advanceDifference": 0.692
+    }
+   ]
+  },
+  "leland": {
+   "file": "Leland.otf",
+   "sha256": "293788a40584b1908e3a0f219833f6a13e9a1aaf671e08fd26ad18fad2631b35",
+   "metadataSha256": "41a3dcd41aac3e0512aaceacec6147a4fcb8bae6002bbab6c1055987c5f84f79",
+   "unitsPerEm": 1000,
+   "boxesCompared": 485,
+   "advancesCompared": 0,
+   "withoutInk": 1,
+   "largestDifferenceWithinTolerance": 0.004,
+   "disagreements": [
+    {
+     "glyph": "accidentalFlatParens",
+     "codepoint": "U+F5E0",
+     "fontBox": [
+      0.0,
+      -0.84,
+      2.124,
+      0.848
+     ],
+     "boxDifference": [
+      0.0,
+      0.001,
+      -0.296,
+      0.964
+     ],
+     "advanceDifference": null
+    },
+    {
+     "glyph": "accidentalNaturalParens",
+     "codepoint": "U+F5E1",
+     "fontBox": [
+      0.0,
+      -0.84,
+      2.52,
+      1.812
+     ],
+     "boxDifference": [
+      0.0,
+      -0.452,
+      -0.692,
+      -0.512
+     ],
+     "advanceDifference": null
+    }
+   ]
+  },
+  "petaluma": {
+   "file": "Petaluma.otf",
+   "sha256": "33e43610a2a753985b19a9e7bd83dd93aa789f749db7dbed84d3b7f75348d993",
+   "metadataSha256": "5f8e67c8b6e2a9d6f16f933307903149957a9335b8b1577f056daa9564f7bed1",
+   "unitsPerEm": 1000,
+   "boxesCompared": 1509,
+   "advancesCompared": 0,
+   "withoutInk": 31,
+   "largestDifferenceWithinTolerance": 0.0004,
+   "disagreements": []
+  }
+ }
+}
