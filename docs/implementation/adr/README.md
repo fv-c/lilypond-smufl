@@ -12,3 +12,4 @@ dalla revisione tecnica esterna al GATE-01 (2026-12-14).
 | [0005](ADR-0005-nativo-upstream.md) | Nativo e upstream | accettato, provvisorio; non verificabile senza build | provider `Font_metric` SMuFL opt-in; dopo build locale e autorizzazione |
 | [0006](ADR-0006-dipendenze-linguaggi.md) | Dipendenze e linguaggi | accettato | Python stdlib, Scheme LilyPond, C++ con dipendenze esistenti; 2.26.0 e 2.27.6, 2.24 escluso finché non provato |
 | [0007](ADR-0007-discovery-font.md) | Discovery dei font | proposto (04.01) | directory indicate, quelle di sistema solo su richiesta; identità dai file; nessuna scelta silenziosa; sola libreria standard |
+| [0008](ADR-0008-metriche.md) | Metriche e coordinate | proposto (04.02) | misure dal file del font, con un lettore proprio verificato contro tre librerie; metadata solo confrontati; staff space con y in alto |
