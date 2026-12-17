@@ -1210,8 +1210,7 @@ Invariato: 04.02, solo su richiesta esplicita.
 
 - **Revisione iniziale/finale:** `e8ad5f6` su `main` / commit `0567cae` (codice), `51ada60`
   (documenti) e questo registro sul branch `task/04.02-metrics`.
-- **Stato del task:** PASS in locale. CI non eseguita: il branch non è pubblicato. La fase 04
-  **non** è PASS: resta 04.03.
+- **Stato del task:** PASS, in locale e in CI. La fase 04 **non** è PASS: resta 04.03.
 - **Prerequisiti:** 04.01 PASS; `git status` pulito; 379 test verdi prima di aggiungere i nuovi.
 - **Documenti:** [04.02-metriche](contract/04.02-metriche.md),
   [ADR-0008](adr/ADR-0008-metriche.md).
@@ -1291,6 +1290,16 @@ sostituiti; staff space con y in alto; `font-size` 5,17498 per i font SMuFL.
 - `seac` e operatori aritmetici Type 2 rifiutati; metriche verticali non lette. Nessun font
   SMuFL provato ne ha bisogno.
 - Scala di LilyPond misurata solo su macOS.
+
+### Integrazione e CI
+
+`main` (`e8ad5f6`) era antenato della punta di `task/04.02-metrics`: integrazione con
+`git merge --ff-only` e `git push` (`e8ad5f6..b787223`), senza force push né reset.
+Run CI 50014342916 su `b787223`: **13/13 success** al primo tentativo. 12 job `core`
+(Ubuntu 24.04 e Windows 2025 × Python 3.10–3.14, macOS 15 Intel × 3.10 e 3.14): 416 test,
+0 falliti; 26 saltati su Ubuntu e macOS, come nel clone pulito, 29 su Windows. Job `lilypond`
+(macOS 15 Intel): 6 test, 6 OK, compreso quello nuovo sulla scala.
+Il commit che registra questo esito modifica solo Markdown.
 
 ### Gate residuo della fase 04
 
