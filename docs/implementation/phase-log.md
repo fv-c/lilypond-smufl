@@ -1448,8 +1448,9 @@ Gate della fase 04 (M1), solo su richiesta esplicita. Non avviato.
   mai affrontate: il profilo esisteva solo come spike in `experiments/01.03`. Su scelta
   dell'utente, le riserve sono state chiuse in questo task invece che spostate alla fase 05.
 - **Revisione iniziale/finale:** `9a76005` su `main` / commit `ba7deae` (codice), `f6f4b0c`
-  (documenti) e questo registro sul branch `task/gate-04`.
-- **Stato della fase 04:** **PASS** in locale (criteri sotto); integrazione e CI sotto.
+  (documenti), `e568822` (registro), `8fcbc73` (correzione per Windows dopo la prima CI) e
+  questo registro.
+- **Stato della fase 04:** **PASS**, in locale e in CI (al secondo run, sotto).
 - **Documenti:** [gate-04-profilo](contract/gate-04-profilo.md); ADR-0003 "Esito del GATE-04".
 
 ### Criteri del gate
@@ -1556,8 +1557,24 @@ riserva aperta sulla fase 04.
 
 ### Integrazione e CI
 
-Non eseguite: in attesa di autorizzazione esplicita dell'utente (merge `--ff-only` in `main` e
-push). Il job `lilypond` della CI esegue ora anche `tests.test_profile.LilyPondTest.test_corpus`.
+Autorizzate dall'utente. `main` (`9a76005`) era antenato della punta di `task/gate-04`:
+`git merge --ff-only` e `git push` (`9a76005..e568822`), senza force push né reset. Il job
+`lilypond` della CI esegue ora anche `tests.test_profile.LilyPondTest.test_corpus`.
+
+**Run CI 50781764476 su `e568822`: 8/13 success, 5 failure.** Falliti i 5 job `core` su
+Windows 2025 (Python 3.10–3.14), ciascuno con un solo test:
+`CorpusTest.test_the_files_are_what_the_writer_writes`. Difetto dello strumento, non del
+lettore: `tools/profile_cases.py` scriveva `expected.json` con `write_text`, che su Windows
+mette CRLF, quindi il confronto byte per byte con il file versionato falliva. Correzione
+`8fcbc73`: scritto come byte. Simulando su macOS la scrittura in testo con CRLF, `check`
+fallisce sul codice di `e568822` e passa sulla correzione; `test_profile` 28 test OK.
+
+`git push` (`e568822..8fcbc73`). **Run CI 50783004331 su `8fcbc73`: 13/13 success.** 12 job
+`core` (Ubuntu 24.04 e Windows 2025 × Python 3.10–3.14, macOS 15 Intel × 3.10 e 3.14): 491
+test, 0 falliti; 31 saltati su Ubuntu e macOS, come nel clone pulito, 34 su Windows. Job
+`lilypond` (macOS 15 Intel): 7 test, 7 OK, compreso il corpus dei profili su 2.26.0 e 2.27.6
+con le locale `C` e `en_US.UTF-8`. Il commit che registra questo esito modifica solo
+Markdown.
 
 ### Prossimo task autorizzato
 
