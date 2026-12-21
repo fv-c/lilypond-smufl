@@ -17,6 +17,11 @@ change a measurement and the core never scales by them.
 An OpenType font states its scale once, ``head.unitsPerEm``. Fonts in which the CFF outlines
 disagree with it are refused (``unsupported-font``). In TrueType fonts rasterizers move each
 glyph so that its declared left bearing is the real one, and so does :class:`Metrics`.
+
+The work is bounded per glyph by :mod:`.outline` and per font by :data:`MAX_FONT_WORK`
+(task 04.03): once the glyphs read from one :class:`Metrics` have cost that many charstring
+steps or TrueType points, no other glyph is read (``font-work-limit``). A glyph that cannot be
+read gives the same error each time it is asked for, and is decoded only once.
 """
 
 from __future__ import annotations
@@ -29,6 +34,7 @@ from .diagnostics import DataError, Diagnostic, WARNING, pointer
 
 MIN_UNITS, MAX_UNITS = 16, 16384        # OpenType, 'head' table
 TOLERANCE = 0.01                        # staff spaces, between the metadata and the font file
+MAX_FONT_WORK = 16_000_000              # steps or points per font; the largest real one needs 4.4 M
 
 
 @dataclass(frozen=True)
@@ -50,16 +56,31 @@ class Glyph:
 class Metrics:
     """Metrics of one identified font file, read glyph by glyph."""
 
-    def __init__(self, file: fontfile.FontFile, units_per_em: int, outlines, advances):
+    def __init__(self, file: fontfile.FontFile, units_per_em: int, outlines, advances,
+                 work_limit: int = MAX_FONT_WORK):
         self.file = file
         self.units_per_em = units_per_em
+        self.work_limit = work_limit
         self._outlines, self._advances = outlines, advances
         self._glyphs = {}
+        self._failed = {}                   # glyph id -> DataError
+
+    @property
+    def work(self) -> int:
+        """Charstring steps, or TrueType points and components, spent on this font so far."""
+        return self._outlines.work
 
     def glyph(self, gid: int) -> Glyph:
         """Metrics in font units; :class:`DataError` if the glyph is malformed."""
+        if gid in self._failed:
+            raise self._failed[gid]
         if gid not in self._glyphs:
-            box = outline.bounds(self.contours(gid))
+            try:
+                box = outline.bounds(self.contours(gid))
+            except DataError as exc:
+                if exc.diagnostics[0].code != "font-work-limit":    # not the glyph's fault
+                    self._failed[gid] = exc
+                raise
             self._glyphs[gid] = Glyph(gid, _advance(self._advances, gid)[0],
                                       None if box is None else units.Box(*box))
         return self._glyphs[gid]
@@ -68,6 +89,9 @@ class Metrics:
         """The outline where a rasterizer puts it, in font units (segments of :mod:`.outline`)."""
         if not 0 <= gid < self.file.glyph_count:
             raise IndexError(f"glyph {gid} of {self.file.glyph_count}")
+        if self.work >= self.work_limit:
+            raise otf._fail(self.file.source, "font-work-limit",
+                            f"more than {self.work_limit} steps spent reading glyphs of this font")
         return fontfile._guard(f"{self.file.source}, glyph {gid}", self._contours, gid)
 
     def _contours(self, gid):
@@ -100,7 +124,7 @@ def _advance(table, gid):
     return hmtx.u16(4 * (full - 1)), hmtx.unpack(">h", 4 * full + 2 * (gid - full))[0]
 
 
-def _parse(data, file):
+def _parse(data, file, work_limit=MAX_FONT_WORK):
     tables = otf._tables(otf._Reader(data))
     for tag in ("hhea", "hmtx"):
         if tag not in tables:
@@ -121,12 +145,12 @@ def _parse(data, file):
         if form not in (0, 1):
             raise otf._Bad(f"'loca' format {form}")
         outlines = outline.Glyf(tables["glyf"], tables["loca"], form == 1, count)
-    return Metrics(file, units_per_em, outlines, (tables["hmtx"], full))
+    return Metrics(file, units_per_em, outlines, (tables["hmtx"], full), work_limit)
 
 
-def parse(data: bytes, source: str) -> Metrics:
+def parse(data: bytes, source: str, work_limit: int = MAX_FONT_WORK) -> Metrics:
     file = fontfile.parse(data, source)
-    return fontfile._guard(source, _parse, data, file)
+    return fontfile._guard(source, _parse, data, file, work_limit)
 
 
 def read(path, source: str | None = None) -> Metrics:

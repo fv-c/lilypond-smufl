@@ -98,6 +98,7 @@ class Cff:
             own = font.get(FONT_MATRIX) if font is not top else None
             _check_matrix([m for m in (matrix, own) if m is not None], units_per_em)
         self._local = [_local_subrs(table, font) for font in fonts]
+        self.work = 0                       # charstring steps of every glyph read so far
 
     def __len__(self):
         return len(self._chars)
@@ -109,6 +110,8 @@ class Cff:
             run.execute(self._chars[gid])
         except (IndexError, TypeError, ValueError):     # operands missing or in excess
             raise otf._Bad("malformed charstring") from None
+        finally:
+            self.work += run.steps
         return [c for c in run.contours if len(c) > 1]
 
 
@@ -332,6 +335,7 @@ class Glyf:
         self._glyf, self._loca, self._long, self._count = glyf, loca, long_offsets, count
         if len(loca) < (count + 1) * (4 if long_offsets else 2):
             raise otf._Bad("'loca' table shorter than the glyph count")
+        self.work = 0                       # points and components of every glyph read so far
 
     def __len__(self):
         return self._count
@@ -361,10 +365,13 @@ class Glyf:
         return None if data is None else data.unpack(">h", 2)[0]
 
     def contours(self, gid):
-        out = []
-        for points in self._points(gid, 0, [0, 0]):
-            if len(points) > 1:
-                out.append(_quadratic_contour(points))
+        out, spent = [], [0, 0]
+        try:
+            for points in self._points(gid, 0, spent):
+                if len(points) > 1:
+                    out.append(_quadratic_contour(points))
+        finally:
+            self.work += spent[0] + spent[1]
         return out
 
     def _points(self, gid, depth, spent):

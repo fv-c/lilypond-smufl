@@ -1,0 +1,169 @@
+{
+  "kind": "font-cache-benchmark",
+  "formatVersion": [
+    1,
+    0
+  ],
+  "work": {
+    "scales": [
+      [
+        20.0,
+        0.0
+      ],
+      [
+        16.0,
+        -2.0
+      ]
+    ],
+    "passes": [
+      "cold",
+      "warm",
+      "content"
+    ]
+  },
+  "fonts": [
+    {
+      "file": "Bravura.otf",
+      "sha256": "cdf0f893ee1fdb64b7f6713d71ee0dcfc349c0ac01429a8e451b01a9e79f5f3b",
+      "metadata": "equal",
+      "glyphCount": 3715,
+      "mapped": 3712,
+      "scaledGlyphs": 7424,
+      "work": 734254
+    },
+    {
+      "file": "Leland.otf",
+      "sha256": "293788a40584b1908e3a0f219833f6a13e9a1aaf671e08fd26ad18fad2631b35",
+      "metadata": "equal",
+      "glyphCount": 493,
+      "mapped": 492,
+      "scaledGlyphs": 984,
+      "work": 86292
+    },
+    {
+      "file": "Petaluma.otf",
+      "sha256": "33e43610a2a753985b19a9e7bd83dd93aa789f749db7dbed84d3b7f75348d993",
+      "metadata": "equal",
+      "glyphCount": 1524,
+      "mapped": 1522,
+      "scaledGlyphs": 3044,
+      "work": 429749
+    }
+  ],
+  "counters": {
+    "afterCold": {
+      "hits": {
+        "path": 0,
+        "face": 0,
+        "metadata": 0,
+        "scale": 0
+      },
+      "misses": {
+        "path": 6,
+        "face": 3,
+        "metadata": 3,
+        "scale": 11452
+      },
+      "evictions": {
+        "path": 0,
+        "face": 0,
+        "metadata": 0,
+        "scale": 0
+      },
+      "failures": 0,
+      "bytesRead": 3152941
+    },
+    "afterWarm": {
+      "hits": {
+        "path": 6,
+        "face": 0,
+        "metadata": 3,
+        "scale": 11452
+      },
+      "misses": {
+        "path": 6,
+        "face": 3,
+        "metadata": 3,
+        "scale": 11452
+      },
+      "evictions": {
+        "path": 0,
+        "face": 0,
+        "metadata": 0,
+        "scale": 0
+      },
+      "failures": 0,
+      "bytesRead": 3152941
+    },
+    "sizes": {
+      "path": 6,
+      "face": 3,
+      "metadata": 3,
+      "scale": 11452,
+      "heldBytes": 1375800
+    },
+    "contentWarm": {
+      "hits": {
+        "path": 0,
+        "face": 3,
+        "metadata": 3,
+        "scale": 11452
+      },
+      "misses": {
+        "path": 12,
+        "face": 3,
+        "metadata": 3,
+        "scale": 11452
+      },
+      "evictions": {
+        "path": 0,
+        "face": 0,
+        "metadata": 0,
+        "scale": 0
+      },
+      "failures": 0,
+      "bytesRead": 6305882
+    }
+  },
+  "machine": {
+    "python": "3.13.0",
+    "implementation": "CPython",
+    "system": "Darwin",
+    "machine": "arm64",
+    "repeat": 5
+  },
+  "times": {
+    "cold": {
+      "medianMs": 831.57,
+      "minMs": 829.69
+    },
+    "warm": {
+      "medianMs": 3.91,
+      "minMs": 3.57
+    },
+    "content": {
+      "medianMs": 5.52,
+      "minMs": 5.11
+    }
+  },
+  "memory": {
+    "coldPeakKiB": 43314,
+    "retainedKiB": 15148,
+    "fontBytesHeldKiB": 1344,
+    "warmPeakAboveRetainedKiB": 29,
+    "leftAfterClearKiB": 3,
+    "retainedByModuleKiB": {
+      "fontcache.py": 3973,
+      "fontmetrics.py": 2688,
+      "units.py": 2345,
+      "otf.py": 2055,
+      "metadata.py": 1918,
+      "safejson.py": 716,
+      "other": 622,
+      "outline.py": 426,
+      "registry.py": 234,
+      "diagnostics.py": 99,
+      "codepoints.py": 64
+    }
+  }
+}

@@ -151,9 +151,13 @@ def font_ir(manifest_path, font_id, catalog: ir.CatalogIR) -> ir.FontIR:
 def font_ir_from_file(path, catalog: ir.CatalogIR) -> ir.FontIR:
     """Font IR of any metadata file; its provenance is its base name, size and SHA-256."""
     path = Path(path)
-    data = safejson.read_bounded(path, safejson.DEFAULT_LIMITS.max_bytes)
-    result = md.parse(data, path.name, catalog.registry)
-    source = ir.Source("metadata", path.name, hashlib.sha256(data).hexdigest(), len(data))
+    return font_ir_from_bytes(safejson.read_bounded(path, safejson.DEFAULT_LIMITS.max_bytes), path.name, catalog)
+
+
+def font_ir_from_bytes(data: bytes, name: str, catalog: ir.CatalogIR) -> ir.FontIR:
+    """Font IR of the bytes of a metadata file called ``name``."""
+    result = md.parse(data, name, catalog.registry)
+    source = ir.Source("metadata", name, hashlib.sha256(data).hexdigest(), len(data))
     return ir.make_font(result, catalog, source)
 
 
