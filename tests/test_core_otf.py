@@ -167,8 +167,6 @@ class HostileTest(unittest.TestCase):
                 pass
 
 
-@unittest.skipUnless(TTFont and (CACHE_FONTS or SMUFL_FONTS),
-                     "fontTools or the pinned fonts in .cache not available")
 def hostile_gsub(features, references, subtable, kind):
     """``features`` features at one offset, each naming lookup 0 ``references`` times."""
     lookup = struct.pack(">HHHH", kind, 0, 1, 8) + subtable
@@ -217,6 +215,8 @@ class GsubLimitsTest(unittest.TestCase):
         self.fails(gsub_font(hostile_gsub(1, 1, ligature(65), 4)), "ligature of 65")
 
 
+@unittest.skipUnless(TTFont and (CACHE_FONTS or SMUFL_FONTS),
+                     "fontTools or the pinned fonts in .cache not available")
 class OracleTest(unittest.TestCase):
     """Cross-check against fontTools on the real fonts (Emmentaler, SMuFL fonts)."""
 
