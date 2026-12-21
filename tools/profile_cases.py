@@ -225,13 +225,14 @@ def write(OUT):
     t = swap("(staffLineThickness 0.13)", "(staffLineThickness +inf.0)").replace("(bbox 0 -0.5 1.18 0.5)", '(bbox 0 -0.5 "wide" 0.5)')
     put("spike-types.scm", t, at(t, "+inf", "bad-character"))
 
-    (OUT / "expected.json").write_text(json.dumps({
+    # bytes, not text: on Windows text mode would write CRLF
+    (OUT / "expected.json").write_bytes((json.dumps({
         "note": "Hostile and valid profiles of format 1 (GATE-04), with the verdict that both readers "
                 "(smufl_core.profile and adapter/ly/smufl/profile.scm) must give: ok, or the error code "
                 "and where (byte offset for reading errors, path of keys for schema errors). Written "
                 "from the specification in contract/gate-04-profilo.md; large cases are built by "
                 "tools/profile_corpus.py.",
-        "cases": dict(sorted(cases.items()))}, indent=1, ensure_ascii=True) + "\n", encoding="ascii")
+        "cases": dict(sorted(cases.items()))}, indent=1, ensure_ascii=True) + "\n").encode("ascii"))
     return cases
 
 
