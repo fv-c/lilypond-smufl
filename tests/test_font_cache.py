@@ -28,6 +28,7 @@ from smufl_core import fontcache as fc, fontmetrics as fm, otf, outline  # noqa:
 from smufl_core.diagnostics import DataError  # noqa: E402
 
 NOTEHEAD = metrics_test.NOTEHEAD
+WINDOWS = os.name == "nt"
 PINNED = discovery.PINNED
 rectangle, square = metrics_test.rectangle, metrics_test.square
 
@@ -54,11 +55,15 @@ class Base(discovery.Base):
     def counts(self, cache, layer):
         return cache.stats.hits[layer], cache.stats.misses[layer]
 
-    def rewrite(self, path, data):
-        """New contents, with the old modification time: only size, inode or ctime can tell."""
+    def rewrite(self, path, data, keep_mtime=not WINDOWS):
+        """New contents, by default with the old modification time: only size or ctime can tell.
+
+        On Windows ``st_ctime`` is the creation time, so there the modification time moves.
+        """
         info = os.stat(path)
         path.write_bytes(data)
-        os.utime(path, ns=(info.st_atime_ns, info.st_mtime_ns))
+        mtime = info.st_mtime_ns if keep_mtime else info.st_mtime_ns + 2_000_000_000
+        os.utime(path, ns=(info.st_atime_ns, mtime))
 
 
 class HitMissTest(Base):
@@ -150,6 +155,16 @@ class InvalidationTest(Base):
         self.assertIs(cache.metrics(path), first)
         self.assertEqual((self.counts(cache, "path"), self.counts(cache, "face")), ((0, 2), (1, 1)))
         self.assertEqual(cache.stats.bytes_read, 2 * len(path.read_bytes()))
+
+    def test_what_only_the_content_shows(self):
+        """Same size and modification time: seen through ctime, except on Windows (see 04.03)."""
+        path = self.put("Alpha.otf", cff_font(width=200))
+        stat_cache, content_cache = self.cache(), self.cache(revalidate=fc.CONTENT)
+        for cache in (stat_cache, content_cache):
+            cache.metrics(path)
+        self.rewrite(path, cff_font(width=300), keep_mtime=True)
+        self.assertEqual(content_cache.metrics(path).codepoint(NOTEHEAD).advance, 300)
+        self.assertEqual(stat_cache.metrics(path).codepoint(NOTEHEAD).advance, 200 if WINDOWS else 300)
 
     def test_changed_metadata(self):
         font, data = self.put("Alpha.otf", cff_font()), self.put("alpha.json", meta())
