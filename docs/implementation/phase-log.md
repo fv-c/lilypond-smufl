@@ -1313,10 +1313,10 @@ ADR-0007 e ADR-0008 e chiuse le due riserve di ADR-0003 sul formato del profilo.
 ## Fase 04 / task 04.03 — Cache e robustezza (2026-12-21)
 
 - **Revisione iniziale/finale:** `00eb689` su `main` / commit `9dac650` (GSUB), `f97470e`
-  (cache), `33d07ce` (documenti), `593b326` e `b4bf770` (test) e questo registro sul branch
-  `task/04.03-cache`.
-- **Stato del task:** PASS in locale. CI non ancora eseguita: il branch non è integrato né
-  pubblicato. La fase 04 **non** è PASS: resta il gate M1.
+  (cache), `33d07ce` (documenti), `593b326` e `b4bf770` (test), `960f210` (registro),
+  `85502f2` (correzione per Windows dopo la prima CI) e questo registro.
+- **Stato del task:** PASS, in locale e in CI (al secondo run, sotto). La fase 04 **non** è
+  PASS: resta il gate M1.
 - **Prerequisiti:** 04.02 PASS (CI verde su `b787223`); `git status` pulito; 416 test verdi.
 - **Documenti:** [04.03-cache](contract/04.03-cache.md), [ADR-0009](adr/ADR-0009-cache-font.md).
 
@@ -1392,15 +1392,44 @@ ricordati; nessuna cache su disco.
 
 - Su Windows `st_ctime` è la data di creazione: un file riscritto con stessa dimensione e
   `mtime` non è visto senza `revalidate="content"`. `test_what_only_the_content_shows`
-  fissa questo comportamento per piattaforma; sugli altri test di invalidazione, su Windows
-  la `mtime` si sposta. Non provato su Windows in locale: lo dirà la CI.
+  fissa questo comportamento per piattaforma ed è verde sui 5 job Windows della CI.
 - Compilazione fredda di circa 0,8 s per i tre font fissati con ogni glifo; la fase 05 misuri
   quanti glifi chiede davvero un documento.
 - La cache non è thread-safe; tempi e memoria misurati solo su macOS arm64.
 
 ### Integrazione e CI
 
-Non eseguite: integrazione in `main`, push e run CI richiedono autorizzazione esplicita.
+Autorizzate dall'utente. `main` (`00eb689`) era antenato della punta di `task/04.03-cache`:
+`git merge --ff-only` e `git push` (`00eb689..960f210`), senza force push né reset.
+
+**Run CI 50765532737 su `960f210`: 10/13 success, 3 failure.** Falliti `core` su Windows 2025
+con Python 3.12, 3.13 e 3.14; passati Windows 3.10 e 3.11 e tutti gli altri job. Difetto
+reale del codice, non dei test:
+
+| Job | Test falliti | Causa |
+|---|---|---|
+| Windows 3.12, 3.13 | `test_tool_on_synthetic_fonts`, `test_damaged_files_are_errors_and_are_remembered` (3 sottocasi), `test_two_documents_share_nothing` | l'impronta salvata veniva da `fstat`, quella cercata da `stat`: su Windows con Python 3.12+ danno inode diversi, quindi ogni ricerca era un miss e i file venivano riletti |
+| Windows 3.14 | `test_links_are_one_path` | un percorso e un link allo stesso file avevano due percorsi reali diversi, quindi due chiavi |
+
+Correzione `85502f2`: la chiave del livello `path` è il file (dispositivo e inode; percorso
+reale solo senza inode); le impronte vengono solo da `stat`, e un secondo `stat` dopo la
+lettura sostituisce il confronto con `fstat` (che resta solo dentro la lettura). Test nuovo
+`test_fstat_and_stat_may_disagree`, che simula `fstat` con un altro inode: fallisce sul
+codice di `960f210`, passa sulla correzione.
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `unittest tests.test_font_cache` sul codice vecchio, con il test nuovo | 1 | 1 fallimento, quello atteso |
+| `python3 -m unittest discover -s tests` (Python 3.13.0) | 0 | **463 test, 463 OK** |
+| `font_cache.py bench --repeat 3 --check` | 0 | contatori identici |
+| `libexec/python3.14` di LilyPond 2.26.0 e 2.27.6: `test_font_cache` | 0 / 0 | OK |
+| clone pulito di `85502f2` senza `.cache` | 0 | 463 test: 435 OK, 28 saltati |
+
+`git merge --ff-only` e `git push` (`960f210..85502f2`). **Run CI 50767652614 su `85502f2`:
+13/13 success.** 12 job `core` (Ubuntu 24.04 e Windows 2025 × Python 3.10–3.14, macOS 15
+Intel × 3.10 e 3.14): 463 test, 0 falliti; 28 saltati su Ubuntu, 31 su Windows. Job
+`lilypond` (macOS 15 Intel): 6 test, 6 OK. Il commit che registra questo esito modifica
+solo Markdown.
 
 ### Gate residuo della fase 04
 
