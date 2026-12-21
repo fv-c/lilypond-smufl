@@ -1440,3 +1440,125 @@ riserve di ADR-0003 sul formato del profilo.
 ### Prossimo task autorizzato
 
 Gate della fase 04 (M1), solo su richiesta esplicita. Non avviato.
+
+## Fase 04 / GATE-04 — Gate di fase e chiusura delle riserve di ADR-0003 (task straordinario, 2026-12-21)
+
+- **Origine:** gate della fase 04 richiesto dall'utente. Le verifiche hanno mostrato tutti i
+  criteri M1 soddisfatti tranne le due riserve di ADR-0003 (GATE-01, "entro la fase 04"),
+  mai affrontate: il profilo esisteva solo come spike in `experiments/01.03`. Su scelta
+  dell'utente, le riserve sono state chiuse in questo task invece che spostate alla fase 05.
+- **Revisione iniziale/finale:** `9a76005` su `main` / commit `ba7deae` (codice), `f6f4b0c`
+  (documenti) e questo registro sul branch `task/gate-04`.
+- **Stato della fase 04:** **PASS** in locale (criteri sotto); integrazione e CI sotto.
+- **Documenti:** [gate-04-profilo](contract/gate-04-profilo.md); ADR-0003 "Esito del GATE-04".
+
+### Criteri del gate
+
+| Criterio | Esito | Evidenza |
+|---|---|---|
+| M1: core indipendente con dati, mapping e font loader | sì | Python ≥ 3.10, sola libreria standard, nessuna rete (`test_no_network_no_process_no_writes`); dati fissati (`smufl_core verify`); mapping e inventario identici; discovery, metriche e cache di 04.01–04.03 |
+| Prova su Bravura e un secondo font legalmente disponibile | sì, tre font OFL | `locate`, `coverage --otf`, `metrics`, `profile` su Bravura 1.482, Leland 0.80, Petaluma 1.065: exit 0, versioni di font e metadata uguali (sotto) |
+| 04.01, 04.02, 04.03 | sì | voci dei task, CI verde su `b787223` e `85502f2` |
+| ADR-0007, ADR-0008, ADR-0009 confermate | sì, accettate | evidenze dei tre task invariate e riverificate sotto |
+| Riserva 1 di ADR-0003: validazione strutturale completa, una specifica | chiusa | `profile-schema-1.scm`, interpretato da `smufl_core.profile` e da `profile.scm`; corpus condiviso |
+| Riserva 2 di ADR-0003: limiti di risorse durante la lettura, misurati | chiusa | lettore ristretto iterativo; limiti nello schema; 20 casi grandi; tempi e heap in Guile |
+| Nessuna regressione | sì | tutti i controlli identici, baseline 24/24 |
+
+### Prova M1 sui font fissati
+
+| Font | `locate` | Copertura 2.26.0 (`coverage --otf`) | Profilo |
+|---|---|---|---|
+| Bravura 1.482 | versioni uguali | 572/690 (82,8 %) | 2 899 glifi, 243 143 byte |
+| Leland 0.80 | versioni uguali | 173/690 (25,0 %), 371 glifi assenti dal font | 438 glifi, 41 487 byte |
+| Petaluma 1.065 | versioni uguali | 376/690 (54,4 %) | 1 336 glifi, 125 354 byte |
+
+`metrics` segnala sui metadata di Bravura e Leland i tre disaccordi già registrati in 04.02.
+I glifi di ogni profilo sono esattamente quelli che i report di copertura dicono stampabili.
+
+### File
+
+- Creati: `adapter/ly/smufl/profile-schema-1.scm`, `adapter/ly/smufl/profile.scm`;
+  `src/smufl_core/sexpr.py`, `src/smufl_core/profile.py`; `tools/profile_cases.py`,
+  `tools/profile_corpus.py`; `corpus/hostile/profile/` (132 file e `expected.json`);
+  `tests/test_profile.py`; `contract/gate-04-profilo.md`.
+- Modificati: `src/smufl_core/__main__.py` (comandi `profile`, `profile-check`),
+  `__init__.py` (docstring); `.github/workflows/core.yml` (un test in più nel job
+  `lilypond`); ADR-0003 (stato ed esito), ADR-0007, 0008, 0009 (stato), `adr/README.md`,
+  `contract/01.03-contratto.md` (sintassi di `profile`), `ROADMAP.md`; questo registro.
+  Nessun test esistente, nessuna asserzione e nessun dato versionato modificati.
+  `experiments/01.03` invariato.
+
+### Decisioni
+
+- Profilo formato 1.0 stabile, specificato come dato. `(format MAJOR MINOR)`: major diverso
+  rifiutato; minor maggiore di quello del lettore apre record e voci enumerate ai soli campi e
+  chiavi sconosciuti, altrimenti tutto chiuso.
+- **Il `read` di Guile non legge più i profili** (precisazione di ADR-0003): non si può
+  limitare prima o durante la lettura, ha opzioni globali attive in LilyPond
+  (`square-brackets`, `positions`) e `string->number "1e999"` solleva un'eccezione in Guile
+  3.0.11. Al suo posto un lettore ristretto in Scheme di base, iterativo, senza `#` nella
+  grammatica: `read-eval?` e `read-hash-extend` non possono avere effetto.
+- Limiti del consumatore: 1 MiB (era 4 MiB in ADR-0003) e 131 072 nodi, scelti dopo le misure;
+  Bravura ne usa meno di un quarto.
+- Misure del profilo dal file del font (ADR-0008), quindi il font è obbligatorio per
+  `profile`; anchor e default dai metadata.
+- Corretta durante il lavoro una incoerenza della prima bozza dello schema: con liste di 4 096
+  elementi, testa compresa, il massimo di 4 096 glifi era irraggiungibile; ora è 4 000.
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `python3 -m unittest discover -s tests` (prima di iniziare, `9a76005`) | 0 | 463 test OK |
+| tutti i controlli di dati, mapping, copertura, baseline, IR, metriche e cache (prima) | 0 | identici; 24 output, 0 problemi |
+| `smufl_core locate`, `coverage --otf`, `metrics` su Bravura, Leland, Petaluma (prima esecuzione) | 1 | percorso dei metadata errato nel mio comando (spazi dall'alias di `ls`) |
+| idem, percorsi espliciti | 0 | tabella sopra |
+| sonda Guile in 2.26.0 e 2.27.6 | 0 | Guile 3.0.11; `read-options` `(square-brackets keywords #f positions)`; `string->number "1e999"` → eccezione; ~7 MB/s con `read-char` |
+| `smufl_core profile` sui tre font, due volte | 0 | byte identici tra le esecuzioni |
+| `profile_corpus.py compare` dei tre profili con `--lilypond` (prima esecuzione) | 1 | dump diverso: Guile scrive `#{6stringTabClef}#` → corretto il dump, non il lettore |
+| idem | 0 | stessi dati in Python, 2.26.0, 2.27.6 |
+| `unittest tests.test_profile` (prima esecuzione) | 1 | 3 fallimenti e 1 errore, tutti nelle attese dei test (riga finale, limite di byte del test, commento con `read-eval?`, coordinata a 16 bit) → test corretti, codice invariato |
+| `profile_corpus.py check --lilypond` con i limiti iniziali (4 MiB, 262 144 nodi) | 0 | 149 casi, 0 problemi; peggiore 4,1 s → limiti ridotti |
+| idem con 1 MiB e 131 072 nodi | 0 | 0 problemi; peggiore circa 2 s |
+| 67 mutazioni: 37 di `sexpr.py` e `profile.py` (test Python), 30 di `profile.scm` (corpus su 2.26.0) | — | 64 colte, 3 sopravvissute |
+| le 3 sopravvissute dopo due casi e una locale in più | — | 3 su 3 colte: `integer` che accetta reali (Python e Scheme), file aperto come testo (colta solo con `en_US.UTF-8`, dove un BOM sparisce) |
+| `python3 -m unittest discover -s tests` (Python 3.13.0) | 0 | **491 test, 491 OK** (463 precedenti + 28 nuovi) |
+| `libexec/python3.14` di LilyPond 2.26.0 e 2.27.6: `test_profile` | 0 / 0 | 28 test OK |
+| `profile_corpus.py check --lilypond` (finale) | 0 | **152 casi, 0 problemi** su Python e su 2.26.0 e 2.27.6 × locale `C` e `en_US.UTF-8` |
+| `profile_cases.py check` | 0 | corpus identico |
+| `lily_inventory.py check`; `smufl_mapping.py check`, `metrics --check`, `sheets --check` | 0 | identici |
+| `smufl_coverage.py cmaps --check`, `reports --check`; `corpus_requests.py check`, `sheet --check` | 0 | identici |
+| `baseline.py verify`; `smufl_core verify`; `ir_golden.py check`; `ir-schema`; `font_metrics.py report --check`; `font_cache.py bench --repeat 3 --check` | 0 | 24 output, 0 problemi; dati, golden, schema, confronto di 04.02 e contatori identici |
+| clone pulito di `f6f4b0c` senza `.cache` | 0 | **491 test: 460 OK, 31 saltati** (28 precedenti + 3 che richiedono font o binari fissati) |
+
+Costi del lettore Scheme (Apple M3 Max, LilyPond darwin-x86_64 sotto Rosetta): profilo di
+Bravura 614 ms (2.26.0) e 628 ms (2.27.6); caso peggiore, 131 072 simboli distinti, 1,8–2,0
+s e +48 MiB di heap; un milione di parentesi aperte rifiutato in 0,25 s all'offset 8. Dettagli
+in [gate-04-profilo](contract/gate-04-profilo.md).
+
+Nessun download, nessun font installato, modificato o versionato; nessun profilo di font reale
+versionato. Nessun artefatto visivo.
+
+### Rischi e lavoro residuo
+
+- Circa 0,6 s per leggere il profilo di Bravura a ogni compilazione: da misurare e, se serve,
+  ridurre in fase 05.
+- Formato del file di mapping per l'adapter, distribuzione di schema e lettore, nomi pubblici
+  Scheme: fase 05. Il nativo che chiama `profile.scm` via Guile resta non provato finché la
+  build da sorgente è bloccata (fase 09).
+- Rischi di 04.01–04.03 invariati: omonimi con Pango (fase 05), cache non thread-safe, tempi
+  misurati solo su macOS; lettore Scheme provato solo con i binari macOS.
+
+### Riserve aperte
+
+ADR-0005 provvisoria; **build di LilyPond da sorgente bloccante per la fase 09**. Nessuna
+riserva aperta sulla fase 04.
+
+### Integrazione e CI
+
+Non eseguite: in attesa di autorizzazione esplicita dell'utente (merge `--ff-only` in `main` e
+push). Il job `lilypond` della CI esegue ora anche `tests.test_profile.LilyPondTest.test_corpus`.
+
+### Prossimo task autorizzato
+
+Fase 05 (05.01), solo su richiesta esplicita. Non avviata.
