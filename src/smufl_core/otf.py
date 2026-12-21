@@ -25,6 +25,9 @@ MAX_GLYPHS = 65535
 MAX_TABLES = 256
 MAX_NAME_LENGTH = 255
 MAX_CMAP_ENTRIES = 0x40000      # codepoints one cmap subtable may spell out
+MAX_COVERAGE = MAX_GLYPHS + 1   # glyph ids one GSUB coverage table may list
+MAX_GSUB_RULES = 0x40000        # substitutions of a whole font; BravuraText 1.393 has 15 936
+MAX_LIGATURE_COMPONENTS = 64
 
 # Adobe Technical Note #5176 (The Compact Font Format Specification), Appendix A:
 # the 391 standard strings, SID 0-390.
@@ -440,6 +443,8 @@ def _coverage(r: _Reader):
             if end < start or end - start > MAX_GLYPHS:
                 raise _Bad("invalid coverage range")
             glyphs.extend(range(start, end + 1))
+            if len(glyphs) > MAX_COVERAGE:
+                raise _Bad(f"coverage of more than {MAX_COVERAGE} glyphs")
         return glyphs
     raise _Bad(f"coverage format {fmt}")
 
@@ -469,6 +474,13 @@ def _gsub(r: _Reader, names, warnings, source):
 
     lookup_count = llist.u16(0)
     rules = []
+
+    def add(rule):
+        # Features may share lookups and lookups subtables: a small file could ask for
+        # billions of rules (task 04.03).
+        if len(rules) >= MAX_GSUB_RULES:
+            raise _Bad(f"more than {MAX_GSUB_RULES} substitutions")
+        rules.append(rule)
     for tag, indices in features:
         for index in indices:
             if index >= lookup_count:
@@ -493,7 +505,7 @@ def _gsub(r: _Reader, names, warnings, source):
                             out = table.u16(6 + 2 * n)
                         else:
                             raise _Bad(f"single substitution format {fmt}")
-                        rules.append(Substitution(tag, index, "single", (name(gid),), name(out)))
+                        add(Substitution(tag, index, "single", (name(gid),), name(out)))
                 elif actual == 4:
                     if table.u16(0) != 1:
                         raise _Bad(f"ligature substitution format {table.u16(0)}")
@@ -504,10 +516,11 @@ def _gsub(r: _Reader, names, warnings, source):
                         ligset = table.sub(table.u16(6 + 2 * n))
                         for m in range(ligset.u16(0)):
                             lig = ligset.sub(ligset.u16(2 + 2 * m))
+                            if lig.u16(2) > MAX_LIGATURE_COMPONENTS:
+                                raise _Bad(f"ligature of {lig.u16(2)} components")
                             parts = [name(gid)] + [name(lig.u16(4 + 2 * c))
                                                    for c in range(max(lig.u16(2) - 1, 0))]
-                            rules.append(Substitution(tag, index, "ligature", tuple(parts),
-                                                      name(lig.u16(0))))
+                            add(Substitution(tag, index, "ligature", tuple(parts), name(lig.u16(0))))
                 else:
                     warnings.append(Diagnostic(WARNING, "unsupported-lookup", source,
                                                f"/GSUB/lookup/{index}",

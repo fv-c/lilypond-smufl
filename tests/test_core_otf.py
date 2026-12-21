@@ -169,6 +169,54 @@ class HostileTest(unittest.TestCase):
 
 @unittest.skipUnless(TTFont and (CACHE_FONTS or SMUFL_FONTS),
                      "fontTools or the pinned fonts in .cache not available")
+def hostile_gsub(features, references, subtable, kind):
+    """``features`` features at one offset, each naming lookup 0 ``references`` times."""
+    lookup = struct.pack(">HHHH", kind, 0, 1, 8) + subtable
+    lookup_list = struct.pack(">HH", 1, 4) + lookup
+    feature = struct.pack(">HH", 0, references) + b"\0\0" * references
+    feature_list = struct.pack(">H", features) + struct.pack(">4sH", b"ss01", 2 + 6 * features) * features \
+        + feature
+    fl_at = 12
+    return struct.pack(">HHHHH", 1, 0, 10, fl_at, fl_at + len(feature_list)) + b"\0\0" + feature_list \
+        + lookup_list
+
+
+def gsub_font(gsub):
+    return make_font({"CFF ": make_cff(["glyph.one", "glyph.two"]), "cmap": make_cmap({0x41: 1}), "GSUB": gsub})
+
+
+class GsubLimitsTest(unittest.TestCase):
+    """Bounds on the whole GSUB table, not only on each read (task 04.03)."""
+
+    def fails(self, data, words):
+        with self.assertRaises(DataError) as ctx:
+            otf.parse(data, "hostile.otf")
+        self.assertEqual(ctx.exception.diagnostics[0].code, "invalid-font")
+        self.assertIn(words, str(ctx.exception))
+
+    def single(self, ranges):
+        coverage = struct.pack(">HH", 2, ranges) + struct.pack(">HHH", 1, 2, 0) * ranges
+        return struct.pack(">HHh", 1, 6, 0) + coverage
+
+    def test_shared_lookups_cannot_multiply_the_rules(self):
+        ok = otf.parse(gsub_font(hostile_gsub(2, 3, self.single(1), 1)), "ok.otf")
+        self.assertEqual(len(ok.substitutions), 2 * 3 * 2)
+        self.fails(gsub_font(hostile_gsub(5, 30000, self.single(1), 1)), "substitutions")
+
+    def test_coverage_is_bounded(self):
+        self.fails(gsub_font(hostile_gsub(1, 1, self.single(40000), 1)), "coverage of more than")
+
+    def test_ligatures_are_bounded(self):
+        def ligature(components):
+            lig = struct.pack(">HH", 2, components) + struct.pack(">H", 1) * (components - 1)
+            ligset = struct.pack(">HH", 1, 4) + lig
+            coverage = struct.pack(">HHH", 1, 1, 1)
+            return struct.pack(">HHHH", 1, 8, 1, 8 + len(coverage)) + coverage + ligset
+        self.assertEqual(otf.parse(gsub_font(hostile_gsub(1, 1, ligature(64), 4)), "ok.otf").substitutions[0].inputs,
+                         ("glyph.one",) * 64)
+        self.fails(gsub_font(hostile_gsub(1, 1, ligature(65), 4)), "ligature of 65")
+
+
 class OracleTest(unittest.TestCase):
     """Cross-check against fontTools on the real fonts (Emmentaler, SMuFL fonts)."""
 
