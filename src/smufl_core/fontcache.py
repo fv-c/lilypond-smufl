@@ -6,9 +6,9 @@ frees everything. Nothing is written to disk and no file handle stays open.
 
 Four layers, each with its own key:
 
-``path``      real path -> what the file was when it was last read: device, inode, size,
-              modification and change times (the *fingerprint*), and the SHA-256 of its
-              bytes. The same fingerprint is a hit and the file is not read again; with
+``path``      the file (device and inode, or real path) -> what it was when it was last read:
+              device, inode, size, modification and change times from ``stat`` (the
+              *fingerprint*), and the SHA-256 of its bytes. The same fingerprint is a hit and the file is not read again; with
               ``revalidate="content"`` it is always read and hashed again.
 ``face``      SHA-256 -> the parsed font (:class:`.fontmetrics.Metrics`): identity, ``cmap``,
               advances, outlines, and the glyphs already measured. The same bytes under two
@@ -178,6 +178,34 @@ def _fingerprint(info):
     return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
 
 
+def _look(path, source):
+    """``(key, stat)`` of the file at ``path``, links followed.
+
+    The key is the file, not its name: device and inode, or the real path where the file
+    system has no inodes. On Windows a path and a link to it can resolve to two spellings,
+    and ``fstat`` reports another inode than ``stat`` (Python 3.12 and later): so only
+    ``stat`` results are ever compared with each other.
+    """
+    try:
+        info = os.stat(path)
+        key = (info.st_dev, info.st_ino) if info.st_ino else os.path.realpath(path)
+    except (OSError, ValueError) as exc:
+        raise _fail("unreadable-file", source, getattr(exc, "strerror", None) or type(exc).__name__) from None
+    return key, info
+
+
+def _read(path, info, max_bytes, source):
+    """Bytes of the file whose ``stat`` was ``info``; ``file-changed`` if it is not that file any more."""
+    data, _ = read_with_fingerprint(path, max_bytes, source)
+    try:
+        same = _fingerprint(os.stat(path)) == _fingerprint(info)
+    except OSError:
+        same = False
+    if not same:
+        raise _fail("file-changed", source, "changed while it was being read")
+    return data
+
+
 def read_with_fingerprint(path, max_bytes, source):
     """Bytes of a regular file and the fingerprint they were read under.
 
@@ -248,11 +276,7 @@ class FontCache:
     def metrics(self, path) -> fontmetrics.Metrics:
         """The parsed font at ``path``; :class:`DataError` if it cannot be used."""
         source = str(path)
-        try:
-            real = os.path.realpath(path)
-            info = os.stat(real)
-        except (OSError, ValueError) as exc:
-            raise _fail("unreadable-file", source, getattr(exc, "strerror", None) or type(exc).__name__) from None
+        real, info = _look(path, source)
         seen = self._paths.get(real)
         if seen is not None and self.revalidate == STAT and seen.fingerprint == _fingerprint(info):
             if seen.error is not None:
@@ -265,7 +289,7 @@ class FontCache:
                 return face
         self._miss("path")
         try:
-            data, fingerprint = read_with_fingerprint(real, otf.MAX_FONT_BYTES, source)
+            data = _read(path, info, otf.MAX_FONT_BYTES, source)
         except DataError as exc:
             self.stats.failures += 1
             if exc.diagnostics[0].code != "file-changed":
@@ -276,9 +300,9 @@ class FontCache:
         try:
             face = self._face(data, sha, source)
         except DataError as exc:
-            self._put("path", self._paths, real, _Seen(fingerprint, None, exc))
+            self._put("path", self._paths, real, _Seen(_fingerprint(info), None, exc))
             raise
-        self._put("path", self._paths, real, _Seen(fingerprint, sha))
+        self._put("path", self._paths, real, _Seen(_fingerprint(info), sha))
         return face
 
     def _face(self, data, sha, source):
@@ -338,21 +362,17 @@ class FontCache:
     # -- metadata --
     def _metadata_bytes(self, path, name, force=False):
         """``(bytes or None, SHA-256)``: ``None`` when the fingerprint shows the file is unchanged."""
-        try:
-            real = os.path.realpath(path)
-            info = os.stat(real)
-        except (OSError, ValueError) as exc:
-            raise _fail("unreadable-file", name, getattr(exc, "strerror", None) or type(exc).__name__) from None
+        real, info = _look(path, name)
         key = ("metadata", real)
         seen = self._paths.get(key)
         if not force and seen is not None and self.revalidate == STAT and seen.fingerprint == _fingerprint(info):
             self._hit("path")
             return None, seen.sha256
         self._miss("path")
-        data, fingerprint = read_with_fingerprint(real, safejson.DEFAULT_LIMITS.max_bytes, name)
+        data = _read(path, info, safejson.DEFAULT_LIMITS.max_bytes, name)
         self.stats.bytes_read += len(data)
         sha = hashlib.sha256(data).hexdigest()
-        self._put("path", self._paths, key, _Seen(fingerprint, sha))
+        self._put("path", self._paths, key, _Seen(_fingerprint(info), sha))
         return data, sha
 
     def load(self, font_path, metadata_path=None, allow_version_mismatch=False) -> Entry:

@@ -95,6 +95,21 @@ class HitMissTest(Base):
         cache.metrics(link)
         self.assertEqual(self.counts(cache, "path"), (1, 1))
 
+    def test_fstat_and_stat_may_disagree(self):
+        """As on Windows with Python 3.12+: ``fstat`` gives another inode than ``stat``."""
+        font, data = self.put("Alpha.otf", cff_font()), self.put("alpha.json", meta())
+        real_fstat = os.fstat
+
+        def other_inode(fd):
+            values = list(real_fstat(fd)[:10])
+            values[1] += 1
+            return os.stat_result(values)
+        cache = self.cache()
+        with discovery.patched(os, "fstat", other_inode):
+            for _ in range(2):
+                cache.load(font, data)
+        self.assertEqual(self.counts(cache, "path"), (2, 2))
+
     def test_metadata_hit_and_miss(self):
         font, data = self.put("Alpha.otf", cff_font()), self.put("alpha.json", meta())
         cache = self.cache()
