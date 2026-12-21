@@ -1309,3 +1309,105 @@ ADR-0007 e ADR-0008 e chiuse le due riserve di ADR-0003 sul formato del profilo.
 ### Prossimo task autorizzato
 
 04.03, solo su richiesta esplicita. Non avviato.
+
+## Fase 04 / task 04.03 — Cache e robustezza (2026-12-21)
+
+- **Revisione iniziale/finale:** `00eb689` su `main` / commit `9dac650` (GSUB), `f97470e`
+  (cache), `33d07ce` (documenti), `593b326` e `b4bf770` (test) e questo registro sul branch
+  `task/04.03-cache`.
+- **Stato del task:** PASS in locale. CI non ancora eseguita: il branch non è integrato né
+  pubblicato. La fase 04 **non** è PASS: resta il gate M1.
+- **Prerequisiti:** 04.02 PASS (CI verde su `b787223`); `git status` pulito; 416 test verdi.
+- **Documenti:** [04.03-cache](contract/04.03-cache.md), [ADR-0009](adr/ADR-0009-cache-font.md).
+
+### File
+
+- Creati: `src/smufl_core/fontcache.py`; `tools/font_cache.py`; `tests/test_font_cache.py`;
+  `contract/04.03-cache.md`, `contract/04.03-cache.json`; `adr/ADR-0009-cache-font.md`.
+- Modificati: `fontmetrics.py` (budget per font, errori di glifo ricordati), `outline.py`
+  (conto del lavoro), `otf.py` (limiti GSUB), `build.py` (`font_ir_from_bytes`, estratta da
+  `font_ir_from_file` senza cambiarne il comportamento), `__init__.py` (docstring);
+  `tests/test_core_otf.py` (3 test nuovi; il decoratore di `OracleTest` torna al suo posto); `adr/README.md`, `contract/04.01-discovery.md`,
+  `contract/04.02-metriche.md`; questo registro. Nessuna asserzione esistente e nessun dato
+  versionato modificati.
+
+### Difetti corretti nel codice esistente
+
+| File | Difetto | Correzione |
+|---|---|---|
+| `fontmetrics.py` | lavoro limitato solo per glifo: un file di 32 MiB poteva chiedere circa 1,3·10¹⁰ passi (residuo di 04.02) | `MAX_FONT_WORK`, 16 M passi per font, `font-work-limit` |
+| `fontmetrics.py` | un glifo danneggiato era decodificato di nuovo a ogni richiesta | errore ricordato per glifo |
+| `otf.py` | GSUB: feature e lookup che condividono sottotabelle moltiplicavano le regole senza limite (residuo di 04.01) | 262 144 regole, 65 536 glifi per coverage, 64 componenti per legatura |
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `python3 -m unittest discover -s tests` (prima di iniziare) | 0 | 416 test OK, come in 04.02 |
+| lettura di ogni glifo di 226 font installati o in `.cache`, con il conto del lavoro | — | massimo 4 423 151 passi (Noto Sans JP Thin), Bravura 734 294 → limite 16 M |
+| regole GSUB di 96 font CFF con nomi | — | massimo 15 936 (BravuraText) → limite 262 144 |
+| 900 font reali danneggiati a caso (Bravura, Ekmelos, Leland, Petaluma CFF; Arial TrueType), fino a 300 glifi ciascuno | — | 556 `invalid-font` o `unsupported-font`, nessun'altra eccezione |
+| `unittest tests.test_font_cache` (prima esecuzione) | 1 | 4 fallimenti, tutti nelle fixture dei test (margine TrueType, charstring "rotto" in realtà valido, conto del budget, `fstat` simulato) → test corretti, codice invariato |
+| 28 mutazioni di `fontcache`, `fontmetrics`, `outline`, su una copia | — | 28 su 28 scoperte |
+| 3 mutazioni dei limiti GSUB di `otf`, su una copia | — | 3 su 3 scoperte |
+| `font_cache.py bench --repeat 5 --output contract/04.03-cache.json` | 0 | fredda 831,6 ms, calda 3,9 ms, `content` 5,5 ms; trattenuti 15 148 KiB, 3 KiB dopo `clear()` |
+| `font_cache.py bench` con gli stessi font senza metadata | 0 | trattenuti 11 500 KiB: la memoria è nei glifi, non nei metadata |
+| `font_cache.py bench --repeat 3 --check` | 0 | contatori identici |
+| `python3 -m unittest discover -s tests` (Python 3.13.0) | 0 | 461 test, 461 OK |
+| clone pulito di `33d07ce` senza `.cache` | 0 | 461 test, 30 saltati: 3 test GSUB saltati per errore (decoratore di `OracleTest` spostato sulla classe nuova) → corretto in `593b326` |
+| clone pulito di `593b326` senza `.cache` | 0 | 461 test: 433 OK, 28 saltati (26 precedenti + 2 che richiedono i font fissati) |
+| clone pulito di `b4bf770` senza `.cache` | 0 | **462 test: 434 OK, 28 saltati** |
+| `libexec/python3.14` di LilyPond 2.26.0 e 2.27.6: `test_font_cache`, `test_font_metrics` | 0 / 0 | 79 test OK, 1 saltato (fontTools assente) |
+| revisione del comportamento su Windows: `rewrite` dei test ripristina la `mtime`, che lì non basta | — | test resi espliciti per piattaforma, `test_what_only_the_content_shows` aggiunto |
+| `python3 -m unittest discover -s tests` (Python 3.13.0, finale) | 0 | **462 test, 462 OK** (416 precedenti + 46 nuovi) |
+| `lily_inventory.py check`; `smufl_mapping.py check`, `metrics --check`, `sheets --check` | 0 | identici |
+| `smufl_coverage.py cmaps --check`, `reports --check`; `corpus_requests.py check`, `sheet --check` | 0 | identici |
+| `baseline.py verify`; `smufl_core verify`; `ir_golden.py check`; `ir-schema`; `font_metrics.py report --check` | 0 | 24 output, 0 problemi; dati, golden, schema e confronto di 04.02 identici |
+
+`python3 -m smufl_core verify` senza `PYTHONPATH=src` esce con 1 (`No module named smufl_core`):
+errore del comando, non del codice; ripetuto con `PYTHONPATH=src`, exit 0.
+
+Nessun download, nessun font installato, modificato o versionato. Nessun artefatto visivo.
+
+### Criteri di accettazione
+
+| Criterio | Evidenza |
+|---|---|
+| Cache hit/miss | `HitMissTest`: file, stessi byte sotto due percorsi, link, metadata, scala |
+| Invalidazione | `InvalidationTest`: file riscritto con stessa dimensione e `mtime`, toccato, sostituito con `rename`, metadata cambiati, altro catalogo, altra politica di versione, IR scartato; `revalidate="content"` |
+| Font corrotto senza crash | `DamagedFontTest`: file vuoti, troncati, collezioni, FIFO, file che cambia durante la lettura, glifo danneggiato, 600 mutazioni sintetiche e 75 reali, difetto simulato del lettore (`font-reader-error`), `MemoryError` non nascosto |
+| Limiti di risorse | `LimitsTest`: LRU per numero e byte, font più grande della cache, file oltre 32 MiB mai letto, budget per font, scale non finite; `GsubLimitsTest` |
+| Isolamento per documento | `IsolationTest`: due cache non condividono nulla, nessuno stato di modulo, cache rilasciata = font liberati, nessuna rete, processo o scrittura, nessun file lasciato aperto |
+| Font privi di metadata | `MetadataPolicyTest`: metriche fisiche sì, `metadata-absent`; copertura rifiutata con `metadata-not-found` |
+| Benchmark riproducibile e profilo memoria | `tools/font_cache.py`, `04.03-cache.json`, `BenchmarkTest`; contatori confrontati con `--check`, tempi e memoria registrati con macchina e interprete |
+
+### Decisioni / ADR
+
+ADR-0009, **proposta**, da confermare al gate di fase: una cache per documento, nulla a
+livello di modulo; identità per SHA-256, impronta del file solo per non rileggere; revisione
+dei metadata per SHA-256 con il catalogo nella chiave; limiti LRU, budget per font, errori
+ricordati; nessuna cache su disco.
+
+### Rischi e lavoro residuo
+
+- Su Windows `st_ctime` è la data di creazione: un file riscritto con stessa dimensione e
+  `mtime` non è visto senza `revalidate="content"`. `test_what_only_the_content_shows`
+  fissa questo comportamento per piattaforma; sugli altri test di invalidazione, su Windows
+  la `mtime` si sposta. Non provato su Windows in locale: lo dirà la CI.
+- Compilazione fredda di circa 0,8 s per i tre font fissati con ogni glifo; la fase 05 misuri
+  quanti glifi chiede davvero un documento.
+- La cache non è thread-safe; tempi e memoria misurati solo su macOS arm64.
+
+### Integrazione e CI
+
+Non eseguite: integrazione in `main`, push e run CI richiedono autorizzazione esplicita.
+
+### Gate residuo della fase 04
+
+Gate M1: core indipendente con dati, mapping e font loader, provato su Bravura e un secondo
+font legalmente disponibile; conferma di ADR-0007, ADR-0008, ADR-0009; chiusura delle due
+riserve di ADR-0003 sul formato del profilo.
+
+### Prossimo task autorizzato
+
+Gate della fase 04 (M1), solo su richiesta esplicita. Non avviato.
