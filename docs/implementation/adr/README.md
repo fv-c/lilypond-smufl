@@ -7,10 +7,10 @@ dalla revisione tecnica esterna al GATE-01 (2026-12-14).
 |---|---|---|---|
 | [0001](ADR-0001-riuso-vs-riscrittura.md) | Riuso vs riscrittura | accettato | core e adapter nuovi guidati da dati; Esmuflily come oracolo di test, riuso attribuito |
 | [0002](ADR-0002-layout-repository.md) | Layout del repository | accettato | monorepo leggero; nativo come serie di patch |
-| [0003](ADR-0003-pipeline-dati.md) | Pipeline dei dati | accettato con riserve (validazione strutturale, limiti di risorse) | SMuFL 1.4 fissato; un generatore Python; profilo S-expression letto con `read` da adapter e nativo |
+| [0003](ADR-0003-pipeline-dati.md) | Pipeline dei dati | accettato (riserve chiuse al GATE-04) | SMuFL 1.4 fissato; un generatore Python; profilo di soli dati, formato 1 stabile, letto e validato da un solo lettore Scheme ristretto, guidato da uno schema-dato |
 | [0004](ADR-0004-strategia-adapter.md) | Strategia adapter | accettato | adapter Scheme su stencil/estensioni/ancore; niente conversione di font |
 | [0005](ADR-0005-nativo-upstream.md) | Nativo e upstream | accettato, provvisorio; non verificabile senza build | provider `Font_metric` SMuFL opt-in; dopo build locale e autorizzazione |
 | [0006](ADR-0006-dipendenze-linguaggi.md) | Dipendenze e linguaggi | accettato | Python stdlib, Scheme LilyPond, C++ con dipendenze esistenti; 2.26.0 e 2.27.6, 2.24 escluso finché non provato |
-| [0007](ADR-0007-discovery-font.md) | Discovery dei font | proposto (04.01) | directory indicate, quelle di sistema solo su richiesta; identità dai file; nessuna scelta silenziosa; sola libreria standard |
-| [0008](ADR-0008-metriche.md) | Metriche e coordinate | proposto (04.02) | misure dal file del font, con un lettore proprio verificato contro tre librerie; metadata solo confrontati; staff space con y in alto |
-| [0009](ADR-0009-cache-font.md) | Cache dei font e robustezza | proposto (04.03) | una cache per documento, chiavi per contenuto, impronta del file per non rileggere; limiti LRU, budget per font, errori ricordati |
+| [0007](ADR-0007-discovery-font.md) | Discovery dei font | accettato (GATE-04) | directory indicate, quelle di sistema solo su richiesta; identità dai file; nessuna scelta silenziosa; sola libreria standard |
+| [0008](ADR-0008-metriche.md) | Metriche e coordinate | accettato (GATE-04) | misure dal file del font, con un lettore proprio verificato contro tre librerie; metadata solo confrontati; staff space con y in alto |
+| [0009](ADR-0009-cache-font.md) | Cache dei font e robustezza | accettato (GATE-04) | una cache per documento, chiavi per contenuto, impronta del file per non rileggere; limiti LRU, budget per font, errori ricordati |

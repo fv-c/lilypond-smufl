@@ -1,6 +1,6 @@
 # ADR-0003 — Pipeline dei dati e contratto dati versionato
 
-Stato: accettato con riserve (GATE-01, 2026-12-14; vedi "Riserve del GATE-01"). Proposto in 01.03.
+Stato: accettato (GATE-04, 2026-12-21: riserve del GATE-01 chiuse, formato 1 stabile; vedi "Esito del GATE-04"). Accettato con riserve al GATE-01 (2026-12-14). Proposto in 01.03.
 
 ## Contesto e vincoli
 
@@ -158,6 +158,34 @@ SMuFL 1.4 + metadata ─▶ registro + parser (02.01–02.02) ─▶ IR smufl-ir
    distinti: l'IR è interno al core, il profilo è l'interfaccia con LilyPond.
 
 Dettagli in [02.03-ir](../contract/02.03-ir.md).
+
+## Esito del GATE-04
+
+Le due riserve sono chiuse ([gate-04-profilo](../contract/gate-04-profilo.md)); la
+decisione **5** resta, con tre precisazioni dalle evidenze **[O]**:
+
+1. **Validazione strutturale.** Lo schema completo del formato 1 è un file di dati,
+   `adapter/ly/smufl/profile-schema-1.scm` (campi ammessi e obbligatori, tipi, arità,
+   duplicati, ordine irrilevante, chiusura ed estensibilità per versione minore), interpretato
+   dal core (`smufl_core.profile`) e dal lettore Scheme (`adapter/ly/smufl/profile.scm`), che
+   il nativo chiamerà via Guile. Un corpus di 152 casi, ostili e validi, dà gli stessi verdetti
+   e gli stessi dati nel core e in LilyPond 2.26.0 e 2.27.6, con la locale C e con una UTF-8.
+2. **Limiti alla lettura.** Byte, profondità, nodi, lunghezza di liste, stringhe e atomi,
+   cifre dei numeri: definiti nello schema, controllati durante la lettura, misurati con input
+   ostili (caso peggiore circa 2 s in Guile). Limite del file per il consumatore da 4 MiB a
+   1 MiB, nodi 131 072: Bravura usa meno di un quarto di ciascuno.
+3. **`read` sostituito.** Il profilo non è letto con il `read` di Guile ma con un lettore
+   ristretto in Scheme, iterativo: il `read` di Guile non si può limitare prima o durante la
+   lettura (profondità, bignum, interning), ha opzioni globali (in LilyPond `square-brackets`
+   e `positions` sono attive) e su un token come `1e999` `string->number` solleva un'eccezione.
+   La grammatica non ha `#`, quindi `read-eval?` e `read-hash-extend` non possono avere
+   effetto; un test verifica che nessun codice del repository li tocchi. Resta valido il
+   principio della decisione: un solo parser JSON, dati e mai codice, nessuna dipendenza
+   nuova.
+
+Altri cambi del formato rispetto alla bozza sopra: `(format MAJOR MINOR)`; `missing`
+eliminato; `advance` e `bbox` misurati sul file del font (ADR-0008), che diventa obbligatorio
+per generare un profilo; identità del font e del catalogo nel profilo.
 
 ## Test e criteri di revisione
 

@@ -1,6 +1,6 @@
 # ADR-0009 — Cache dei font e robustezza del loader
 
-Stato: proposto (task 04.03, 2026-12-21). Da confermare al gate della fase 04.
+Stato: accettato (GATE-04, 2026-12-21). Proposto nel task 04.03, 2026-12-21.
 
 ## Contesto e vincoli
 

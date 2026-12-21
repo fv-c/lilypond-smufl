@@ -1,6 +1,6 @@
 # ADR-0008 — Metriche dei glifi e sistema di coordinate
 
-Stato: proposto (task 04.02, 2026-12-17). Da confermare al gate della fase 04.
+Stato: accettato (GATE-04, 2026-12-21). Proposto nel task 04.02, 2026-12-17.
 
 ## Contesto e vincoli
 

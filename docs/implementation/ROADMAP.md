@@ -74,3 +74,20 @@ nel task straordinario GATE-01 (vedi `phase-log.md`). Gate invariati.
 - Riserve del GATE-01 invariate: ADR-0003 con riserve (entro la fase 04), ADR-0005
   provvisoria, **build da sorgente bloccante per la fase 09**.
 - Prossimo: fase 04 (04.01), solo su richiesta esplicita.
+
+## GATE-04 (2026-12-21)
+
+**Fase 04 PASS, milestone M1 raggiunta** (vedi `phase-log.md`, voce GATE-04). Gate invariati.
+
+- Core indipendente (Python, sola libreria standard, nessuna rete) con dati SMuFL 1.4
+  fissati, mapping e font loader: discovery, metriche, cache. Provato su Bravura, Leland e
+  Petaluma (OFL), dalla ricerca del file alla copertura e alle metriche.
+- ADR-0007, ADR-0008, ADR-0009 accettate. ADR-0003 accettata senza riserve: il profilo
+  formato 1 è stabile, con uno schema-dato unico, un lettore Scheme ristretto e limiti di
+  risorse provati con LilyPond 2.26.0 e 2.27.6
+  ([gate-04-profilo](contract/gate-04-profilo.md)).
+- Per la fase 05: costo di lettura del profilo di Bravura (circa 0,6 s), formato del file di
+  mapping per l'adapter, distribuzione di schema e lettore; rischio degli omonimi con Pango
+  (04.01).
+- Riserve residue: ADR-0005 provvisoria, **build da sorgente bloccante per la fase 09**.
+- Prossimo: fase 05 (05.01), solo su richiesta esplicita.
