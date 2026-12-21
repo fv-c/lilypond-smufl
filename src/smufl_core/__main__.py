@@ -46,8 +46,8 @@ import sys
 from pathlib import Path
 
 from . import (build as b, codepoints as cp, coverage as cov, fontfile as ff, fontfinder as fd,
-               fontmetrics as fm, fontview as fv, ir, manifest as mf, mapping as mp, metadata as md,
-               query as q, resolver as rs, safejson, units)
+               fontcache as fc, fontmetrics as fm, fontview as fv, ir, manifest as mf, mapping as mp,
+               metadata as md, profile as pf, query as q, resolver as rs, safejson, units)
 from .diagnostics import DataError, Diagnostic
 
 
@@ -386,6 +386,27 @@ def cmd_metrics(args):
     return status
 
 
+def cmd_profile(args):
+    catalog = b.load_catalog(args.manifest)
+    entry = fc.FontCache(catalog).load(args.file, args.metadata, args.allow_version_mismatch)
+    _print(entry.diagnostics, True)
+    data = pf.generate(entry, catalog)
+    b.write_atomic(args.out, data)
+    glyphs = sum(1 for line in data.splitlines() if line.startswith(b"  ("))
+    print(f"{args.out}: {len(data)} bytes, sha256 {hashlib.sha256(data).hexdigest()}, "
+          f"profile format 1.0, {entry.font_ir.metadata.font_name} {entry.font_ir.metadata.font_version}")
+    return 0
+
+
+def cmd_profile_check(args):
+    datum = pf.load(args.file)
+    fields = {str(x[0]): x[1:] for x in datum[1:] if isinstance(x, list) and x}
+    font = {str(k): v for k, v in fields["font"]}
+    print(f"{args.file}: valid, format {fields['format'][0]}.{fields['format'][1]}, "
+          f"{len(fields['glyphs'])} glyphs, font {font['family']} {font['version']}")
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="smufl_core")
     parser.add_argument("--manifest", default=str(b.SPEC_MANIFEST))
@@ -451,6 +472,15 @@ def main(argv=None):
             p.add_argument("--sha256", help="which file, among fonts with one name")
             p.add_argument("--metadata", help="metadata file, instead of searching for it")
             p.add_argument("--allow-version-mismatch", action="store_true")
+    p = sub.add_parser("profile", help="write the profile of a font file and its metadata (GATE-04)")
+    p.add_argument("file", help="font file")
+    p.add_argument("--metadata", required=True, help="SMuFL metadata of that font")
+    p.add_argument("--allow-version-mismatch", action="store_true")
+    p.add_argument("-o", "--out", required=True, help="profile to write")
+    p.set_defaults(func=cmd_profile)
+    p = sub.add_parser("profile-check", help="validate a profile as LilyPond will (GATE-04)")
+    p.add_argument("file")
+    p.set_defaults(func=cmd_profile_check)
     p = sub.add_parser("metrics")
     p.add_argument("file", help="font file")
     p.add_argument("glyphs", nargs="*", metavar="GLYPH")

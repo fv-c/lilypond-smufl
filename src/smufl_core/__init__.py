@@ -8,7 +8,8 @@ and the offline build (:mod:`.build`); task 02.02 the typed metadata parser
 (:mod:`.query`); task 04.01 font identity (:mod:`.fontfile`) and discovery
 (:mod:`.fontfinder`); task 04.02 units (:mod:`.units`), outlines (:mod:`.outline`) and
 glyph metrics (:mod:`.fontmetrics`); task 04.03 the per-document font cache
-(:mod:`.fontcache`). This package never uses the network.
+(:mod:`.fontcache`); GATE-04 the restricted S-expressions (:mod:`.sexpr`) and the
+profile of format 1 (:mod:`.profile`). This package never uses the network.
 """
 
 __version__ = "0.2.0"
