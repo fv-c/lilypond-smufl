@@ -2053,8 +2053,8 @@ marcata PASS.
 ## Fase 06 / task 06.03 — Registrazione di simboli e scala (2026-12-22)
 
 - **Revisione:** da `70184a4` (`main`) al branch `task/06.03-registration` (`a02a178`, poi i
-  commit della correzione e dei documenti, `abbf650`, e questa registrazione). Non integrato.
-- **Stato:** **PASS del task**, con limiti dichiarati. Fase 06 aperta: manca il gate.
+  commit della correzione e dei documenti, `abbf650`, e questa registrazione), poi integrato in `main`.
+- **Stato:** **PASS del task**, con limiti dichiarati. Fase 06 aperta: manca il gate. Integrato in `main`; CI 13/13 success.
 - **Documenti:** [06.03-registrazione](contract/06.03-registrazione.md);
   [ADR-0015](adr/ADR-0015-registrazione.md), **proposta**.
 
@@ -2099,7 +2099,18 @@ marcata PASS.
 - Varianti ottiche (Bravura `ss01`) e varianti stilistiche non selezionate.
 - M7: margine di circa 2 punti sulla soglia del 25 %, con misure che oscillano di altrettanto.
 - Altri elementi non sostituiti: [06.03-registrazione](contract/06.03-registrazione.md).
-- LilyPond provato solo su macOS x86_64; CI non eseguita su questo branch.
+- LilyPond provato solo su macOS x86_64.
+
+### Integrazione e CI
+
+Autorizzate dall'utente. `main` (`70184a4`) era antenato della punta di
+`task/06.03-registration`: `git merge --ff-only` e `git push` (`70184a4..202f01b`), senza force
+push né reset.
+
+**Run CI 51148039281 su `202f01b`: 13/13 success.** 12 job `core`: 533 test, 0 falliti; 67
+saltati su Ubuntu e macOS, 70 su Windows. Job `lilypond`: 43 test, 36 OK e 7 saltati;
+`baseline.py verify --with-adapter`: 24 output, 0 problemi. Il commit che registra questo esito
+modifica solo Markdown.
 
 ### Gate residuo della fase 06
 
