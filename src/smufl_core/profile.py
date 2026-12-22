@@ -43,6 +43,9 @@ from .sexpr import Symbol
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 SCHEMA = ROOT / "adapter" / "ly" / "smufl" / "profile-schema-1.scm"
+# Head of a schema file -> head of the data it describes. The mapping of the adapter
+# (:mod:`.adaptermap`) has its own schema in the same language.
+ROOTS = {"smufl-profile-schema": "smufl-profile", "smufl-mapping-schema": "smufl-mapping"}
 GENERATOR = f"smufl_core {__version__}"
 HEADER = "; SMuFL profile, format 1 (adapter/ly/smufl/profile-schema-1.scm). Plain data, never evaluated.\n"
 
@@ -75,6 +78,7 @@ class Schema:
     enums: dict                     # name -> frozenset of names
     records: dict                   # name -> tuple of Field
     entries: dict                   # name -> (key type, Field)
+    root: str                       # head of the datum, and the record of its fields
 
 
 def _table(items):
@@ -102,8 +106,9 @@ def _field(spec, key=None) -> Field:
 def load_schema(path=SCHEMA) -> Schema:
     """The schema file, read with :data:`.sexpr.SCHEMA_LIMITS` (it is trusted data)."""
     datum = sexpr.read_file(path, sexpr.SCHEMA_LIMITS)
-    if not (isinstance(datum, list) and datum and datum[0] == "smufl-profile-schema"):
-        raise ValueError(f"{path}: not a profile schema")
+    if not (isinstance(datum, list) and datum and isinstance(datum[0], Symbol)
+            and datum[0] in ROOTS):
+        raise ValueError(f"{path}: not a schema")
     parts = _table(datum[1:])
     major, minor = parts["format"]
     limits = sexpr.Limits.from_schema({str(k): v[0] for k, *v in parts["limits"]})
@@ -119,7 +124,7 @@ def load_schema(path=SCHEMA) -> Schema:
     for name, *clauses in parts["entries"]:
         key = _table(clauses)["key"][0]
         entries[str(name)] = (key, _field([c for c in clauses if c[0] != "key"], key=str(name)))
-    return Schema(major, minor, limits, patterns, enums, records, entries)
+    return Schema(major, minor, limits, patterns, enums, records, entries, ROOTS[datum[0]])
 
 
 # --------------------------------------------------------------------------- validation
@@ -219,9 +224,11 @@ def _field_values(values, spec: Field, schema, where, open_):
     if len(rest) > spec.rest[2]:
         raise Invalid("too-many-entries", where, f"more than {spec.rest[2]} entries")
     seen = set()
+    keyed_by_string = key_type[0] == "string"
     for item in rest:
-        if not (isinstance(item, list) and item and isinstance(item[0], Symbol)):
-            raise Invalid("not-an-entry", where, "an entry is a list headed by a symbol")
+        if not (isinstance(item, list) and item
+                and (type(item[0]) is str if keyed_by_string else isinstance(item[0], Symbol))):
+            raise Invalid("not-an-entry", where, "an entry is a list headed by its key")
         key = str(item[0])
         at = _join(where, key)
         if key_type[0] == "symbol-of":
@@ -242,9 +249,9 @@ def _field_values(values, spec: Field, schema, where, open_):
 
 def validate(datum, schema: Schema):
     """Raise :class:`Invalid` at the first problem; return the format ``(major, minor)``."""
-    if not (isinstance(datum, list) and datum and datum[0] == "smufl-profile"
+    if not (isinstance(datum, list) and datum and datum[0] == schema.root
             and isinstance(datum[0], Symbol)):
-        raise Invalid("wrong-root", "", "not a smufl-profile list")
+        raise Invalid("wrong-root", "", f"not a {schema.root} list")
     found = next((x for x in datum[1:] if isinstance(x, list) and x and x[0] == "format"
                   and isinstance(x[0], Symbol)), None)
     if found is None:
@@ -254,7 +261,7 @@ def validate(datum, schema: Schema):
     major, minor = found[1], found[2]
     if major != schema.major:
         raise Invalid("unknown-format", "format", f"format {major}, this reader knows {schema.major}")
-    _record(datum[1:], schema.records["smufl-profile"], schema, "", minor > schema.minor)
+    _record(datum[1:], schema.records[schema.root], schema, "", minor > schema.minor)
     return major, minor
 
 

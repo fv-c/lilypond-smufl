@@ -3,7 +3,9 @@
 
   fetch   download the pinned official binaries into .cache/ and check SHA-256
   render  compile the corpus into baseline/output (refuses to overwrite)
-  verify  re-render into a temporary directory and compare with the manifest
+  verify  re-render into a temporary directory and compare with the manifest; with
+          --with-adapter the SMuFL adapter is included but not switched on, and the
+          output must still be the same (contract 01.03, section 5)
 """
 
 import argparse
@@ -25,6 +27,7 @@ BASELINE = ROOT / "baseline"
 CACHE = ROOT / ".cache"
 MANIFEST = BASELINE / "manifest.json"
 API = "https://gitlab.com/api/v4/projects/lilypond%2Flilypond/packages/generic/lilypond"
+ADAPTER = ROOT / "adapter" / "ly" / "smufl" / "smufl.ily"
 FORMATS = ("svg", "pdf")
 
 
@@ -103,14 +106,17 @@ def fetch(_args):
         print(f"{version}: {binary(version).relative_to(ROOT)}")
 
 
-def render_into(version, outdir):
-    """Compile every corpus file to SVG and PDF; return one record per run."""
+def render_into(version, outdir, include=None):
+    """Compile every corpus file to SVG and PDF; return one record per run.
+
+    ``include`` is a file read before every source, without touching the sources."""
     records = []
     for source in sorted((BASELINE / "corpus").glob("*.ly")):
         for fmt in FORMATS:
             target = outdir / fmt
             target.mkdir(parents=True, exist_ok=True)
             args = [f"--{fmt}", "-dno-point-and-click",
+                    *([f"-dinclude-settings={include}"] if include else []),
                     "-o", str(target / source.stem), source.name]
             result = run([str(binary(version)), *args], cwd=source.parent)
             produced = target / f"{source.stem}.{fmt}"
@@ -218,7 +224,7 @@ def render(args):
     sys.exit(1 if failed else 0)
 
 
-def verify(_args):
+def verify(args):
     manifest = load(MANIFEST)
     problems, total = [], 0
     for name, digest in manifest["corpus"].items():
@@ -228,7 +234,7 @@ def verify(_args):
         for version, build in manifest["builds"].items():
             outdir = Path(temp) / version
             fresh = {(r["source"], r["format"]): r
-                     for r in render_into(version, outdir)}
+                     for r in render_into(version, outdir, ADAPTER if args.with_adapter else None)}
             for expected in build["runs"]:
                 total += 1
                 key = (expected["source"], expected["format"])
@@ -236,6 +242,8 @@ def verify(_args):
                 label = f"{version} {key[0]} {key[1]}"
                 if not got or got["exitCode"] != 0 or not got["file"]:
                     problems.append(f"{label}: render failed")
+                elif args.with_adapter and got["warnings"] != expected["warnings"]:
+                    problems.append(f"{label}: warnings differ")
                 elif content_hash(outdir / key[1] / got["file"]) != expected["contentSha256"]:
                     problems.append(f"{label}: output differs")
     for problem in problems:
@@ -252,7 +260,9 @@ def main():
     renderer = commands.add_parser("render")
     renderer.add_argument("--force", action="store_true")
     renderer.set_defaults(func=render)
-    commands.add_parser("verify").set_defaults(func=verify)
+    verifier = commands.add_parser("verify")
+    verifier.add_argument("--with-adapter", action="store_true")
+    verifier.set_defaults(func=verify)
     args = parser.parse_args()
     args.func(args)
 

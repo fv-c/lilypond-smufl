@@ -21,6 +21,9 @@
                               advance and ink of glyphs, by SMuFL name or U+XXXX, in font units,
                               staff spaces and millimetres; with --metadata also how far the
                               metadata are from the font file; JSON output
+  profile FILE --metadata FILE -o FILE        profile of a font, read by the LilyPond adapter
+  profile-check FILE          validate a profile as LilyPond will
+  mapping [--check] [-o FILE] the mapping read by the LilyPond adapter, from the mapping table
 
 ``fonts`` and ``locate`` search only the directories given with --font-dir and, with
 --system, the standard ones of the platform. Nothing is downloaded or installed. Metadata
@@ -45,7 +48,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import (build as b, codepoints as cp, coverage as cov, fontfile as ff, fontfinder as fd,
+from . import (adaptermap as am, build as b, codepoints as cp, coverage as cov, fontfile as ff, fontfinder as fd,
                fontcache as fc, fontmetrics as fm, fontview as fv, ir, manifest as mf, mapping as mp,
                metadata as md, profile as pf, query as q, resolver as rs, safejson, units)
 from .diagnostics import DataError, Diagnostic
@@ -398,6 +401,19 @@ def cmd_profile(args):
     return 0
 
 
+def cmd_mapping(args):
+    table = mp.load(args.mapping, b.load_registry(args.manifest)[0])
+    data = am.generate(table)
+    if args.check:
+        same = am.check(args.out, table)
+        print(f"{args.out}: " + ("identical" if same else "differs"))
+        return 0 if same else 1
+    b.write_atomic(args.out, data)
+    print(f"{args.out}: {len(data)} bytes, sha256 {hashlib.sha256(data).hexdigest()}, "
+          f"mapping format 1.0, {len(table.elements)} elements")
+    return 0
+
+
 def cmd_profile_check(args):
     datum = pf.load(args.file)
     fields = {str(x[0]): x[1:] for x in datum[1:] if isinstance(x, list) and x}
@@ -478,6 +494,11 @@ def main(argv=None):
     p.add_argument("--allow-version-mismatch", action="store_true")
     p.add_argument("-o", "--out", required=True, help="profile to write")
     p.set_defaults(func=cmd_profile)
+    p = sub.add_parser("mapping", help="write the mapping read by the LilyPond adapter (05.01)")
+    p.add_argument("--mapping", default=str(b.DATA / "mapping" / "lilypond-smufl.json"))
+    p.add_argument("--check", action="store_true", help="compare the bytes instead of writing")
+    p.add_argument("-o", "--out", default=str(am.OUTPUT))
+    p.set_defaults(func=cmd_mapping)
     p = sub.add_parser("profile-check", help="validate a profile as LilyPond will (GATE-04)")
     p.add_argument("file")
     p.set_defaults(func=cmd_profile_check)

@@ -41,52 +41,48 @@
     (dynamic-wind
       (lambda () #f)
       (lambda ()
-        (call-with-output-string
-          (lambda (out)
-            (let loop ((n 0))
-              (if (< n most)
-                  (let ((c (read-char port)))
-                    (if (not (eof-object? c))
-                        (begin (write-char c out) (loop (+ n 1))))))))))
+        (let ((text ((@ (ice-9 rdelim) read-string) port most)))
+          (if (eof-object? text) "" text)))
       (lambda () (close-port port)))))
 
-(define (smufl-profile:printable? c) (and (>= c 32) (<= c 126)))
-(define (smufl-profile:digit? c) (and (>= c 48) (<= c 57)))
-(define (smufl-profile:alnum? c)
-  (or (smufl-profile:digit? c) (and (>= c 65) (<= c 90)) (and (>= c 97) (<= c 122))))
-(define (smufl-profile:atom-char? c)
-  (or (smufl-profile:alnum? c) (= c 46) (= c 45)))
-(define (smufl-profile:numeric-char? c)
-  (or (smufl-profile:digit? c) (= c 46) (= c 45)))
+;;; Character sets and the string searches of core Guile run in C: tokens are scanned
+;;; with them, not character by character (05.01).
+(define smufl-profile:digits (string->char-set "0123456789"))
+(define smufl-profile:alnums
+  (string->char-set "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"))
+(define smufl-profile:numerics (char-set-adjoin smufl-profile:digits #\. #\-))
+(define smufl-profile:atoms (char-set-adjoin smufl-profile:alnums #\. #\-))
+(define smufl-profile:printables (ucs-range->char-set 32 127))
+(define smufl-profile:string-chars (char-set-delete smufl-profile:printables #\" #\\))
+(define smufl-profile:blanks (char-set #\space #\newline))
 
-(define (smufl-profile:all-codes? pred text start end)
-  (let loop ((i start))
-    (or (>= i end)
-        (and (pred (char->integer (string-ref text i))) (loop (+ i 1))))))
+(define (smufl-profile:end-of text set start)
+  ;; index of the first character of TEXT from START that is not in SET, or the length
+  (or (string-skip text set start) (string-length text)))
 
-(define (smufl-profile:number token limits)
+(define (smufl-profile:all-in? text set start end)
+  (string-every set text start end))
+
+(define (smufl-profile:number token max-whole max-fraction)
   ;; The value of a numeric token, or #f if it is not canonical or too long.
   (let* ((n (string-length token))
          (negative (and (> n 0) (char=? (string-ref token 0) #\-)))
          (start (if negative 1 0))
-         (dot (let find ((i start))
-                (cond ((>= i n) #f)
-                      ((char=? (string-ref token i) #\.) i)
-                      (else (find (+ i 1))))))
+         (dot (string-index token #\. start))
          (whole-end (or dot n))
          (whole (- whole-end start)))
     (cond
      ((or (= whole 0)
-          (not (smufl-profile:all-codes? smufl-profile:digit? token start whole-end))
-          (> whole (smufl-profile:limit limits 'integer-digits))
+          (not (smufl-profile:all-in? token smufl-profile:digits start whole-end))
+          (> whole max-whole)
           (and (> whole 1) (char=? (string-ref token start) #\0)))
       #f)
      (dot
       (let ((fraction (- n dot 1)))
         (if (or (= fraction 0)
-                (not (smufl-profile:all-codes? smufl-profile:digit? token (+ dot 1) n))
+                (not (smufl-profile:all-in? token smufl-profile:digits (+ dot 1) n))
                 (char=? (string-ref token (- n 1)) #\0)
-                (> fraction (smufl-profile:limit limits 'fraction-digits)))
+                (> fraction max-fraction))
             #f
             (exact->inexact (string->number token)))))
      ((and negative (= whole 1) (char=? (string-ref token start) #\0)) #f)
@@ -101,6 +97,8 @@
         (max-list (smufl-profile:limit limits 'list-length))
         (max-string (smufl-profile:limit limits 'string-length))
         (max-atom (smufl-profile:limit limits 'symbol-length))
+        (max-whole (smufl-profile:limit limits 'integer-digits))
+        (max-fraction (smufl-profile:limit limits 'fraction-digits))
         (stack '())                     ; frames (count . reversed items), innermost first
         (depth 0)
         (done #f)
@@ -121,11 +119,11 @@
           (begin (set! done #t) (set! result value))))
     (define (atom-value start end)
       (let ((token (substring text start end)))
-        (if (smufl-profile:all-codes? smufl-profile:numeric-char? token 0 (- end start))
-            (let ((value (smufl-profile:number token limits)))
+        (if (string-every smufl-profile:numerics token)
+            (let ((value (smufl-profile:number token max-whole max-fraction)))
               (if value value (smufl-profile:fail 'bad-number start)))
-            (if (or (not (smufl-profile:alnum? (code start)))
-                    (not (smufl-profile:all-codes? (lambda (c) (not (= c 46))) token 0 (- end start))))
+            (if (or (not (char-set-contains? smufl-profile:alnums (string-ref token 0)))
+                    (string-index token #\.))
                 (smufl-profile:fail 'bad-token start)
                 (string->symbol token)))))
     (if (> n max-bytes) (smufl-profile:fail 'file-too-large max-bytes))
@@ -133,12 +131,13 @@
       (if (< i n)
           (let ((c (code i)))
             (cond
-             ((or (= c 32) (= c 10)) (loop (+ i 1)))
+             ((or (= c 32) (= c 10))
+              (loop (smufl-profile:end-of text smufl-profile:blanks i)))
              ((= c 59)                                          ; ; comment
-              (let skip ((j (+ i 1)))
-                (cond ((or (>= j n) (= (code j) 10)) (loop j))
-                      ((smufl-profile:printable? (code j)) (skip (+ j 1)))
-                      (else (smufl-profile:fail 'bad-character j)))))
+              (let ((j (smufl-profile:end-of text smufl-profile:printables i)))
+                (if (or (>= j n) (= (code j) 10))
+                    (loop j)
+                    (smufl-profile:fail 'bad-character j))))
              ((= c 40)                                          ; (
               (node i #t)
               (set! stack (cons (cons 0 '()) stack))
@@ -153,22 +152,19 @@
               (loop (+ i 1)))
              ((= c 34)                                          ; "
               (node i #f)
-              (let str ((j (+ i 1)))
-                (if (>= j n) (smufl-profile:fail 'unterminated i))
-                (let ((b (code j)))
-                  (cond ((= b 34) (finish (substring text (+ i 1) j)) (loop (+ j 1)))
-                        ((or (not (smufl-profile:printable? b)) (= b 92))
-                         (smufl-profile:fail 'bad-character j))
-                        ((> (- j i) max-string) (smufl-profile:fail 'string-too-long i))
-                        (else (str (+ j 1)))))))
-             ((smufl-profile:atom-char? c)
+              ;; the string ends at J; the first problem met on the way is the error
+              (let ((j (smufl-profile:end-of text smufl-profile:string-chars (+ i 1))))
+                (cond ((> (- j i 1) max-string) (smufl-profile:fail 'string-too-long i))
+                      ((>= j n) (smufl-profile:fail 'unterminated i))
+                      ((not (= (code j) 34)) (smufl-profile:fail 'bad-character j)))
+                (finish (substring text (+ i 1) j))
+                (loop (+ j 1))))
+             ((char-set-contains? smufl-profile:atoms (string-ref text i))
               (node i #f)
-              (let scan ((j i))
-                (if (and (< j n) (smufl-profile:atom-char? (code j)))
-                    (if (> (- (+ j 1) i) max-atom)
-                        (smufl-profile:fail 'token-too-long i)
-                        (scan (+ j 1)))
-                    (begin (finish (atom-value i j)) (loop j)))))
+              (let ((j (smufl-profile:end-of text smufl-profile:atoms i)))
+                (if (> (- j i) max-atom) (smufl-profile:fail 'token-too-long i))
+                (finish (atom-value i j))
+                (loop j)))
              (else (smufl-profile:fail 'bad-character i))))))
     (if (pair? stack) (smufl-profile:fail 'unterminated n))
     (if (not done) (smufl-profile:fail 'empty n))
@@ -180,14 +176,12 @@
   (let ((found (assq key items))) (and found (cdr found))))
 
 (define (smufl-profile:make-pattern clauses)
-  ;; #(any? table min max): table is a vector of 128 booleans
+  ;; #(any? set min max): set is a char-set
   (let ((chars (car (smufl-profile:assq-rest 'chars clauses)))
         (len (smufl-profile:assq-rest 'length clauses)))
     (if (symbol? chars)
         (vector #t #f (car len) (cadr len))
-        (let ((table (make-vector 128 #f)))
-          (string-for-each (lambda (ch) (vector-set! table (char->integer ch) #t)) chars)
-          (vector #f table (car len) (cadr len))))))
+        (vector #f (string->char-set chars) (car len) (cadr len)))))
 
 (define (smufl-profile:make-field spec key)
   ;; #(key required args rest ordered); SPEC is (KEY required|optional CLAUSE ...)
@@ -202,12 +196,17 @@
                           (else (collect (cdr cs) out))))))
     (vector (or key (car spec)) (if key #t (eq? (cadr spec) 'required)) args rest ordered)))
 
+;; Head of a schema file -> head of the data it describes (as ROOTS in smufl_core.profile).
+(define smufl-profile:roots
+  '((smufl-profile-schema . smufl-profile) (smufl-mapping-schema . smufl-mapping)))
+
 (define (smufl-profile:load-schema path)
-  ;; #(major minor limits patterns enums records entries)
+  ;; #(major minor limits patterns enums records entries root): root is the head of the
+  ;; data that the schema describes, and the record of its fields
   (let ((datum (smufl-profile:parse (smufl-profile:read-text path smufl-profile:schema-limits)
                                     smufl-profile:schema-limits)))
-    (if (not (and (pair? datum) (eq? (car datum) 'smufl-profile-schema)))
-        (error "not a profile schema:" path))
+    (if (not (and (pair? datum) (assq (car datum) smufl-profile:roots)))
+        (error "not a schema:" path))
     (let* ((parts (cdr datum))
            (format (smufl-profile:assq-rest 'format parts)))
       (vector
@@ -228,7 +227,8 @@
                                      ((eq? (car (car cs)) 'key) (drop (cdr cs)))
                                      (else (cons (car cs) (drop (cdr cs))))))
                              (car e))))))
-            (smufl-profile:assq-rest 'entries parts))))))
+            (smufl-profile:assq-rest 'entries parts))
+       (cdr (assq (car datum) smufl-profile:roots))))))
 
 (define (smufl-profile:schema-limits-of schema) (vector-ref schema 2))
 
@@ -243,8 +243,7 @@
   (let ((n (string-length text)))
     (cond ((not (<= (vector-ref pattern 2) n (vector-ref pattern 3))) 'length)
           ((vector-ref pattern 0) #t)
-          ((smufl-profile:all-codes?
-            (lambda (c) (and (< c 128) (vector-ref (vector-ref pattern 1) c))) text 0 n) #t)
+          ((smufl-profile:all-in? text (vector-ref pattern 1) 0 n) #t)
           (else 'chars))))
 
 (define (smufl-profile:check-text-value text kind schema where)
@@ -325,12 +324,13 @@
   (let* ((entry (cdr (assq (cadr rest) (vector-ref schema 6))))
          (key-type (car entry))
          (spec (cdr entry))
+         (key? (if (eq? (car key-type) 'string) string? symbol?))
          (seen (make-hash-table 64)))
     (if (> (length items) (caddr rest)) (smufl-profile:fail 'too-many-entries where))
     (let loop ((items items))
       (if (pair? items)
           (let ((item (car items)))
-            (if (not (and (pair? item) (symbol? (car item))))
+            (if (not (and (pair? item) (key? (car item))))
                 (smufl-profile:fail 'not-an-entry where))
             (let* ((key (car item))
                    (at (smufl-profile:join where key))
@@ -343,13 +343,13 @@
                           (lambda (k code w) (smufl-profile:fail 'bad-value at))))))
               (if known
                   (begin
-                    (if (hashq-ref seen key #f) (smufl-profile:fail 'duplicate-entry at))
-                    (hashq-set! seen key #t)
+                    (if (hash-ref seen key #f) (smufl-profile:fail 'duplicate-entry at))
+                    (hash-set! seen key #t)
                     (smufl-profile:field-values (cdr item) spec schema at open))))
             (loop (cdr items)))))))
 
 (define (smufl-profile:validate datum schema)
-  (if (not (and (pair? datum) (eq? (car datum) 'smufl-profile)))
+  (if (not (and (pair? datum) (eq? (car datum) (vector-ref schema 7))))
       (smufl-profile:fail 'wrong-root ""))
   (let ((found (let find ((xs (cdr datum)))
                  (cond ((null? xs) #f)
@@ -362,7 +362,7 @@
         (smufl-profile:fail 'wrong-type "format"))
     (if (not (= (cadr found) (vector-ref schema 0)))
         (smufl-profile:fail 'unknown-format "format"))
-    (smufl-profile:record (cdr datum) (cdr (assq 'smufl-profile (vector-ref schema 5)))
+    (smufl-profile:record (cdr datum) (cdr (assq (vector-ref schema 7) (vector-ref schema 5)))
                           schema "" (> (caddr found) (vector-ref schema 1)))
     #t))
 

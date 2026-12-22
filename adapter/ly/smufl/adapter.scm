@@ -1,0 +1,443 @@
+;;; SMuFL adapter for unmodified LilyPond (task 05.01, ADR-0010).
+;;;
+;;; LilyPond computes the stencil of a grob as always; the adapter reads in it
+;;; the names of the Emmentaler glyphs, asks the mapping which SMuFL glyph has the
+;;; same meaning, and puts the glyph of the chosen font in its place, with extents
+;;; taken from the profile of that font. So the choice of a glyph (style, duration,
+;;; ledger lines, version of LilyPond) is never repeated here. What has no SMuFL
+;;; glyph stays as LilyPond printed it.
+;;;
+;;; Loaded by smufl.ily after profile.scm. Public: smufl-load-font, smufl-font?,
+;;; smufl-font-name, smufl-font-file, smufl-glyph-present?, smufl-glyph-stencil;
+;;; `smufl::` is internal. Nothing here changes a default: only the overrides of
+;;; \smuflOn call it.
+
+;;; ------------------------------------------------------------------ data
+
+;; Element name -> (STATUS CASE ...), a CASE being (GLYPH FIELD ...); #f until loaded.
+(define smufl::mapping #f)
+(define smufl::profile-schema #f)
+(define smufl::seen (make-hash-table 31))      ; warnings already given
+
+;; Font record: #(name file glyphs usable drawn)
+;;   GLYPHS: name -> #(codepoint advance bbox anchors)
+;;   DRAWN:  layout -> ((codepoint . em) -> stencil); by layout, because the fonts that
+;;           LilyPond writes in the output are those asked through it
+(define (smufl-font? x) (and (vector? x) (= (vector-length x) 5) (hash-table? (vector-ref x 2))))
+(define (smufl-font-name font) (vector-ref font 0))
+(define (smufl-font-file font) (vector-ref font 1))
+(define (smufl::glyph font name) (hashq-ref (vector-ref font 2) name #f))
+(define (smufl::usable? font) (vector-ref font 3))
+(define (smufl-glyph-present? font name)
+  (and (smufl::glyph font (if (string? name) (string->symbol name) name)) #t))
+
+(define (smufl::warn-once key message . args)
+  (if (not (hash-ref smufl::seen key #f))
+      (begin
+        (hash-set! smufl::seen key #t)
+        (ly:warning "~a" (apply format #f (string-append "smufl: " message) args)))))
+
+(define (smufl::field key items) (let ((f (assq key items))) (and f (cdr f))))
+
+(define (smufl::load-tables directory)
+  ;; The mapping and the schemas are part of the adapter: a problem there is an error.
+  (if (not smufl::mapping)
+      (let ((found (smufl-profile:load
+                    (string-append directory "/mapping.smufl.scm")
+                    (smufl-profile:load-schema (string-append directory "/mapping-schema-1.scm"))))
+            (table (make-hash-table 1009)))
+        (if (not (eq? (car found) 'ok))
+            (ly:error "smufl: the mapping of the adapter is damaged: ~a at ~a" (cadr found) (caddr found)))
+        (for-each
+         (lambda (e)
+           (hash-set! table (car e)
+                      (cons (car (smufl::field 'status (cdr e)))
+                            (map cdr (or (smufl::field 'cases (cdr e)) '())))))
+         (smufl::field 'elements (cddr found)))
+        (set! smufl::profile-schema
+              (smufl-profile:load-schema (string-append directory "/profile-schema-1.scm")))
+        (set! smufl::mapping table))))
+
+(define (smufl::find-file name)
+  ;; Absolute path without links, or #f; relative names as \include looks for them.
+  (let ((found (ly:find-file name)))
+    (and found (not (file-is-directory? found)) (canonicalize-path found))))
+
+(define (smufl-load-font directory font-file profile-file)
+  "The font in FONT-FILE described by PROFILE-FILE, or #f after a warning."
+  (define (refuse message . args)
+    (ly:warning "~a" (string-append "smufl: " (apply format #f message args)
+                                    "; the score stays in Emmentaler"))
+    #f)
+  (smufl::load-tables directory)
+  (let ((file (smufl::find-file font-file))
+        (profile (smufl::find-file profile-file)))
+    (cond
+     ((not file) (refuse "font file not found: ~a" font-file))
+     ((not profile) (refuse "profile not found: ~a" profile-file))
+     (else
+      (let ((found (smufl-profile:load profile smufl::profile-schema)))
+        (if (not (eq? (car found) 'ok))
+            (refuse "invalid profile ~a: ~a at ~a" profile-file (cadr found) (caddr found))
+            (let* ((fields (cddr found))
+                   (font (smufl::field 'font fields))
+                   (name (car (smufl::field 'family font)))
+                   (glyphs (make-hash-table 4001)))
+              (cond
+               ((not (= (stat:size (stat file)) (car (smufl::field 'size font))))
+                (refuse "~a is not the font file described by ~a" font-file profile-file))
+               ((string-index name #\,)
+                (refuse "font family with a comma: ~a" name))
+               (else
+                (for-each
+                 (lambda (g)
+                   (let ((parts (cddr g)))
+                     (hashq-set! glyphs (car g)
+                                 (vector (cadr g) (car (smufl::field 'advance parts))
+                                         (smufl::field 'bbox parts)
+                                         (or (smufl::field 'anchors parts) '())))))
+                 (smufl::field 'glyphs fields))
+                (ly:font-config-add-font file)
+                (vector name file glyphs #t (make-weak-key-hash-table 7)))))))))))
+
+;;; ------------------------------------------------------------------ drawing
+
+(define (smufl::em-of-font metric)
+  ;; em of a music font of LilyPond, in the units of its grobs (4 at font-size 0)
+  (* (ly:font-design-size metric) (ly:font-magnification metric)))
+
+(define (smufl::glyph-string-file expr)
+  ;; File from which Pango took the glyphs of the first glyph-string in EXPR, or #f.
+  (and (pair? expr)
+       (if (eq? (car expr) 'glyph-string)
+           (list-ref expr 6)
+           (let loop ((xs (cdr expr)))
+             (and (pair? xs)
+                  (or (and (pair? (car xs)) (smufl::glyph-string-file (car xs)))
+                      (loop (cdr xs))))))))
+
+(define (smufl::draw font layout glyph em)
+  ;; smufl::draw-new, once for each layout, glyph and size
+  (let* ((by-layout (vector-ref font 4))
+         (drawn (or (hashq-ref by-layout layout #f)
+                    (hashq-set! by-layout layout (make-hash-table 127))))
+         (key (cons (vector-ref glyph 0) em)))
+    (or (hash-ref drawn key #f)
+        (let ((new (smufl::draw-new font layout glyph em)))
+          (if new (hash-set! drawn key new))
+          new))))
+
+(define (smufl::draw-new font layout glyph em)
+  ;; Stencil of GLYPH with an em of EM units, extents from the profile; #f if Pango did
+  ;; not take it from the file of FONT, which is then no longer used.
+  (let* ((text (* (ly:output-def-lookup layout 'text-font-size 11) (ly:output-def-lookup layout 'pt)))
+         (step (* 6 (/ (log (/ em text)) (log 2))))
+         ;; the final comma: a name that ends with a number is not a size for Pango
+         (props (cons (list (cons 'font-name (string-append (smufl-font-name font) ","))
+                            (cons 'font-size step))
+                      (layout-extract-page-properties layout)))
+         (raw (ly:stencil-expr (interpret-markup layout props (make-char-markup (vector-ref glyph 0)))))
+         (used (smufl::glyph-string-file raw))
+         (box (vector-ref glyph 2))
+         (scale (/ em 4.0)))
+    (cond
+     ((and (string? used)
+           (or (string=? used (smufl-font-file font))
+               (and (file-exists? used)
+                    (string=? (canonicalize-path used) (smufl-font-file font)))))
+      (if box
+          (ly:make-stencil raw
+                           (cons (* scale (list-ref box 0)) (* scale (list-ref box 2)))
+                           (cons (* scale (list-ref box 1)) (* scale (list-ref box 3))))
+          empty-stencil))
+     (else
+      (vector-set! font 3 #f)
+      (smufl::warn-once
+       (list 'file (smufl-font-file font))
+       "LilyPond took ~a from ~a, not from ~a (set the staff size before \\smuflLoad); Emmentaler is used from here on"
+       (smufl-font-name font) (or used "no file") (smufl-font-file font))
+      #f))))
+
+(define (smufl-glyph-stencil font layout name size)
+  "Stencil of the SMuFL glyph NAME of FONT, SIZE font-size steps from the staff; #f without it."
+  (let ((glyph (and (smufl::usable? font)
+                    (smufl::glyph font (if (string? name) (string->symbol name) name)))))
+    (and glyph (smufl::draw font layout glyph
+                            (* 4 (ly:output-def-lookup layout 'staff-space) (magstep size))))))
+
+;;; ------------------------------------------------------------------ mapping
+
+(define smufl::roles
+  '((TimeSignature . "time-signature") (Dots . "augmentation") (BarLine . "repeat")
+    (BreathingSign . "breath-mark")))
+
+(define smufl::mensural-styles
+  '(mensural neomensural petrucci blackpetrucci semipetrucci))
+(define smufl::common-styles
+  '(default altdefault baroque harmonic harmonic-black harmonic-mixed diamond cross xcircle
+    triangle slash))
+
+(define (smufl::facet grob element facet)
+  ;; Value of a facet of the mapping as text, or #f when LilyPond does not say it.
+  (define (property key) (ly:grob-property grob key #f))
+  (case facet
+    ((direction) (assv-ref '((1 . "up") (-1 . "down") (0 . "none")) (property 'direction)))
+    ((duration) (let ((log (property 'duration-log))) (and (integer? log) (number->string log))))
+    ((style) (let ((style (property 'style))) (and (symbol? style) (symbol->string style))))
+    ((notation)
+     (let ((style (or (property 'style) 'default)))
+       (cond ((memq style smufl::common-styles) "common")
+             ((memq style smufl::mensural-styles) "mensural")
+             (else #f))))
+    ((role)
+     (if (and (eq? (grob::name grob) 'Script) (string=? element "scripts.uupbow"))
+         "bowing"
+         (assq-ref smufl::roles (grob::name grob))))
+    ((alterationTable)
+     (let ((table (property 'alteration-glyph-name-alist)))
+       (cond ((or (not table) (equal? table standard-alteration-glyph-name-alist)) "standard")
+             ((equal? table makam-alteration-glyph-name-alist) "makam")
+             (else #f))))
+    ((alteration)
+     (let ((a (property 'alteration))) (and (number? a) (exact? a) (number->string a))))
+    ((staffLines)
+     (let ((staff (ly:grob-object grob 'staff-symbol #f)))
+       (and staff (number->string (ly:grob-property staff 'line-count 5)))))
+    (else #f)))
+
+(define (smufl::choose grob element cases)
+  ;; The case whose facets all hold, 'no-case or 'needs-context.
+  (let loop ((cases cases) (missing #f))
+    (if (null? cases)
+        (if missing 'needs-context 'no-case)
+        (let ((verdict
+               (let every ((when (or (smufl::field 'when (cdr (car cases))) '())) (absent #f))
+                 (if (null? when)
+                     (if absent 'absent #t)
+                     (let ((value (smufl::facet grob element (car (car when)))))
+                       (cond ((not value) (every (cdr when) #t))
+                             ((or (assoc value (cdr (car when))) (assoc "*" (cdr (car when))))
+                              (every (cdr when) absent))
+                             (else #f)))))))
+          (if (eq? verdict #t)
+              (car cases)
+              (loop (cdr cases) (or missing (eq? verdict 'absent))))))))
+
+(define (smufl::resolve font grob name)
+  ;; (GLYPH . CASE) for an Emmentaler glyph name, or #f when LilyPond's glyph stays: without
+  ;; a warning if SMuFL has nothing with this meaning, else with one (contract, section 2).
+  (define (keep message . args)
+    (smufl::warn-once (list 'glyph (smufl-font-name font) name message)
+                      "~a: ~a; Emmentaler is used" name (apply format #f message args))
+    #f)
+  (let ((entry (hash-ref smufl::mapping
+                         ;; LilyPond looks up "rests.-1" as "rests.M1"
+                         (if (string-index name #\-)
+                             (string-map (lambda (c) (if (char=? c #\-) #\M c)) name)
+                             name)
+                         #f)))
+    (cond
+     ((not entry) (keep "not an element of the mapping"))
+     ((eq? (car entry) 'unsupported) #f)
+     ((null? (cdr entry)) (keep "made of several parts, which the adapter does not compose"))
+     (else
+      (let ((case (smufl::choose grob name (cdr entry))))
+        (cond
+         ((eq? case 'no-case) #f)
+         ((eq? case 'needs-context) (keep "the glyph depends on context that LilyPond does not give"))
+         ((assq 'loss (cdr case)) #f)               ; substitutes are never taken silently
+         ((or (assq 'fit (cdr case)) (assq 'consumes (cdr case)))
+          (keep "scaled or joined glyphs are not done by the adapter"))
+         (else
+          (let ((glyph (smufl::glyph font (car case))))
+            (if glyph
+                (cons glyph case)
+                (keep "~a does not have ~a" (smufl-font-name font) (car case)))))))))))
+
+;;; ------------------------------------------------------------------ stencils
+
+;; How a glyph takes the place of the old one: `origin` keeps the reference point, `x`
+;; puts its centre on that of the old one, `xy` both axes, `flag` joins it to the stem;
+;; `digits` is `x`, and raises the digits of a time signature: their origin is at mid
+;; height in SMuFL, at the bottom in Emmentaler, where they are two staff spaces high.
+;; Alone, the glyph of a grob placed by its extents keeps its origin.
+(define smufl::grobs
+  '((NoteHead . origin) (AmbitusNoteHead . origin) (TrillPitchHead . origin)
+    (Rest . origin) (MultiMeasureRest . x)
+    (Accidental . x) (AccidentalCautionary . x) (AccidentalSuggestion . x)
+    (AmbitusAccidental . x) (TrillPitchAccidental . x)
+    (KeySignature . x) (KeyCancellation . x)
+    (Clef . origin) (CueClef . origin) (CueEndClef . origin)
+    (TimeSignature . digits) (Flag . flag) (Dots . x) (BarLine . xy)
+    (Script . xy) (DynamicText . x) (BreathingSign . xy)))
+
+(define (smufl::center interval) (/ (+ (car interval) (cdr interval)) 2))
+
+(define (smufl::place stencil old-x old-y how)
+  ;; STENCIL moved onto the box of the old glyph as HOW says
+  (define (shift axis old)
+    (let ((new (ly:stencil-extent stencil axis)))
+      (if (or (interval-empty? new) (interval-empty? old)) 0
+          (- (smufl::center old) (smufl::center new)))))
+  (ly:stencil-translate stencil
+                        (cons (if (memq how '(x xy digits)) (shift X old-x) 0)
+                              (if (eq? how 'xy) (shift Y old-y) 0))))
+
+(define (smufl::flag-offset grob glyph scale)
+  ;; SMuFL flags start at the left side of the stem, Emmentaler's at the right one. Their
+  ;; anchor is the point that the end of a stem reaches: the stem of LilyPond ends there.
+  (let* ((stem (ly:grob-parent grob X))
+         (width (interval-length (ly:grob-extent stem stem X)))
+         (up (eqv? UP (ly:grob-property stem 'direction)))
+         (anchor (or (assq-ref (vector-ref glyph 3) (if up 'stemUpNW 'stemDownSW)) '(0 0)))
+         (blot (/ (ly:output-def-lookup (ly:grob-layout grob) 'blot-diameter 0) 2)))
+    (cons (- (+ width (* scale (car anchor))))
+          (- (if up blot (- blot)) (* scale (cadr anchor))))))
+
+(define (smufl::drawn font grob name em)
+  ;; (STENCIL . GLYPH) at its own origin for the Emmentaler glyph NAME, or #f
+  (let ((found (smufl::resolve font grob name)))
+    (and found
+         (let* ((fields (cddr found))
+                (scale (car (or (smufl::field 'scale fields) '(1))))
+                (rotate (car (or (smufl::field 'rotate fields) '(0))))
+                (stencil (smufl::draw font (ly:grob-layout grob) (car found) (* em scale))))
+           (and stencil
+                (cons (if (zero? rotate) stencil (ly:stencil-rotate-absolute stencil rotate 0 0))
+                      (car found)))))))
+
+(define (smufl::named-glyph font grob metric name how)
+  (let ((old (ly:font-get-glyph metric name))
+        (em (smufl::em-of-font metric)))
+    (let ((new (smufl::drawn font grob name em)))
+      (cond
+       ((not new) #f)
+       ((and (eq? how 'flag) (not (string-suffix? "grace" name)))
+        (ly:stencil-translate (car new) (smufl::flag-offset grob (cdr new) (/ em 4.0))))
+       (else (smufl::place (car new) (ly:stencil-extent old X) (ly:stencil-extent old Y)
+                           (if (eq? how 'flag) 'xy how)))))))
+
+(define (smufl::run-box items)
+  ;; (X-EXTENT . Y-EXTENT) of the items (WIDTH Y-EXTENT DX DY CID NAME) of a glyph-string
+  (let loop ((items items) (x 0) (y empty-interval))
+    (if (null? items)
+        (cons (cons 0 x) y)
+        (loop (cdr items) (+ x (car (car items))) (interval-union y (cadr (car items)))))))
+
+(define (smufl::run font grob expr how)
+  ;; Letters or digits of Emmentaler set by Pango: all replaced, or none, so that a word
+  ;; is never in two fonts. Glyphs follow each other by the advances of the profile.
+  (let* ((items (list-ref expr 5))
+         (em (* (list-ref expr 3)      ; the size is in mm; output-scale of a \layout may
+                                        ; not be the unit of its grobs, its mm is
+                (ly:output-def-lookup (ly:grob-layout grob) 'mm)))
+         (box (smufl::run-box items)))
+    (let loop ((items items) (x 0) (out empty-stencil))
+      (if (null? items)
+          (ly:stencil-translate-axis (smufl::place out (car box) (cdr box) how)
+                                     (if (eq? how 'digits) (/ em 4.0) 0) Y)
+          (let ((new (smufl::drawn font grob (last (car items)) em)))
+            (and new
+                 (loop (cdr items) (+ x (* (/ em 4.0) (vector-ref (cdr new) 1)))
+                       (ly:stencil-add out (ly:stencil-translate-axis (car new) x X)))))))))
+
+(define (smufl::music-run? expr)
+  (and (eq? (car expr) 'glyph-string) (string? (list-ref expr 2))
+       (string-prefix? "Emmentaler" (list-ref expr 2))))
+
+(define (smufl::count expr)
+  ;; Emmentaler glyphs or runs in EXPR
+  (cond ((not (pair? expr)) 0)
+        ((or (eq? (car expr) 'named-glyph) (smufl::music-run? expr)) 1)
+        ((memq (car expr) '(combine-stencil translate-stencil utf-8-string color))
+         (let loop ((xs (cdr expr)) (n 0))
+           (if (pair? xs) (loop (cdr xs) (+ n (smufl::count (car xs)))) n)))
+        (else 0)))
+
+(define (smufl::rewrite font grob stencil)
+  "STENCIL with its Emmentaler glyphs replaced; the same object if none is."
+  (let* ((name (grob::name grob))
+         (single (= 1 (smufl::count (ly:stencil-expr stencil))))
+         (how (or (assq-ref smufl::grobs name) 'x))
+         (how (if (and single (eq? how 'x)) 'origin how))
+         (replaced #f)
+         (opaque #f))                   ; something whose extents only the whole stencil knows
+    (define (leaf expr)
+      (set! opaque #t)
+      (ly:make-stencil expr empty-interval empty-interval))
+    (define (walk expr)
+      (cond
+       ((not (pair? expr)) empty-stencil)
+       (else
+        (case (car expr)
+          ((named-glyph)
+           (let ((new (smufl::named-glyph font grob (cadr expr) (caddr expr) how)))
+             (if new (set! replaced #t))
+             (or new (ly:font-get-glyph (cadr expr) (caddr expr)))))
+          ((translate-stencil) (ly:stencil-translate (walk (caddr expr)) (cadr expr)))
+          ((combine-stencil)            ; drawn from the last to the first
+           (let loop ((parts (reverse (cdr expr))) (out empty-stencil))
+             (if (null? parts) out
+                 (loop (cdr parts) (ly:stencil-add out (walk (car parts)))))))
+          ((utf-8-string) (if (= 1 (smufl::count expr)) (walk (cadddr expr)) (leaf expr)))
+          ((glyph-string)
+           (let ((new (and (smufl::music-run? expr) (smufl::run font grob expr how))))
+             (if new
+                 (begin (set! replaced #t) new)
+                 (let ((box (smufl::run-box (list-ref expr 5))))
+                   (ly:make-stencil expr (car box) (cdr box))))))
+          ((color)
+           (let ((inner (walk (caddr expr))))
+             (ly:make-stencil (list 'color (cadr expr) (ly:stencil-expr inner))
+                              (ly:stencil-extent inner X) (ly:stencil-extent inner Y))))
+          (else (leaf expr))))))
+    (if (zero? (smufl::count (ly:stencil-expr stencil)))
+        stencil
+        (let ((new (walk (ly:stencil-expr stencil))))
+          (cond
+           ((not replaced) stencil)
+           (opaque
+            (ly:make-stencil (ly:stencil-expr new)
+                             (interval-union (ly:stencil-extent new X) (ly:stencil-extent stencil X))
+                             (interval-union (ly:stencil-extent new Y) (ly:stencil-extent stencil Y))))
+           (else new))))))
+
+;;; ------------------------------------------------------------------ overrides
+
+(define (smufl::rest-extent font grob axis old)
+  ;; LilyPond measures a rest without its ledger line, whatever it prints: so does this.
+  (let* ((log (ly:grob-property grob 'duration-log #f))
+         (style (ly:grob-property grob 'style 'default))
+         (suffix (if (or (not (symbol? style)) (eq? style 'default)
+                         (and (memq style '(classical z)) (not (eqv? log 2)))
+                         (and (memq style '(mensural neomensural)) (integer? log) (> log 4)))
+                     "" (symbol->string style)))
+         (new (and (integer? log)
+                   (smufl::drawn font grob (format #f "rests.~a~a" log suffix)
+                                 (smufl::em-of-font (ly:grob-default-font grob))))))
+    (cond ((not new) old)
+          ((and (= axis Y) (< log 0))
+           (coord-translate (ly:stencil-extent (car new) Y)
+                            (- (ly:staff-symbol-staff-space grob)
+                               (magstep (ly:grob-property grob 'font-size 0)))))
+          (else (ly:stencil-extent (car new) axis)))))
+
+(define (smufl::overrides font)
+  ;; ((GROB PROPERTY VALUE) ...): the value LilyPond or the user had set is transformed
+  (append
+   (map (lambda (entry)
+          (list (car entry) 'stencil
+                (grob-transformer 'stencil
+                  (lambda (grob old)
+                    (if (and (ly:stencil? old) (smufl::usable? font))
+                        (smufl::rewrite font grob old)
+                        old)))))
+        smufl::grobs)
+   (map (lambda (property axis)
+          (list 'Rest property
+                (grob-transformer property
+                  (lambda (grob old)
+                    (if (smufl::usable? font)
+                        (smufl::rest-extent font grob axis old)
+                        old)))))
+        '(X-extent Y-extent) (list X Y))))
