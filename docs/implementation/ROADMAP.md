@@ -91,3 +91,8 @@ nel task straordinario GATE-01 (vedi `phase-log.md`). Gate invariati.
   (04.01).
 - Riserve residue: ADR-0005 provvisoria, **build da sorgente bloccante per la fase 09**.
 - Prossimo: fase 05 (05.01), solo su richiesta esplicita.
+
+## Task 05.01 (2026-12-22)
+
+Adapter esterno opt-in funzionante su 2.26.0 e 2.27.6 ([05.01](contract/05.01-adapter.md),
+ADR-0010 proposta). Fase 05 aperta; gate invariati. Prossimo: 05.02, solo su richiesta esplicita.

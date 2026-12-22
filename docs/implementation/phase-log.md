@@ -1579,3 +1579,80 @@ Markdown.
 ### Prossimo task autorizzato
 
 Fase 05 (05.01), solo su richiesta esplicita. Non avviata.
+
+## Fase 05 / Task 05.01 — Adapter esterno e selezione opt-in (2026-12-22)
+
+- **Revisione iniziale/finale:** `a852426` su `main` / branch `task/05.01-adapter`, commit
+  `8b4d2bb` (codice), `316de8a` (documenti) e questo registro. Prerequisito M1: PASS (GATE-04).
+- **Stato:** **PASS del task**, in locale. Fase 05 aperta. Non pubblicato: CI non eseguita.
+- **Documenti:** [05.01-adapter](contract/05.01-adapter.md);
+  [ADR-0010](adr/ADR-0010-sostituzione-stencil.md), **proposta**.
+
+### Criteri di accettazione
+
+| Criterio | Esito | Evidenza |
+|---|---|---|
+| Esempio `.ly` essenziale compilato su binario stabile con il font scelto | sì | `examples/essential.ly`, 2.26.0 e 2.27.6, exit 0, nessun avviso; [immagine](contract/05.01-esempio.png) |
+| I glifi vengono dal font scelto | sì | `adapter_check.py check`: per grob, i codepoint stampati sono quelli del resolver del core, dal file indicato, con le dimensioni del profilo; font in ogni PDF. 3 font × 2 versioni × 10 file, 0 problemi |
+| Font predefinito invariato | sì | `baseline.py verify --with-adapter`: 24 output, 0 problemi; SVG identici con font caricato e non attivato, e con `\smuflOn \smuflOff` |
+| Nessuna ricompilazione, solo API presenti | sì | binari ufficiali fissati; `grob-transformer`, `ly:font-config-add-font` |
+
+### File
+
+- Creati: `adapter/ly/smufl/{smufl.ily,adapter.scm,mapping-schema-1.scm,mapping.smufl.scm}`;
+  `src/smufl_core/adaptermap.py`; `tools/adapter_check.py`; `tests/test_adapter.py`;
+  `examples/essential.ly`; `contract/05.01-adapter.md`, `contract/05.01-esempio.png`; ADR-0010.
+- Modificati: `adapter/ly/smufl/profile.scm` (più rapido; radice e chiavi dallo schema),
+  `src/smufl_core/profile.py` (idem), `__main__.py` (comando `mapping`), `tools/baseline.py`
+  (`verify --with-adapter`), `.github/workflows/core.yml`, `adr/README.md`,
+  `contract/01.03-contratto.md`, `contract/gate-04-profilo.md`, `ROADMAP.md`. Nessun test
+  esistente, dato versionato o baseline modificati.
+
+### Decisioni
+
+- I glifi si sostituiscono nello stencil calcolato da LilyPond, invece di ricalcolarne il nome
+  per versione (ADR-0010, al posto del punto 4 di ADR-0004).
+- `\smuflLoad` richiede il file del font: è la risposta al rischio degli omonimi di 04.01.
+- Numeri di pausa multimisura e di volta restano in Emmentaler: la specifica non assegna cifre.
+- L'anchor delle code è usato già qui: senza, le code multiple si staccano dal gambo. Gli
+  altri anchor sono della fase 06.
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| 22 moduli di `tests/`, uno per processo (Python 3.13.0) | 0 | **505 test OK** (491 precedenti + 14 nuovi) |
+| clone pulito di `316de8a` senza `.cache` | 0 | 505 test: 465 OK, 40 saltati (31 precedenti + 9 con LilyPond) |
+| `adapter_check.py check` | 0 | 6 combinazioni, 0 problemi |
+| `baseline.py verify`; `verify --with-adapter` | 0 / 0 | 24 output ciascuno, 0 problemi |
+| `profile_corpus.py check --lilypond` | 0 | 152 casi, 0 problemi, con il lettore modificato |
+| `lily_inventory.py check`; `smufl_mapping.py check`, `metrics --check`, `sheets --check`; `smufl_coverage.py cmaps --check`, `reports --check`; `corpus_requests.py check`, `sheet --check`; `ir_golden.py check`; `profile_cases.py check`; `font_metrics.py report --check`; `smufl_core verify`, `mapping --check` | 0 | identici |
+| `adapter_check.py bench` (mediana di 3) | 0 | attivo: +20,0 % (2.26.0), +20,4 % (2.27.6); soglia M7 25 % |
+| 16 mutazioni di `adapter.scm` e `smufl.ily`, più un controllo neutro | — | 15 colte; 1 senza effetto (`SegnoMark` nella lista: il suo stencil non è tra quelli riscritti); il controllo passa |
+
+### Difetti trovati e corretti durante il lavoro
+
+- Dinamiche e cifre alla scala sbagliata con `layout-set-staff-size`: `output-scale` del
+  `\layout` non è l'unità dei suoi grob. Trovato dalla sonda, non a occhio.
+- Overhead iniziale del 44 %, oltre la soglia: disegni riusati per layout, lettore più rapido,
+  codice compilato in memoria. Soglia invariata.
+- Cifre del tempo spostate di 0,006 spazi, trovato dal test con il font sintetico.
+- Un primo giro di mutazioni non valeva, perché la base aveva un test rosso: ripetuto con un
+  controllo neutro. Tre sopravvissute hanno portato a tre casi di test in più.
+
+### Rischi e lavoro residuo
+
+- Limiti in [05.01-adapter](contract/05.01-adapter.md): attacco dei gambi e armature con i
+  valori di Emmentaler (fase 06), spessori (fase 07), segno, coda, pedale, arpeggio e graffe
+  non sostituiti, `\stopped` e `\open`.
+- Il primo `\smuflLoad` costa circa 0,25 s, che pesa di più sulle partiture brevi.
+- Provato solo su macOS x86_64. Il job `lilypond` della CI è esteso ma non ancora eseguito.
+
+### Gate residuo della fase 05
+
+05.02 (scoping, due font, precedenze, font mancanti) e 05.03 (PDF e SVG, backend). ADR-0010 da
+confermare al gate.
+
+### Prossimo task autorizzato
+
+05.02, solo su richiesta esplicita. Non avviato.
