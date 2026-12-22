@@ -1673,8 +1673,7 @@ confermare al gate.
 
 - **Revisione iniziale/finale:** `e160985` su `main` / branch `task/05.02-scoping`, commit
   `c017b7f` (codice e test), `f4ffe47` (documenti) e questo registro. Prerequisito 05.01: PASS.
-- **Stato:** **PASS del task**. Fase 05 aperta. **Non integrato in `main`, non inviato; CI non
-  eseguita** (servono autorizzazioni).
+- **Stato:** **PASS del task**. Fase 05 aperta. Integrato in `main`; CI 13/13 success.
 - **Documenti:** [05.02-scoping](contract/05.02-scoping.md);
   [ADR-0011](adr/ADR-0011-scoping.md), **proposta**.
 
@@ -1729,9 +1728,18 @@ Test in `tests/test_adapter.py`, 2.26.0 e 2.27.6.
 - Granularità non supportate in [05.02-scoping](contract/05.02-scoping.md): voce, gruppo di
   righi, sistema, pagina; l'override per voce o per tipo di simbolo non è provato.
 - Il margine sulla soglia M7 si è ridotto (21,7 % contro 25 %).
-- I test nuovi con LilyPond non sono ancora passati in CI; `two-fonts.ly` richiede i font
-  bloccati e si verifica solo in locale. Provato solo su macOS x86_64.
+- In CI mancano i font bloccati: `two-fonts.ly` si verifica solo in locale. Provato solo su macOS x86_64.
 - Restano i limiti di 05.01 su geometria (fase 06) e spessori (fase 07).
+
+### Integrazione e CI
+
+Autorizzate dall'utente. `main` (`e160985`) era antenato della punta di `task/05.02-scoping`:
+`git merge --ff-only` e `git push` (`e160985..f73e78a`), senza force push né reset.
+
+**Run CI 51047737107 su `f73e78a`: 13/13 success.** 12 job `core`: 515 test, 0 falliti; 50
+saltati su Ubuntu e macOS, 53 su Windows. Job `lilypond` (macOS 15 Intel): 26 test, 23 OK e
+3 saltati perché richiedono i font bloccati; `baseline.py verify --with-adapter`: 24 output,
+0 problemi. Il commit che registra questo esito modifica solo Markdown.
 
 ### Gate residuo della fase 05
 
