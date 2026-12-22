@@ -50,7 +50,7 @@ QUANTIZED = ("scripts.staccato", "scripts.tenuto")
 DECLARED = ("clefs.tab",              # TabStaff sets Clef.stencil over the score's
             "clefs.varC_change")      # only a substitute with a loss
 
-# GROB system name x y staff-y staff-space parent-centre x0 y0 x1 y1 (key em x y)...
+# GROB system name x y staff-y staff-space centre-of-the-noteheads x0 y0 x1 y1 (key em x y)...
 # A key is the name of an Emmentaler glyph or the codepoint of one of the font.
 PROBE = r"""
 #(define (registration-em expr)
@@ -92,7 +92,13 @@ PROBE = r"""
                 (bar (if (ly:grob? staff)
                          staff
                          (ly:grob-object (ly:grob-parent grob Y) 'staff-symbol #f)))
-                (around (if (ly:grob? parent) (ly:grob-extent parent system X) '(0 . 0))))
+                ;; LilyPond centres on the noteheads, not on the whole note column
+                (heads (and (ly:grob? parent) (ly:grob-object parent 'note-heads #f)))
+                (around (cond (heads (fold (lambda (h all)
+                                             (interval-union all (ly:grob-extent h system X)))
+                                           empty-interval (ly:grob-array->list heads)))
+                              ((ly:grob? parent) (ly:grob-extent parent system X))
+                              (else '(0 . 0)))))
            (format #t "GROB\t~a\t~a\t~a\t~a\t~a\t~a\t~a\t~a\t~a\n"
                    index (grob::name grob) x y
                    (if (ly:grob? bar) (ly:grob-relative-coordinate bar system Y) "?")
@@ -140,7 +146,7 @@ class Grob:
     y: float
     staff: float
     space: float
-    parent: float           # centre of the X-parent
+    parent: float           # centre of the noteheads it is aligned on, else of the X-parent
     box: tuple              # x0 y0 x1 y1 of the stencil, from the grob
     glyphs: tuple
 

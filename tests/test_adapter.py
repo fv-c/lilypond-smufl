@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 import adapter_check as tool  # noqa: E402
 import anchor_check as anchor  # noqa: E402
 import collision_check as collision  # noqa: E402
+import registration_check as registration  # noqa: E402
 import baseline  # noqa: E402
 import output_check as output  # noqa: E402
 import test_font_discovery as discovery  # noqa: E402
@@ -46,6 +47,12 @@ STEM_ANCHORS = {"noteheadBlack": {"stemUpSE": [1.25, 0.25], "stemDownNW": [0.25,
 ACCIDENTALS = {**SHAPES, "accidentalParensLeft": (-0.75, -1, -0.25, 1),
                "accidentalParensRight": (0.5, -1, 1, 1), "accidentalNatural": (-0.5, -1.5, 0.25, 1.5),
                "accidentalSharp": (-0.25, -1.25, 1.5, 1.25), "accidentalFlat": (-1.5, -0.75, -0.25, 1.75)}
+# for the registration (06.03): a dynamic with an optical centre, scripts on rests and
+# caesurae, the clefs of the tablature
+REGISTERED = {**SHAPES, "dynamicPiano": (-0.25, -0.5, 1.5, 1), "fermataAbove": (0, 0, 2.5, 1.25),
+              "caesura": (0, 0, 1.5, 2), "6stringTabClef": (0, -3, 2, 3),
+              "4stringTabClef": (0, -2, 2, 2)}
+OPTICAL = {"dynamicForte": {"opticalCenter": [0.75, 0]}, "dynamicPiano": {"opticalCenter": [1.25, 0]}}
 
 
 def table():
@@ -110,6 +117,26 @@ class MappingTest(unittest.TestCase):
                          ("duplicate-entry", "elements/noteheads.s1"))
         self.assertEqual(verdict("(status exact)", "(status good)")[0], "bad-value")
         self.assertEqual(profile.check(self.data, profile.load_schema()), ("wrong-root", ""))
+
+
+class RegistrationRulesTest(unittest.TestCase):
+    """What registration_check reports: a symbol of the font, and its place, apart."""
+
+    @staticmethod
+    def grob(name, key, x=0.0, y=0.0):
+        glyph = registration.Glyph(key, 4.0, x, y)
+        return registration.Grob(1, name, x, y, 0.0, 1.0, 0.0, (0.0, -1.0, 1.0, 1.0), (glyph,))
+
+    def test_presence_and_position_are_told_apart(self):
+        old = self.grob("Clef", "clefs.G")
+        font = {0xE050: (2.5, {})}
+        raised = self.grob("Clef", 0xE050, y=0.5)
+        self.assertIsNone(registration.presence(raised, old))       # it is there ...
+        self.assertEqual(registration.position(raised, old, font), [("origin y", 0.5)])   # ... not here
+        kept = self.grob("Clef", "clefs.G")
+        self.assertEqual(registration.presence(kept, old), "Emmentaler clefs.G")
+        self.assertEqual(registration.position(kept, old, font), [])    # nothing of the font to place
+        self.assertIsNone(registration.presence(kept, old, {"clefs.G"}))    # the font lacks it
 
 
 class SafetyTest(unittest.TestCase):
@@ -377,6 +404,85 @@ class LilyPondTest(discovery.Base):
     @unittest.skipUnless(PINNED, "pinned fonts not in .cache/fonts/otf")
     def test_collisions_of_the_real_fonts(self):
         self.assertEqual(collision.check(sorted(tool.FONTS)), 0)
+
+    def registered(self, sources):
+        """``{(version, name): (pairs with the plain run, metrics)}`` with the registration font."""
+        font, path = self.make_font("Registered", "registered", REGISTERED, anchors=OPTICAL)
+        out = {}
+        for version in tool.VERSIONS:
+            for name, music in sources.items():
+                runs = []
+                for kind, with_font in (("on", (font, path)), ("plain", ())):
+                    folder = self.tmp / version / name / kind
+                    folder.mkdir(parents=True)
+                    source = music if with_font else re.sub(r'\\smuflStaffUse \\smuflFont "[^"]*" "[^"]*"', "", music)
+                    (folder / "score.ly").write_text('\\version "2.26.0"\n' + source, encoding="utf-8")
+                    run = registration.compile_(version, folder / "score.ly", folder, *with_font)
+                    self.assertEqual(run.returncode, 0, run.stderr)
+                    runs.append(registration.grobs(run.stdout))
+                out[version, name] = registration.pairs(*runs), registration.table(path)
+        return out
+
+    def test_symbols_are_registered_at_every_size(self):
+        music = r"""music = { c''4\p c''\f c''\mf r | R1\fermata | c''2 \caesura\fermata c''
+          | \time 12/8 c''1. | \clef bass c2. r4 r2 r2 | }
+        \score { \new Staff \music }
+        \score { \new Staff \with { \magnifyStaff #5/7 } \music }"""
+        for (version, _), (found, metrics) in self.registered({"a": music}).items():
+            with self.subTest(version=version):
+                self.assertEqual([m for _, new, old in found if (m := registration.presence(new, old))], [])
+                measured = [(key, what, error) for key, new, old in found
+                            for what, error in registration.position(new, old, metrics)]
+                self.assertEqual([x for x in measured if x[2] > registration.TOLERANCE], [])
+                self.assertLessEqual({"Clef", "Rest", "TimeSignature", "DynamicText", "MultiMeasureRestScript",
+                                      "CaesuraScript"}, {key[0] for key, _, _ in measured})
+
+    def test_the_user_and_nested_contexts_keep_dynamics_in_place(self):
+        font = f'"{self.tmp}/registered/font.otf" "{self.tmp}/registered/font.smufl.scm"'
+        music = r"{ c''4\p %s c''4\f }"
+        found = self.registered({
+            "once": music % "",
+            "twice": music.replace("{ ", r"{ \smuflStaffUse \smuflFont " + font + " ", 1) % "",
+            # the user's value is of the score, the adapter's of the staff, which is nearer
+            "offset": r"\layout { \context { \Score \override DynamicText.X-offset = 0 } } "
+                      + music.replace("{ ", r"{ \smuflStaffUse \smuflFont " + font + " ", 1) % "",
+            "left": music % r"\once \override DynamicText.self-alignment-X = #LEFT"})
+        for version in tool.VERSIONS:
+            def forte(name):
+                _, new, old = [x for x in found[version, name][0] if x[0][0] == "DynamicText"][1]
+                return new, old
+            new, _ = forte("once")
+            optical = new.x + 0.75 * new.glyphs[0].em / 4
+            self.assertAlmostEqual(optical, new.parent, places=3, msg=version)
+            self.assertAlmostEqual(forte("twice")[0].x - forte("twice")[0].parent, new.x - new.parent, places=3)
+            # offset 0: the origin of the column, half a head of 1.5 left of its centre
+            self.assertAlmostEqual(forte("offset")[0].x - forte("offset")[0].parent, -0.75, places=3)
+            left, _ = forte("left")     # the box, not the optical centre, at the centre of the head
+            self.assertAlmostEqual(left.x + left.box[0], left.parent, places=3)
+            self.assertNotAlmostEqual(left.x - left.parent, new.x - new.parent, places=2)
+
+    def test_tablature_clefs_need_the_staff_command(self):
+        # TabStaff sets Clef.stencil over the score's: contract 06.03
+        _, path = self.make_font("Registered", "registered", REGISTERED, anchors=OPTICAL)
+        font = f'"{self.tmp}/registered/font.otf" "{path}"'
+        tab = r"\new TabStaff %s { %s c4 e }"
+        sources = {
+            "score": r"\layout { \context { \Score \smuflOn } } " + tab % ("", ""),
+            "six": tab % ("", r"\smuflStaffUse \smuflFont " + font),
+            "four": tab % (r"\with { stringTunings = #bass-tuning }", r"\smuflStaffUse \smuflFont " + font)}
+        registry = self.catalog().registry
+        head = self.head(self.tmp / "registered" / "font.otf", path)
+        for (version, name), (run, _) in self.run_all({n: head + m for n, m in sources.items()}).items():
+            with self.subTest(version=version, name=name):
+                self.assertEqual((run.exit_code, run.warnings), (0, ()), run.log)
+                clef = self.printed(run, "Clef")[0]
+                want = {"score": (("clefs.tab",), []), "six": ((), [registry.glyphs["6stringTabClef"].codepoint]),
+                        "four": ((), [registry.glyphs["4stringTabClef"].codepoint])}[name]
+                self.assertEqual((clef.emmentaler, [c for _, c, _ in clef.smufl]), want)
+
+    @unittest.skipUnless(PINNED, "pinned fonts not in .cache/fonts/otf")
+    def test_registration_of_the_real_fonts(self):
+        self.assertEqual(registration.check(sorted(tool.FONTS)), 0)
 
     def test_staff_sizes(self):
         score = r"\score { { \time 12/8 c''4.\mf } \layout { #(layout-set-staff-size %d) \context { \Score \smuflOn } } }"

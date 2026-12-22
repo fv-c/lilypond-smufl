@@ -308,6 +308,11 @@ the fonts of the document, so that a profile is read once."
 (define smufl::anchored (make-weak-key-hash-table 101)) ; NoteHead, Flag -> #(GLYPH UNITS EXCESS)
 (define smufl::lengthened (make-weak-key-hash-table 101)) ; Stem -> the length it was given
 
+;; SMuFL centres a dynamic on a note by its opticalCenter, or else by half its advance;
+;; LilyPond centres the box of the stencil (contract 06.03, ADR-0015).
+(define smufl::centred (make-weak-key-hash-table 101)) ; DynamicText -> (X-EXTENT . CENTRE)
+(define smufl::moved (make-weak-key-hash-table 101))   ; DynamicText -> the X-offset it was given
+
 (define (smufl::anchor glyph name) (assq-ref (vector-ref glyph 3) name))
 
 (define (smufl::record grob)
@@ -375,6 +380,24 @@ the fonts of the document, so that a profile is read once."
           new)
         old)))
 
+(define (smufl::optical-offset grob old)
+  ;; LilyPond has put the middle of the box where the optical centre belongs. Only for a
+  ;; stencil that is the word alone, centred, with no X-offset of the user. Nested
+  ;; contexts apply this more than once: an offset already given is left alone.
+  (let ((stencil (ly:grob-property grob 'stencil #f))     ; which records the word
+        (found (hashq-ref smufl::centred grob #f)))
+    (if (and found
+             (number? old)
+             (not (eqv? old (hashq-ref smufl::moved grob #f)))
+             (ly:stencil? stencil)
+             (equal? (ly:stencil-extent stencil X) (car found))
+             (eqv? CENTER (ly:grob-property grob 'self-alignment-X #f))
+             (not (smufl::user-set? grob 'X-offset)))
+        (let ((new (+ old (- (smufl::center (car found)) (cdr found)))))
+          (hashq-set! smufl::moved grob new)
+          new)
+        old)))
+
 ;;; ------------------------------------------------------------------ stencils
 
 ;; How a glyph takes the place of the old one: `origin` keeps the reference point, `x`
@@ -390,7 +413,8 @@ the fonts of the document, so that a profile is read once."
     (KeySignature . x) (KeyCancellation . x)
     (Clef . origin) (CueClef . origin) (CueEndClef . origin)
     (TimeSignature . digits) (Flag . flag) (Dots . x) (BarLine . xy)
-    (Script . xy) (DynamicText . x) (BreathingSign . xy)))
+    (Script . xy) (MultiMeasureRestScript . xy) (CaesuraScript . xy)
+    (DynamicText . x) (BreathingSign . xy)))
 
 (define (smufl::center interval) (/ (+ (car interval) (cdr interval)) 2))
 
@@ -480,17 +504,29 @@ the fonts of the document, so that a profile is read once."
                                         ; not be the unit of its grobs, its mm is
                 (ly:output-def-lookup (ly:grob-layout grob) 'mm)))
          (box (smufl::run-box items)))
-    (let loop ((items items) (x 0) (out empty-stencil))
+    (let loop ((items items) (x 0) (out empty-stencil) (glyphs '()))
       (if (null? items)
-          (ly:stencil-translate-axis (smufl::place out (car box) (cdr box) how)
-                                     (if (eq? how 'digits) (/ em 4.0) 0) Y)
+          (let ((placed (smufl::place out (car box) (cdr box) how)))
+            (if (eq? (grob::name grob) 'DynamicText)
+                (smufl::note-centre grob out placed glyphs x (/ em 4.0)))
+            (ly:stencil-translate-axis placed (if (eq? how 'digits) (/ em 4.0) 0) Y))
           (let ((new (smufl::drawn font grob (last (car items)) em)))
             (cond
              ((eq? new 'empty) empty-stencil)   ; a word is never printed in part
              (new
                  (loop (cdr items) (+ x (* (/ em 4.0) (vector-ref (cdr new) 1)))
-                       (ly:stencil-add out (ly:stencil-translate-axis (car new) x X))))
+                       (ly:stencil-add out (ly:stencil-translate-axis (car new) x X))
+                       (cons (cdr new) glyphs)))
              (else #f)))))))
+
+(define (smufl::note-centre grob out placed glyphs advance units)
+  ;; OUT is the word of GLYPHS from the origin, ADVANCE long; PLACED is where it is printed
+  (let ((box (ly:stencil-extent placed X)))
+    (if (not (interval-empty? box))
+        (let* ((anchor (and (null? (cdr glyphs)) (smufl::anchor (car glyphs) 'opticalCenter)))
+               (centre (if anchor (* units (car anchor)) (/ advance 2))))
+          (hashq-set! smufl::centred grob
+                      (cons box (+ centre (- (car box) (car (ly:stencil-extent out X))))))))))
 
 (define (smufl::music-run? expr)
   (and (eq? (car expr) 'glyph-string) (string? (list-ref expr 2))
@@ -684,6 +720,10 @@ the fonts of the document, so that a profile is read once."
                (grob-transformer 'stem-attachment
                  (lambda (grob old)
                    (if (smufl::font-of grob) (smufl::stem-attachment grob old) old))))
+         (list 'DynamicText 'X-offset
+               (grob-transformer 'X-offset
+                 (lambda (grob old)
+                   (if (smufl::font-of grob) (smufl::optical-offset grob old) old))))
          (list 'Stem 'length
                (grob-transformer 'length
                  (lambda (grob old) (smufl::stem-length grob old)))))
