@@ -1,6 +1,6 @@
 # ADR-0012 — Backend che non portano i glifi nel file
 
-Stato: proposto (05.03, 2026-12-22); da confermare al gate della fase 05.
+Stato: accettato (GATE-05, 2026-12-22). Proposto in 05.03.
 
 ## Contesto
 

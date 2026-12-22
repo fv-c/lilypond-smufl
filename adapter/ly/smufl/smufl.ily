@@ -79,7 +79,7 @@ smuflFont =
    (_i "The SMuFL font in @var{font-file}, described by @var{profile-file}, for
 @code{\\smuflUse}; @code{#f} after a warning if it cannot be used.")
    (smufl::load-code)
-   (smufl-load-font smufl::loaded smufl::directory font-file profile-file smufl::fallback
+   (smufl::load-font smufl::loaded smufl::directory font-file profile-file smufl::fallback
                     smufl::svg-text))
 
 smuflLoad =
@@ -153,7 +153,7 @@ else of the variable @code{smufl-font} of @code{\\layout} or @code{\\paper}, els
 last @code{\\smuflLoad}."
    (let ((font (or smufl-font (ly:output-def-lookup layout 'smufl-font #f) smufl::font)))
      (if (vector? font)
-         (smufl-markup-glyph font layout name font-size)
+         (smufl::markup-glyph font layout name font-size)
          (begin
            (ly:warning "smufl: \\smuflGlyph: no font for ~a" name)
            empty-stencil))))

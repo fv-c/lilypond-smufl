@@ -545,6 +545,21 @@ class LilyPondTest(discovery.Base):
                 run = tool.compile_(version, sources, self.tmp / version, args=("--svg",))
                 self.assertEqual((run.exit_code, len(run.warnings)), (0, 1), run.log)
 
+    def test_public_scheme_functions(self):
+        text = (tool.settings(on=False) + 'one = \\smuflFont "{}" "{}"\n'.format(self.font, self.profile)
+                + '''
+#(format #t "PUBLIC ~s ~s ~s ~s ~s ~s\\n" (smufl-font? one) (smufl-font? 1) (smufl-font-name one)
+         (basename (smufl-font-file one)) (smufl-glyph-present? one "gClef") (smufl-glyph-present? one 'noteheadHalf))
+#(define-markup-command (probe layout props) ()
+   (if (smufl-glyph-stencil one layout "noteheadHalf" 0) (ly:error "a glyph the font lacks"))
+   (smufl-glyph-stencil one layout "gClef" 0))
+\\markup \\probe
+''')
+        for (version, _), (run, out) in self.run_all({"a": text}).items():
+            with self.subTest(version=version):
+                self.assertEqual((run.exit_code, run.warnings), (0, ()), run.log)
+                self.assertIn("Test", tool.pdf_fonts(out / "score.pdf"))
+
     def test_outlines_and_embedded_fonts(self):
         music = r"{ \smuflOn c''4. d'8 r2 \pageBreak c''1 }"
         head = self.head()

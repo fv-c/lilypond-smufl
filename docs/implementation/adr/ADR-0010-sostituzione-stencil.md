@@ -1,6 +1,6 @@
 # ADR-0010 — L'adapter sostituisce i glifi negli stencil già calcolati
 
-Stato: proposto (05.01, 2026-12-22); da confermare al gate della fase 05. Precisa
+Stato: accettato (GATE-05, 2026-12-22). Proposto in 05.01. Precisa
 [ADR-0004](ADR-0004-strategia-adapter.md), che resta valida: adapter Scheme, nessuna
 conversione di font. Ne sostituisce il punto 4 della decisione.
 

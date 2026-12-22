@@ -7,10 +7,10 @@
 ;;; ledger lines, version of LilyPond) is never repeated here. What has no SMuFL
 ;;; glyph stays as LilyPond printed it.
 ;;;
-;;; Loaded by smufl.ily after profile.scm. Public: smufl-load-font, smufl-font?,
-;;; smufl-font-name, smufl-font-file, smufl-glyph-present?, smufl-glyph-stencil,
-;;; smufl-markup-glyph; `smufl::` is internal. Nothing here changes a default: only
-;;; the overrides of \smuflOn and \smuflUse call it.
+;;; Loaded by smufl.ily after profile.scm, at the first font of a document. Public,
+;;; for a font of \smuflFont: smufl-font?, smufl-font-name, smufl-font-file,
+;;; smufl-glyph-present?, smufl-glyph-stencil; `smufl::` is internal. Nothing here
+;;; changes a default: only the overrides of \smuflOn and \smuflUse call it.
 
 ;;; ------------------------------------------------------------------ data
 
@@ -71,7 +71,7 @@
       (ly:warning "~a" (string-append "smufl: " text "; the score stays in Emmentaler")))
   #f)
 
-(define (smufl-load-font loaded directory font-file profile-file fallback svg-text)
+(define (smufl::load-font loaded directory font-file profile-file fallback svg-text)
   "The font in FONT-FILE described by PROFILE-FILE, or #f after a warning; LOADED keeps
 the fonts of the document, so that a profile is read once."
   (define (refuse message . args)
@@ -187,7 +187,7 @@ the fonts of the document, so that a profile is read once."
     (and glyph (smufl::draw font layout glyph
                             (* 4 (ly:output-def-lookup layout 'staff-space) (magstep size))))))
 
-(define (smufl-markup-glyph font layout name size)
+(define (smufl::markup-glyph font layout name size)
   ;; smufl-glyph-stencil for \smuflGlyph: without the glyph, a warning or an error
   (or (smufl-glyph-stencil font layout name size)
       (let ((text (format #f "smufl: \\smuflGlyph: no glyph ~a in ~a" name (smufl-font-name font))))

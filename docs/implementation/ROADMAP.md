@@ -107,3 +107,17 @@ proposta). Fase 05 aperta; gate invariati. Prossimo: 05.03, solo su richiesta es
 PDF, PostScript, PNG e SVG di cairo verificati; il backend `svg` è rifiutato in modo esplicito
 ([05.03](contract/05.03-output.md), ADR-0012 proposta). I tre task della fase 05 sono svolti; la
 fase resta aperta fino al gate. Prossimo: gate di fase 05, solo su richiesta esplicita.
+
+## GATE-05 (2026-12-22)
+
+**Fase 05 PASS in locale** (vedi `phase-log.md`, voce GATE-05). Gate invariati.
+
+- Adapter opt-in usabile su LilyPond 2.26.0 e 2.27.6 non modificati, con Bravura, Leland e
+  Petaluma; PDF, PostScript, PNG e SVG di cairo. Nomi pubblici fissati; ADR-0010, 0011 e 0012
+  accettate.
+- **Non pronto per la produzione** (M2 si chiude con la fase 08): attacco dei gambi, armature e
+  anchor (fase 06), spessori (fase 07), elementi non sostituiti
+  ([05.01](contract/05.01-adapter.md), [05.03](contract/05.03-output.md)).
+- Margine ridotto sulla soglia M7: fino a +24,0 % contro 25 %.
+- Riserve residue: ADR-0005 provvisoria, **build da sorgente bloccante per la fase 09**.
+- Prossimo: fase 06 (06.01), solo su richiesta esplicita.

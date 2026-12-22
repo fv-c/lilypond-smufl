@@ -1,6 +1,6 @@
 # ADR-0011 — Il font è una proprietà dell'oggetto grafico
 
-Stato: proposto (05.02, 2026-12-22); da confermare al gate della fase 05. Completa
+Stato: accettato (GATE-05, 2026-12-22). Proposto in 05.02. Completa
 [ADR-0010](ADR-0010-sostituzione-stencil.md).
 
 ## Contesto
