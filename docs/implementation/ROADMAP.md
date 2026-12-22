@@ -121,3 +121,8 @@ fase resta aperta fino al gate. Prossimo: gate di fase 05, solo su richiesta esp
 - Margine ridotto sulla soglia M7: fino a +24,0 % contro 25 %.
 - Riserve residue: ADR-0005 provvisoria, **build da sorgente bloccante per la fase 09**.
 - Prossimo: fase 06 (06.01), solo su richiesta esplicita.
+
+## Task 06.01 (2026-12-22)
+
+Gambi e code agli anchor SMuFL ([06.01](contract/06.01-anchor.md), ADR-0013 proposta). Fase 06
+aperta; gate invariati. Prossimo: 06.02, solo su richiesta esplicita.

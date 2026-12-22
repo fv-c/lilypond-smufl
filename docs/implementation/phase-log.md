@@ -1891,3 +1891,75 @@ e 4 saltati perché richiedono i font bloccati; `baseline.py verify --with-adapt
 ### Prossimo task autorizzato
 
 06.01, solo su richiesta esplicita. Non avviato.
+
+## Fase 06 / Task 06.01 — Teste, gambi e flag (2026-12-22)
+
+- **Revisione iniziale/finale:** `8f2c11a` su `main` / branch `task/06.01-anchors`, commit
+  `83c02a7` (tolleranza, prima dei test), `4873f77` (codice e test), `4107872` (documenti) e
+  questo registro. Prerequisito fase 05: PASS (GATE-05).
+- **Stato:** **PASS del task**, in locale. Fase 06 aperta. **Non integrato in `main`, non
+  pubblicato, CI non eseguita.**
+- **Documenti:** [06.01-anchor](contract/06.01-anchor.md);
+  [ADR-0013](adr/ADR-0013-anchor.md), **proposta**.
+
+### Criteri di accettazione
+
+| Criterio | Esito | Evidenza |
+|---|---|---|
+| Fixture su almeno due font | sì, tre | `corpus/anchors/anchors.ly`; Bravura, Leland, Petaluma; 2.26.0 e 2.27.6 |
+| Coincidenza numerica entro tolleranza fissata prima | sì | 0,001 spazi (`83c02a7`); `anchor_check.py`: scarto massimo 0,00024, 0 problemi |
+| Niente gap o overlap inattesi nelle immagini | sì | [06.01-anchor.png](contract/06.01-anchor.png) e ritagli controllati a occhio; code mai più vicine alla testa che con Emmentaler (misurato) |
+
+Lo stesso corpus, con l'adapter precedente, dava da 68 a 82 attacchi fuori tolleranza per
+combinazione, fino a 0,48 spazi.
+
+### File
+
+- Creati: `corpus/anchors/anchors.ly`, `tools/anchor_check.py`, `contract/06.01-anchor.md`,
+  `contract/06.01-anchor.png`, ADR-0013.
+- Modificati: `adapter/ly/smufl/adapter.scm`, `tests/test_adapter.py` (quattro test nuovi,
+  nessuno rimosso; il font sintetico accetta altri anchor), `adr/README.md`,
+  `contract/05.01-adapter.md`.
+
+### Decisioni
+
+- Anchor su `NoteHead.stem-attachment` e `Stem.length`, solo per i glifi sostituiti; il valore
+  dato dall'utente prevale.
+- I gambi con coda si allungano secondo la specifica, e di quanto la coda del font sporgerebbe
+  oltre quella di Emmentaler: **alcuni gambi sono più lunghi che in LilyPond**.
+- Ripieghi senza anchor dichiarati in ADR-0013.
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `unittest discover -s tests` (Python 3.13.0) | 0 | **524 test OK** (520 precedenti + 4 nuovi); dopo, un test reso più severo e `test_adapter.LilyPondTest` ripetuto |
+| clone pulito di `4107872` senza `.cache` | 0 | 524 test, 0 falliti, 59 saltati |
+| `anchor_check.py` | 0 | 6 combinazioni, 74 gambi ciascuna, 0 problemi |
+| `adapter_check.py check`; `output_check.py check` | 0 | 6 e 54 combinazioni, 0 problemi |
+| `baseline.py verify`; `verify --with-adapter` | 0 / 0 | 24 output ciascuno, 0 problemi |
+| `smufl_core verify`; `mapping --check` | 0 | OK, identico |
+| `adapter_check.py bench --repeat 5` | 0 | attivo: +17,4 % (2.26.0), +21,2 % (2.27.6); soglia M7 25 % |
+| 7 mutazioni e un controllo neutro | — | 6 colte, due dopo aver reso più severo un test; la settima (controllo sul solo stencil) non cambia il comportamento |
+
+### Difetti trovati e corretti durante il lavoro
+
+- Con gli anchor ma senza allungare il gambo, le code SMuFL coprivano la testa più di
+  Emmentaler. Trovato da un assert aggiunto dopo il primo giro di immagini.
+- Il taglio delle acciaccature non seguiva la coda.
+
+### Rischi e lavoro residuo
+
+- Gap per la fase 10 in [06.01-anchor](contract/06.01-anchor.md): markup `\note`, teste a forme,
+  `splitStem…`, lunghezze e travature che non conoscono il font, `X-extent` di `Flag`.
+- LilyPond provato solo su macOS x86_64; con i font reali gli attacchi si verificano solo in
+  locale (in CI mancano i font bloccati, restano i test con il font sintetico).
+
+### Gate residuo della fase 06
+
+06.02 (bounding box e collisioni) e 06.03 (registrazione e scala). ADR-0013 da confermare al
+gate. La fase **non** è marcata PASS.
+
+### Prossimo task autorizzato
+
+06.02, solo su richiesta esplicita. Non avviato.
