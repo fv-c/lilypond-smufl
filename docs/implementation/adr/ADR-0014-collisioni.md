@@ -1,6 +1,6 @@
 # ADR-0014 — Collisioni e grob composti nell'adapter
 
-Stato: proposto (task 06.02).
+Stato: accettato (GATE-06, 2026-12-22). Proposto in 06.02.
 
 ## Contesto e vincoli
 

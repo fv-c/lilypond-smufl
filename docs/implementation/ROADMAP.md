@@ -137,3 +137,14 @@ aperta; gate invariati. Prossimo: 06.03, solo su richiesta esplicita.
 Registrazione e scala ([06.03](contract/06.03-registrazione.md), ADR-0015 proposta). I tre task
 della fase 06 sono svolti; la fase resta aperta fino al gate. Prossimo: gate di fase 06, solo su
 richiesta esplicita.
+
+## GATE-06 (2026-12-22)
+
+**Fase 06 PASS** (vedi `phase-log.md`, voce GATE-06). Gate invariati.
+
+- Gambi e code agli anchor, grob composti con le distanze di Emmentaler, dinamiche
+  sull'`opticalCenter`; verificati anche sul corpus essenziale. ADR-0013, 0014 e 0015 accettate.
+- Gap per la fase 10: G1–G11 in [gate-06](contract/gate-06.md).
+- Margine sulla soglia M7: +23,0 % e +23,2 % contro 25 %.
+- Riserve residue: ADR-0005 provvisoria, **build da sorgente bloccante per la fase 09**.
+- Prossimo: fase 07 (07.01), solo su richiesta esplicita.

@@ -1,6 +1,6 @@
 # ADR-0015 — Registrazione dei simboli nell'adapter
 
-Stato: proposto (task 06.03).
+Stato: accettato (GATE-06, 2026-12-22). Proposto in 06.03.
 
 ## Contesto e vincoli
 

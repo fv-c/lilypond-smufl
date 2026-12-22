@@ -257,7 +257,7 @@ def check(font_ids, keep=None, versions=adapter_check.VERSIONS) -> int:
                           for n, (s, p) in enumerate(zip(got, plain)) if s.flag]
                 bad = [x for x in found if x[2] > TOLERANCE]
                 print(f"{version} {font_id}: {len(got)} stems, {len(found)} "
-                      f"measures, largest {max(x[2] for x in found):.6f}, {len(bad)} problems")
+                      f"measures, largest {max((x[2] for x in found), default=0):.6f}, {len(bad)} problems")
                 for n, what, error, stem in bad:
                     print(f"  stem {n} ({'up' if stem.direction > 0 else 'down'}): {what} off by {error:.4f}")
                 for line in result.stderr.splitlines():

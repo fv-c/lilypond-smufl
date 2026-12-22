@@ -17,6 +17,6 @@ dalla revisione tecnica esterna al GATE-01 (2026-12-14).
 | [0010](ADR-0010-sostituzione-stencil.md) | Sostituzione negli stencil | accettato (GATE-05) | i glifi si sostituiscono nello stencil già calcolato da LilyPond; file del font obbligatorio e verificato a ogni disegno |
 | [0011](ADR-0011-scoping.md) | Scoping del font | accettato (GATE-05) | il font è la proprietà di grob `smufl-font`; variabile di `\layout`/`\paper` per libro; ripiego scelto al caricamento |
 | [0012](ADR-0012-backend.md) | Backend e glifi nel file | accettato (GATE-05) | con il backend `svg` il font è rifiutato; testo solo con `\smuflSet svg-text keep` |
-| [0013](ADR-0013-anchor.md) | Anchor di gambi e code | proposto (06.01) | anchor SMuFL su `stem-attachment` e `Stem.length`; coda mai più vicina alla testa di quella di Emmentaler; ripiego dichiarato |
-| [0014](ADR-0014-collisioni.md) | Collisioni e grob composti | proposto (06.02) | skyline dai contorni di LilyPond; nei grob composti le distanze di Emmentaler; cut-out non usati |
-| [0015](ADR-0015-registrazione.md) | Registrazione dei simboli | proposto (06.03) | dinamiche sull'`opticalCenter` tramite `X-offset`; corone su pause e cesure; intavolature con `\smuflStaffUse`; varianti ottiche non scelte |
+| [0013](ADR-0013-anchor.md) | Anchor di gambi e code | accettato (GATE-06) | anchor SMuFL su `stem-attachment` e `Stem.length`; coda mai più vicina alla testa di quella di Emmentaler; ripiego dichiarato |
+| [0014](ADR-0014-collisioni.md) | Collisioni e grob composti | accettato (GATE-06) | skyline dai contorni di LilyPond; nei grob composti le distanze di Emmentaler; cut-out non usati |
+| [0015](ADR-0015-registrazione.md) | Registrazione dei simboli | accettato (GATE-06) | dinamiche sull'`opticalCenter` tramite `X-offset`; corone su pause e cesure; intavolature con `\smuflStaffUse`; varianti ottiche non scelte |

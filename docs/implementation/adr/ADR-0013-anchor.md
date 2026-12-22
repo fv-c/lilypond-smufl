@@ -1,6 +1,6 @@
 # ADR-0013 — Anchor di gambi e code nell'adapter
 
-Stato: proposto (task 06.01).
+Stato: accettato (GATE-06, 2026-12-22). Proposto in 06.01.
 
 ## Contesto e vincoli
 
