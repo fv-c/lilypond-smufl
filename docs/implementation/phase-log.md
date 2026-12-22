@@ -1584,7 +1584,7 @@ Fase 05 (05.01), solo su richiesta esplicita. Non avviata.
 
 - **Revisione iniziale/finale:** `a852426` su `main` / branch `task/05.01-adapter`, commit
   `8b4d2bb` (codice), `316de8a` (documenti) e questo registro. Prerequisito M1: PASS (GATE-04).
-- **Stato:** **PASS del task**, in locale. Fase 05 aperta. Non pubblicato: CI non eseguita.
+- **Stato:** **PASS del task**. Fase 05 aperta. Integrato in `main`; CI 13/13 success.
 - **Documenti:** [05.01-adapter](contract/05.01-adapter.md);
   [ADR-0010](adr/ADR-0010-sostituzione-stencil.md), **proposta**.
 
@@ -1646,7 +1646,19 @@ Fase 05 (05.01), solo su richiesta esplicita. Non avviata.
   valori di Emmentaler (fase 06), spessori (fase 07), segno, coda, pedale, arpeggio e graffe
   non sostituiti, `\stopped` e `\open`.
 - Il primo `\smuflLoad` costa circa 0,25 s, che pesa di più sulle partiture brevi.
-- Provato solo su macOS x86_64. Il job `lilypond` della CI è esteso ma non ancora eseguito.
+- LilyPond provato solo su macOS x86_64, in locale e in CI. In CI mancano i font bloccati: i due
+  test dell'adapter con font reali (corpus essenziale, esempio) sono verificati solo in locale.
+
+### Integrazione e CI
+
+Autorizzate dall'utente. `main` (`a852426`) era antenato della punta di `task/05.01-adapter`:
+`git merge --ff-only` e `git push` (`a852426..816af61`), senza force push né reset.
+
+**Run CI 51014072984 su `816af61`: 13/13 success.** 12 job `core` (Ubuntu 24.04 e Windows 2025
+× Python 3.10–3.14, macOS 15 Intel × 3.10 e 3.14): 505 test, 0 falliti; 40 saltati su Ubuntu e
+macOS, come nel clone pulito, 43 su Windows. Job `lilypond` (macOS 15 Intel): 16 test, 14 OK e
+2 saltati perché richiedono i font bloccati; `baseline.py verify --with-adapter`: 24 output,
+0 problemi. Il commit che registra questo esito modifica solo Markdown.
 
 ### Gate residuo della fase 05
 
