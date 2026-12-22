@@ -298,6 +298,83 @@ the fonts of the document, so that a profile is read once."
                 (cons glyph case)
                 (missing (car case)))))))))))
 
+;;; ------------------------------------------------------------------ anchors
+
+;; The anchors of SMuFL take the place of the attachment points of Emmentaler, only for
+;; a grob whose glyph was replaced (contract 06.01, ADR-0013). Fallback without the
+;; anchor: for a notehead, the relative position that LilyPond gives for its own glyph
+;; of the same meaning, applied to the bbox of the SMuFL one; for a flag, its origin at
+;; the end of a stem of normal length.
+(define smufl::anchored (make-weak-key-hash-table 101)) ; NoteHead, Flag -> #(GLYPH UNITS EXCESS)
+(define smufl::lengthened (make-weak-key-hash-table 101)) ; Stem -> the length it was given
+
+(define (smufl::anchor glyph name) (assq-ref (vector-ref glyph 3) name))
+
+(define (smufl::record grob)
+  ;; What the stencil of GROB printed of the font, or #f: the user's own stencil stays
+  (and (ly:stencil? (ly:grob-property grob 'stencil #f))
+       (hashq-ref smufl::anchored grob #f)))
+
+(define (smufl::user-set? grob property)
+  ;; Whether PROPERTY was given a value, not only the callbacks of LilyPond and ours
+  (let loop ((alist (ly:grob-basic-properties grob)))
+    (and (pair? alist)
+         (or (let ((entry (car alist)))
+               (and (pair? entry) (eq? (car entry) property)
+                    (or (number? (cdr entry)) (pair? (cdr entry)))))
+             (loop (cdr alist))))))
+
+(define (smufl::stem-attachment grob old)
+  ;; The anchor in the units of the property: -1 and 1 are the edges of the head
+  (let* ((found (and (not (smufl::user-set? grob 'stem-attachment)) (smufl::record grob)))
+         (stem (and found (ly:grob-object grob 'stem #f)))
+         (anchor (and (ly:grob? stem)
+                      (smufl::anchor (vector-ref found 0)
+                                     (if (eqv? DOWN (ly:grob-property stem 'direction))
+                                         'stemDownNW 'stemUpSE))))
+         (box (and anchor (vector-ref (vector-ref found 0) 2))))
+    (define (relative value low high)
+      (if (= low high) 0 (/ (- (* 2 value) low high) (- high low))))
+    (if box
+        (cons (relative (car anchor) (list-ref box 0) (list-ref box 2))
+              (relative (cadr anchor) (list-ref box 1) (list-ref box 3)))
+        old)))
+
+(define (smufl::flag-excess grob glyph old units)
+  ;; How much closer to the heads the flag GLYPH comes than OLD, the flag of Emmentaler it
+  ;; replaces, both at the end of the same stem. SMuFL draws flags for stems of normal
+  ;; length, and LilyPond shortens many of them.
+  (let ((box (vector-ref glyph 2))
+        (up (eqv? UP (ly:grob-property (ly:grob-parent grob X) 'direction)))
+        (extent (ly:stencil-extent old Y))
+        (blot (/ (ly:output-def-lookup (ly:grob-layout grob) 'blot-diameter 0) 2)))
+    (if (and box (not (interval-empty? extent)))
+        (max 0 (- (* units (if up (- (list-ref box 1)) (list-ref box 3)))
+                  (+ blot (if up (- (car extent)) (cdr extent)))))
+        0)))
+
+(define (smufl::stem-length grob old)
+  ;; The anchor of a flag is where its stem ends, measured from the end of a stem of
+  ;; normal length: LilyPond's stem gets longer or shorter by that, and longer by what
+  ;; the flag would otherwise come closer to the heads. A beam has no flag. Nested
+  ;; contexts apply this more than once: a length already given is left alone.
+  (let* ((flag (and (number? old)
+                    (not (eqv? old (hashq-ref smufl::lengthened grob #f)))
+                    (not (ly:grob? (ly:grob-object grob 'beam #f)))
+                    (not (smufl::user-set? grob 'length))
+                    (ly:grob-object grob 'flag #f)))
+         (found (and (ly:grob? flag) (smufl::record flag))))
+    (if found
+        (let* ((direction (ly:grob-property grob 'direction))
+               (anchor (or (smufl::anchor (vector-ref found 0)
+                                          (if (eqv? UP direction) 'stemUpNW 'stemDownSW))
+                           '(0 0)))
+               (more (+ (* direction (cadr anchor) (vector-ref found 1)) (vector-ref found 2)))
+               (new (+ old (/ (* 2 more) (ly:staff-symbol-staff-space grob)))))   ; in half spaces
+          (hashq-set! smufl::lengthened grob new)
+          new)
+        old)))
+
 ;;; ------------------------------------------------------------------ stencils
 
 ;; How a glyph takes the place of the old one: `origin` keeps the reference point, `x`
@@ -333,10 +410,25 @@ the fonts of the document, so that a profile is read once."
   (let* ((stem (ly:grob-parent grob X))
          (width (interval-length (ly:grob-extent stem stem X)))
          (up (eqv? UP (ly:grob-property stem 'direction)))
-         (anchor (or (assq-ref (vector-ref glyph 3) (if up 'stemUpNW 'stemDownSW)) '(0 0)))
+         (anchor (or (smufl::anchor glyph (if up 'stemUpNW 'stemDownSW)) '(0 0)))
          (blot (/ (ly:output-def-lookup (ly:grob-layout grob) 'blot-diameter 0) 2)))
     (cons (- (+ width (* scale (car anchor))))
           (- (if up blot (- blot)) (* scale (cadr anchor))))))
+
+(define (smufl::slash-offset font grob stencil em)
+  ;; A grace slash, centred between the two anchors that the flag of this grob gives for
+  ;; it, or #f: then it keeps the place LilyPond gave it relative to the stem.
+  (let* ((flag (ly:grob-property grob 'glyph-name #f))
+         (found (and (string? flag) (smufl::resolve font grob flag)))
+         (glyph (and (pair? found) (car found)))
+         (up (and glyph (eqv? UP (ly:grob-property (ly:grob-parent grob X) 'direction))))
+         (from (and glyph (smufl::anchor glyph (if up 'graceNoteSlashSW 'graceNoteSlashNW))))
+         (to (and glyph (smufl::anchor glyph (if up 'graceNoteSlashNE 'graceNoteSlashSE)))))
+    (and from to
+         (let ((offset (smufl::flag-offset grob glyph (/ em 4.0)))
+               (middle (lambda (at) (* (/ em 4.0) (/ (+ (at from) (at to)) 2)))))
+           (cons (- (+ (car offset) (middle car)) (smufl::center (ly:stencil-extent stencil X)))
+                 (- (+ (cdr offset) (middle cadr)) (smufl::center (ly:stencil-extent stencil Y))))))))
 
 (define (smufl::drawn font grob name em)
   ;; (STENCIL . GLYPH) at its own origin for the Emmentaler glyph NAME, or #f
@@ -361,9 +453,17 @@ the fonts of the document, so that a profile is read once."
        ((not new) #f)
        ((eq? new 'empty) empty-stencil)
        ((and (eq? how 'flag) (not (string-suffix? "grace" name)))
+        (hashq-set! smufl::anchored grob
+                    (vector (cdr new) (/ em 4.0) (smufl::flag-excess grob (cdr new) old (/ em 4.0))))
         (ly:stencil-translate (car new) (smufl::flag-offset grob (cdr new) (/ em 4.0))))
-       (else (smufl::place (car new) (ly:stencil-extent old X) (ly:stencil-extent old Y)
-                           (if (eq? how 'flag) 'xy how)))))))
+       (else
+        (if (eq? (grob::name grob) 'NoteHead)
+            (hashq-set! smufl::anchored grob (vector (cdr new) (/ em 4.0) 0)))
+        (let ((offset (and (eq? how 'flag) (smufl::slash-offset font grob (car new) em))))
+          (if offset
+              (ly:stencil-translate (car new) offset)
+              (smufl::place (car new) (ly:stencil-extent old X) (ly:stencil-extent old Y)
+                            (if (eq? how 'flag) 'xy how)))))))))
 
 (define (smufl::run-box items)
   ;; (X-EXTENT . Y-EXTENT) of the items (WIDTH Y-EXTENT DX DY CID NAME) of a glyph-string
@@ -497,6 +597,13 @@ the fonts of the document, so that a profile is read once."
                     (let ((font (and (ly:stencil? old) (smufl::font-of grob))))
                       (if font (smufl::rewrite font grob old) old))))))
         smufl::grobs)
+   (list (list 'NoteHead 'stem-attachment
+               (grob-transformer 'stem-attachment
+                 (lambda (grob old)
+                   (if (smufl::font-of grob) (smufl::stem-attachment grob old) old))))
+         (list 'Stem 'length
+               (grob-transformer 'length
+                 (lambda (grob old) (smufl::stem-length grob old)))))
    (map (lambda (property axis)
           (list 'Rest property
                 (grob-transformer property

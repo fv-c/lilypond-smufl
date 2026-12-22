@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tests"))
 
 import adapter_check as tool  # noqa: E402
+import anchor_check as anchor  # noqa: E402
 import baseline  # noqa: E402
 import output_check as output  # noqa: E402
 import test_font_discovery as discovery  # noqa: E402
@@ -34,6 +35,12 @@ SHAPES = {
     "augmentationDot": (0, -0.25, 0.5, 0.25), "flag8thUp": (0, -3, 1, 0), "restWhole": (0, -0.5, 1, 0),
     "timeSig1": (0, -1, 1, 1), "timeSig2": (0, -1, 1.5, 1), "timeSig8": (0, -1, 1.75, 1),
     "articAccentAbove": (0, 0, 1.25, 1), "dynamicMezzo": (0, 0, 2, 1), "dynamicForte": (-0.5, -0.5, 1, 2)}
+ANCHORS = {"flag8thUp": {"stemUpNW": [0, -0.25]}}
+# for the attachment points (06.01): a half head and a 16th flag without anchors, a long flag
+STEMMED = {**SHAPES, "noteheadHalf": (0, -0.5, 1.5, 0.5), "flag8thDown": (0, 0, 1, 4.5),
+           "flag16thUp": (0, -3, 1, 0)}
+STEM_ANCHORS = {"noteheadBlack": {"stemUpSE": [1.25, 0.25], "stemDownNW": [0.25, -0.25]},
+                "flag8thUp": {"stemUpNW": [0, 0.5]}, "flag8thDown": {"stemDownSW": [0, -0.5]}}
 
 
 def table():
@@ -124,7 +131,7 @@ class LilyPondTest(discovery.Base):
         super().setUp()
         self.font, self.profile = self.make_font()
 
-    def make_font(self, family=FAMILY, folder="font", shapes=None, cff=b"Test"):
+    def make_font(self, family=FAMILY, folder="font", shapes=None, cff=b"Test", anchors=None):
         shapes = shapes or SHAPES
         registry = self.catalog().registry
         boxes = [[round(v * 250) for v in box] for box in shapes.values()]
@@ -135,7 +142,7 @@ class LilyPondTest(discovery.Base):
         meta = self.put(f"{folder}/meta.json", json.dumps({
             "fontName": family, "fontVersion": 1.0,
             "glyphBBoxes": {n: {"bBoxSW": x[:2], "bBoxNE": x[2:]} for n, x in shapes.items()},
-            "glyphsWithAnchors": {"flag8thUp": {"stemUpNW": [0, -0.25]}}}).encode())
+            "glyphsWithAnchors": anchors or ANCHORS}).encode())
         entry = fc.FontCache(self.catalog()).load(font, meta)
         return font, self.put(f"{folder}/font.smufl.scm", profile.generate(entry, self.catalog()))
 
@@ -209,6 +216,89 @@ class LilyPondTest(discovery.Base):
         stem = next(p for p in self.printed(run, "Stem") if p.extents[2] > p.extents[0])
         near([flag.extents[0]], [stem.extents[0] - stem.extents[2]])
         near([flag.extents[3]], [0.25 + 0.04])                          # half of the blot: 0.4 pt
+
+    def stems(self, sources):
+        """``{(version, name): (stems, anchor table)}`` with a font that has anchors;
+        a source named ``plain ...`` is printed with Emmentaler."""
+        font, path = self.make_font("Stemmed", "stemmed", STEMMED, anchors=STEM_ANCHORS)
+        out = {}
+        for version in tool.VERSIONS:
+            for name, music in sources.items():
+                folder = self.tmp / version / name
+                folder.mkdir(parents=True)
+                (folder / "score.ly").write_text('\\version "2.26.0"\n' + music, encoding="utf-8")
+                with_font = () if name.startswith("plain") else (font, path)
+                run = anchor.compile_(version, folder / "score.ly", folder, *with_font)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                out[version, name] = anchor.stems(run.stdout), anchor.anchors(path)
+        return out
+
+    def test_stems_meet_the_anchors(self):
+        # up, down, forced, chords with a second, cue size, grace, two voices, beam
+        music = r"""{ \cadenzaOn \autoBeamOff f'4 f''4 f'8 f''8 \stemDown f'8 \stemUp f''8 \stemNeutral
+          <f' g'>4 <d'' e'' a''>8 \override NoteHead.font-size = #-4 f'8 \revert NoteHead.font-size
+          \grace f'8 g'4 \tiny a'8 \normalsize << { c''8 } \\ { a'8 } >> \autoBeamOn e'8[ f'8] }"""
+        found = self.stems({"on": r"\layout { \context { \Score \smuflOn } } " + music,
+                            "nested": r"\layout { \context { \Score \smuflOn } } " + music.replace(
+                                "cadenzaOn", r"cadenzaOn \smuflStaffUse \smuflFont "
+                                + f'"{self.tmp}/stemmed/font.otf" "{self.tmp}/stemmed/font.smufl.scm"'),
+                            "plain": music})
+        for version in tool.VERSIONS:
+            stems, table = found[version, "on"]
+            plain = found[version, "plain"][0]
+            self.assertEqual(len(stems), len(plain))
+            seen = set()
+            for i, (stem, alone) in enumerate(zip(stems, plain)):
+                for what, error in anchor.measure(stem, table):
+                    seen.add((what, stem.direction))
+                    self.assertLessEqual(error, anchor.TOLERANCE, (version, i, what))
+                self.assertLessEqual(anchor.closer(stem, alone), anchor.TOLERANCE, (version, i))
+            self.assertEqual(seen, {(w, d) for w in ("head x", "head y", "flag x", "flag y") for d in (1, -1)})
+            # two levels of transformers lengthen a stem once
+            for stem, again in zip(stems, found[version, "nested"][0], strict=True):
+                self.assertAlmostEqual(stem.box.y1 - stem.box.y0, again.box.y1 - again.box.y0, places=3)
+
+    def test_a_missing_anchor_has_a_declared_fallback(self):
+        # no anchor for the half head: LilyPond's relative point on the box of the font
+        music = r"{ \cadenzaOn f'2 f''2 \autoBeamOff f'16 }"
+        found = self.stems({"on": r"\layout { \context { \Score \smuflOn } } " + music, "plain": music})
+        for version in tool.VERSIONS:
+            stems, table = found[version, "on"]
+            for stem, alone in zip(stems[:2], found[version, "plain"][0][:2]):
+                def relative(s):
+                    head, up = s.heads[0], s.direction > 0
+                    side, start = (s.box.x1, s.box.y0) if up else (s.box.x0 + 0.0, s.box.y1)
+                    # half a stem: LilyPond brings the outer edge of the stem to the point
+                    return ((side - head.x0) / (head.x1 - head.x0), (start - head.y0) / (head.y1 - head.y0))
+                for got, want in zip(relative(stem), relative(alone)):
+                    self.assertAlmostEqual(got, want, places=2, msg=version)
+            # no anchor for the 16th flag: its origin at the end of the stem
+            self.assertLessEqual(max(e for _, e in anchor.measure(stems[2], table)), anchor.TOLERANCE)
+
+    def test_the_user_keeps_stems_and_attachments(self):
+        head = r"\layout { \context { \Score \smuflOn } } "
+        music = r"""{ \cadenzaOn \autoBeamOff %s f'8 }"""
+        below = (r"\layout { \context { \Score \override %s } } "
+                 + r"{ \cadenzaOn \autoBeamOff \smuflStaffUse \smuflFont "
+                 + f'"{self.tmp}/stemmed/font.otf" "{self.tmp}/stemmed/font.smufl.scm"' + " f'8 }")
+        found = self.stems({
+            "on": head + music % "",
+            # the user's value is of the score, the adapter's of the staff, which is nearer
+            "length": below % r"Stem.length = 10",
+            "attachment": below % r"NoteHead.stem-attachment = #'(0 . 0)",
+            "stencil": head + music % r"\override NoteHead.stencil = #ly:text-interface::print "
+                                      r"\override NoteHead.text = \markup x"})
+        for version in tool.VERSIONS:
+            one = {name: found[version, name][0][0] for name in ("on", "length", "attachment", "stencil")}
+            # 10 half spaces from where the stem starts, the anchor of the head
+            self.assertAlmostEqual(one["length"].box.y1 - one["length"].heads[0].glyphs[0].y, 5.25, delta=0.05)
+            centre = (one["attachment"].heads[0].x0 + one["attachment"].heads[0].x1) / 2
+            self.assertAlmostEqual((one["attachment"].box.x0 + one["attachment"].box.x1) / 2, centre, places=3)
+            self.assertNotAlmostEqual(one["stencil"].box.x1, one["on"].box.x1, places=2)
+
+    @unittest.skipUnless(PINNED, "pinned fonts not in .cache/fonts/otf")
+    def test_attachment_points_of_the_real_fonts(self):
+        self.assertEqual(anchor.check(sorted(tool.FONTS)), 0)
 
     def test_staff_sizes(self):
         score = r"\score { { \time 12/8 c''4.\mf } \layout { #(layout-set-staff-size %d) \context { \Score \smuflOn } } }"
