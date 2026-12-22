@@ -1753,8 +1753,7 @@ saltati su Ubuntu e macOS, 53 su Windows. Job `lilypond` (macOS 15 Intel): 26 te
 
 - **Revisione iniziale/finale:** `192a84c` su `main` / branch `task/05.03-output`, commit
   `6cd8f31` (codice e test), `1a8a161` (documenti) e questo registro. Prerequisito 05.02: PASS.
-- **Stato:** **PASS del task**, in locale. Fase 05 aperta. Non integrato in `main`, non inviato,
-  CI non eseguita.
+- **Stato:** **PASS del task**. Fase 05 aperta. Integrato in `main`; CI 13/13 success.
 - **Documenti:** [05.03-output](contract/05.03-output.md);
   [ADR-0012](adr/ADR-0012-backend.md), **proposta**.
 
@@ -1804,10 +1803,20 @@ saltati su Ubuntu e macOS, 53 su Windows. Job `lilypond` (macOS 15 Intel): 26 te
 - Limiti in [05.03-output](contract/05.03-output.md). `cairo-pdf` non è coperto in CI.
 - Restano i limiti di 05.01 e 05.02: geometria (fase 06), spessori (fase 07), granularità.
 
+### Integrazione e CI
+
+Autorizzate dall'utente. `main` (`192a84c`) era antenato della punta di `task/05.03-output`:
+`git merge --ff-only` e `git push` (`192a84c..0670ed3`), senza force push né reset.
+
+**Run CI 51076191474 su `0670ed3`: 13/13 success.** 12 job `core`: 519 test, 0 falliti; 54
+saltati su Ubuntu e macOS, 57 su Windows. Job `lilypond` (macOS 15 Intel): 30 test, 26 OK e
+4 saltati perché richiedono i font bloccati; `baseline.py verify --with-adapter`: 24 output,
+0 problemi. Il commit che registra questo esito modifica solo Markdown.
+
 ### Gate residuo della fase 05
 
-I tre task sono svolti. Manca il gate di fase: verifica di tutti i criteri del macro-prompt,
-conferma di ADR-0010, 0011 e 0012, integrazione in `main` e CI. La fase **non** è marcata PASS.
+I tre task sono svolti. Manca il gate di fase: verifica di tutti i criteri del macro-prompt e
+conferma di ADR-0010, 0011 e 0012. La fase **non** è marcata PASS.
 
 ### Prossimo task autorizzato
 
