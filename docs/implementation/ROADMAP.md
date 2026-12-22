@@ -110,7 +110,7 @@ fase resta aperta fino al gate. Prossimo: gate di fase 05, solo su richiesta esp
 
 ## GATE-05 (2026-12-22)
 
-**Fase 05 PASS in locale** (vedi `phase-log.md`, voce GATE-05). Gate invariati.
+**Fase 05 PASS** (vedi `phase-log.md`, voce GATE-05). Gate invariati.
 
 - Adapter opt-in usabile su LilyPond 2.26.0 e 2.27.6 non modificati, con Bravura, Leland e
   Petaluma; PDF, PostScript, PNG e SVG di cairo. Nomi pubblici fissati; ADR-0010, 0011 e 0012

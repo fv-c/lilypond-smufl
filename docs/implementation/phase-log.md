@@ -1827,7 +1827,7 @@ Gate della fase 05, solo su richiesta esplicita. 06.01 non avviato.
 - **Origine:** gate richiesto dall'utente dopo 05.03.
 - **Revisione iniziale/finale:** `0d8da4a` su `main` (CI 51078444483 success) / branch
   `task/05-gate`, commit `90718d9` (nomi pubblici, test, documenti) e questo registro.
-- **Stato della fase 05:** **PASS in locale**. `90718d9` non è in `main` né in CI.
+- **Stato della fase 05:** **PASS**, in locale e in CI (sotto).
 
 ### Criteri del gate
 
@@ -1868,6 +1868,18 @@ Pango: file del font obbligatorio e verificato.
 | `adapter_check.py check`; `output_check.py check`; `baseline.py verify --with-adapter` | 0 | 0 problemi |
 | su `0d8da4a`: `baseline.py verify`, `profile_corpus.py check --lilypond`, `profile_cases.py check`, `smufl_core mapping --check` e `verify`, `lily_inventory.py check`, `smufl_mapping.py check`, `smufl_coverage.py reports --check`, `corpus_requests.py check`, `ir_golden.py check`, `font_metrics.py report --check` | 0 | 0 problemi, identici |
 | due partiture di prova (override; notazione rara: abbellimenti, cue, teste speciali, microtoni, percussioni, intavolatura, mensurale), Bravura, due versioni | 0 | nessun crash; controllo visivo a campione su 2.26.0 |
+
+### Integrazione e CI
+
+Autorizzate dall'utente. `main` (`0d8da4a`) era antenato della punta di `task/05-gate`:
+`git merge --ff-only` e `git push` (`0d8da4a..b234708`), senza force push né reset.
+
+**Run CI 51095139541 su `b234708`.** Primo tentativo: 12 job success, `core (macos-15-intel,
+Python 3.14)` annullato senza eseguire alcun passo («The job was not acquired by Runner of type
+hosted even after multiple attempts»). Rilanciato il solo job: **13/13 success**. 12 job `core`:
+520 test, 0 falliti; 55 saltati su Ubuntu e macOS, 58 su Windows. Job `lilypond`: 31 test, 27 OK
+e 4 saltati perché richiedono i font bloccati; `baseline.py verify --with-adapter`: 24 output,
+0 problemi. Il commit che registra questo esito modifica solo Markdown.
 
 ### Rischi e lavoro residuo
 
