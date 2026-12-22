@@ -131,3 +131,9 @@ aperta; gate invariati. Prossimo: 06.02, solo su richiesta esplicita.
 
 Collisioni e grob composti ([06.02](contract/06.02-collisioni.md), ADR-0014 proposta). Fase 06
 aperta; gate invariati. Prossimo: 06.03, solo su richiesta esplicita.
+
+## Task 06.03 (2026-12-22)
+
+Registrazione e scala ([06.03](contract/06.03-registrazione.md), ADR-0015 proposta). I tre task
+della fase 06 sono svolti; la fase resta aperta fino al gate. Prossimo: gate di fase 06, solo su
+richiesta esplicita.
