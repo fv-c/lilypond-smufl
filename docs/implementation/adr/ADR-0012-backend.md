@@ -1,0 +1,34 @@
+# ADR-0012 — Backend che non portano i glifi nel file
+
+Stato: proposto (05.03, 2026-12-22); da confermare al gate della fase 05.
+
+## Contesto
+
+L'adapter mette i glifi nello stencil come testo di Pango. Ogni backend di LilyPond decide come
+scriverlo: PDF, PostScript, PNG e SVG di cairo portano il glifo nel file; il backend `svg` scrive
+un codepoint privato e il nome della famiglia.
+
+## Evidenze (2.26.0 e 2.27.6)
+
+- `--svg`: `<text font-family="Bravura">`, nessun contorno. Con il font rinominato, tofu.
+- `-dbackend=cairo --svg`: solo contorni.
+- `(ly:get-option 'backend)` vale `svg` solo nel primo caso.
+
+## Alternative
+
+| | Strategia | Contro |
+|---|---|---|
+| A | solo documentare | chi usa `--svg` riceve un file rotto senza saperlo |
+| B | avviso, ma testo | il file resta rotto dove il font manca |
+| C | font rifiutato, con consenso esplicito per il testo | chi ha il font installato deve chiederlo |
+| D | contorni scritti dall'adapter nel backend `svg` | il profilo non ha i contorni; secondo lettore di font in Scheme |
+
+## Decisione
+
+**C.** È il comportamento già scelto per un font inutilizzabile (avviso ed Emmentaler, o errore
+con `fallback error`), più `\smuflSet svg-text keep`.
+
+## Impatto e revisione
+
+Chi compilava con `--svg` in 05.01–05.02 ora ottiene Emmentaler e un avviso. Rivedere se LilyPond
+cambia il backend `svg` o se la fase 12 decide di distribuire font con il SVG.

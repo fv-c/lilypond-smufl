@@ -101,3 +101,9 @@ ADR-0010 proposta). Fase 05 aperta; gate invariati. Prossimo: 05.02, solo su ric
 
 Più font, precedenze, ciclo di vita e ripiego ([05.02](contract/05.02-scoping.md), ADR-0011
 proposta). Fase 05 aperta; gate invariati. Prossimo: 05.03, solo su richiesta esplicita.
+
+## Task 05.03 (2026-12-22)
+
+PDF, PostScript, PNG e SVG di cairo verificati; il backend `svg` è rifiutato in modo esplicito
+([05.03](contract/05.03-output.md), ADR-0012 proposta). I tre task della fase 05 sono svolti; la
+fase resta aperta fino al gate. Prossimo: gate di fase 05, solo su richiesta esplicita.

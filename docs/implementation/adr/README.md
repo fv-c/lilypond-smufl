@@ -16,3 +16,4 @@ dalla revisione tecnica esterna al GATE-01 (2026-12-14).
 | [0009](ADR-0009-cache-font.md) | Cache dei font e robustezza | accettato (GATE-04) | una cache per documento, chiavi per contenuto, impronta del file per non rileggere; limiti LRU, budget per font, errori ricordati |
 | [0010](ADR-0010-sostituzione-stencil.md) | Sostituzione negli stencil | proposto (05.01) | i glifi si sostituiscono nello stencil già calcolato da LilyPond; file del font obbligatorio e verificato a ogni disegno |
 | [0011](ADR-0011-scoping.md) | Scoping del font | proposto (05.02) | il font è la proprietà di grob `smufl-font`; variabile di `\layout`/`\paper` per libro; ripiego scelto al caricamento |
+| [0012](ADR-0012-backend.md) | Backend e glifi nel file | proposto (05.03) | con il backend `svg` il font è rifiutato; testo solo con `\smuflSet svg-text keep` |
