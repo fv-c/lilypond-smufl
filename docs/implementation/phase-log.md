@@ -1972,3 +1972,73 @@ gate. La fase **non** è marcata PASS.
 ### Prossimo task autorizzato
 
 06.02, solo su richiesta esplicita. Non avviato.
+
+## Fase 06 / task 06.02 — Bounding box e collisioni (2026-12-22)
+
+- **Revisione:** da `1186568` (`main`) al branch `task/06.02-collisions` (`19512e3`, `d26434f`,
+  `eb45382`, più il commit di questa voce), non pubblicato.
+- **Stato:** **PASS del task**, con un residuo dichiarato (Leland, sotto). Fase 06 aperta.
+- **Documenti:** [06.02-collisioni](contract/06.02-collisioni.md);
+  [ADR-0014](adr/ADR-0014-collisioni.md), **proposta**.
+
+### Criteri di accettazione
+
+| Criterio | Esito | Evidenza |
+|---|---|---|
+| Overlap previsto / non previsto | sì, con un residuo | `collision_check.py`: tagli addizionali nelle teste richiesti; nessuna sovrapposizione nuova salvo il caso dichiarato |
+| Bbox negative | sì | font sintetico con glifi interamente a sinistra dell'origine; hanno fatto emergere un errore nello strumento, corretto |
+| Alterazioni in accordi | sì | corpus, tre font, due versioni; test con font sintetico |
+| Confronto geometrico | sì | 130 distanze interne uguali a Emmentaler entro 0,001 spazi |
+| Confronto visivo | sì | [prima](contract/06.02-prima.png), [ora](contract/06.02-dopo.png) (Petaluma) |
+| Unsupported registrati | sì | [06.02-collisioni](contract/06.02-collisioni.md), ultima sezione |
+
+### Difetto trovato
+
+L'adapter del 05.01 rimetteva ogni glifo di un grob composto al centro di quello di Emmentaler:
+distanze sbagliate fino a 0,56 spazi e parentesi sovrapposte in Petaluma fino a 0,24. Con lo
+strumento finale il codice precedente dà 126 (Bravura), 130 (Leland) e 161 (Petaluma) problemi;
+ora 0, più 2 sovrapposizioni dichiarate in Leland.
+
+### File
+
+- Creati: `corpus/collisions/collisions.ly`, `tools/collision_check.py`,
+  `contract/06.02-collisioni.md`, `06.02-prima.png`, `06.02-dopo.png`, ADR-0014.
+- Modificati: `adapter/ly/smufl/adapter.scm`, `tests/test_adapter.py` (quattro test nuovi,
+  nessuno rimosso), `adr/README.md`, `contract/05.01-adapter.md`, `contract/06.01-anchor.md`.
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `unittest discover -s tests` (Python 3.13.0) | 0 | **528 test OK** (524 precedenti + 4 nuovi) |
+| clone pulito di `eb45382` senza `.cache` | 0 | 528 test OK, 63 saltati |
+| `collision_check.py` | 0 | 6 combinazioni, 0 problemi, 2 dichiarati per versione in Leland |
+| `anchor_check.py`; `adapter_check.py check`; `output_check.py check` | 0 | 0 problemi |
+| `baseline.py verify`; `verify --with-adapter` | 0 / 0 | |
+| `smufl_core verify`; `mapping --check` | 0 | |
+| `adapter_check.py bench --repeat 5` | 0 | attivo: +20,4 % (2.26.0), +22,3 % (2.27.6); soglia M7 25 % |
+| 4 mutazioni e un controllo neutro | — | tutte colte (due solo dal test diretto della funzione, non dal corpus) |
+
+### Rischi e lavoro residuo
+
+- Leland, semicroma col gambo in giù: coda nella propria testa per 0,027–0,029 spazi.
+  Eccezione nominata nello strumento, con limite 0,029.
+- Su partiture piene di armature e parentesi il costo supera la soglia M7 (+57 % su un caso
+  breve costruito apposta; il codice precedente già +41 %). M7 è misurata sul benchmark 05.01.
+- Lo strumento è cambiato dopo il commit della tolleranza, che è invariata (dettagli nel
+  contratto).
+- `Parentheses`, spessore e lunghezza dei tratti (fase 07), intavolature e percussioni (06.03).
+- Le skyline vengono da LilyPond: provate solo su macOS x86_64.
+
+### Integrazione e CI
+
+Non eseguite: nessun push né merge senza autorizzazione.
+
+### Gate residuo della fase 06
+
+06.03 (registrazione e scala). ADR-0013 e ADR-0014 da confermare al gate. La fase **non** è
+marcata PASS.
+
+### Prossimo task autorizzato
+
+06.03, solo su richiesta esplicita. Non avviato.

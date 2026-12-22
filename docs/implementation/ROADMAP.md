@@ -126,3 +126,8 @@ fase resta aperta fino al gate. Prossimo: gate di fase 05, solo su richiesta esp
 
 Gambi e code agli anchor SMuFL ([06.01](contract/06.01-anchor.md), ADR-0013 proposta). Fase 06
 aperta; gate invariati. Prossimo: 06.02, solo su richiesta esplicita.
+
+## Task 06.02 (2026-12-22)
+
+Collisioni e grob composti ([06.02](contract/06.02-collisioni.md), ADR-0014 proposta). Fase 06
+aperta; gate invariati. Prossimo: 06.03, solo su richiesta esplicita.
