@@ -1976,8 +1976,8 @@ gate. La fase **non** è marcata PASS.
 ## Fase 06 / task 06.02 — Bounding box e collisioni (2026-12-22)
 
 - **Revisione:** da `1186568` (`main`) al branch `task/06.02-collisions` (`19512e3`, `d26434f`,
-  `eb45382`, più il commit di questa voce), non pubblicato.
-- **Stato:** **PASS del task**, con un residuo dichiarato (Leland, sotto). Fase 06 aperta.
+  `eb45382`, `8994bfa`), poi integrato in `main`.
+- **Stato:** **PASS del task**, con un residuo dichiarato (Leland, sotto). Fase 06 aperta. Integrato in `main`; CI 13/13 success.
 - **Documenti:** [06.02-collisioni](contract/06.02-collisioni.md);
   [ADR-0014](adr/ADR-0014-collisioni.md), **proposta**.
 
@@ -2032,7 +2032,14 @@ ora 0, più 2 sovrapposizioni dichiarate in Leland.
 
 ### Integrazione e CI
 
-Non eseguite: nessun push né merge senza autorizzazione.
+Autorizzate dall'utente. `main` (`1186568`) era antenato della punta di
+`task/06.02-collisions`: `git merge --ff-only` e `git push` (`1186568..8994bfa`), senza force
+push né reset.
+
+**Run CI 51130609439 su `8994bfa`: 13/13 success.** 12 job `core`: 528 test, 0 falliti; 63
+saltati su Ubuntu e macOS, 66 su Windows. Job `lilypond`: 39 test, 33 OK e 6 saltati;
+`baseline.py verify --with-adapter`: 24 output, 0 problemi. Il commit che registra questo esito
+modifica solo Markdown.
 
 ### Gate residuo della fase 06
 
