@@ -1897,8 +1897,7 @@ e 4 saltati perché richiedono i font bloccati; `baseline.py verify --with-adapt
 - **Revisione iniziale/finale:** `8f2c11a` su `main` / branch `task/06.01-anchors`, commit
   `83c02a7` (tolleranza, prima dei test), `4873f77` (codice e test), `4107872` (documenti) e
   questo registro. Prerequisito fase 05: PASS (GATE-05).
-- **Stato:** **PASS del task**, in locale. Fase 06 aperta. **Non integrato in `main`, non
-  pubblicato, CI non eseguita.**
+- **Stato:** **PASS del task**. Fase 06 aperta. Integrato in `main`; CI 13/13 success.
 - **Documenti:** [06.01-anchor](contract/06.01-anchor.md);
   [ADR-0013](adr/ADR-0013-anchor.md), **proposta**.
 
@@ -1954,6 +1953,16 @@ combinazione, fino a 0,48 spazi.
   `splitStem…`, lunghezze e travature che non conoscono il font, `X-extent` di `Flag`.
 - LilyPond provato solo su macOS x86_64; con i font reali gli attacchi si verificano solo in
   locale (in CI mancano i font bloccati, restano i test con il font sintetico).
+
+### Integrazione e CI
+
+Autorizzate dall'utente. `main` (`8f2c11a`) era antenato della punta di `task/06.01-anchors`:
+`git merge --ff-only` e `git push` (`8f2c11a..004ed86`), senza force push né reset.
+
+**Run CI 51111511503 su `004ed86`: 13/13 success.** 12 job `core`: 524 test, 0 falliti; 59
+saltati su Ubuntu e macOS, 62 su Windows. Job `lilypond`: 35 test, 30 OK e 5 saltati perché
+richiedono i font bloccati; `baseline.py verify --with-adapter`: 24 output, 0 problemi. Il commit
+che registra questo esito modifica solo Markdown.
 
 ### Gate residuo della fase 06
 
