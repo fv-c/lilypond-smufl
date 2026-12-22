@@ -39,6 +39,9 @@ COMPOSED = ("Accidental", "AccidentalCautionary", "AccidentalSuggestion", "KeySi
             "KeyCancellation")
 # a ledger line goes through its notehead: this overlap must be there, however deep
 EXPECTED = {"LedgerLineSpanner", "NoteHead"}
+# Declared overlaps that the adapter does not remove, {(font, grobs): bound}: the curl of
+# the 16th flag of Leland, stem down, reaches into its own notehead (contract 06.02).
+KNOWN = {("leland", frozenset({"NoteHead", "Flag"})): 0.029}
 
 # A part is one glyph of a stencil (the whole stencil for ledger lines), at its place in the
 # system. PAIR: two parts that overlap. GAP: the clearance of a part of a composed grob from
@@ -54,8 +57,11 @@ PROBE = r"""
     ((list? expr) (append-map (lambda (e) (collision-parts e x y)) (cdr expr)))
     (else '())))
 #(define (collision-part gi name i x y expr)
-   (let ((s (ly:make-stencil (list 'translate-stencil (cons x y) expr) '(0 . 0) '(0 . 0))))
-     (vector gi name i (ly:skylines-for-stencil s Y) (ly:skylines-for-stencil s X) x)))
+   (let* ((s (ly:make-stencil (list 'translate-stencil (cons x y) expr) '(0 . 0) '(0 . 0)))
+          (sides (ly:skylines-for-stencil s Y)))
+     ;; the last field is the middle of the ink, not the origin: glyphs may be far from it
+     (vector gi name i sides (ly:skylines-for-stencil s X)
+             (+ (ly:skyline-max-height (car sides)) (ly:skyline-max-height (cdr sides))))))
 #(define (collision-distance a b axis)
    (ly:skyline-distance (cdr (vector-ref a axis)) (car (vector-ref b axis))))
 #(define (collision-overlap a b)
@@ -68,13 +74,17 @@ PROBE = r"""
                          KeySignature KeyCancellation Dots Script Rest Flag LedgerLineSpanner))
                  (ly:grob-property g 'stencil #f))))
      (if (ly:stencil? s)
-         (let ((x (ly:grob-relative-coordinate g system X))
-               (y (ly:grob-relative-coordinate g system Y))
-               (found (sort (collision-parts (ly:stencil-expr s) 0 0)
-                            (lambda (a b) (< (car a) (car b))))))
-           (map (lambda (p i)
-                  (collision-part gi (grob::name g) i (+ x (car p)) (+ y (cadr p)) (caddr p)))
-                found (iota (length found) 1)))
+         (let* ((x (ly:grob-relative-coordinate g system X))
+                (y (ly:grob-relative-coordinate g system Y))
+                (made (map (lambda (p)
+                             (collision-part gi (grob::name g) 0 (+ x (car p)) (+ y (cadr p)) (caddr p)))
+                           (collision-parts (ly:stencil-expr s) 0 0)))
+                (parts (if (eq? (grob::name g) 'LedgerLineSpanner)
+                           made                  ; in the order of LilyPond: by position
+                           (sort made (lambda (a b) (< (vector-ref a 5) (vector-ref b 5)))))))
+           ;; numbered from the left
+           (for-each (lambda (p i) (vector-set! p 2 i)) parts (iota (length parts) 1))
+           parts)
          '())))
 #(define (collision-gap line a before)
    (let* ((own (filter (lambda (b) (= (vector-ref b 0) (vector-ref a 0))) before))
@@ -95,6 +105,8 @@ PROBE = r"""
      (let loop ((rest parts) (before '()))
        (if (pair? rest)
            (begin
+             (format #t "PART\t~a\t~a\t~a\t~a\n" line (vector-ref (car rest) 0)
+                     (vector-ref (car rest) 1) (vector-ref (car rest) 2))
              (collision-gap line (car rest) before)
              (for-each (lambda (b) (collision-pair line (car rest) b)) (cdr rest))
              (loop (cdr rest) (cons (car rest) before)))))))
@@ -108,35 +120,43 @@ PROBE = r"""
 
 
 def measures(stdout) -> tuple:
-    """``(overlaps, gaps)``: {pair of parts: overlap}, {part: clearance on its left}."""
-    overlaps, gaps = {}, {}
+    """``(overlaps, gaps, parts)``: {pair of parts: overlap}, {part: clearance on its
+    left}, every part."""
+    overlaps, gaps, parts = {}, {}, set()
     for line in stdout.splitlines():
         kind, *f = line.split("\t")
-        if kind == "PAIR":
+        if kind == "PART":
+            parts.add((f[0], int(f[1]), f[2], int(f[3])))
+        elif kind == "PAIR":
             key = tuple(sorted([(f[0], int(f[1]), f[2], int(f[3])), (f[0], int(f[4]), f[5], int(f[6]))]))
             overlaps[key] = float(f[7])
         elif kind == "GAP" and f[2] in COMPOSED:
             gaps[f[0], int(f[1]), f[2], int(f[3])] = float(f[4])
-    return overlaps, gaps
+    return overlaps, gaps, parts
 
 
-def compare(got, plain) -> list:
+def compare(got, plain, font_id=None) -> list:
     """``[(what, part or pair, excess)]`` of a run against the one with Emmentaler."""
-    (overlaps, gaps), (old_overlaps, old_gaps) = got, plain
+    (overlaps, gaps, parts), (old_overlaps, old_gaps, old_parts) = got, plain
+    if parts != old_parts:
+        # pairs and clearances are matched by place: without the same parts they mean nothing
+        return [("parts differ from the run with Emmentaler", len(parts ^ old_parts), 0.0)]
     out = []
     for pair, o in sorted(overlaps.items()):
         names = {pair[0][2], pair[1][2]}
-        if names == {"NoteHead"} or names == EXPECTED:
+        slash = pair[0][:2] == pair[1][:2] and names == {"Flag"}     # through its flag
+        if slash or names == {"NoteHead"} or names == EXPECTED:
             continue
         excess = o - old_overlaps.get(pair, 0.0)
-        if excess > TOLERANCE:
+        if excess > max(TOLERANCE, KNOWN.get((font_id, frozenset(names)), 0.0)):
             out.append(("overlap", pair, excess))
     for pair in sorted(old_overlaps):
         if {pair[0][2], pair[1][2]} == EXPECTED and pair not in overlaps:
             out.append(("expected overlap missing", pair, old_overlaps[pair]))
     for part, gap in sorted(gaps.items()):
         if part not in old_gaps:
-            out.append(("gap only with the adapter", part, gap))
+            if gap < -TOLERANCE:                # outlines that meet only in this font
+                out.append(("gap only with the adapter", part, gap))
         elif abs(gap - old_gaps[part]) > TOLERANCE:
             out.append(("clearance differs from Emmentaler", part, gap - old_gaps[part]))
     return out
@@ -174,9 +194,11 @@ def check(font_ids, keep=None, versions=adapter_check.VERSIONS) -> int:
                         print(run.stderr[-2000:])
                         return 1
                 got, plain = (measures(r.stdout) for r in runs)
-                bad = compare(got, plain)
+                bad = compare(got, plain, font_id)
+                known = len(compare(got, plain)) - len(bad)
                 print(f"{version} {font_id}: {len(got[0])} overlapping pairs "
-                      f"({len(plain[0])} in Emmentaler), {len(got[1])} clearances, {len(bad)} problems")
+                      f"({len(plain[0])} in Emmentaler), {len(got[1])} clearances, "
+                      f"{known} declared, {len(bad)} problems")
                 for what, where, value in bad:
                     print(f"  {what}: {where} by {value:.4f}")
                 for line in runs[0].stderr.splitlines():

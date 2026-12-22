@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import adapter_check as tool  # noqa: E402
 import anchor_check as anchor  # noqa: E402
+import collision_check as collision  # noqa: E402
 import baseline  # noqa: E402
 import output_check as output  # noqa: E402
 import test_font_discovery as discovery  # noqa: E402
@@ -41,6 +42,10 @@ STEMMED = {**SHAPES, "noteheadHalf": (0, -0.5, 1.5, 0.5), "flag8thDown": (0, 0, 
            "flag16thUp": (0, -3, 1, 0)}
 STEM_ANCHORS = {"noteheadBlack": {"stemUpSE": [1.25, 0.25], "stemDownNW": [0.25, -0.25]},
                 "flag8thUp": {"stemUpNW": [0, 0.5]}, "flag8thDown": {"stemDownSW": [0, -0.5]}}
+# for the collisions (06.02): widths unlike Emmentaler's, ink left of the origin
+ACCIDENTALS = {**SHAPES, "accidentalParensLeft": (-0.75, -1, -0.25, 1),
+               "accidentalParensRight": (0.5, -1, 1, 1), "accidentalNatural": (-0.5, -1.5, 0.25, 1.5),
+               "accidentalSharp": (-0.25, -1.25, 1.5, 1.25), "accidentalFlat": (-1.5, -0.75, -0.25, 1.75)}
 
 
 def table():
@@ -135,7 +140,7 @@ class LilyPondTest(discovery.Base):
         shapes = shapes or SHAPES
         registry = self.catalog().registry
         boxes = [[round(v * 250) for v in box] for box in shapes.values()]
-        data = metrics_test.font([metrics_test.rectangle(*x) for x in boxes], [0, *(x[2] for x in boxes)],
+        data = metrics_test.font([metrics_test.rectangle(*x) for x in boxes], [0, *(max(0, x[2]) for x in boxes)],
                                  family=family, bearings=[0, *(x[0] for x in boxes)],
                                  cmap={registry.glyphs[n].codepoint: i for i, n in enumerate(shapes, 1)})
         font = self.put(f"{folder}/font.otf", data.replace(b"Test", cff, 1))  # the CFF name, in the PDF
@@ -299,6 +304,79 @@ class LilyPondTest(discovery.Base):
     @unittest.skipUnless(PINNED, "pinned fonts not in .cache/fonts/otf")
     def test_attachment_points_of_the_real_fonts(self):
         self.assertEqual(anchor.check(sorted(tool.FONTS)), 0)
+
+    def collisions(self, music):
+        """``{version: (measures with the synthetic font, with Emmentaler)}``."""
+        font, path = self.make_font("Collide", "collide", ACCIDENTALS)
+        out = {}
+        for version in tool.VERSIONS:
+            runs = []
+            for name, with_font in (("on", (font, path)), ("plain", ())):
+                folder = self.tmp / version / name
+                folder.mkdir(parents=True)
+                (folder / "score.ly").write_text('\\version "2.26.0"\n' + music, encoding="utf-8")
+                run = collision.compile_(version, folder / "score.ly", folder, *with_font)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                runs.append(collision.measures(run.stdout))
+            out[version] = runs
+        return out
+
+    def test_composed_accidentals_keep_the_clearances_of_emmentaler(self):
+        # parentheses, a natural before a sharp, key signatures and cancellations, a chord,
+        # on two sizes of staff
+        music = r"""music = { \cadenzaOn \key a \major cis''?4 des''?4 <ces''? ees''? ges''?>4
+          \set Staff.extraNatural = ##t cisis''4 cis''4 \key ees \major ees'4 <gis' ais' bis'>4 }
+        \score { \new Staff \music }
+        \score { \new Staff \with { \magnifyStaff #5/7 } \music }"""
+        for version, (got, plain) in self.collisions(music).items():
+            with self.subTest(version=version):
+                self.assertEqual(collision.compare(got, plain), [])
+                grobs = {part[2] for part in got[1]}
+                self.assertLessEqual({"AccidentalCautionary", "KeySignature", "Accidental"}, grobs)
+                # nothing overlaps within a grob: every clearance is positive or Emmentaler's
+                for part, gap in got[1].items():
+                    self.assertAlmostEqual(gap, plain[1][part], delta=collision.TOLERANCE, msg=part)
+
+    def test_shifts_of_composed_glyphs(self):
+        # boxes (x0 x1 y0 y1), as Emmentaler and as the font would draw them
+        music = r"""#(define (box b) (make-filled-box-stencil (cons (car b) (cadr b)) (cons (caddr b) (cadddr b))))
+          #(define (shifts name . glyphs)
+             (format #t "SHIFTS ~a ~a\n" name
+                     (map (lambda (x) (/ (round (* 1000 x)) 1000.0))
+                          (smufl::shifts (map (lambda (g) (vector (box (car g)) (box (cadr g)))) glyphs)))))
+          % the third meets the first and not the second: the first still holds it
+          #(shifts "beyond" '((0 1 0 1) (0 2 0 1)) '((1.2 2.2 3 4) (1.2 2.2 3 4)) '((2.5 3.5 0 1) (2.5 3.5 0 1)))
+          % two that meet only in the font are pushed apart, not left overlapping
+          #(shifts "only-new" '((0 1 0 1) (0 1 0 3)) '((0.5 1.5 2 3) (0.5 1.5 0 3)))
+          { c'4 }"""
+        folder = self.tmp / "direct"
+        folder.mkdir()
+        (folder / "score.ly").write_text('\\version "2.26.0"\n' + self.head() + music, encoding="utf-8")
+        for version in tool.VERSIONS:
+            run = baseline.run([str(baseline.binary(version)), "-o", str(folder), "score.ly"], cwd=folder)
+            self.assertEqual([x for x in run.stdout.splitlines() if x.startswith("SHIFTS")],
+                             ["SHIFTS beyond (0.0 0.0 1.0)", "SHIFTS only-new (0.0 0.5)"], run.stderr)
+
+    def test_collisions_are_told_from_wanted_overlaps(self):
+        part = lambda gi, grob, i=1: ("1", gi, grob, i)
+        ledger, head, sharp = part(1, "LedgerLineSpanner"), part(2, "NoteHead"), part(3, "Accidental", 2)
+        parts, wanted = {ledger, head, sharp}, (ledger, head)
+        plain = ({wanted: 0.5}, {sharp: 0.1}, parts)
+        self.assertEqual(collision.compare(plain, plain), [])
+        self.assertEqual([x[0] for x in collision.compare(({(head, sharp): 0.2}, {sharp: 0.3}, parts), plain)],
+                         ["overlap", "expected overlap missing", "clearance differs from Emmentaler"])
+        self.assertEqual(collision.compare(({wanted: 0.9}, {sharp: 0.1}, parts), plain), [])
+        self.assertEqual(len(collision.compare(({wanted: 0.5}, {}, {head}), plain)), 1)
+        flag = (part(2, "NoteHead"), part(4, "Flag"))
+        curl = ({wanted: 0.5, flag: 0.0272}, {sharp: 0.1}, parts)
+        self.assertEqual(collision.compare(curl, plain, "leland"), [])
+        self.assertEqual(len(collision.compare(curl, plain, "bravura")), 1)
+        curl[0][flag] = 0.05
+        self.assertEqual(len(collision.compare(curl, plain, "leland")), 1)
+
+    @unittest.skipUnless(PINNED, "pinned fonts not in .cache/fonts/otf")
+    def test_collisions_of_the_real_fonts(self):
+        self.assertEqual(collision.check(sorted(tool.FONTS)), 0)
 
     def test_staff_sizes(self):
         score = r"\score { { \time 12/8 c''4.\mf } \layout { #(layout-set-staff-size %d) \context { \Score \smuflOn } } }"

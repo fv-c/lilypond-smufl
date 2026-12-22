@@ -505,12 +505,90 @@ the fonts of the document, so that a profile is read once."
            (if (pair? xs) (loop (cdr xs) (+ n (smufl::count (car xs)))) n)))
         (else 0)))
 
+;;; ------------------------------------------------------------------ composed grobs
+
+;; LilyPond sets parentheses, naturals and key signatures side by side from the outlines
+;; of its own glyphs. With the glyphs of another width in the same places they would
+;; overlap or drift apart, so the same clearances are given to the new ones (contract
+;; 06.02, ADR-0014). The outlines are those of the skylines of LilyPond: neither the bbox
+;; nor the cut-outs of the metadata stand for them.
+(define smufl::composed
+  '(Accidental AccidentalCautionary AccidentalSuggestion AmbitusAccidental
+    TrillPitchAccidental KeySignature KeyCancellation))
+
+(define (smufl::leaves font grob expr how x y)
+  ;; #(OLD NEW) at its place for each glyph of EXPR, in the order in which smufl::rewrite
+  ;; meets them; #f if something is not a replaced glyph, and nothing is then moved.
+  (define (at stencil) (ly:stencil-translate stencil (cons x y)))
+  (case (and (pair? expr) (car expr))
+    ((named-glyph)
+     (let ((new (smufl::named-glyph font grob (cadr expr) (caddr expr) how)))
+       (and (ly:stencil? new) (not (ly:stencil-empty? new))
+            (list (vector (at (ly:font-get-glyph (cadr expr) (caddr expr))) (at new))))))
+    ((translate-stencil)
+     (smufl::leaves font grob (caddr expr) how (+ x (car (cadr expr))) (+ y (cdr (cadr expr)))))
+    ((combine-stencil)
+     (let loop ((parts (reverse (cdr expr))) (out '()))
+       (if (null? parts)
+           out
+           (let ((more (smufl::leaves font grob (car parts) how x y)))
+             (and more (loop (cdr parts) (append out more)))))))
+    ((color) (smufl::leaves font grob (caddr expr) how x y))
+    (else (and (member expr '(() "")) '()))))
+
+;; what was placed -> its shifts: key signatures repeat, and skylines cost
+(define smufl::placed (make-hash-table 127))
+
+(define (smufl::sides stencil) (ly:skylines-for-stencil stencil Y))
+
+(define (smufl::clearance left right)
+  ;; Between two skyline pairs side by side; +inf.0 if they never meet
+  (- (ly:skyline-distance (cdr left) (car right))))
+
+(define (smufl::shifts leaves)
+  ;; How far to move each glyph, in the order of LEAVES, so that its smallest clearance
+  ;; from the glyphs on its left is that of Emmentaler. The leftmost stays.
+  (let ((key (map (lambda (leaf)
+                    (cons (ly:stencil-expr (vector-ref leaf 0)) (ly:stencil-expr (vector-ref leaf 1))))
+                  leaves)))
+    (or (hash-ref smufl::placed key #f)
+        (hash-set! smufl::placed key (smufl::new-shifts leaves)))))
+
+(define (smufl::new-shifts leaves)
+  (define (middle leaf) (smufl::center (ly:stencil-extent (vector-ref leaf 0) X)))
+  (let* ((old (list->vector (map (lambda (l) (smufl::sides (vector-ref l 0))) leaves)))
+         (new (list->vector (map (lambda (l) (smufl::sides (vector-ref l 1))) leaves)))
+         (middles (list->vector (map middle leaves)))
+         (shifts (make-vector (length leaves) 0)))
+    (let loop ((order (sort (iota (length leaves))
+                            (lambda (a b) (< (vector-ref middles a) (vector-ref middles b)))))
+               (left '())
+               (last 0))
+      (if (null? order)
+          (vector->list shifts)
+          (let* ((i (car order))
+                 (clearance (fold (lambda (n m)
+                                    (min m (smufl::clearance (vector-ref old n) (vector-ref old i))))
+                                  (inf) left))
+                 (need (fold (lambda (n m)
+                               (max m (- (vector-ref shifts n)
+                                         (smufl::clearance (vector-ref new n) (vector-ref new i)))))
+                             (- (inf)) left))
+                 (shift (cond ((not (finite? need)) last)
+                              ((finite? clearance) (+ clearance need))
+                              (else (max last need))))) ; only these meet: no overlap
+            (vector-set! shifts i shift)
+            (loop (cdr order) (cons i left) shift))))))
+
 (define (smufl::rewrite font grob stencil)
   "STENCIL with its Emmentaler glyphs replaced; the same object if none is."
   (let* ((name (grob::name grob))
          (single (= 1 (smufl::count (ly:stencil-expr stencil))))
          (how (or (assq-ref smufl::grobs name) 'x))
          (how (if (and single (eq? how 'x)) 'origin how))
+         (leaves (and (not single) (memq name smufl::composed)
+                      (smufl::leaves font grob (ly:stencil-expr stencil) how 0 0)))
+         (shifts (if leaves (smufl::shifts leaves) '()))
          (replaced #f)
          (opaque #f))                   ; something whose extents only the whole stencil knows
     (define (leaf expr)
@@ -524,7 +602,12 @@ the fonts of the document, so that a profile is read once."
           ((named-glyph)
            (let ((new (smufl::named-glyph font grob (cadr expr) (caddr expr) how)))
              (if new (set! replaced #t))
-             (or new (ly:font-get-glyph (cadr expr) (caddr expr)))))
+             (cond ((pair? shifts)
+                    (let ((shift (car shifts)))
+                      (set! shifts (cdr shifts))
+                      (ly:stencil-translate-axis new shift X)))
+                   (new new)
+                   (else (ly:font-get-glyph (cadr expr) (caddr expr))))))
           ((translate-stencil) (ly:stencil-translate (walk (caddr expr)) (cadr expr)))
           ((combine-stencil)            ; drawn from the last to the first
            (let loop ((parts (reverse (cdr expr))) (out empty-stencil))
