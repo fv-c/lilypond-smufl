@@ -123,14 +123,14 @@ class LilyPondTest(discovery.Base):
         super().setUp()
         self.font, self.profile = self.make_font()
 
-    def make_font(self, family=FAMILY, folder="font", shapes=None):
+    def make_font(self, family=FAMILY, folder="font", shapes=None, cff=b"Test"):
         shapes = shapes or SHAPES
         registry = self.catalog().registry
         boxes = [[round(v * 250) for v in box] for box in shapes.values()]
         data = metrics_test.font([metrics_test.rectangle(*x) for x in boxes], [0, *(x[2] for x in boxes)],
                                  family=family, bearings=[0, *(x[0] for x in boxes)],
                                  cmap={registry.glyphs[n].codepoint: i for i, n in enumerate(shapes, 1)})
-        font = self.put(f"{folder}/font.otf", data)
+        font = self.put(f"{folder}/font.otf", data.replace(b"Test", cff, 1))  # the CFF name, in the PDF
         meta = self.put(f"{folder}/meta.json", json.dumps({
             "fontName": family, "fontVersion": 1.0,
             "glyphBBoxes": {n: {"bBoxSW": x[:2], "bBoxNE": x[2:]} for n, x in shapes.items()},
@@ -298,6 +298,214 @@ class LilyPondTest(discovery.Base):
                 self.assertEqual([len(p.smufl) for p in heads], [1, 0, 1])
                 self.assertEqual(heads[1].extents[2], 7)
 
+    # ---------------------------------------------------------------- task 05.02
+
+    def two_fonts(self):
+        """Settings with `one` and `two` defined, and the two font files."""
+        other, other_profile = self.make_font("Smuflother", "other", cff=b"Two2")
+        load = '{} = \\smuflFont "{}" "{}"\n'.format
+        head = tool.settings(on=False) + load("one", self.font, self.profile) + load("two", other, other_profile)
+        return head, {str(self.font.resolve()): "1", str(other.resolve()): "2"}
+
+    def heads(self, run, files):
+        """One letter for each note head: 1 or 2 for the two fonts, E for Emmentaler."""
+        return "".join("E" if p.emmentaler else files[p.smufl[0][0]]
+                       for p in self.printed(run, "NoteHead"))
+
+    def expect(self, cases, head, files, args=()):
+        """``cases`` = {name: (source, heads)}: each compiles without warnings."""
+        found = self.run_all({n: head + s for n, (s, _) in cases.items()}, args=args)
+        for (version, name), (run, _out) in found.items():
+            with self.subTest(version=version, case=name):
+                self.assertEqual((run.exit_code, run.warnings), (0, ()), run.log)
+                self.assertEqual(self.heads(run, files), cases[name][1])
+        return found
+
+    def test_the_innermost_choice_wins(self):
+        head, files = self.two_fonts()
+        self.expect({
+            "in time": (r"""{ \smuflUse \one c''4 \smuflUse \two c''4 \smuflUse ##f c''4 \smuflUse \two c''4
+                              \smuflUse \one c''4 \smuflOff c''4 }""", "12E21E"),
+            "staff over score": (r"""\score { << \new Staff { c''4 c''4 c''4 }
+                                   \new Staff \with { \smuflStaffUse \two } { c''4 \smuflStaffOff c''4
+                                                                             \smuflStaffUse ##f c''4 } >>
+                                  \layout { \context { \Score \smuflUse \one } } }""", "12" "11" "1E"),
+            "music over layout": (r"""\score { { \smuflUse \two c''4 \smuflOff c''4 }
+                                   \layout { \context { \Score \smuflUse \one } } }""", "2E"),
+            "one grob": (r"""{ \smuflUse \one c''4 \once \override NoteHead.smufl-font = \two c''4
+                            \tweak smufl-font \two c''4 \once \override NoteHead.smufl-font = ##f c''4 c''4 }""",
+                         "122E1"),
+            "a staff alone": (r"""<< \new Staff { c''4 } \new Staff \with { \smuflStaffUse \two } { c''4 } >>""", "E2"),
+        }, head, files)
+
+    def test_scores_books_and_paper(self):
+        head, files = self.two_fonts()
+        by_variable = r"\layout { \context { \Score \smuflByVariable } } "
+        note = r"\score { { c''4 } } "
+        self.expect({
+            # LilyPond uses the \layout of the file also for the scores written before it
+            "scores": (note + r"""\layout { \context { \Score \smuflUse \one } }
+                       \score { { c''4 } \layout { } }
+                       \score { { c''4 } \layout { \context { \Score \smuflUse \two } } }
+                       \score { { c''4 } \layout { \context { \Score \smuflUse ##f } } } """ + note, "112E1"),
+            "paper of bookparts": (by_variable + r"\book { \paper { smufl-font = \one } "
+                                   r"\bookpart { " + note + r"} \bookpart { \paper { smufl-font = \two } "
+                                   + note + r"} \bookpart { " + note + "} }", "121"),
+            "books": (by_variable + r'\book { \bookOutputSuffix "a" \paper { smufl-font = \two } ' + note
+                      + r"} \book { " + note + "}", "2E"),
+            "layout over paper": (by_variable + r"\paper { smufl-font = \one } " + note
+                                  + r"\score { { c''4 } \layout { smufl-font = \two } } "
+                                  + r"\score { { c''4 } \layout { smufl-font = ##f } }", "12E"),
+            "context over variable": (by_variable + r"\paper { smufl-font = \one } "
+                                      r"{ c''4 \smuflUse \two c''4 \smuflOff c''4 }", "121"),
+            "variable alone": (r"\paper { smufl-font = \one } " + note, "E"),
+        }, head, files)
+
+    def test_markup_takes_the_nearest_font(self):
+        head, files = self.two_fonts()
+        other = next(path for path, n in files.items() if n == "2")
+        head += '\\smuflLoad "{}" "{}"\n'.format(self.font, self.profile)
+        glyph = r'\smuflGlyph "gClef"'
+        title = r"\score { \header { piece = \markup " + glyph + r" } { s4 } \layout { smufl-font = \two } }"
+        cases = {                                   # name: (source, CFF names in the PDF)
+            "last loaded": (r"\markup " + glyph, {"Test"}),
+            "property": (r"\markup \override #`(smufl-font . ,two) " + glyph, {"Two2"}),
+            "paper": (r"\paper { smufl-font = \two } \markup " + glyph, {"Two2"}),
+            "bookpart": (r"\book { \bookpart { \paper { smufl-font = \two } \markup " + glyph
+                         + r" } \bookpart { \markup " + glyph + " } }", {"Test", "Two2"}),
+            # a title is set with \paper: the \layout of its score does not reach it
+            "score title": (title, {"Test"})}
+        for (version, name), (run, out) in self.run_all({n: head + s for n, (s, _) in cases.items()}).items():
+            with self.subTest(version=version, case=name):
+                self.assertEqual((run.exit_code, run.warnings), (0, ()), run.log)
+                self.assertEqual(tool.pdf_fonts(out / "score.pdf") & {"Test", "Two2"}, cases[name][1])
+
+    def test_markup_without_a_glyph(self):
+        head = tool.settings(on=False)
+        load = '\\smuflLoad "{}" "{}" '.format(self.font, self.profile)
+        glyph = r' \markup \smuflGlyph "noteheadHalf"'        # not in this font
+        found = self.run_all({"none": head + glyph, "missing": head + load + glyph,
+                              "error": head + r"\smuflSet fallback error " + load + glyph})
+        for (version, name), (run, _out) in found.items():
+            with self.subTest(version=version, case=name):
+                self.assertEqual(run.exit_code != 0, name == "error", run.log)
+                self.assertIn({"none": "no font for noteheadHalf"}.get(name, "no glyph noteheadHalf in"), run.log)
+
+    def test_fallback_option(self):
+        include = tool.settings(on=False)
+        set_ = r"\smuflSet fallback {} ".format
+        load = '\\smuflLoad "{}" "{}" '.format
+        music = r"{ \smuflOn c''4 c'2 }"          # the font has no noteheadHalf
+        cases = {name: include + set_(name) + load(self.font, self.profile) + music
+                 for name in ("emmentaler", "empty", "error")}
+        cases["no font"] = include + set_("error") + load("nowhere.otf", self.profile) + music
+        cases["typo"] = include + set_("erorr") + load(self.font, self.profile) + music
+        for (version, name), (run, out) in self.run_all(cases).items():
+            with self.subTest(version=version, case=name):
+                if name in ("error", "no font", "typo"):
+                    self.assertNotEqual(run.exit_code, 0, run.log)
+                    self.assertIn({"error": "does not have noteheadHalf", "no font": "font file not found",
+                                   "typo": "not an option: fallback erorr"}[name], run.log)
+                    continue
+                self.assertEqual(run.exit_code, 0, run.log)
+                self.assertEqual(len(run.warnings), 1, run.log)
+                black, half = self.printed(run, "NoteHead")[:2] if name == "emmentaler" else \
+                    (self.printed(run, "NoteHead")[0], None)
+                self.assertTrue(black.smufl)
+                if name == "emmentaler":
+                    self.assertEqual(half.emmentaler, ("noteheads.s1",))
+                else:
+                    self.assertIn("nothing is printed", run.warnings[0])
+                    self.assertEqual({n for p in run.printed for n in p.emmentaler}, set())
+
+    def test_documents_of_one_run_do_not_share_configuration(self):
+        # A font of the same family as that of the first document, in another file
+        same, same_profile = self.make_font(FAMILY, "same", {**SHAPES, "noteheadBlack": (0, -0.5, 3, 0.5)},
+                                            cff=b"Two2")
+        load = '\\smuflLoad "{}" "{}"\n'.format
+        documents = {
+            "a": tool.settings(on=False, probe=False) + '\\smuflSet fallback empty\n' + load(self.font, self.profile)
+                 + r"\layout { \context { \Score \smuflOn } } { c''4 c'2 }",
+            "b": tool.settings(on=False, probe=False) + r"{ \smuflOn c''4 c'2 }",
+            "c": r"{ c''4 c'2 }",
+            "d": tool.settings(on=False, probe=False) + load(same, same_profile) + r"{ \smuflOn c''4 c'2 }"}
+        for version in tool.VERSIONS:
+            with self.subTest(version=version):
+                alone, together = self.tmp / version / "alone", self.tmp / version / "together"
+                sources, warnings = [], {}
+                for name, text in documents.items():
+                    source = self.put(f"{version}/sources/{name}.ly", ('\\version "2.26.0"\n' + text).encode())
+                    sources.append(source)
+                    run = tool.compile_(version, [source], alone, args=("--svg",))
+                    self.assertEqual(run.exit_code, 0, run.log)
+                    warnings[name] = run.warnings
+                # d: LilyPond alone has no other font of this family; its own warning is the fallback
+                self.assertEqual({n: len(w) for n, w in warnings.items()}, {"a": 1, "b": 0, "c": 0, "d": 1})
+                run = tool.compile_(version, sources, together, args=("--svg",))
+                self.assertEqual(run.exit_code, 0, run.log)
+                self.assertEqual(run.warnings, warnings["a"] + warnings["d"])
+                for name in documents:
+                    self.assertEqual((together / f"{name}.svg").read_bytes(), (alone / f"{name}.svg").read_bytes(), name)
+                self.assertEqual((alone / "b.svg").read_bytes(), (alone / "c.svg").read_bytes())
+
+    def test_two_files_of_one_family_are_not_confused(self):
+        same, same_profile = self.make_font(FAMILY, "same", {**SHAPES, "noteheadBlack": (0, -0.5, 3, 0.5)},
+                                            cff=b"Two2")
+        load = '{} = \\smuflFont "{}" "{}"\n'.format
+        head = tool.settings(on=False) + load("one", self.font, self.profile) + load("two", same, same_profile)
+        text = head + r"{ \smuflUse \one c''4 \smuflUse \two c''4 }"
+        files = {str(self.font.resolve()): "1", str(same.resolve()): "2"}
+        for (version, _), (run, _out) in self.run_all({"a": text}).items():
+            with self.subTest(version=version):
+                self.assertEqual(run.exit_code, 0, run.log)
+                self.assertEqual(len(run.warnings), 1, run.log)
+                self.assertIn("LilyPond took", run.warnings[0])
+                # one of the two is Pango's, the other falls back: never the glyph of the wrong file
+                self.assertIn(self.heads(run, files), ("1E", "E2"))
+
+    def test_loading_again(self):
+        load = '\\smuflFont "{}" "{}"'.format(self.font, self.profile)
+        head = tool.settings(on=False)
+        check = (f"one = {load}\ntwo = {load}\n"
+                 '#(if (not (eq? one two)) (ly:error "read twice"))\n'
+                 r"{ \smuflUse \two c''4 }")
+        again = (f"one = {load}\n#(set-global-staff-size 18)\ntwo = {load}\n"
+                 r"{ \smuflUse \two c''4 }")
+        # a book is engraved as soon as it is read: here the font is refused, then taken again
+        use = r'\book { \bookOutputSuffix "SUFFIX" \score { { \smuflUse \one c' + "''4 } } }"
+        disabled = (f"one = {load}\n#(set-global-staff-size 18)\n" + use.replace("SUFFIX", "a")
+                    + f"\none = {load}\n" + use.replace("SUFFIX", "b"))
+        found = self.run_all({"cached": head + check, "after the staff size": head + again})
+        for (version, _), (run, _out) in self.run_all({"after a refusal": head + disabled}).items():
+            with self.subTest(version=version, case="after a refusal"):
+                self.assertEqual((run.exit_code, len(run.warnings)), (0, 1), run.log)
+                self.assertEqual([bool(p.smufl) for p in self.printed(run, "NoteHead")], [False, True])
+        for (version, name), (run, _out) in found.items():
+            with self.subTest(version=version, case=name):
+                self.assertEqual((run.exit_code, run.warnings), (0, ()), run.log)
+                self.assertTrue(self.printed(run, "NoteHead")[0].smufl)
+
+    def test_switching_leaves_no_trace(self):
+        music = r"{ \key g \major c''4.-> \mf fis'!8 r4 r4 }"
+        head = tool.settings(on=False, probe=False) + 'one = \\smuflFont "{}" "{}"\n'.format(self.font, self.profile)
+        found = self.run_all({
+            "plain": music,
+            "off": head + music.replace("{", r"{ \smuflUse ##f \smuflStaffUse ##f ", 1),
+            "undone": head + music.replace("{", r"{ \smuflUse \one \smuflOff \smuflStaffUse \one \smuflStaffOff ", 1),
+            "variable only": head + r"\paper { smufl-font = \one } " + music,
+            "on": head + music.replace("{", r"{ \smuflUse \one ", 1),
+            "again": head + music.replace("{", r"{ \smuflUse \one ", 1)}, args=("--svg",))
+        for version in tool.VERSIONS:
+            svg = {}
+            for (v, name), (run, out) in found.items():
+                if v == version:
+                    self.assertEqual((run.exit_code, run.warnings), (0, ()), run.log)
+                    svg[name] = (out / "score.svg").read_bytes()
+            for name in ("off", "undone", "variable only"):
+                self.assertEqual(svg[name], svg["plain"], f"{version} {name}")
+            self.assertEqual(svg["on"], svg["again"])
+            self.assertNotEqual(svg["on"], svg["plain"])
+
     @unittest.skipUnless(PINNED, "pinned fonts not in .cache")
     def test_essential_example(self):
         font, path = tool.write_profile("bravura", self.tmp)
@@ -312,6 +520,19 @@ class LilyPondTest(discovery.Base):
                 fonts = tool.pdf_fonts(out / "essential.pdf")
                 self.assertIn("Bravura", fonts)
                 self.assertTrue(any(f.startswith("Emmentaler") for f in fonts), fonts)
+
+    @unittest.skipUnless(PINNED, "pinned fonts not in .cache")
+    def test_two_fonts_example(self):
+        files = [tool.write_profile(f, self.tmp) for f in ("bravura", "leland")]
+
+        def one(version):
+            out = self.tmp / f"two-{version}"
+            return out, tool.compile_(version, [ROOT / "examples" / "two-fonts.ly"], out, args=(
+                "-I", str(ADAPTER.parent), "-I", str(files[0][0].parent), "-I", str(files[0][1].parent)))
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            for out, run in pool.map(one, tool.VERSIONS):
+                self.assertEqual((run.exit_code, run.warnings), (0, ()), run.log)
+                self.assertGreaterEqual(tool.pdf_fonts(out / "two-fonts.pdf"), {"Bravura", "Leland"})
 
     @unittest.skipUnless(PINNED, "pinned fonts not in .cache")
     def test_essential_corpus_prints_what_the_core_resolves(self):

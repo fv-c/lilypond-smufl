@@ -1,22 +1,42 @@
-%% SMuFL adapter for unmodified LilyPond (task 05.01, ADR-0010).
+%% SMuFL adapter for unmodified LilyPond (tasks 05.01 and 05.02, ADR-0010, ADR-0011).
 %%
 %%   \include "smufl/smufl.ily"                          no effect on its own
 %%   \smuflLoad "Bravura.otf" "bravura.smufl.scm"        font file and its profile
 %%   \layout { \context { \Score \smuflOn } }            or \smuflOn ... \smuflOff in the music
 %%   \markup \smuflGlyph "gClef"                         one glyph by its SMuFL name
 %%
+%% Two fonts or more:
+%%   leland = \smuflFont "Leland.otf" "leland.smufl.scm"  a font as a value
+%%   \smuflUse \leland            the score uses it from here on; ##f is Emmentaler
+%%   \smuflStaffUse \leland       this staff only; \smuflStaffOff returns to the score's
+%%   \smuflSet fallback error     emmentaler (default), empty or error; before the load
+%%
+%% One font for each book, bookpart or score:
+%%   \layout { \context { \Score \smuflByVariable } }
+%%   \paper { smufl-font = \leland }        or in \layout, which comes first
+%%
 %% The profile is written once by
 %%   python3 -m smufl_core profile Bravura.otf --metadata bravura_metadata.json -o bravura.smufl.scm
 %% File names are looked up as \include does. A font or profile that cannot be used
 %% gives one warning and the score stays in Emmentaler. Set the staff size
 %% (set-global-staff-size) before \smuflLoad: LilyPond forgets added fonts there.
-%% Documentation: docs/implementation/contract/05.01-adapter.md.
+%% Documentation: docs/implementation/contract/05.01-adapter.md and 05.02-scoping.md.
 
 \version "2.26.0"
 
 #(define smufl::directory (dirname (car (ly:input-file-line-char-column (*location*)))))
-%% The font of the last \smuflLoad, or #f.
-#(define smufl::font #f)
+%% State of the document: LilyPond reads this file again, in a new module, for each
+%% input file, so nothing below passes from one document to the next.
+#(define smufl::font #f)  % of the last \smuflLoad, or #f
+#(define smufl::fallback 'emmentaler)  % of the next load
+#(define smufl::loaded (make-hash-table 7))  % (font profile fallback) -> font
+
+%% The font of a grob. A property, so that contexts, \revert, \once and \tweak give the
+%% precedence that they give to every other property. It has no effect unless a
+%% command below has set the stencil transformers.
+#(define (smufl-font-or-false? x) (or (not x) (vector? x)))
+#(set-object-property! 'smufl-font 'backend-type? smufl-font-or-false?)
+#(set-object-property! 'smufl-font 'backend-doc "SMuFL font of the grob, or #f.")
 
 %% The code is read by the first \smuflLoad, and compiled in memory (nothing is written):
 %% that takes about 0.1 s and saves twice as much on the profile of a large font.
@@ -35,36 +55,93 @@
           #:env (current-module) #:optimization-level 1)
          (set! smufl::code-loaded #t))))
 
+smuflSet =
+#(define-void-function (key value) (symbol? symbol?)
+   (_i "Set the option @var{key} for the next fonts loaded.  Only @code{fallback}:
+@code{emmentaler}, @code{empty} or @code{error}.")
+   (if (and (eq? key 'fallback) (memq value '(emmentaler empty error)))
+       (set! smufl::fallback value)
+       (ly:error "smufl: \\smuflSet: not an option: ~a ~a" key value)))
+
+smuflFont =
+#(define-scheme-function (font-file profile-file) (string? string?)
+   (_i "The SMuFL font in @var{font-file}, described by @var{profile-file}, for
+@code{\\smuflUse}; @code{#f} after a warning if it cannot be used.")
+   (smufl::load-code)
+   (smufl-load-font smufl::loaded smufl::directory font-file profile-file smufl::fallback))
+
 smuflLoad =
 #(define-void-function (font-file profile-file) (string? string?)
-   (_i "Use the SMuFL font in @var{font-file}, described by @var{profile-file}, from the
-next @code{\\smuflOn} on.")
+   (_i "Load a font and make it the one of the next @code{\\smuflOn}.")
+   (set! smufl::font #{ \smuflFont #font-file #profile-file #}))
+
+%% In CONTEXT, from here on: the grobs take FONT; #f is Emmentaler, and needs nothing else.
+#(define (smufl::use context font)
+   (make-sequential-music
+    (append
+     (map (lambda (grob) #{ \override $context . $grob . smufl-font = #font #})
+          (smufl::grob-names))
+     (if font
+         (map (lambda (o) #{ \override $context . $(car o) . $(cadr o) = #(caddr o) #})
+              (smufl::overrides))
+         '()))))
+
+smuflByVariable =
+#(define-music-function () ()
+   (_i "Print with the font of the variable @code{smufl-font} of @code{\\layout} or
+@code{\\paper}, where no other command chooses one.")
    (smufl::load-code)
-   (set! smufl::font (smufl-load-font smufl::directory font-file profile-file)))
+   (make-sequential-music
+    (map (lambda (o) #{ \override Score . $(car o) . $(cadr o) = #(caddr o) #})
+         (smufl::overrides))))
+
+% Only the choice of the font is undone: the transformers stay, and without a font
+% they give what LilyPond computed. So the variable smufl-font is found again.
+#(define (smufl::unuse context)
+   (make-sequential-music
+    (if smufl::code-loaded
+        (map (lambda (grob) #{ \revert $context . $grob . smufl-font #}) (smufl::grob-names))
+        '())))
+
+#(define (smufl::use-checked context font)
+   (if font
+       (smufl::use context font)
+       (if smufl::code-loaded (smufl::use context #f) (make-sequential-music '()))))
 
 smuflOn =
 #(define-music-function () ()
-   (_i "Print with the SMuFL font of the last @code{\\smuflLoad}.")
-   (make-sequential-music
-    (if smufl::font
-        (map (lambda (o) #{ \override Score.#(list (car o) (cadr o)) = #(caddr o) #})
-             (smufl::overrides smufl::font))
-        '())))
+   (_i "Print the score with the SMuFL font of the last @code{\\smuflLoad}.")
+   (if smufl::font (smufl::use 'Score smufl::font) (make-sequential-music '())))
 
 smuflOff =
 #(define-music-function () ()
-   (_i "Undo the last @code{\\smuflOn}.")
-   (make-sequential-music
-    (if smufl::font
-        (map (lambda (o) #{ \revert Score.#(list (car o) (cadr o)) #})
-             (smufl::overrides smufl::font))
-        '())))
+   (_i "Undo the last @code{\\smuflOn} or @code{\\smuflUse}.")
+   (smufl::unuse 'Score))
+
+smuflUse =
+#(define-music-function (font) (smufl-font-or-false?)
+   (_i "Print the score with @var{font}; with @code{#f}, with Emmentaler.")
+   (smufl::use-checked 'Score font))
+
+smuflStaffUse =
+#(define-music-function (font) (smufl-font-or-false?)
+   (_i "Print this staff with @var{font}, whatever the score uses; @code{#f} is Emmentaler.")
+   (smufl::use-checked 'Staff font))
+
+smuflStaffOff =
+#(define-music-function () ()
+   (_i "Return this staff to the font of the score.")
+   (smufl::unuse 'Staff))
 
 #(define-markup-command (smuflGlyph layout props name) (string?)
    #:category music
-   #:properties ((font-size 0))
-   "Print the glyph @var{name} of the SMuFL font of the last @code{\\smuflLoad}."
-   (or (and smufl::font (smufl-glyph-stencil smufl::font layout name font-size))
-       (begin
-         (ly:warning "smufl: \\smuflGlyph: no glyph ~a" name)
-         empty-stencil)))
+   #:properties ((font-size 0) (smufl-font #f))
+   "Print the glyph @var{name} of a SMuFL font: that of the property @code{smufl-font},
+else of the variable @code{smufl-font} of @code{\\layout} or @code{\\paper}, else of the
+last @code{\\smuflLoad}."
+   (let ((font (or smufl-font (ly:output-def-lookup layout 'smufl-font #f) smufl::font)))
+     (if (vector? font)
+         (smufl-markup-glyph font layout name font-size)
+         (begin
+           (ly:warning "smufl: \\smuflGlyph: no font for ~a" name)
+           empty-stencil))))

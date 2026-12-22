@@ -8,9 +8,9 @@
 ;;; glyph stays as LilyPond printed it.
 ;;;
 ;;; Loaded by smufl.ily after profile.scm. Public: smufl-load-font, smufl-font?,
-;;; smufl-font-name, smufl-font-file, smufl-glyph-present?, smufl-glyph-stencil;
-;;; `smufl::` is internal. Nothing here changes a default: only the overrides of
-;;; \smuflOn call it.
+;;; smufl-font-name, smufl-font-file, smufl-glyph-present?, smufl-glyph-stencil,
+;;; smufl-markup-glyph; `smufl::` is internal. Nothing here changes a default: only
+;;; the overrides of \smuflOn and \smuflUse call it.
 
 ;;; ------------------------------------------------------------------ data
 
@@ -19,15 +19,16 @@
 (define smufl::profile-schema #f)
 (define smufl::seen (make-hash-table 31))      ; warnings already given
 
-;; Font record: #(name file glyphs usable drawn)
+;; Font record: #(name file glyphs usable drawn fallback)
 ;;   GLYPHS: name -> #(codepoint advance bbox anchors)
 ;;   DRAWN:  layout -> ((codepoint . em) -> stencil); by layout, because the fonts that
 ;;           LilyPond writes in the output are those asked through it
-(define (smufl-font? x) (and (vector? x) (= (vector-length x) 5) (hash-table? (vector-ref x 2))))
+(define (smufl-font? x) (and (vector? x) (= (vector-length x) 6) (hash-table? (vector-ref x 2))))
 (define (smufl-font-name font) (vector-ref font 0))
 (define (smufl-font-file font) (vector-ref font 1))
 (define (smufl::glyph font name) (hashq-ref (vector-ref font 2) name #f))
 (define (smufl::usable? font) (vector-ref font 3))
+(define (smufl::fallback-of font) (vector-ref font 5))
 (define (smufl-glyph-present? font name)
   (and (smufl::glyph font (if (string? name) (string->symbol name) name)) #t))
 
@@ -63,18 +64,30 @@
   (let ((found (ly:find-file name)))
     (and found (not (file-is-directory? found)) (canonicalize-path found))))
 
-(define (smufl-load-font directory font-file profile-file)
-  "The font in FONT-FILE described by PROFILE-FILE, or #f after a warning."
+(define (smufl::give-up fallback text)
+  ;; A font that cannot be used: an error if the user asked for one, else a warning.
+  (if (eq? fallback 'error)
+      (ly:error "~a" (string-append "smufl: " text))
+      (ly:warning "~a" (string-append "smufl: " text "; the score stays in Emmentaler")))
+  #f)
+
+(define (smufl-load-font loaded directory font-file profile-file fallback)
+  "The font in FONT-FILE described by PROFILE-FILE, or #f after a warning; LOADED keeps
+the fonts of the document, so that a profile is read once."
   (define (refuse message . args)
-    (ly:warning "~a" (string-append "smufl: " (apply format #f message args)
-                                    "; the score stays in Emmentaler"))
-    #f)
+    (smufl::give-up fallback (apply format #f message args)))
   (smufl::load-tables directory)
   (let ((file (smufl::find-file font-file))
         (profile (smufl::find-file profile-file)))
     (cond
      ((not file) (refuse "font file not found: ~a" font-file))
      ((not profile) (refuse "profile not found: ~a" profile-file))
+     ((hash-ref loaded (list file profile fallback) #f)
+      => (lambda (font)
+           ;; again: a change of staff size makes LilyPond forget added fonts
+           (ly:font-config-add-font file)
+           (vector-set! font 3 #t)
+           font))
      (else
       (let ((found (smufl-profile:load profile smufl::profile-schema)))
         (if (not (eq? (car found) 'ok))
@@ -98,7 +111,9 @@
                                          (or (smufl::field 'anchors parts) '())))))
                  (smufl::field 'glyphs fields))
                 (ly:font-config-add-font file)
-                (vector name file glyphs #t (make-weak-key-hash-table 7)))))))))))
+                (let ((record (vector name file glyphs #t (make-weak-key-hash-table 7) fallback)))
+                  (hash-set! loaded (list file profile fallback) record)
+                  record))))))))))
 
 ;;; ------------------------------------------------------------------ drawing
 
@@ -152,10 +167,12 @@
           empty-stencil))
      (else
       (vector-set! font 3 #f)
-      (smufl::warn-once
-       (list 'file (smufl-font-file font))
-       "LilyPond took ~a from ~a, not from ~a (set the staff size before \\smuflLoad); Emmentaler is used from here on"
-       (smufl-font-name font) (or used "no file") (smufl-font-file font))
+      (let ((text (format #f "LilyPond took ~a from ~a, not from ~a (set the staff size before \\smuflLoad)"
+                          (smufl-font-name font) (or used "no file") (smufl-font-file font))))
+        (if (eq? (smufl::fallback-of font) 'error)
+            (ly:error "~a" (string-append "smufl: " text)))
+        (smufl::warn-once (list 'file (smufl-font-file font))
+                          "~a; Emmentaler is used from here on" text))
       #f))))
 
 (define (smufl-glyph-stencil font layout name size)
@@ -164,6 +181,15 @@
                     (smufl::glyph font (if (string? name) (string->symbol name) name)))))
     (and glyph (smufl::draw font layout glyph
                             (* 4 (ly:output-def-lookup layout 'staff-space) (magstep size))))))
+
+(define (smufl-markup-glyph font layout name size)
+  ;; smufl-glyph-stencil for \smuflGlyph: without the glyph, a warning or an error
+  (or (smufl-glyph-stencil font layout name size)
+      (let ((text (format #f "smufl: \\smuflGlyph: no glyph ~a in ~a" name (smufl-font-name font))))
+        (if (eq? (smufl::fallback-of font) 'error)
+            (ly:error "~a" text)
+            (ly:warning "~a" text))
+        empty-stencil)))
 
 ;;; ------------------------------------------------------------------ mapping
 
@@ -224,8 +250,21 @@
               (loop (cdr cases) (or missing (eq? verdict 'absent))))))))
 
 (define (smufl::resolve font grob name)
-  ;; (GLYPH . CASE) for an Emmentaler glyph name, or #f when LilyPond's glyph stays: without
+;; (GLYPH . CASE) for an Emmentaler glyph name, or #f when LilyPond's glyph stays: without
   ;; a warning if SMuFL has nothing with this meaning, else with one (contract, section 2).
+  ;; 'empty if the font lacks the glyph and the user wants nothing in its place.
+  (define (missing glyph-name)
+    (let ((text (format #f "~a: ~a does not have ~a" name (smufl-font-name font) glyph-name)))
+      (case (smufl::fallback-of font)
+        ((error) (ly:error "~a" (string-append "smufl: " text)))
+        ((empty)
+         (smufl::warn-once (list 'glyph (smufl-font-name font) name 'empty)
+                           "~a; nothing is printed" text)
+         'empty)
+        (else
+         (smufl::warn-once (list 'glyph (smufl-font-name font) name 'missing)
+                           "~a; Emmentaler is used" text)
+         #f))))
   (define (keep message . args)
     (smufl::warn-once (list 'glyph (smufl-font-name font) name message)
                       "~a: ~a; Emmentaler is used" name (apply format #f message args))
@@ -252,7 +291,7 @@
           (let ((glyph (smufl::glyph font (car case))))
             (if glyph
                 (cons glyph case)
-                (keep "~a does not have ~a" (smufl-font-name font) (car case)))))))))))
+                (missing (car case)))))))))))
 
 ;;; ------------------------------------------------------------------ stencils
 
@@ -297,14 +336,17 @@
 (define (smufl::drawn font grob name em)
   ;; (STENCIL . GLYPH) at its own origin for the Emmentaler glyph NAME, or #f
   (let ((found (smufl::resolve font grob name)))
-    (and found
+    (cond
+     ((not found) #f)
+     ((eq? found 'empty) 'empty)
+     (else
          (let* ((fields (cddr found))
                 (scale (car (or (smufl::field 'scale fields) '(1))))
                 (rotate (car (or (smufl::field 'rotate fields) '(0))))
                 (stencil (smufl::draw font (ly:grob-layout grob) (car found) (* em scale))))
            (and stencil
                 (cons (if (zero? rotate) stencil (ly:stencil-rotate-absolute stencil rotate 0 0))
-                      (car found)))))))
+                      (car found))))))))
 
 (define (smufl::named-glyph font grob metric name how)
   (let ((old (ly:font-get-glyph metric name))
@@ -312,6 +354,7 @@
     (let ((new (smufl::drawn font grob name em)))
       (cond
        ((not new) #f)
+       ((eq? new 'empty) empty-stencil)
        ((and (eq? how 'flag) (not (string-suffix? "grace" name)))
         (ly:stencil-translate (car new) (smufl::flag-offset grob (cdr new) (/ em 4.0))))
        (else (smufl::place (car new) (ly:stencil-extent old X) (ly:stencil-extent old Y)
@@ -337,9 +380,12 @@
           (ly:stencil-translate-axis (smufl::place out (car box) (cdr box) how)
                                      (if (eq? how 'digits) (/ em 4.0) 0) Y)
           (let ((new (smufl::drawn font grob (last (car items)) em)))
-            (and new
+            (cond
+             ((eq? new 'empty) empty-stencil)   ; a word is never printed in part
+             (new
                  (loop (cdr items) (+ x (* (/ em 4.0) (vector-ref (cdr new) 1)))
-                       (ly:stencil-add out (ly:stencil-translate-axis (car new) x X)))))))))
+                       (ly:stencil-add out (ly:stencil-translate-axis (car new) x X))))
+             (else #f)))))))
 
 (define (smufl::music-run? expr)
   (and (eq? (car expr) 'glyph-string) (string? (list-ref expr 2))
@@ -415,29 +461,41 @@
          (new (and (integer? log)
                    (smufl::drawn font grob (format #f "rests.~a~a" log suffix)
                                  (smufl::em-of-font (ly:grob-default-font grob))))))
-    (cond ((not new) old)
+    (cond ((not (pair? new)) old)
           ((and (= axis Y) (< log 0))
            (coord-translate (ly:stencil-extent (car new) Y)
                             (- (ly:staff-symbol-staff-space grob)
                                (magstep (ly:grob-property grob 'font-size 0)))))
           (else (ly:stencil-extent (car new) axis)))))
 
-(define (smufl::overrides font)
+;; The font is read from the grob when the transformer runs, not fixed in it: nested
+;; contexts set their transformers one over the other, and all of them must give the
+;; font of the innermost one. A second pass finds no Emmentaler glyph to replace.
+(define (smufl::font-of grob)
+  ;; The property; without it, the variable of \layout, \paper of the bookpart, of the
+  ;; book and of the file, in this order. A property set to #f is Emmentaler.
+  (let* ((own (ly:grob-property grob 'smufl-font 'unset))
+         (font (if (eq? own 'unset)
+                   (ly:output-def-lookup (ly:grob-layout grob) 'smufl-font #f)
+                   own)))
+    (and (smufl-font? font) (smufl::usable? font) font)))
+
+(define (smufl::grob-names) (map car smufl::grobs))
+
+(define (smufl::overrides)
   ;; ((GROB PROPERTY VALUE) ...): the value LilyPond or the user had set is transformed
   (append
    (map (lambda (entry)
           (list (car entry) 'stencil
                 (grob-transformer 'stencil
                   (lambda (grob old)
-                    (if (and (ly:stencil? old) (smufl::usable? font))
-                        (smufl::rewrite font grob old)
-                        old)))))
+                    (let ((font (and (ly:stencil? old) (smufl::font-of grob))))
+                      (if font (smufl::rewrite font grob old) old))))))
         smufl::grobs)
    (map (lambda (property axis)
           (list 'Rest property
                 (grob-transformer property
                   (lambda (grob old)
-                    (if (smufl::usable? font)
-                        (smufl::rest-extent font grob axis old)
-                        old)))))
+                    (let ((font (smufl::font-of grob)))
+                      (if font (smufl::rest-extent font grob axis old) old))))))
         '(X-extent Y-extent) (list X Y))))
