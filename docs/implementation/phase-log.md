@@ -1821,3 +1821,61 @@ conferma di ADR-0010, 0011 e 0012. La fase **non** è marcata PASS.
 ### Prossimo task autorizzato
 
 Gate della fase 05, solo su richiesta esplicita. 06.01 non avviato.
+
+## Fase 05 / GATE-05 — Gate di fase (2026-12-22)
+
+- **Origine:** gate richiesto dall'utente dopo 05.03.
+- **Revisione iniziale/finale:** `0d8da4a` su `main` (CI 51078444483 success) / branch
+  `task/05-gate`, commit `90718d9` (nomi pubblici, test, documenti) e questo registro.
+- **Stato della fase 05:** **PASS in locale**. `90718d9` non è in `main` né in CI.
+
+### Criteri del gate
+
+| Criterio | Esito | Evidenza |
+|---|---|---|
+| Adapter utilizzabile senza fork | sì | binari ufficiali 2.26.0 e 2.27.6; in un clone pulito, i soli passi documentati (profilo dalla CLI, `-I`) compilano `essential.ly` e `two-fonts.ly`: exit 0, nessun avviso |
+| Limiti geometrici aperti documentati | sì | [05.01](contract/05.01-adapter.md) «Limiti», con la fase che li chiude |
+| Non dichiarato pronto per la produzione | sì | [05.01](contract/05.01-adapter.md), ROADMAP |
+| 05.01: esempio compilato, glifi dal font scelto, default invariato | sì | `adapter_check.py check` 0 problemi; `baseline.py verify --with-adapter` 24/24 |
+| 05.02: più score e documenti, due font, font assente, nessuna contaminazione | sì | `tests/test_adapter.py` |
+| 05.03: artefatti, confronto visivo, nessun tofu, backend espliciti | sì | `output_check.py check` 54 combinazioni, 0 problemi; CI 51076191474 |
+| Override dell'utente prima dell'adapter (contratto §2–3) | sì, provato a mano | stencil proprio, colori, `\omit`, `transparent`, parentesi, `font-size`: come in Emmentaler |
+| M7, soglia 25 % | sì, margine ridotto | cinque ripetizioni: +24,0 % e +21,0 % prima del commit, +20,9 % e +20,3 % dopo |
+| Determinismo | sì | PDF e SVG cairo di corpus essenziale e smoke, due volte, tre font, due versioni: 0 differenze |
+| Nomi pubblici fissati (contratto §1) | chiuso in questo gate | [01.03](contract/01.03-contratto.md), «Nomi fissati al GATE-05» |
+| ADR-0010, 0011, 0012 | accettate | evidenze dei tre task, riverificate qui |
+
+### Decisioni rinviate alla fase 05 dai gate precedenti
+
+Cifre di pause multimisura e volta: restano in Emmentaler. Contesto: dalle proprietà del grob.
+Costo del profilo: lettore più rapido e codice compilato in memoria. Formato del mapping:
+`mapping.smufl.scm` generato. Schema e lettore: distribuiti in `adapter/ly/smufl`. Omonimi con
+Pango: file del font obbligatorio e verificato.
+
+### Modifiche
+
+- `smufl-load-font` e `smufl-markup-glyph` diventano `smufl::load-font` e `smufl::markup-glyph`.
+- Un test nuovo per le funzioni Scheme pubbliche (colto da una mutazione); nessuno modificato.
+- Limite non documentato trovato dal gate: le teste a forme restano in Emmentaler con avviso.
+- ADR-0010, 0011, 0012, `adr/README.md`, contratti 01.03 e 05.01, `ROADMAP.md`.
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `unittest discover -s tests` su `90718d9` (Python 3.13.0) | 0 | **520 test OK** |
+| clone pulito di `90718d9` senza `.cache` | 0 | 520 test, 0 falliti, 55 saltati |
+| `adapter_check.py check`; `output_check.py check`; `baseline.py verify --with-adapter` | 0 | 0 problemi |
+| su `0d8da4a`: `baseline.py verify`, `profile_corpus.py check --lilypond`, `profile_cases.py check`, `smufl_core mapping --check` e `verify`, `lily_inventory.py check`, `smufl_mapping.py check`, `smufl_coverage.py reports --check`, `corpus_requests.py check`, `ir_golden.py check`, `font_metrics.py report --check` | 0 | 0 problemi, identici |
+| due partiture di prova (override; notazione rara: abbellimenti, cue, teste speciali, microtoni, percussioni, intavolatura, mensurale), Bravura, due versioni | 0 | nessun crash; controllo visivo a campione su 2.26.0 |
+
+### Rischi e lavoro residuo
+
+- Geometria (fase 06), spessori (fase 07), notazione avanzata (fase 08).
+- Il margine su M7 è piccolo: le fasi 06 e 07 aggiungono lavoro per grob.
+- LilyPond provato solo su macOS x86_64; font reali e `cairo-pdf` non coperti in CI.
+- Riserve residue: ADR-0005 provvisoria, build da sorgente bloccante per la fase 09.
+
+### Prossimo task autorizzato
+
+06.01, solo su richiesta esplicita. Non avviato.
