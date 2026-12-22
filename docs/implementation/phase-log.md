@@ -1668,3 +1668,75 @@ confermare al gate.
 ### Prossimo task autorizzato
 
 05.02, solo su richiesta esplicita. Non avviato.
+
+## Fase 05 / Task 05.02 — Scoping e lifecycle (2026-12-22)
+
+- **Revisione iniziale/finale:** `e160985` su `main` / branch `task/05.02-scoping`, commit
+  `c017b7f` (codice e test), `f4ffe47` (documenti) e questo registro. Prerequisito 05.01: PASS.
+- **Stato:** **PASS del task**. Fase 05 aperta. **Non integrato in `main`, non inviato; CI non
+  eseguita** (servono autorizzazioni).
+- **Documenti:** [05.02-scoping](contract/05.02-scoping.md);
+  [ADR-0011](adr/ADR-0011-scoping.md), **proposta**.
+
+### Criteri di accettazione
+
+Test in `tests/test_adapter.py`, 2.26.0 e 2.27.6.
+
+| Criterio | Esito | Evidenza |
+|---|---|---|
+| Più score | sì | `test_scores_books_and_paper`: `\layout` di file e di partitura, `\paper` di `\bookpart` e `\book` |
+| Più documenti | sì | `test_documents_of_one_run_do_not_share_configuration`: 4 file in un'esecuzione, SVG e avvisi come compilati da soli |
+| Due font | sì | `test_the_innermost_choice_wins`, `test_two_files_of_one_family_are_not_confused`; con Bravura e Leland `examples/two-fonts.ly`, controllato anche a occhio |
+| Font assente | sì | `test_what_cannot_be_used_leaves_emmentaler` (05.01), `test_fallback_option`, `test_markup_without_a_glyph` |
+| Nessuna contaminazione di configurazione | sì | come sopra; `test_switching_leaves_no_trace`: SVG identici con font caricato, scelto e annullato |
+| Comportamento Emmentaler invariato | sì | `baseline.py verify` e `verify --with-adapter`: 24 output, 0 problemi |
+
+### File
+
+- Creati: `examples/two-fonts.ly`, `contract/05.02-scoping.md`, ADR-0011.
+- Modificati: `adapter/ly/smufl/{smufl.ily,adapter.scm}`, `tests/test_adapter.py` (10 test
+  nuovi, nessuno rimosso; il font sintetico ha un parametro per il nome CFF), `adr/README.md`,
+  `contract/05.01-adapter.md`, `contract/01.03-contratto.md`, `ROADMAP.md`.
+
+### Decisioni
+
+- Il font è la proprietà di grob `smufl-font`; i transformer la leggono al disegno (ADR-0011).
+- Per `\book` e `\bookpart`, che non accettano `\layout`: variabile `smufl-font` di `\paper`,
+  attivata con `\smuflByVariable`.
+- `\smuflSet fallback emmentaler|empty|error` va prima del caricamento, non prima di `\smuflOn`.
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| 22 moduli di `tests/`, uno per processo (Python 3.13.0) | 0 | **515 test OK** (505 precedenti + 10 nuovi) |
+| clone pulito di `f4ffe47` senza `.cache` | 0 | 515 test, 0 falliti, 50 saltati (40 precedenti + 10 nuovi con LilyPond) |
+| `adapter_check.py check` | 0 | 6 combinazioni, 0 problemi |
+| `baseline.py verify`; `verify --with-adapter` | 0 / 0 | 24 output ciascuno, 0 problemi |
+| `profile_corpus.py check --lilypond`; `smufl_core mapping --check`, `verify` | 0 | 0 problemi |
+| `adapter_check.py bench` (mediana di 3) | 0 | attivo: +21,7 % (2.26.0), +20,6 % (2.27.6); soglia M7 25 % |
+| 17 mutazioni di `adapter.scm` e `smufl.ily`, più un controllo neutro | — | 16 colte al primo giro; la diciassettesima (font non riabilitato al ricaricamento) dopo un caso di test in più |
+
+### Difetti trovati e corretti
+
+- Due font in contesti annidati: con il disegno di 05.01 vinceva il primo transformer, non il
+  contesto più interno. Trovato analizzando il codice; risolto da ADR-0011.
+- `\smuflOff` faceva il revert anche dei transformer di `\layout` e perdeva la scelta per
+  variabile. Trovato dal test.
+
+### Rischi e lavoro residuo
+
+- Granularità non supportate in [05.02-scoping](contract/05.02-scoping.md): voce, gruppo di
+  righi, sistema, pagina; l'override per voce o per tipo di simbolo non è provato.
+- Il margine sulla soglia M7 si è ridotto (21,7 % contro 25 %).
+- I test nuovi con LilyPond non sono ancora passati in CI; `two-fonts.ly` richiede i font
+  bloccati e si verifica solo in locale. Provato solo su macOS x86_64.
+- Restano i limiti di 05.01 su geometria (fase 06) e spessori (fase 07).
+
+### Gate residuo della fase 05
+
+05.03 (PDF e SVG, backend). ADR-0010 e ADR-0011 da confermare al gate.
+
+### Prossimo task autorizzato
+
+05.03, solo su richiesta esplicita. Non avviato.
