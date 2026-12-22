@@ -2120,3 +2120,44 @@ fase 10 raccolti dai tre contratti. La fase **non** è marcata PASS.
 ### Prossimo task autorizzato
 
 Gate di fase 06, solo su richiesta esplicita. Non avviato.
+
+## Fase 06 / GATE-06 — Gate di fase (2026-12-22)
+
+- **Origine:** gate richiesto dall'utente dopo 06.03.
+- **Revisione iniziale/finale:** `c284ec5` su `main` / branch `task/06-gate`, commit `51d36d2`
+  (documenti, ADR e una riga di `anchor_check.py`) e questo registro.
+- **Stato della fase 06:** **PASS** in locale. Non integrato, CI non eseguita.
+
+### Criteri del gate
+
+| Criterio | Esito | Evidenza |
+|---|---|---|
+| 06.01: due font, coincidenza entro tolleranza, niente gap o overlap inattesi | sì, tre font | `anchor_check.py` 0 problemi, sul suo corpus e sul corpus essenziale |
+| 06.02: overlap, bbox negative, accidentali in accordi, unsupported | sì, con il residuo di Leland | `collision_check.py` 0 problemi, 2 dichiarati per versione; `tests/test_adapter.py` |
+| 06.03: corpus per scala, misure, nessun offset arbitrario | sì | `registration_check.py` 6 combinazioni, 481 grob, 0 fuori tolleranza |
+| Anchor e metriche del corpus essenziale verificati | sì | [gate-06](contract/gate-06.md): ogni differenza spiegata, nessuna modifica all'adapter |
+| Gap non risolvibili qualificati e tracciati per la fase 10 | sì | [gate-06](contract/gate-06.md), G1–G11 |
+| ADR-0013, 0014, 0015 | accettate | evidenze dei tre task, riverificate qui |
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `unittest discover -s tests` su `c284ec5` (Python 3.13.0) | 0 | 533 test OK |
+| clone pulito di `51d36d2` senza `.cache` | 0 | 533 test OK, 67 saltati |
+| su `c284ec5`: `anchor_check.py`, `collision_check.py`, `registration_check.py`, `adapter_check.py check`, `output_check.py check` | 0 | 0 problemi |
+| `baseline.py verify`; `verify --with-adapter` | 0 / 0 | 24 output ciascuno, 0 problemi |
+| `profile_corpus.py check --lilypond`, `profile_cases.py check`, `smufl_core verify` e `mapping --check`, `smufl_mapping.py check`, `lily_inventory.py check`, `corpus_requests.py check`, `ir_golden.py check`, `font_metrics.py report --check`, `smufl_coverage.py reports --check` | 0 | identici |
+| `adapter_check.py bench --repeat 5` | 0 | attivo: +23,0 % (2.26.0), +23,2 % (2.27.6); soglia 25 % |
+| i tre strumenti di misura sul corpus essenziale (comando in [gate-06](contract/gate-06.md)) | 0 | 30 esecuzioni; 5 con segnalazioni, tutte spiegate |
+
+### Rischi e lavoro residuo
+
+- Gruppi di più battute di pausa: distanze diverse da Emmentaler fino a 0,33 spazi (G11).
+- Margine di circa 2 punti su M7: la fase 07 aggiunge lavoro per grob.
+- Il confronto sul corpus essenziale non è in CI: richiede i font bloccati.
+- LilyPond provato solo su macOS x86_64; riserve su ADR-0005 e build da sorgente invariate.
+
+### Prossimo task autorizzato
+
+07.01, solo su richiesta esplicita. Non avviato.
