@@ -2049,3 +2049,63 @@ marcata PASS.
 ### Prossimo task autorizzato
 
 06.03, solo su richiesta esplicita. Non avviato.
+
+## Fase 06 / task 06.03 — Registrazione di simboli e scala (2026-12-22)
+
+- **Revisione:** da `70184a4` (`main`) al branch `task/06.03-registration` (`a02a178`, poi i
+  commit della correzione e dei documenti, `abbf650`, e questa registrazione). Non integrato.
+- **Stato:** **PASS del task**, con limiti dichiarati. Fase 06 aperta: manca il gate.
+- **Documenti:** [06.03-registrazione](contract/06.03-registrazione.md);
+  [ADR-0015](adr/ADR-0015-registrazione.md), **proposta**.
+
+### Criteri di accettazione
+
+| Criterio | Esito | Evidenza |
+|---|---|---|
+| Corpus per scala e almeno due font | sì, tre | `corpus/registration/registration.ly`; Bravura, Leland, Petaluma; 2.26.0 e 2.27.6; `magnifyStaff`, 14, 26, `fontSize` |
+| Report di misure e immagini | sì | `registration_check.py`; [06.03-registrazione.png](contract/06.03-registrazione.png) |
+| Nessuna correzione globale arbitraria di offset | sì | solo `opticalCenter` o metà avanzamento, dai dati del font |
+| Presenza distinta da posizionamento | sì | due esiti separati nello strumento; `RegistrationRulesTest` |
+
+### Difetti trovati e corretti
+
+- Dinamiche centrate col riquadro invece che su `opticalCenter`: fino a 0,92 spazi.
+- Corone su pause di battuta intera e su cesure stampate in Emmentaler.
+
+### File
+
+- Creati: `corpus/registration/registration.ly`, `tools/registration_check.py`,
+  `contract/06.03-registrazione.md`, `06.03-registrazione.png`, ADR-0015.
+- Modificati: `adapter/ly/smufl/adapter.scm`, `tests/test_adapter.py` (cinque test nuovi,
+  nessuno rimosso), `adr/README.md`, `contract/05.01-adapter.md`, `ROADMAP.md`.
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `unittest discover -s tests` | 0 | **533 test OK** (528 precedenti + 5 nuovi). Il primo giro: 2 fallimenti di un test nuovo (una pausa assente dal font sintetico), corretto il test |
+| clone pulita di `abbf650` senza `.cache` | 0 | 533 test OK, 67 saltati |
+| `registration_check.py` | 0 | 6 combinazioni, 481 grob, 0 assenti, 0 fuori tolleranza |
+| `anchor_check.py`; `collision_check.py` | 0 | 0 problemi (2 dichiarati per versione in Leland) |
+| `adapter_check.py check`; `output_check.py check` | 0 | 0 problemi; 54 combinazioni |
+| `baseline.py verify`; `verify --with-adapter` | 0 / 0 | 24 output ciascuno, 0 problemi |
+| `smufl_core verify`; `mapping --check` | 0 | |
+| `adapter_check.py bench --repeat 5` | 0 | attivo: +23,2 % (2.26.0), +23,1 % (2.27.6); l'adapter precedente, subito dopo: +26,0 % e +22,6 % |
+| 7 mutazioni e un controllo neutro | — | tutte colte, due dopo aver reso più severo un test |
+
+### Rischi e lavoro residuo
+
+- Chiave di `TabStaff` in Emmentaler senza avviso con `\smuflOn`: serve `\smuflStaffUse`.
+- Varianti ottiche (Bravura `ss01`) e varianti stilistiche non selezionate.
+- M7: margine di circa 2 punti sulla soglia del 25 %, con misure che oscillano di altrettanto.
+- Altri elementi non sostituiti: [06.03-registrazione](contract/06.03-registrazione.md).
+- LilyPond provato solo su macOS x86_64; CI non eseguita su questo branch.
+
+### Gate residuo della fase 06
+
+Gate di fase: verifica dei criteri dei tre task, decisione su ADR-0013, 0014 e 0015, gap per la
+fase 10 raccolti dai tre contratti. La fase **non** è marcata PASS.
+
+### Prossimo task autorizzato
+
+Gate di fase 06, solo su richiesta esplicita. Non avviato.
