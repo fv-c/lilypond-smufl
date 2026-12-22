@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import adapter_check as tool  # noqa: E402
 import baseline  # noqa: E402
+import output_check as output  # noqa: E402
 import test_font_discovery as discovery  # noqa: E402
 import test_font_metrics as metrics_test  # noqa: E402
 from smufl_core import adaptermap, build as b, fontcache as fc, mapping as mp, profile, sexpr  # noqa: E402
@@ -225,7 +226,8 @@ class LilyPondTest(discovery.Base):
 
     def test_nothing_changes_unless_switched_on(self):
         music = r"{ \key g \major \time 12/8 c''4.-> \mf fis'!8 r4 r2. | \clef bass c1. }"
-        head = tool.settings(self.font, self.profile, on=False, probe=False)
+        head = tool.settings(self.font, self.profile, on=False, probe=False).replace(
+            "\\smuflLoad", output.SVG_TEXT + "\\smuflLoad")
         include = tool.settings(on=False, probe=False)
         found = self.run_all({
             "plain": music, "included": include + music, "loaded": head + music,
@@ -424,11 +426,12 @@ class LilyPondTest(discovery.Base):
                                             cff=b"Two2")
         load = '\\smuflLoad "{}" "{}"\n'.format
         documents = {
-            "a": tool.settings(on=False, probe=False) + '\\smuflSet fallback empty\n' + load(self.font, self.profile)
+            "a": tool.settings(on=False, probe=False) + '\\smuflSet fallback empty\n' + output.SVG_TEXT
+                 + load(self.font, self.profile)
                  + r"\layout { \context { \Score \smuflOn } } { c''4 c'2 }",
             "b": tool.settings(on=False, probe=False) + r"{ \smuflOn c''4 c'2 }",
             "c": r"{ c''4 c'2 }",
-            "d": tool.settings(on=False, probe=False) + load(same, same_profile) + r"{ \smuflOn c''4 c'2 }"}
+            "d": tool.settings(on=False, probe=False) + output.SVG_TEXT + load(same, same_profile) + r"{ \smuflOn c''4 c'2 }"}
         for version in tool.VERSIONS:
             with self.subTest(version=version):
                 alone, together = self.tmp / version / "alone", self.tmp / version / "together"
@@ -487,7 +490,7 @@ class LilyPondTest(discovery.Base):
 
     def test_switching_leaves_no_trace(self):
         music = r"{ \key g \major c''4.-> \mf fis'!8 r4 r4 }"
-        head = tool.settings(on=False, probe=False) + 'one = \\smuflFont "{}" "{}"\n'.format(self.font, self.profile)
+        head = tool.settings(on=False, probe=False) + output.SVG_TEXT + 'one = \\smuflFont "{}" "{}"\n'.format(self.font, self.profile)
         found = self.run_all({
             "plain": music,
             "off": head + music.replace("{", r"{ \smuflUse ##f \smuflStaffUse ##f ", 1),
@@ -505,6 +508,81 @@ class LilyPondTest(discovery.Base):
                 self.assertEqual(svg[name], svg["plain"], f"{version} {name}")
             self.assertEqual(svg["on"], svg["again"])
             self.assertNotEqual(svg["on"], svg["plain"])
+
+    def test_svg_backend_is_refused_unless_asked_for_text(self):
+        music = r"{ \smuflOn c''4. d'8 }"
+        load = '\\smuflLoad "{}" "{}" '.format(self.font, self.profile)
+        include = tool.settings(on=False)
+        found = self.run_all({
+            "plain": include + r"{ c''4. d'8 }",
+            "refused": include + load + music,
+            "error": include + r"\smuflSet fallback error " + load + music,
+            "kept": include + output.SVG_TEXT + load + music,
+            "typo": include + r"\smuflSet svg-text yes " + load + music}, args=("--svg",))
+        for version in tool.VERSIONS:
+            with self.subTest(version=version):
+                runs = {name: (run, out) for (v, name), (run, out) in found.items() if v == version}
+                run, out = runs["refused"]
+                self.assertEqual((run.exit_code, len(run.warnings)), (0, 1), run.log)
+                self.assertIn(output.REFUSAL, run.warnings[0])
+                self.assertEqual((out / "score.svg").read_bytes(), (runs["plain"][1] / "score.svg").read_bytes())
+                self.assertNotEqual(runs["error"][0].exit_code, 0)
+                self.assertIn(output.REFUSAL, runs["error"][0].log)
+                self.assertIn("not an option: svg-text yes", runs["typo"][0].log)
+                run, out = runs["kept"]
+                self.assertEqual((run.exit_code, run.warnings), (0, ()), run.log)
+                printed = {c for p in run.printed for _, c, _ in p.smufl}
+                in_text = output.read_svg(out / "score.svg")["text"]
+                self.assertEqual(set().union(*(c for f, c in in_text.items() if FAMILY in f)), printed)
+
+    def test_the_option_does_not_pass_to_the_next_document(self):
+        text = '\\version "2.26.0"\n' + tool.settings(on=False, probe=False)
+        load = '\\smuflLoad "{}" "{}" {{ c\'4 }}'.format(self.font, self.profile)
+        sources = [self.put("sources/a.ly", (text + output.SVG_TEXT + load).encode()),
+                   self.put("sources/b.ly", (text + load).encode())]
+        for version in tool.VERSIONS:
+            with self.subTest(version=version):
+                run = tool.compile_(version, sources, self.tmp / version, args=("--svg",))
+                self.assertEqual((run.exit_code, len(run.warnings)), (0, 1), run.log)
+
+    def test_outlines_and_embedded_fonts(self):
+        music = r"{ \smuflOn c''4. d'8 r2 \pageBreak c''1 }"
+        head = self.head()
+        # not cairo-pdf: LilyPond alone crashes on embedding the minimal CFF of make_font
+        # (contract 05.03); with the pinned fonts it is in test_output_formats_with_real_fonts
+        targets = ("pdf", "png", "cairo-png", "cairo-svg")
+
+        def one(job):
+            version, target = job
+            out = self.tmp / version / target
+            source = self.put(f"{version}/{target}.ly", ('\\version "2.26.0"\n' + music).encode())
+            return out, tool.compile_(version, [source], out, head, args=output.TARGETS[target])
+
+        jobs = [(v, t) for v in tool.VERSIONS for t in targets]
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            for (version, target), (out, run) in zip(jobs, pool.map(one, jobs)):
+                with self.subTest(version=version, target=target):
+                    self.assertEqual((run.exit_code, run.warnings), (0, ()), run.log)
+                    self.assertTrue(any(p.smufl for p in run.printed))
+                    if target.endswith("pdf"):
+                        pdf = output.read_pdf(out / f"{target}.pdf")
+                        self.assertEqual(pdf.pages, 2)
+                        self.assertEqual(pdf.fonts["Test"][:2], (True, True))     # subset, embedded
+                        self.assertFalse([n for n in pdf.fonts if n.startswith("Emmentaler")])
+                    elif target.endswith("png"):
+                        pages = output.pages_of(out, target, "png")
+                        self.assertEqual([output.read_png(p)[2] for p in pages], [True, True])
+                    else:
+                        pages = output.pages_of(out, target, "svg")
+                        self.assertEqual(len(pages), 2)
+                        for page in pages:
+                            svg = output.read_svg(page)
+                            self.assertEqual((svg["text"], svg["missing"], svg["outside"]), ({}, set(), []))
+                            self.assertTrue(svg["used"])
+
+    @unittest.skipUnless(PINNED, "pinned fonts not in .cache")
+    def test_output_formats_with_real_fonts(self):
+        self.assertEqual(output.check(sorted(tool.FONTS)), 0)
 
     @unittest.skipUnless(PINNED, "pinned fonts not in .cache")
     def test_essential_example(self):

@@ -71,7 +71,7 @@
       (ly:warning "~a" (string-append "smufl: " text "; the score stays in Emmentaler")))
   #f)
 
-(define (smufl-load-font loaded directory font-file profile-file fallback)
+(define (smufl-load-font loaded directory font-file profile-file fallback svg-text)
   "The font in FONT-FILE described by PROFILE-FILE, or #f after a warning; LOADED keeps
 the fonts of the document, so that a profile is read once."
   (define (refuse message . args)
@@ -80,6 +80,11 @@ the fonts of the document, so that a profile is read once."
   (let ((file (smufl::find-file font-file))
         (profile (smufl::find-file profile-file)))
     (cond
+     ;; this backend writes a SMuFL glyph as text, a private codepoint of an
+     ;; installed font: whoever does not have it sees empty boxes
+     ((and (eq? (ly:get-option 'backend) 'svg) (eq? svg-text 'refuse))
+      (refuse "the svg backend does not put the glyphs of ~a in the file; use -dbackend=cairo --svg, or \\smuflSet svg-text keep"
+              font-file))
      ((not file) (refuse "font file not found: ~a" font-file))
      ((not profile) (refuse "profile not found: ~a" profile-file))
      ((hash-ref loaded (list file profile fallback) #f)

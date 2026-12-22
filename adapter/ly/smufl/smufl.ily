@@ -10,6 +10,11 @@
 %%   \smuflUse \leland            the score uses it from here on; ##f is Emmentaler
 %%   \smuflStaffUse \leland       this staff only; \smuflStaffOff returns to the score's
 %%   \smuflSet fallback error     emmentaler (default), empty or error; before the load
+%%   \smuflSet svg-text keep      accept text glyphs with the svg backend; before the load
+%%
+%% Output: PDF, PostScript and PNG with either backend, SVG with -dbackend=cairo. The
+%% svg backend of LilyPond (--svg alone) writes a glyph as text that needs the font
+%% installed, so there a font is not used and the score stays in Emmentaler.
 %%
 %% One font for each book, bookpart or score:
 %%   \layout { \context { \Score \smuflByVariable } }
@@ -20,7 +25,8 @@
 %% File names are looked up as \include does. A font or profile that cannot be used
 %% gives one warning and the score stays in Emmentaler. Set the staff size
 %% (set-global-staff-size) before \smuflLoad: LilyPond forgets added fonts there.
-%% Documentation: docs/implementation/contract/05.01-adapter.md and 05.02-scoping.md.
+%% Documentation: docs/implementation/contract/05.01-adapter.md, 05.02-scoping.md and
+%% 05.03-output.md.
 
 \version "2.26.0"
 
@@ -29,6 +35,7 @@
 %% input file, so nothing below passes from one document to the next.
 #(define smufl::font #f)  % of the last \smuflLoad, or #f
 #(define smufl::fallback 'emmentaler)  % of the next load
+#(define smufl::svg-text 'refuse)  % of the next load
 #(define smufl::loaded (make-hash-table 7))  % (font profile fallback) -> font
 
 %% The font of a grob. A property, so that contexts, \revert, \once and \tweak give the
@@ -57,18 +64,23 @@
 
 smuflSet =
 #(define-void-function (key value) (symbol? symbol?)
-   (_i "Set the option @var{key} for the next fonts loaded.  Only @code{fallback}:
-@code{emmentaler}, @code{empty} or @code{error}.")
-   (if (and (eq? key 'fallback) (memq value '(emmentaler empty error)))
-       (set! smufl::fallback value)
-       (ly:error "smufl: \\smuflSet: not an option: ~a ~a" key value)))
+   (_i "Set the option @var{key} for the next fonts loaded: @code{fallback}
+(@code{emmentaler}, @code{empty} or @code{error}) or @code{svg-text}
+(@code{refuse} or @code{keep}).")
+   (cond
+    ((and (eq? key 'fallback) (memq value '(emmentaler empty error)))
+     (set! smufl::fallback value))
+    ((and (eq? key 'svg-text) (memq value '(refuse keep)))
+     (set! smufl::svg-text value))
+    (else (ly:error "smufl: \\smuflSet: not an option: ~a ~a" key value))))
 
 smuflFont =
 #(define-scheme-function (font-file profile-file) (string? string?)
    (_i "The SMuFL font in @var{font-file}, described by @var{profile-file}, for
 @code{\\smuflUse}; @code{#f} after a warning if it cannot be used.")
    (smufl::load-code)
-   (smufl-load-font smufl::loaded smufl::directory font-file profile-file smufl::fallback))
+   (smufl-load-font smufl::loaded smufl::directory font-file profile-file smufl::fallback
+                    smufl::svg-text))
 
 smuflLoad =
 #(define-void-function (font-file profile-file) (string? string?)
