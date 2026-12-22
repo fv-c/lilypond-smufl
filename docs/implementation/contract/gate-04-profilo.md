@@ -196,6 +196,10 @@ ADR-0003 (4 MiB, 262 144 nodi) il peggiore era 4,1 s: per questo i limiti sono s
 
 **Mutazioni.** Vedi la voce GATE-04 del registro.
 
+**Aggiornamento 05.01.** Il lettore cerca i token con le funzioni di stringa di Guile invece
+che carattere per carattere e l'adapter lo compila in memoria: il profilo di Bravura si carica
+in circa 0,05 s invece di 0,6 s. Stessi 152 verdetti. La tabella sopra resta quella del GATE-04.
+
 ## Limiti noti
 
 - Leggere il profilo di Bravura costa circa 0,6 s a compilazione con il codice interpretato:
