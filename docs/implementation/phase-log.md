@@ -1748,3 +1748,67 @@ saltati su Ubuntu e macOS, 53 su Windows. Job `lilypond` (macOS 15 Intel): 26 te
 ### Prossimo task autorizzato
 
 05.03, solo su richiesta esplicita. Non avviato.
+
+## Fase 05 / Task 05.03 — Output e smoke test (2026-12-22)
+
+- **Revisione iniziale/finale:** `192a84c` su `main` / branch `task/05.03-output`, commit
+  `6cd8f31` (codice e test), `1a8a161` (documenti) e questo registro. Prerequisito 05.02: PASS.
+- **Stato:** **PASS del task**, in locale. Fase 05 aperta. Non integrato in `main`, non inviato,
+  CI non eseguita.
+- **Documenti:** [05.03-output](contract/05.03-output.md);
+  [ADR-0012](adr/ADR-0012-backend.md), **proposta**.
+
+### Criteri di accettazione
+
+| Criterio | Esito | Evidenza |
+|---|---|---|
+| Artefatti reali e log | sì | `output_check.py check --keep .cache/output-05.03` (non versionato): PDF, PS, PNG, SVG e `log.txt` per combinazione |
+| Confronto visivo | sì | [05.03-backend.png](contract/05.03-backend.png), controllato a occhio; rasterizzati con il Ghostscript di sistema, SVG con QuickLook |
+| Nessun tofu o font non previsto | sì nei backend supportati | PDF: solo il font scelto e i testuali C059, tutti sottoinsiemi; codepoint incorporati = stampati |
+| Failure dei backend esplicito | sì | backend `svg`: avviso ed Emmentaler, o errore con `fallback error` |
+
+### File
+
+- Creati: `corpus/output/smoke.ly`, `tools/output_check.py`, `contract/05.03-output.md`,
+  `contract/05.03-backend.png`, ADR-0012.
+- Modificati: `adapter/ly/smufl/{smufl.ily,adapter.scm}`, `tests/test_adapter.py`,
+  `adr/README.md`, `contract/05.01-adapter.md`, `contract/05.02-scoping.md`, `ROADMAP.md`.
+- Test esistenti: tre (`test_nothing_changes_unless_switched_on`,
+  `test_switching_leaves_no_trace`, `test_documents_of_one_run_do_not_share_configuration`)
+  confrontano SVG del backend `svg` con un font attivo e ora chiedono `svg-text keep`. Il terzo
+  passava anche senza, ma a vuoto. Quattro test nuovi, nessuno rimosso.
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| 22 moduli di `tests/`, uno per processo (Python 3.13.0) | 0 | 519 test OK; `test_adapter` ripetuto dopo le correzioni (28 OK) |
+| clone pulito di `1a8a161` senza `.cache` | 0 | 519 test, 0 falliti, 54 saltati |
+| `output_check.py check` | 0 | 54 combinazioni, 0 problemi |
+| `adapter_check.py check` | 0 | 6 combinazioni, 0 problemi |
+| `baseline.py verify`; `verify --with-adapter` | 0 / 0 | 24 output ciascuno, 0 problemi |
+| `profile_corpus.py check --lilypond`; `smufl_core mapping --check`, `verify` | 0 | 0 problemi |
+| `adapter_check.py bench` (mediana di 3) | 0 | attivo: +21,4 % (2.26.0), +18,1 % (2.27.6); soglia M7 25 % |
+| 5 mutazioni della diagnostica e un controllo neutro | — | 5 colte; il controllo passa |
+
+### Difetti e scoperte
+
+- Il backend `svg` produceva un SVG illeggibile senza il font installato, senza alcun avviso.
+  Ora il font è rifiutato. **Cambia il comportamento di 05.01–05.02 per chi usa `--svg`.**
+- PDF del backend predefinito con Leland: nessun ToUnicode. Documentato, non corretto.
+- `-dbackend=cairo --pdf`: segfault di LilyPond con il font sintetico dei test, anche senza
+  adapter. Il test sintetico esclude `cairo-pdf`; coperto in locale con i tre font reali.
+
+### Rischi e lavoro residuo
+
+- Limiti in [05.03-output](contract/05.03-output.md). `cairo-pdf` non è coperto in CI.
+- Restano i limiti di 05.01 e 05.02: geometria (fase 06), spessori (fase 07), granularità.
+
+### Gate residuo della fase 05
+
+I tre task sono svolti. Manca il gate di fase: verifica di tutti i criteri del macro-prompt,
+conferma di ADR-0010, 0011 e 0012, integrazione in `main` e CI. La fase **non** è marcata PASS.
+
+### Prossimo task autorizzato
+
+Gate della fase 05, solo su richiesta esplicita. 06.01 non avviato.
