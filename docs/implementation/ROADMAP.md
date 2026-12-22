@@ -96,3 +96,8 @@ nel task straordinario GATE-01 (vedi `phase-log.md`). Gate invariati.
 
 Adapter esterno opt-in funzionante su 2.26.0 e 2.27.6 ([05.01](contract/05.01-adapter.md),
 ADR-0010 proposta). Fase 05 aperta; gate invariati. Prossimo: 05.02, solo su richiesta esplicita.
+
+## Task 05.02 (2026-12-22)
+
+Più font, precedenze, ciclo di vita e ripiego ([05.02](contract/05.02-scoping.md), ADR-0011
+proposta). Fase 05 aperta; gate invariati. Prossimo: 05.03, solo su richiesta esplicita.
