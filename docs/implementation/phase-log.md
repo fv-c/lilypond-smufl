@@ -2337,3 +2337,59 @@ I controlli sono stati eseguiti su `4b90e5c`. Dopo cambiano solo Markdown: ripet
 ### Prossimo task autorizzato
 
 Nessuno. Push, merge in `main`, SVG.03, GATE-SVG e fase 07 restano da autorizzare.
+
+## Task SVG.02, revisione prima della chiusura (2026-12-23)
+
+Richiesta dell'utente: validare tutti i contorni prima di disegnare, lasciando pigra la traduzione, e
+versionare il confronto degli altri backend. Soglie invariate, strategia D non implementata, SVG.03 non
+avviato. **Sostituisce l'esito della voce precedente.**
+
+- **Revisione iniziale/finale:** `87485c0` (pubblicato su `origin` su richiesta; CI verde, run
+  51304932041) / `3d57188` (validazione), `9b493f0` (`tools/invariance_check.py`), `f62651f`
+  (`preflight_cost.py`) e il commit di questi documenti. **Non pubblicati:** push e merge da approvare.
+- **Stato del task:** **PARTIAL**. Non soddisfatto: «tempo non peggiore del prototipo» nel confronto
+  diretto (adapter più lento di 0,05–0,17 s su tutti gli spartiti). Il resto è soddisfatto.
+
+### File
+
+- Creati: `tools/invariance_check.py`, `tests/test_invariance_check.py`,
+  `experiments/svg.01/preflight_cost.py`.
+- Modificati: `adapter/ly/smufl/outlines.scm` e `adapter.scm`, `tests/test_svg_outlines.py`,
+  `tests/test_outline_file.py`, `experiments/svg.01/README.md`, `contract/svg.02-implementazione.md`,
+  `contract/05.03-output.md`, `ROADMAP.md`, questo registro.
+
+### Esito
+
+- Ogni stringa del file è controllata al caricamento con un'espressione regolare di LilyPond; un file
+  malformato lascia tutta la partitura in Emmentaler. La traduzione in stencil resta al primo disegno.
+- Regressione: `test_a_bad_outline_refuses_the_whole_score` fallisce con l'adapter di `87485c0` (che
+  produceva la partitura ibrida) e passa con l'attuale.
+- Costo del controllo: 0,05 s (Bravura), 0,01 s (Leland), 0,04 s (Petaluma).
+- Uscita con i font fissati invariata: 12 SVG identici a quelli del prototipo e dell'adapter di prima.
+
+### Comandi eseguiti (su `f62651f`)
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `invariance_check.py` | 0 | 54 confronti con `230070c`, 0 diversi; 12 controlli negativi, 0 ciechi |
+| `unittest discover -s tests` | 0 | 564 test OK |
+| clone pulito di `f62651f`, senza `.cache` | 0 | 564 test OK, 78 saltati |
+| `adapter_check.py check`, `output_check.py check`, `anchor_check.py`, `collision_check.py`, `registration_check.py` | 0 | 0 problemi; 60 combinazioni di uscita |
+| `baseline.py verify`; `verify --with-adapter` | 0 / 0 | 24 output ciascuno, 0 problemi |
+| `profile_corpus.py check --lilypond`, `profile_cases.py check`, `smufl_core verify` e `mapping --check`, `smufl_mapping.py check`, `lily_inventory.py check`, `corpus_requests.py check`, `ir_golden.py check`, `font_metrics.py report --check`, `smufl_coverage.py reports --check` | 0 | identici |
+| `preflight_cost.py --repeat 7` | 0 | tabella nel documento |
+| `adapter_check.py bench --repeat 5`, due volte | 0 | attivo: +23,0 % e +19,8 % (2.26.0), +22,4 % e +22,8 % (2.27.6); soglia 25 % |
+| `bench.py`, due corse | 0 | tabella nel documento |
+| `proto.py build`, `inspect_svg.py geometry` e `structure`, `cases.py fonts same_layout truetype transforms` | 0 | adapter: 0 oltre 0,001; i `NO` sono i quattro noti di Cairo |
+
+### Rischi e lavoro residuo
+
+- La CI non ha girato sui commit di questa revisione.
+- La grammatica dei contorni è scritta in Python e in Scheme; l'accordo è verificato su 4000 mutazioni e
+  sulle lunghezze al limite, non dimostrato.
+- Restano i limiti della voce precedente (solo macOS x86_64 per LilyPond, browser non riprovati).
+
+### Prossimo task autorizzato
+
+Nessuno. L'utente decide se accettare il distacco sui tempi e chiudere SVG.02; push, merge, SVG.03,
+GATE-SVG e fase 07 restano da autorizzare.

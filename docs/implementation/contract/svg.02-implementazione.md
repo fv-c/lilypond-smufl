@@ -1,7 +1,8 @@
 # SVG.02 — Glifi SMuFL come contorni nel backend `svg`
 
 Stato: implementato nel task SVG.02 (2026-12-23) sul branch `task/svg.02-implementation`, **non
-integrato**. Decisione: [ADR-0016](../adr/ADR-0016-svg.md). Brief: [svg.02](../operativi/svg/svg.02.md).
+integrato**. Esito **PARTIAL**: il criterio sui tempi non è soddisfatto nel confronto diretto con il
+prototipo (vedi «Tempo di compilazione»); gli altri sono soddisfatti. Decisione: [ADR-0016](../adr/ADR-0016-svg.md). Brief: [svg.02](../operativi/svg/svg.02.md).
 
 ## Che cosa fa
 
@@ -66,9 +67,11 @@ Il glifo è uno stencil `path` con i riquadri del testo di Pango, avvolto in `ly
 quel testo: ingombro e skyline restano quelli di prima, quindi il layout non cambia e le correzioni della
 fase 06 restano valide.
 
-Il file si legge con il lettore ristretto del profilo, mai con `read`. Alla lettura si controllano la
-struttura, i limiti, che `sha256`, `size` e `units-per-em` siano quelli del profilo e che ogni glifo con
-`bbox` ci sia. La stringa di un glifo si traduce al primo disegno.
+Il file si legge con il lettore ristretto del profilo, mai con `read`. Alla lettura, **prima di
+disegnare qualunque cosa**, si controllano la struttura, i limiti, che `sha256`, `size` e `units-per-em`
+siano quelli del profilo, che ogni glifo con `bbox` ci sia e che **ogni stringa del file** sia un
+contorno ben formato, anche quelle che la partitura non usa. La stringa di un glifo si traduce nei
+comandi dello stencil solo al primo disegno (vedi sotto).
 
 ## Rifiuti
 
@@ -81,17 +84,76 @@ la causa e il comando per scrivere il file.
 | troncato, enorme, carattere non ammesso, struttura sbagliata, glifo doppio | quelli del lettore e dello schema (`unterminated`, `file-too-large`, `bad-character`, `wrong-root`, `duplicate-entry`, …) |
 | di un altro font | `other-font at font/sha256`, `/size` o `/units-per-em` |
 | manca un glifo | `missing-glyph at glyphs/NOME` |
-| stringa di un contorno malformata | `bad-path at glyphs/NOME`, al primo disegno |
+| stringa di un contorno malformata, anche di un glifo non usato | `bad-path at glyphs/NOME` (il primo, in ordine di file) |
 
-Un contorno malformato si scopre a partitura iniziata: da quel glifo in poi si usa Emmentaler, come per
-un font che LilyPond non prende dal file giusto. I glifi già disegnati restano SMuFL.
+Tutti i rifiuti avvengono al caricamento del font: nessun contorno, per quanto malformato, produce una
+partitura in parte SMuFL e in parte Emmentaler. Resta l'unica via già presente da 05.01, indipendente dal
+file di contorni: LilyPond che prende un glifo da un file diverso da quello caricato.
+
+## Validazione preventiva, traduzione pigra
+
+La prima versione di SVG.02 leggeva la stringa di un glifo solo al primo disegno, come chiedeva il brief
+(§4.3, regola 5): un errore scoperto lì lasciava una partitura ibrida. La revisione chiesta dall'utente
+separa le due cose.
+
+- **Controllo**, al caricamento, su tutte le stringhe: un'espressione regolare di LilyPond
+  (`ly:make-regex`, presente in 2.26.0 e 2.27.6) con la stessa grammatica di `outlines-check`. Gruppi e
+  quantificatori possessivi limitano il lavoro sulle stringhe lunghe.
+- **Traduzione**, al primo disegno, solo per i glifi stampati e una volta per grandezza. Ora riceve
+  stringhe già verificate, quindi non controlla più nulla e non può fallire.
+
+Alternative misurate sul file di Bravura (2899 stringhe, 1,65 MB), 2.26.0; in 2.27.6 entro pochi
+millisecondi:
+
+| Modo di controllare tutto | Tempo | Esito |
+|---|---|---|
+| tradurre tutte le stringhe e scartare il risultato | 0,50 s | troppo caro |
+| espressione regolare POSIX (`ice-9 regex`) | 0,41 s | troppo caro |
+| scansione a caratteri scritta in Scheme | 0,09 s | un secondo parser da mantenere |
+| la stessa, compilata al livello di ottimizzazione 2 | 0,045 s | la compilazione costa 0,1 s in più |
+| **espressione regolare di LilyPond (PCRE)** | **0,06 s** | scelta |
+
+Le alternative scartate sono state misurate con script esplorativi, non versionati. La scelta si
+rimisura con `experiments/svg.01/preflight_cost.py`, da solo a macchina scarica (mediane di 7):
+
+| Font | Stringhe | Controllo, 2.26.0 | Controllo, 2.27.6 |
+|---|---|---|---|
+| Bravura | 2899 | 0,057 s | 0,054 s |
+| Leland | 438 | 0,009 s | 0,009 s |
+| Petaluma | 1336 | 0,041 s | 0,039 s |
+
+Compilazione `--svg` intera, adapter di prima (`87485c0`, lettura al disegno) e adapter attuale, alternati:
+
+| Versione | Font | 16 battute | 256 battute |
+|---|---|---|---|
+| 2.26.0 | Bravura | +61 ms (+6,5 %) | +31 ms (+0,8 %) |
+| 2.26.0 | Leland | +3 ms (+0,4 %) | +8 ms (+0,2 %) |
+| 2.26.0 | Petaluma | +52 ms (+5,6 %) | +45 ms (+1,1 %) |
+| 2.27.6 | Bravura | +79 ms (+7,6 %) | +235 ms (+4,2 %) |
+| 2.27.6 | Leland | +33 ms (+3,5 %) | +40 ms (+0,8 %) |
+| 2.27.6 | Petaluma | +50 ms (+4,7 %) | +33 ms (+0,6 %) |
+
+Il +235 ms è rumore più che controllo: quelle compilazioni vanno da 5,38 a 10,01 s (prima) e da 5,43 a
+7,37 s (dopo), e il controllo da solo costa 0,054 s. In breve: la validazione costa da 10 a 60 ms secondo
+il font, visibile sugli spartiti brevi e sotto l'1 % circa su quelli lunghi.
+
+Compromessi:
+
+- si paga a ogni compilazione con `--svg` un tempo proporzionale al font, non alla partitura;
+- un glifo malformato che la partitura non avrebbe usato rifiuta comunque il font intero;
+- la grammatica resta scritta due volte, in Python e in Scheme: `tests/test_outline_file.py` verifica che
+  accettino le stesse stringhe (casi scelti, 4000 mutazioni con seme fisso, lunghezze al limite);
+- un'impronta del contenuto, scritta dal core e verificata in Scheme, è stata scartata: non protegge da
+  un file scritto a mano e Guile non ha qui una funzione di hash adatta.
 
 ## Verifiche
 
 | Cosa | Dove |
 |---|---|
 | contorni CFF e TrueType, composito, `hmtx`, quadratiche, determinismo, limiti, comandi | `tests/test_outline_file.py` |
-| file ostili, stesso verdetto in Python e in Scheme (2.26.0 e 2.27.6) | idem |
+| un contorno guasto, di un glifo disegnato per ultimo o mai disegnato, rifiuta tutta la partitura; si traducono solo i glifi stampati | `tests/test_svg_outlines.py`, `test_a_bad_outline_refuses_the_whole_score` |
+| gli altri backend, a font attivo, uguali a prima | `tools/invariance_check.py` |
+| file ostili, stesso verdetto in Python e in Scheme (2.26.0 e 2.27.6) | `tests/test_outline_file.py` |
 | nessun codepoint privato, geometria entro 0,001, link, `output-attributes`, `keep`, rifiuti, cache, più file, altri backend | `tests/test_svg_outlines.py` |
 | formato `svg-outlines` sui tre font | `tools/output_check.py` |
 | variante `adapter` accanto ai prototipi | `experiments/svg.01/` |
@@ -125,39 +187,49 @@ I 12 file dell'adapter sono uguali byte per byte a quelli del prototipo `path` r
 ### Tempo di compilazione con il backend `svg`
 
 `experiments/svg.01/bench.py`, Bravura, secondi (mediana di 5 compilazioni; 3 per gli spartiti lunghi),
-da solo dopo gli altri controlli. `text` è `svg-text keep`.
+da solo dopo gli altri controlli, con la validazione preventiva. `text` è `svg-text keep`.
 
 | Versione | Spartito | `text` | `path` | adapter | adapter − `path` |
 |---|---|---|---|---|---|
-| 2.26.0 | 16 battute, 1 pagina | 0,91 | 0,95 | 1,00 | +0,05 |
-| 2.26.0 | 64 battute, 3 pagine | 1,34 | 1,52 | 1,60 | +0,07 |
-| 2.26.0 | ripetuto, 2 pagine | 1,52 | 1,62 | 1,66 | +0,04 |
-| 2.27.6 | 16 battute, 1 pagina | 0,92 | 1,06 | 1,08 | +0,03 |
-| 2.27.6 | 64 battute, 3 pagine | 1,60 | 1,96 | 2,03 | +0,07 |
-| 2.27.6 | ripetuto, 2 pagine | 1,76 | 1,98 | 2,08 | +0,10 |
-| 2.27.6 | 256 battute, 9 pagine | 4,51 | 5,94 | 5,68 | −0,27 |
-| 2.27.6 | ripetuto, seconda corsa | 1,74 | 1,92 | 1,97 | +0,05 |
+| 2.26.0 | 16 battute, 1 pagina | 0,88 | 0,93 | 1,10 | +0,17 |
+| 2.26.0 | 64 battute, 3 pagine | 1,31 | 1,48 | 1,56 | +0,08 |
+| 2.26.0 | ripetuto, 2 pagine | 1,49 | 1,60 | 1,68 | +0,08 |
+| 2.27.6 | 16 battute, 1 pagina | 0,95 | 1,09 | 1,17 | +0,08 |
+| 2.27.6 | 64 battute, 3 pagine | 1,49 | 1,82 | 1,94 | +0,12 |
+| 2.27.6 | ripetuto, 2 pagine | 1,71 | 1,93 | 1,99 | +0,06 |
+| 2.27.6 | 256 battute, 9 pagine | 3,97 | 5,39 | 5,44 | +0,05 |
+| 2.27.6 | ripetuto, seconda corsa | 1,69 | 1,89 | 1,96 | +0,07 |
 
-- Rispetto ai valori del brief: 9 pagine 5,68 s (5,71), 7,53 MB e 628 kB gzip (7,56 MB e 626 kB); 3 pagine
-  in 2.26.0 1,60 s (1,59, dentro la dispersione di questa corsa, 1,53–1,81).
-- Rispetto al prototipo nella stessa corsa, l'adapter costa da 0,03 a 0,10 s in più sugli spartiti brevi
-  (2,5–5 %). Sui 9 pagine è risultato più veloce. La causa probabile, **non misurata a parte**, è ciò che
-  il prototipo non fa: compilare `outlines.scm` e leggere il file con il lettore ristretto e lo schema.
+- **Contro il prototipo nella stessa corsa il criterio non è soddisfatto:** l'adapter è più lento su
+  tutti gli spartiti, di 0,05–0,17 s. Il prototipo non valida il file: non legge con il lettore ristretto
+  e lo schema, non controlla i contorni e non compila `outlines.scm` allo stesso modo. Quanta parte del
+  distacco venga da ciascuna di queste cose non è stato misurato, salvo il controllo dei contorni (sopra).
+  Prima della validazione preventiva il distacco sugli spartiti brevi era di 0,03–0,10 s.
+- I valori assoluti del brief sono rispettati (9 pagine 5,44 s contro 5,71; 3 pagine 1,56 s contro 1,59;
+  7,54 MB e 626 kB gzip contro 7,56 MB e 626 kB), ma questa corsa è stata più veloce per tutte le
+  varianti, prototipo compreso (5,39 s contro 5,71): non bastano a dire che il criterio è soddisfatto.
 - La memoria massima è uguale sugli spartiti lunghi e più alta su quello di 16 battute (+35 MB in 2.26.0,
-  +17 MB in 2.27.6).
+  +18 MB in 2.27.6).
 
 ### Altri backend, a font attivo
 
-Stesso spartito (`corpus/output/smoke.ly`), tre font, due versioni, con l'adapter di prima (`23e842f`) e
-con quello di SVG.02:
+```bash
+python3 tools/invariance_check.py --json invariance.json
+```
+
+Compila `corpus/output/smoke.ly` con l'adapter della cartella di lavoro e con quello di `230070c` (`main`
+prima di SVG.02), preso da git; nessun file di contorni. Tre font, due versioni, ogni uscita di
+`output_check.py` salvo `svg-outlines`.
 
 | Uscita | Confronto | Esito |
 |---|---|---|
-| PS, PNG, PNG di cairo, SVG di cairo, `--svg` con `svg-text keep` | byte | 30 su 30 uguali |
-| PDF, PDF di cairo, PostScript di cairo | pagine rasterizzate a 200 dpi | 18 su 18 uguali |
+| PS, PNG, PNG e SVG di cairo, `--svg` senza contorni, `--svg` con `svg-text keep` | byte | 36 su 36 uguali |
+| PDF, PDF e PostScript di cairo | pagine rasterizzate a 200 dpi dal Ghostscript di LilyPond | 18 su 18 uguali |
+| controllo negativo: PNG e PDF a font attivo contro font spento | entrambi | 12 su 12 diversi, come devono |
 
-I tre formati dell'ultima riga non sono riproducibili byte per byte: differiscono anche compilando due
-volte con l'adapter di prima. Il confronto è stato fatto con uno script temporaneo, non versionato.
+I tre formati della seconda riga non sono riproducibili byte per byte nemmeno con lo stesso adapter. Per
+ripetere il confronto servono `.cache` e la storia di git fino a `230070c`; `--base` sceglie un'altra
+revisione. Il rapporto JSON riporta le revisioni, gli SHA-256 dei font e di ogni uscita.
 
 ### M7 (backend predefinito)
 
@@ -165,15 +237,17 @@ volte con l'adapter di prima. Il confronto è stato fatto con uno script tempora
 
 | Versione | Caso | Prima | Seconda |
 |---|---|---|---|
-| 2.26.0 | solo incluso | +0,5 % | −1,5 % |
-| 2.26.0 | caricato, non attivo | +18,3 % | +14,6 % |
-| 2.26.0 | attivo | +23,0 % | +20,7 % |
-| 2.27.6 | solo incluso | −1,6 % | −1,3 % |
-| 2.27.6 | caricato, non attivo | +12,0 % | +13,1 % |
-| 2.27.6 | attivo | +21,1 % | +20,9 % |
+| 2.26.0 | solo incluso | +2,9 % | −3,1 % |
+| 2.26.0 | caricato, non attivo | +18,9 % | +11,6 % |
+| 2.26.0 | attivo | +23,0 % | +19,8 % |
+| 2.27.6 | solo incluso | −1,5 % | +0,0 % |
+| 2.27.6 | caricato, non attivo | +15,4 % | +15,2 % |
+| 2.27.6 | attivo | +22,4 % | +22,8 % |
 
 ## Scostamenti dal brief
 
+- La regola 5 di §4.3 (interpretazione pigra, errore gestito al primo uso) è sostituita, su richiesta
+  dell'utente, dal controllo preventivo di tutte le stringhe con traduzione pigra.
 - Nome del branch: `task/svg.02-implementation`, chiesto dall'utente, invece del suggerito
   `task/svg.02-outlines`.
 - Aggiunto il comando gemello `outlines-check` invece di estendere `profile-check`.
@@ -189,5 +263,5 @@ volte con l'adapter di prima. Il confronto è stato fatto con uno script tempora
 - Un glifo del profilo senza `bbox` non disegna nulla, come prima.
 - Non provati: binari diversi da macOS x86_64, `lilypond-book`, i browser con i file prodotti
   dall'adapter (sono uguali byte per byte a quelli del prototipo `path` ricompilato ora, la strategia che
-  SVG.01 aveva provato in Chrome e WebKit). La convalida sulle
-  piattaforme è di SVG.03, non autorizzato.
+  SVG.01 aveva provato in Chrome e WebKit). La convalida sulle piattaforme è di SVG.03, non
+  autorizzato.
