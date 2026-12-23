@@ -2267,3 +2267,73 @@ merge, SVG.02 non avviato.
   attuali: valido in Python e in Scheme (2.26.0 e 2.27.6) per i tre font.
 - `python3 -m unittest discover -s tests`: 539 test, exit 0. Gli altri controlli non sono stati ripetuti,
   perché cambia solo Markdown.
+
+## Task SVG.02 (2026-12-23)
+
+Glifi SMuFL come contorni nel backend `svg` ([svg.02-implementazione](contract/svg.02-implementazione.md)),
+secondo [ADR-0016](adr/ADR-0016-svg.md). Fasi e gate invariati.
+
+- **Revisione iniziale/finale:** `23e842f` (`task/svg.01-audit`) / branch `task/svg.02-implementation`:
+  `6122133` (file di contorni, core), `06a7043` (adapter), `4b90e5c` (strumenti di misura) e il commit di
+  questi documenti. Nessun push, nessun merge.
+- **Stato del task:** **PASS**, con la precisazione sui tempi scritta sotto.
+- **Prerequisiti:** `git status` pulito; binari 2.26.0 e 2.27.6 (x86_64) e i tre font con gli SHA-256 del
+  brief; 539 test verdi prima delle modifiche.
+
+### File
+
+- Creati: `adapter/ly/smufl/outlines.scm` e `outlines-schema-1.scm`, `src/smufl_core/outlinefile.py`,
+  `tests/test_outline_file.py`, `tests/test_svg_outlines.py`, `contract/svg.02-implementazione.md`.
+- Modificati: `adapter.scm`, `smufl.ily`, `profile.scm`; `profile.py`, `__main__.py`;
+  `tools/{adapter_check,output_check,profile_corpus}.py`; `tests/test_adapter.py` (il nuovo file Scheme
+  nel controllo di sicurezza); `experiments/svg.01/{proto,bench,cases}.py` e README;
+  `.github/workflows/core.yml`; `contract/05.03-output.md`, ADR-0012, ADR-0016 e indice, `ROADMAP.md`,
+  intestazione di `svg.02.md`, questo registro.
+- Non modificati: profilo formato 1, `data/`, baseline, corpus.
+
+### Criteri
+
+| Criterio | Esito | Evidenza |
+|---|---|---|
+| nessun codepoint privato né riferimento esterno; tre font, due versioni | sì | `inspect_svg.py structure`, `output_check.py`, `test_svg_outlines` |
+| scarto ≤ 0,001 spazi, 0 glifi mancanti, CFF e TrueType | sì | 2684 glifi, massimo 0,00045; TrueType 0,00012 |
+| tolti i glifi musicali, uguale a `svg-text keep` | sì | byte |
+| stessi link; `output-attributes` conservati | sì | 341/345 link e 4 gruppi, come `text` |
+| senza file di contorni: SVG di prima, avviso con il rimedio | sì | `output_check.py`, `test_svg_outlines` |
+| file ostile o di altro font rifiutato con un codice | sì | `test_outline_file`, `test_svg_outlines` |
+| altri backend invariati; font spento uguale a LilyPond | sì | confronto prima/dopo, `baseline.py verify --with-adapter` |
+| tempo misurato, non peggiore del prototipo | sì rispetto ai valori del brief; vedi sotto | `bench.py` |
+| test verdi, M7 ≤ 25 %, nessuna dipendenza nuova | sì | 560 test; M7 massima +23,0 % |
+
+**Tempi.** Contro i valori del brief: 9 pagine 5,68 s (5,71), 3 pagine 1,60 s (1,59, dentro la
+dispersione). Contro il prototipo ricompilato nella stessa corsa, l'adapter è più lento di 0,03–0,10 s
+(2,5–5 %) sugli spartiti brevi e più veloce sulle 9 pagine. Chi legge il criterio in questo secondo modo
+deve considerare il task PARTIAL.
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `unittest discover -s tests` (Python 3.13.0) | 0 | 560 test OK |
+| clone pulito di `4b90e5c`, senza `.cache` | 0 | 560 test OK, 77 saltati |
+| `adapter_check.py check`, `anchor_check.py`, `collision_check.py`, `registration_check.py` | 0 | 0 problemi |
+| `output_check.py check` | 0 | 60 combinazioni, 0 problemi |
+| `baseline.py verify`; `verify --with-adapter` | 0 / 0 | 24 output ciascuno, 0 problemi |
+| `profile_corpus.py check --lilypond`, `profile_cases.py check`, `smufl_core verify` e `mapping --check`, `smufl_mapping.py check`, `lily_inventory.py check`, `corpus_requests.py check`, `ir_golden.py check`, `font_metrics.py report --check`, `smufl_coverage.py reports --check` | 0 | identici |
+| `adapter_check.py bench --repeat 5`, due volte | 0 | attivo: +23,0 % e +20,7 % (2.26.0), +21,1 % e +20,9 % (2.27.6) |
+| `proto.py build`, `inspect_svg.py geometry` e `structure`, `cases.py fonts same_layout truetype transforms` | 0 | variante `adapter` tutta `ok`; i `NO` sono quelli noti di Cairo |
+| `bench.py` (due corse) | 0 | tabella nel documento |
+
+I controlli sono stati eseguiti su `4b90e5c`. Dopo cambiano solo Markdown: ripetuti `tests.test_audit` e
+`tests.test_svg_audit` (exit 0) e verificati i link relativi dei file toccati.
+
+### Rischi e lavoro residuo
+
+- CI non eseguita sul branch (nessun push); provati solo i binari macOS x86_64.
+- I browser non sono stati riprovati: i file sono uguali a quelli del prototipo ricompilato ora.
+- SVG più grandi che con `keep` (contorni ripetuti); `<defs>`/`<use>` resta rinviato.
+- Errori di LilyPond su URL, nomi di font e `output-attributes` nel SVG: preesistenti, non toccati.
+
+### Prossimo task autorizzato
+
+Nessuno. Push, merge in `main`, SVG.03, GATE-SVG e fase 07 restano da autorizzare.

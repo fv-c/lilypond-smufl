@@ -1,8 +1,9 @@
 # ADR-0016 — Glifi SMuFL nel backend `svg`
 
 Stato: accettato (approvazione formale dell'utente, 2026-12-23). Proposto in SVG.01. Estende
-[ADR-0012](ADR-0012-backend.md), che resta il comportamento in vigore finché SVG.02 non è integrato.
-Non ancora implementato: [SVG.02](../operativi/svg/svg.02.md) è autorizzato, non avviato.
+[ADR-0012](ADR-0012-backend.md), che resta il comportamento senza file di contorni.
+**Implementato** in SVG.02 ([rapporto](../contract/svg.02-implementazione.md)), sul branch
+`task/svg.02-implementation`: l'integrazione in `main` è da autorizzare.
 
 ## Contesto e vincoli
 

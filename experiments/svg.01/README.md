@@ -21,6 +21,7 @@ del font letto con `smufl_core.outline`, posizione, scala e rotazione dallo sten
 | File | A che cosa serve |
 |---|---|
 | `proto.py`, `proto.ily` | compila lo stesso spartito con ogni strategia |
+| variante `adapter` (SVG.02) | l'adapter com'è, con i contorni scritti dal core: senza `proto.ily` né `svg-text keep`, misurata accanto ai prototipi |
 | `native/output-svg-<versione>.patch` | strategia F: patch Scheme al backend, applicata a una copia privata |
 | `truth.ily`, `inspect_svg.py` | geometria di ogni glifo e struttura dei file |
 | `cases.py` | casi singoli: più font, TrueType, trasformazioni, crop, injection, senza Ghostscript |
@@ -61,7 +62,8 @@ oltre la tolleranza» e i casi di injection che LilyPond lascia passare anche se
 
 ## Isolamento
 
-`proto.ily` sostituisce in memoria `smufl::draw-new` per il solo documento che lo include. La patch
+`proto.ily` sostituisce in memoria `smufl::draw-new` per il solo documento che lo include (la variante
+`adapter` non lo include). La patch
 di `native/` va su una copia dei binari in `OUT/work`. `.cache` e `adapter/` non cambiano.
 
 Il font TrueType di `cases.py` è una versione modificata di Bravura (SIL OFL 1.1): ha un altro nome,

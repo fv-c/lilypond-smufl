@@ -3,7 +3,7 @@
 **Prompt autonomo da inviare all'agente.** Esegui esclusivamente questo task. Non serve altro contesto
 oltre a questo repository.
 
-- **Stato:** autorizzato dall'utente il 2026-12-23, **non avviato**.
+- **Stato:** eseguito il 2026-12-23: vedi [svg.02-implementazione](../../contract/svg.02-implementazione.md).
 - **Autorizzati:** codice, test e documenti su un branch nuovo, con commit locali.
 - **Non autorizzati:** push, merge, PR, SVG.03, GATE-SVG, fase 07.
 
