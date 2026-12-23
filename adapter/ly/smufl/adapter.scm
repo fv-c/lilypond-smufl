@@ -153,19 +153,9 @@ the fonts of the document, so that a profile is read once."
           (if new (hash-set! drawn key new))
           new))))
 
-(define (smufl::unusable font what text)
-  ;; A font found unusable while drawing: an error if the user asked for one, else one
-  ;; warning, and no other glyph is taken from it
-  (vector-set! font 3 #f)
-  (if (eq? (smufl::fallback-of font) 'error)
-      (ly:error "~a" (string-append "smufl: " text)))
-  (smufl::warn-once (list what (smufl-font-file font)) "~a; Emmentaler is used from here on" text)
-  #f)
-
 (define (smufl::draw-new font layout glyph em)
   ;; Stencil of GLYPH with an em of EM units, extents from the profile; #f if Pango did
-  ;; not take it from the file of FONT, or if its outline cannot be read: the font is
-  ;; then no longer used.
+  ;; not take it from the file of FONT, which is then no longer used.
   (let* ((text (* (ly:output-def-lookup layout 'text-font-size 11) (ly:output-def-lookup layout 'pt)))
          (step (* 6 (/ (log (/ em text)) (log 2))))
          ;; the final comma: a name that ends with a number is not a size for Pango
@@ -186,16 +176,17 @@ the fonts of the document, so that a profile is read once."
                                        (cons (* scale (list-ref box 0)) (* scale (list-ref box 2)))
                                        (cons (* scale (list-ref box 1)) (* scale (list-ref box 3)))))
                 (outlines (vector-ref font 6)))
-            (if outlines
-                (let ((drawn (outlines glyph em text)))
-                  (if (string? drawn) (smufl::unusable font 'outlines drawn) drawn))
-                text))
+            (if outlines (outlines glyph em text) text))
           empty-stencil))
      (else
-      (smufl::unusable
-       font 'file
-       (format #f "LilyPond took ~a from ~a, not from ~a (set the staff size before \\smuflLoad)"
-               (smufl-font-name font) (or used "no file") (smufl-font-file font)))))))
+      (vector-set! font 3 #f)
+      (let ((text (format #f "LilyPond took ~a from ~a, not from ~a (set the staff size before \\smuflLoad)"
+                          (smufl-font-name font) (or used "no file") (smufl-font-file font))))
+        (if (eq? (smufl::fallback-of font) 'error)
+            (ly:error "~a" (string-append "smufl: " text)))
+        (smufl::warn-once (list 'file (smufl-font-file font))
+                          "~a; Emmentaler is used from here on" text))
+      #f))))
 
 (define (smufl-glyph-stencil font layout name size)
   "Stencil of the SMuFL glyph NAME of FONT, SIZE font-size steps from the staff; #f without it."

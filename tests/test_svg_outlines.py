@@ -35,6 +35,11 @@ MUSIC = r"""
     \once \override NoteHead.color = #red c'4 c'4 r1 | c'2 c'1 | \clef bass c1. | \tiny c4. }
 \markup \smuflGlyph "gClef"
 """
+# after \smuflLoad: says which strings are translated into the commands of a stencil
+COUNT = r"""#(let ((translate smufl::path-commands))
+  (set! smufl::path-commands
+        (lambda (text scale) (format (current-error-port) "CONVERT ~a\n" text) (translate text scale))))
+"""
 GLYPH_PATH = re.compile(r'<path stroke-width="0" [^>]*?d="([^"]*)"[^>]*?(?:/>|></path>)\n')
 GLYPH_TEXT = re.compile(r'<text font-family="[^"]*" font-size="([\d.]+)" [^>]*>\n'
                         r'<tspan>([\ue000-\uf8ff])</tspan>\n</text>\n')
@@ -175,32 +180,52 @@ class OutlinesTest(discovery.Base):
                 self.assertNotEqual(run.exit_code, 0)
                 self.assertIn("unterminated at", run.log)
 
-    def test_an_outline_that_cannot_be_read_is_found_when_it_is_drawn(self):
+    def test_a_bad_outline_refuses_the_whole_score(self):
+        """Regression: a string was once read only when its glyph was first drawn, and a bad
+        one left a score with the glyphs before it in the font and the rest in Emmentaler."""
         good = self.outlines.read_bytes()
-        # every string without its last Z: the schema accepts them, the glyph does not
-        broken = good.replace(b'Z")', b'")')
-        half = re.sub(rb'(\(noteheadBlack "[^"]*)Z"', rb'\1"', good)
-        self.assertNotEqual(half, good)
+        strings = {name.decode(): text.decode() for name, text in re.findall(rb'\((\w+) "([^"]*)"\)', good)}
+
+        def cut(name):
+            """The file with the last Z of one string gone: the schema accepts it, the path not."""
+            bad = re.sub(rb'(\(' + name.encode() + rb' "[^"]*)Z"', rb'\1"', good)
+            self.assertNotEqual(bad, good)
+            return bad
+
+        late, unused = "dynamicForte", "restHalf"     # the last glyph to be drawn; a rest MUSIC has not
         documents = {
-            "all": self.load(self.beside("all", broken)) + ON,
-            "one": self.load(self.beside("one", half)) + ON,
-            "error": self.load(self.beside("error", broken), before="\\smuflSet fallback error\n") + ON,
+            "valid": self.load() + COUNT + ON,
+            "late": self.load(self.beside("late", cut(late))) + COUNT + ON,
+            "unused": self.load(self.beside("unused", cut(unused))) + COUNT + ON,
+            "all": self.load(self.beside("all", good.replace(b'Z")', b'")'))) + COUNT + ON,
+            "error": self.load(self.beside("error", cut(late)), before="\\smuflSet fallback error\n") + ON,
             "plain": tool.settings(on=False)}
-        found = self.compile(documents, music=r"{ c''4 c''4 d''4 r4 }")
+        found = self.compile(documents, music=MUSIC.replace('\\markup \\smuflGlyph "gClef"', ""))
         for version in tool.VERSIONS:
-            with self.subTest(version=version):
-                run, out = found[version, "all"]
-                self.assertEqual((run.exit_code, len(run.warnings)), (0, 1), run.log)
-                self.assertRegex(run.warnings[0], r"invalid outline file .*: bad-path at glyphs/\w+; "
-                                                  "Emmentaler is used from here on")
-                self.assertEqual(self.svg(out), self.svg(found[version, "plain"][1]))
-                run, out = found[version, "one"]
-                self.assertEqual((run.exit_code, len(run.warnings)), (0, 1), run.log)
-                self.assertIn("bad-path at glyphs/noteheadBlack", run.warnings[0])
-                self.assertFalse([c for c in self.svg(out) if 0xE000 <= ord(c) <= 0xF8FF])
+            with self.subTest(version=version, case="valid"):
+                run, out = found[version, "valid"]
+                self.assertEqual(run.exit_code, 0, run.log)
+                converted = re.findall(r"^CONVERT (.*)$", run.log, re.M)
+                # the glyph to break is drawn, after others; the other one never is
+                self.assertGreater(converted.index(strings[late]), 10)
+                self.assertNotIn(strings[unused], converted)
+                # and only what is drawn is translated, once for each size
+                self.assertLess(len(set(converted)), len(set(strings.values()) - {strings[unused]}))
+                self.assertLess(len(converted), len(GLYPH_PATH.findall(self.svg(out))))
+            plain = self.svg(found[version, "plain"][1])
+            for case, name in (("late", late), ("unused", unused), ("all", r"\w+")):
+                with self.subTest(version=version, case=case):
+                    run, out = found[version, case]
+                    self.assertEqual((run.exit_code, len(run.warnings)), (0, 1), run.log)
+                    self.assertRegex(run.warnings[0], output.REFUSAL + ".*invalid outline file .*: "
+                                                      f"bad-path at glyphs/{name}; ")
+                    self.assertIn("the score stays in Emmentaler", run.warnings[0])
+                    self.assertNotIn("CONVERT ", run.log)
+                    self.assertEqual(self.svg(out), plain)     # not one glyph of the font
+            with self.subTest(version=version, case="fallback error"):
                 run = found[version, "error"][0]
                 self.assertNotEqual(run.exit_code, 0)
-                self.assertIn("bad-path at glyphs/", run.log)
+                self.assertIn(f"bad-path at glyphs/{late}", run.log)
 
     def test_text_is_still_given_when_asked_for(self):
         load = '{} = \\smuflFont "{}" "{}"\n'

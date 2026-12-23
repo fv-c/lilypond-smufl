@@ -6,6 +6,7 @@ fonts and the LilyPond binaries are used when they are there.
 
 import json
 import os
+import random
 import re
 import subprocess
 import sys
@@ -36,6 +37,26 @@ BAD = ("Z", "L0 0Z", "C0 0 0 0 0 0Z", "M0 0", "M0 0L1 1", "M0Z", "M0 0 1Z", "M0 
        "M0  0Z", "M0 0 Z", " M0 0Z", "M0 0Z ", "M 0 0Z", "M01 0Z", "M-0 0Z", "M1.50 0Z", "M1.0 0Z",
        "M0.1234 0Z", "M1234567890 0Z", "M.5 0Z", "M1. 0Z", "M- 0Z", "M1-2 0Z", "M0 0ZL1 1Z",
        "M0 0M1 1Z", "M0 0ZZ", "M0 0Z0", "0 0Z", "M0 0H1Z")
+
+
+def mutations(count, seed=20261223):
+    """Strings one, two or three edits away from a good one, in the characters of the schema."""
+    pick = random.Random(seed)
+    out = []
+    for _ in range(count):
+        text = list(pick.choice(GOOD))
+        for _ in range(pick.randint(1, 3)):
+            at = pick.randrange(len(text) + 1)
+            kind = pick.randrange(3)
+            if kind == 0:
+                text.insert(at, pick.choice("MLCZ0123456789.- "))
+            elif text and at < len(text):
+                if kind == 1:
+                    del text[at]
+                else:
+                    text[at] = pick.choice("MLCZ0123456789.- ")
+        out.append("".join(text) or "Z")
+    return out
 
 
 def names_and_paths(data):
@@ -277,30 +298,64 @@ class LilyPondTest(unittest.TestCase):
                             self.assertEqual((verdict, detail), (want[0], str(want[1])))
 
     def test_paths_are_read_as_the_core_reads_them(self):
+        """The adapter accepts exactly the strings that the core accepts, and translates each
+        of them: a string it accepted and could not translate would be an exception."""
         directory = ROOT / "adapter" / "ly" / "smufl"
-        strings = " ".join(corpus.scheme_string(t) for t in GOOD + BAD)
+        cases = [*GOOD, *BAD, *mutations(4000)]
+        accepted = [t for t in cases if outlinefile._PATH.fullmatch(t)]
+        self.assertEqual(accepted[:len(GOOD)], list(GOOD))
+        self.assertGreater(len(accepted), len(GOOD) + 200)             # the mutations test both sides
+        self.assertGreater(len(cases) - len(accepted), len(BAD) + 2000)
         for version in corpus.VERSIONS:
             with self.subTest(version=version), tempfile.TemporaryDirectory() as tmp:
                 out, source = Path(tmp) / "out.txt", Path(tmp) / "driver.ly"
+                strings = " ".join(corpus.scheme_string(t) for t in cases)
                 source.write_text(
                     '\\version "2.24.0"\n'
                     f"#(load {corpus.scheme_string(directory / 'profile.scm')})\n"
                     f"#(load {corpus.scheme_string(directory / 'outlines.scm')})\n"
                     f"#(call-with-output-file {corpus.scheme_string(out)}\n"
                     "   (lambda (port)\n"
-                    "     (for-each (lambda (text) (write (smufl::path-commands text 0.5) port) (newline port))\n"
+                    "     (for-each (lambda (text)\n"
+                    "                 (write (and (smufl::path? text) (smufl::path-commands text 0.5)) port)\n"
+                    "                 (newline port))\n"
                     f"               (list {strings}))))\n", encoding="utf-8")
                 result = subprocess.run(
                     [str(baseline.binary(version)), "-dno-print-pages", "-o", str(Path(tmp) / "driver"),
                      str(source)], cwd=tmp, env=baseline.clean_env(), capture_output=True, text=True,
                     errors="replace", timeout=600)
                 self.assertEqual(result.returncode, 0, result.stderr[-3000:])
-                found = dict(zip(GOOD + BAD, out.read_text(encoding="ascii").splitlines()))
-                self.assertEqual([t for t in BAD if found[t] != "#f"], [])
-                self.assertEqual([t for t in GOOD if found[t] == "#f"], [])
+                lines = out.read_text(encoding="ascii").splitlines()
+                self.assertEqual(len(lines), len(cases))
+                self.assertEqual([t for t, line in zip(cases, lines) if line != "#f"], accepted)
+                found = dict(zip(cases, lines))
                 self.assertEqual(found["M0 0L1 1Z"], "(moveto 0.0 0.0 lineto 0.5 0.5 closepath)")
                 self.assertEqual(found["M-0.5 -12.125C1 2 3 4 5 6Z"],
                                  "(moveto -0.25 -6.0625 curveto 0.5 1.0 1.5 2.0 2.5 3.0 closepath)")
+
+    def test_the_longest_strings_are_checked(self):
+        """Strings as long as the schema lets through: the check must neither give up nor fail."""
+        long = {"M0 0Z" * 13107: True, "M0 0" + "L0 0" * 16381 + "Z": True,
+                "M0 0" + "C0 0 0 0 0 0" * 5460 + "Z": True, "M0 0" + "L0 0" * 16381 + "Q": False,
+                "M" + "1" * 65000: False}
+        directory = ROOT / "adapter" / "ly" / "smufl"
+        for version in corpus.VERSIONS:
+            with self.subTest(version=version), tempfile.TemporaryDirectory() as tmp:
+                out, source = Path(tmp) / "out.txt", Path(tmp) / "driver.ly"
+                strings = " ".join(corpus.scheme_string(t) for t in long)
+                source.write_text(
+                    '\\version "2.24.0"\n'
+                    f"#(load {corpus.scheme_string(directory / 'profile.scm')})\n"
+                    f"#(load {corpus.scheme_string(directory / 'outlines.scm')})\n"
+                    f"#(call-with-output-file {corpus.scheme_string(out)}\n"
+                    f"   (lambda (port) (write (map smufl::path? (list {strings})) port)))\n", encoding="utf-8")
+                result = subprocess.run(
+                    [str(baseline.binary(version)), "-dno-print-pages", "-o", str(Path(tmp) / "driver"),
+                     str(source)], cwd=tmp, env=baseline.clean_env(), capture_output=True, text=True,
+                    errors="replace", timeout=600)
+                self.assertEqual(result.returncode, 0, result.stderr[-3000:])
+                self.assertEqual(out.read_text(encoding="ascii"),
+                                 "(" + " ".join("#t" if v else "#f" for v in long.values()) + ")")
 
 
 if __name__ == "__main__":

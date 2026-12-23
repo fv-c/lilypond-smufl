@@ -8,8 +8,11 @@
 ;;; else pays for it.
 ;;;
 ;;; The file is data: read by the restricted reader of profile.scm, checked against
-;;; outlines-schema-1.scm and against the profile. The string of a glyph is read when
-;;; the glyph is first drawn, and the result is kept by smufl::draw.
+;;; outlines-schema-1.scm and against the profile, every string of it included: a file
+;;; that cannot be used is refused before anything is drawn, so that no score is half
+;;; in one font and half in the other. The string of a glyph is translated into the
+;;; commands of a stencil when the glyph is first drawn, and the result is kept by
+;;; smufl::draw.
 
 (define smufl::outlines-schema #f)
 
@@ -20,42 +23,50 @@
                    (else 0))))
     (string-append (string-drop-right profile cut) ".outlines.scm")))
 
+;; What a string of a glyph must be, the grammar of smufl_core.outlinefile: closed
+;; subpaths of M, L and C with canonical numbers. The regular expressions of LilyPond
+;; check it, so that every string is checked when the file is read at a small part of
+;; the price of translating it; the groups and quantifiers that keep what they took
+;; (`?>`, `++`) bound the work on a long string.
+(define smufl::path-pattern
+  (let* ((number "(?!-0(?![.0-9]))-?+(?:0|[1-9][0-9]{0,8}+)(?:\\.[0-9]{0,2}[1-9])?+")
+         (point (string-append number " " number))
+         (subpath (string-append "M" point "(?>L" point "|C" point " " point " " point ")*+Z")))
+    (ly:make-regex (string-append "^(?>" subpath ")++\\z"))))
+
+(define (smufl::path? text)
+  (and (ly:regex-exec smufl::path-pattern text) #t))
+
 (define smufl::path-letters (string->char-set "MLCZ"))
 
 (define (smufl::path-commands text scale)
-  "The commands of a `path` stencil for the outline TEXT, its numbers times SCALE; #f if
-TEXT is not closed subpaths of M, L and C with canonical numbers."
+  "The commands of a `path` stencil for the outline TEXT, its numbers times SCALE; TEXT
+is one that smufl::path? accepts."
   (let ((n (string-length text)))
-    (let loop ((at 0) (open #f) (out '()))
+    (let loop ((at 0) (out '()))
       (if (= at n)
-          (and (not open) (pair? out) (reverse! out))
-          (let* ((letter (string-ref text at))
-                 (end (or (string-index text smufl::path-letters (+ at 1)) n))
-                 (command (case letter                 ; (NAME . NUMBERS)
-                            ((#\M) (and (not open) '(moveto . 2)))
-                            ((#\L) (and open '(lineto . 2)))
-                            ((#\C) (and open '(curveto . 6)))
-                            ((#\Z) (and open '(closepath . 0)))
-                            (else #f)))
-                 (numbers (if (= end (+ at 1))
-                              '()
-                              (map (lambda (token) (smufl-profile:number token 9 3))
-                                   (string-split (substring text (+ at 1) end) #\space)))))
-            (and command
-                 (= (length numbers) (cdr command))
-                 (not (memq #f numbers))
-                 (loop end
-                       (not (eq? letter #\Z))
-                       (let add ((values numbers) (out (cons (car command) out)))
-                         (if (null? values)
-                             out
-                             (add (cdr values) (cons (* scale (car values)) out)))))))))))
+          (reverse! out)
+          (let ((end (or (string-index text smufl::path-letters (+ at 1)) n)))
+            (loop end
+                  (let add ((tokens (if (= end (+ at 1))
+                                        '()
+                                        (string-split (substring text (+ at 1) end) #\space)))
+                            (out (cons (case (string-ref text at)
+                                         ((#\M) 'moveto)
+                                         ((#\L) 'lineto)
+                                         ((#\C) 'curveto)
+                                         (else 'closepath))
+                                       out)))
+                    (if (null? tokens)
+                        out
+                        (add (cdr tokens)
+                             (cons (* scale (smufl-profile:number (car tokens) 9 3)) out))))))))))
 
 (define (smufl::outlines directory profile fields glyphs)
   "A procedure that draws the glyphs of the profile PROFILE, whose fields are FIELDS and
 whose glyph records are GLYPHS, from the outline file next to it; or a string that says
 why that file cannot be used. The procedure takes a glyph record, the em and the stencil
-of the text, and gives the stencil of the outline, or the same kind of string."
+of the text, and gives the stencil of the outline."
   (define file (smufl::outlines-file profile))
   (define (invalid code where)
     (format #f "invalid outline file ~a: ~a at ~a" file code where))
@@ -72,7 +83,7 @@ of the text, and gives the stencil of the outline, or the same kind of string."
                    (of (smufl::field 'font written))
                    (font (smufl::field 'font fields))
                    (strings (make-hash-table 4001))
-                   (table (make-hash-table 4001))      ; glyph record -> (NAME . TEXT)
+                   (table (make-hash-table 4001))      ; glyph record -> string
                    (other (let differ ((keys '(sha256 size units-per-em)))
                             (and (pair? keys)
                                  (if (equal? (field (car keys) of) (field (car keys) font))
@@ -88,22 +99,25 @@ of the text, and gives the stencil of the outline, or the same kind of string."
                               (cond
                                ((not (smufl::field 'bbox (cddr (car all)))) (search (cdr all)))
                                (text
-                                (hashq-set! table (hashq-ref glyphs name) (cons name text))
+                                (hashq-set! table (hashq-ref glyphs name) text)
                                 (search (cdr all)))
                                (else name)))))))
                 (cond
                  (other (invalid 'other-font (format #f "font/~a" other)))
                  (missing (invalid 'missing-glyph (format #f "glyphs/~a" missing)))
+                 ;; all of them, also those that this score does not draw
+                 ((find (lambda (g) (not (smufl::path? (cadr g))))
+                        (smufl::field 'glyphs written))
+                  => (lambda (g) (invalid 'bad-path (format #f "glyphs/~a" (car g)))))
                  (else
                   (let ((units (field 'units-per-em font)))
                     (lambda (glyph em text)
-                      (let* ((entry (hashq-ref table glyph))
-                             (commands (smufl::path-commands
-                                        (cdr entry) (exact->inexact (/ em units)))))
-                        (if commands
-                            (ly:stencil-outline
-                             (ly:make-stencil (list 'path 0 commands 'round 'round #t)
-                                              (ly:stencil-extent text X)
-                                              (ly:stencil-extent text Y))
-                             text)
-                            (invalid 'bad-path (format #f "glyphs/~a" (car entry)))))))))))))))
+                      (ly:stencil-outline
+                       (ly:make-stencil
+                        (list 'path 0
+                              (smufl::path-commands (hashq-ref table glyph)
+                                                    (exact->inexact (/ em units)))
+                              'round 'round #t)
+                        (ly:stencil-extent text X)
+                        (ly:stencil-extent text Y))
+                       text)))))))))))
