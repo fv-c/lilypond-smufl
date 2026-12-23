@@ -1,0 +1,1082 @@
+{
+ "2.26.0/bravura/cairo": {
+  "emmentaler": {
+   "beyond": 16,
+   "glyphs": 20,
+   "max": 0.002282,
+   "median": 0.001407
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    157.692,
+    222.779
+   ],
+   [
+    157.692,
+    222.779
+   ]
+  ],
+  "size_ok": false,
+  "smufl": {
+   "beyond": 328,
+   "glyphs": 442,
+   "max": 0.00289,
+   "median": 0.001403
+  }
+ },
+ "2.26.0/bravura/native-use": {
+  "emmentaler": {
+   "beyond": 0,
+   "glyphs": 20,
+   "max": 4.8e-05,
+   "median": 4.3e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 0,
+   "glyphs": 442,
+   "max": 9.4e-05,
+   "median": 5e-05
+  }
+ },
+ "2.26.0/bravura/path": {
+  "emmentaler": {
+   "beyond": 6,
+   "glyphs": 20,
+   "max": 0.011845,
+   "median": 4.6e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 0,
+   "glyphs": 442,
+   "max": 0.000362,
+   "median": 5.6e-05
+  }
+ },
+ "2.26.0/bravura/path-cairo": {
+  "emmentaler": {
+   "beyond": 6,
+   "glyphs": 20,
+   "max": 0.011845,
+   "median": 4.6e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 0,
+   "glyphs": 442,
+   "max": 9.6e-05,
+   "median": 5.3e-05
+  }
+ },
+ "2.26.0/bravura/svgfont": {
+  "emmentaler": {
+   "beyond": 6,
+   "glyphs": 20,
+   "max": 0.011845,
+   "median": 4.6e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 47,
+   "glyphs": 442,
+   "max": 0.030838,
+   "median": 5.6e-05
+  }
+ },
+ "2.26.0/bravura/use": {
+  "emmentaler": {
+   "beyond": 6,
+   "glyphs": 20,
+   "max": 0.011845,
+   "median": 4.6e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 0,
+   "glyphs": 442,
+   "max": 0.000784,
+   "median": 7.8e-05
+  }
+ },
+ "2.26.0/leland/cairo": {
+  "emmentaler": {
+   "beyond": 14,
+   "glyphs": 20,
+   "max": 0.001865,
+   "median": 0.001415
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    157.692,
+    222.779
+   ],
+   [
+    157.692,
+    222.779
+   ]
+  ],
+  "size_ok": false,
+  "smufl": {
+   "beyond": 341,
+   "glyphs": 442,
+   "max": 0.002252,
+   "median": 0.00135
+  }
+ },
+ "2.26.0/leland/native-use": {
+  "emmentaler": {
+   "beyond": 0,
+   "glyphs": 20,
+   "max": 4.9e-05,
+   "median": 3.7e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 0,
+   "glyphs": 442,
+   "max": 9.6e-05,
+   "median": 4.3e-05
+  }
+ },
+ "2.26.0/leland/path": {
+  "emmentaler": {
+   "beyond": 6,
+   "glyphs": 20,
+   "max": 0.011896,
+   "median": 4.5e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 0,
+   "glyphs": 442,
+   "max": 0.000448,
+   "median": 4.6e-05
+  }
+ },
+ "2.26.0/leland/path-cairo": {
+  "emmentaler": {
+   "beyond": 6,
+   "glyphs": 20,
+   "max": 0.011896,
+   "median": 4.5e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 0,
+   "glyphs": 442,
+   "max": 9.6e-05,
+   "median": 4.5e-05
+  }
+ },
+ "2.26.0/leland/svgfont": {
+  "emmentaler": {
+   "beyond": 6,
+   "glyphs": 20,
+   "max": 0.011896,
+   "median": 4.5e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 47,
+   "glyphs": 442,
+   "max": 0.031152,
+   "median": 4.7e-05
+  }
+ },
+ "2.26.0/leland/use": {
+  "emmentaler": {
+   "beyond": 6,
+   "glyphs": 20,
+   "max": 0.011896,
+   "median": 4.5e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 0,
+   "glyphs": 442,
+   "max": 0.000873,
+   "median": 7e-05
+  }
+ },
+ "2.26.0/petaluma/cairo": {
+  "emmentaler": {
+   "beyond": 17,
+   "glyphs": 22,
+   "max": 0.002977,
+   "median": 0.00143
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    157.692,
+    222.779
+   ],
+   [
+    157.692,
+    222.779
+   ]
+  ],
+  "size_ok": false,
+  "smufl": {
+   "beyond": 271,
+   "glyphs": 458,
+   "max": 0.002512,
+   "median": 0.001234
+  }
+ },
+ "2.26.0/petaluma/native-use": {
+  "emmentaler": {
+   "beyond": 0,
+   "glyphs": 22,
+   "max": 5e-05,
+   "median": 3.1e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 0,
+   "glyphs": 458,
+   "max": 9.1e-05,
+   "median": 4.1e-05
+  }
+ },
+ "2.26.0/petaluma/path": {
+  "emmentaler": {
+   "beyond": 6,
+   "glyphs": 22,
+   "max": 0.0119,
+   "median": 4.3e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 0,
+   "glyphs": 458,
+   "max": 0.000376,
+   "median": 5e-05
+  }
+ },
+ "2.26.0/petaluma/path-cairo": {
+  "emmentaler": {
+   "beyond": 6,
+   "glyphs": 22,
+   "max": 0.0119,
+   "median": 4.3e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 0,
+   "glyphs": 458,
+   "max": 9.2e-05,
+   "median": 4.9e-05
+  }
+ },
+ "2.26.0/petaluma/svgfont": {
+  "emmentaler": {
+   "beyond": 6,
+   "glyphs": 22,
+   "max": 0.0119,
+   "median": 4.3e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 47,
+   "glyphs": 458,
+   "max": 0.028324,
+   "median": 5e-05
+  }
+ },
+ "2.26.0/petaluma/use": {
+  "emmentaler": {
+   "beyond": 6,
+   "glyphs": 22,
+   "max": 0.0119,
+   "median": 4.3e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 0,
+   "glyphs": 458,
+   "max": 0.000735,
+   "median": 8.4e-05
+  }
+ },
+ "2.27.6/bravura/cairo": {
+  "emmentaler": {
+   "beyond": 16,
+   "glyphs": 20,
+   "max": 0.002282,
+   "median": 0.001407
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.256,
+    297.039
+   ],
+   [
+    210.256,
+    297.039
+   ]
+  ],
+  "size_ok": false,
+  "smufl": {
+   "beyond": 330,
+   "glyphs": 442,
+   "max": 0.00289,
+   "median": 0.001401
+  }
+ },
+ "2.27.6/bravura/native-use": {
+  "emmentaler": {
+   "beyond": 0,
+   "glyphs": 20,
+   "max": 4.8e-05,
+   "median": 4.3e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 0,
+   "glyphs": 442,
+   "max": 9.4e-05,
+   "median": 5e-05
+  }
+ },
+ "2.27.6/bravura/path": {
+  "emmentaler": {
+   "beyond": 6,
+   "glyphs": 20,
+   "max": 0.011845,
+   "median": 4.6e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 0,
+   "glyphs": 442,
+   "max": 0.000362,
+   "median": 5.6e-05
+  }
+ },
+ "2.27.6/bravura/path-cairo": {
+  "emmentaler": {
+   "beyond": 6,
+   "glyphs": 20,
+   "max": 0.011845,
+   "median": 4.6e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 0,
+   "glyphs": 442,
+   "max": 9.6e-05,
+   "median": 5.3e-05
+  }
+ },
+ "2.27.6/bravura/svgfont": {
+  "emmentaler": {
+   "beyond": 6,
+   "glyphs": 20,
+   "max": 0.011845,
+   "median": 4.6e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 47,
+   "glyphs": 442,
+   "max": 0.030838,
+   "median": 5.6e-05
+  }
+ },
+ "2.27.6/bravura/use": {
+  "emmentaler": {
+   "beyond": 6,
+   "glyphs": 20,
+   "max": 0.011845,
+   "median": 4.6e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 0,
+   "glyphs": 442,
+   "max": 0.000784,
+   "median": 7.8e-05
+  }
+ },
+ "2.27.6/leland/cairo": {
+  "emmentaler": {
+   "beyond": 14,
+   "glyphs": 20,
+   "max": 0.001865,
+   "median": 0.001415
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.256,
+    297.039
+   ],
+   [
+    210.256,
+    297.039
+   ]
+  ],
+  "size_ok": false,
+  "smufl": {
+   "beyond": 341,
+   "glyphs": 442,
+   "max": 0.002252,
+   "median": 0.00135
+  }
+ },
+ "2.27.6/leland/native-use": {
+  "emmentaler": {
+   "beyond": 0,
+   "glyphs": 20,
+   "max": 4.9e-05,
+   "median": 3.7e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 0,
+   "glyphs": 442,
+   "max": 9.6e-05,
+   "median": 4.3e-05
+  }
+ },
+ "2.27.6/leland/path": {
+  "emmentaler": {
+   "beyond": 6,
+   "glyphs": 20,
+   "max": 0.011896,
+   "median": 4.5e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 0,
+   "glyphs": 442,
+   "max": 0.000448,
+   "median": 4.6e-05
+  }
+ },
+ "2.27.6/leland/path-cairo": {
+  "emmentaler": {
+   "beyond": 6,
+   "glyphs": 20,
+   "max": 0.011896,
+   "median": 4.5e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 0,
+   "glyphs": 442,
+   "max": 9.6e-05,
+   "median": 4.5e-05
+  }
+ },
+ "2.27.6/leland/svgfont": {
+  "emmentaler": {
+   "beyond": 6,
+   "glyphs": 20,
+   "max": 0.011896,
+   "median": 4.5e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 47,
+   "glyphs": 442,
+   "max": 0.031152,
+   "median": 4.7e-05
+  }
+ },
+ "2.27.6/leland/use": {
+  "emmentaler": {
+   "beyond": 6,
+   "glyphs": 20,
+   "max": 0.011896,
+   "median": 4.5e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 0,
+   "glyphs": 442,
+   "max": 0.000873,
+   "median": 7e-05
+  }
+ },
+ "2.27.6/petaluma/cairo": {
+  "emmentaler": {
+   "beyond": 17,
+   "glyphs": 22,
+   "max": 0.002977,
+   "median": 0.00143
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.256,
+    297.039
+   ],
+   [
+    210.256,
+    297.039
+   ]
+  ],
+  "size_ok": false,
+  "smufl": {
+   "beyond": 271,
+   "glyphs": 458,
+   "max": 0.002512,
+   "median": 0.001234
+  }
+ },
+ "2.27.6/petaluma/native-use": {
+  "emmentaler": {
+   "beyond": 0,
+   "glyphs": 22,
+   "max": 5e-05,
+   "median": 3.1e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 0,
+   "glyphs": 458,
+   "max": 9.1e-05,
+   "median": 4.1e-05
+  }
+ },
+ "2.27.6/petaluma/path": {
+  "emmentaler": {
+   "beyond": 6,
+   "glyphs": 22,
+   "max": 0.0119,
+   "median": 4.3e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 0,
+   "glyphs": 458,
+   "max": 0.000376,
+   "median": 5e-05
+  }
+ },
+ "2.27.6/petaluma/path-cairo": {
+  "emmentaler": {
+   "beyond": 6,
+   "glyphs": 22,
+   "max": 0.0119,
+   "median": 4.3e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 0,
+   "glyphs": 458,
+   "max": 9.2e-05,
+   "median": 4.9e-05
+  }
+ },
+ "2.27.6/petaluma/svgfont": {
+  "emmentaler": {
+   "beyond": 6,
+   "glyphs": 22,
+   "max": 0.0119,
+   "median": 4.3e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 47,
+   "glyphs": 458,
+   "max": 0.028324,
+   "median": 5e-05
+  }
+ },
+ "2.27.6/petaluma/use": {
+  "emmentaler": {
+   "beyond": 6,
+   "glyphs": 22,
+   "max": 0.0119,
+   "median": 4.3e-05
+  },
+  "missing": 0,
+  "pages": [
+   2,
+   2
+  ],
+  "size_mm": [
+   [
+    210.0,
+    297.0
+   ],
+   [
+    210.0,
+    297.0
+   ]
+  ],
+  "size_ok": true,
+  "smufl": {
+   "beyond": 0,
+   "glyphs": 458,
+   "max": 0.000735,
+   "median": 8.4e-05
+  }
+ }
+}

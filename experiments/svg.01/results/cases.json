@@ -1,0 +1,778 @@
+{
+ "crop": {
+  "2.26.0": {
+   "cairo cropped": {
+    "exit": 0,
+    "files": 1,
+    "glyph elements": 13,
+    "id": "id=\"glyph-0-0\"",
+    "links": 0,
+    "ok": true,
+    "size": [
+     "177",
+     "55",
+     "0 0 177 55"
+    ]
+   },
+   "cairo preview": {
+    "exit": 0,
+    "files": 1,
+    "glyph elements": 13,
+    "id": "id=\"glyph-0-0\"",
+    "links": 0,
+    "ok": true,
+    "size": [
+     "177",
+     "55",
+     "0 0 177 55"
+    ]
+   },
+   "native-use cropped": {
+    "exit": 0,
+    "files": 1,
+    "glyph elements": 13,
+    "id": "",
+    "links": 7,
+    "ok": true,
+    "size": [
+     "61.95mm",
+     "19.10mm",
+     "8.5358 0.0001 35.2540 10.8712"
+    ]
+   },
+   "native-use preview": {
+    "exit": 0,
+    "files": 1,
+    "glyph elements": 13,
+    "id": "",
+    "links": 7,
+    "ok": true,
+    "size": [
+     "61.95mm",
+     "19.10mm",
+     "8.5358 0.0001 35.2540 10.8712"
+    ]
+   },
+   "path cropped": {
+    "exit": 0,
+    "files": 1,
+    "glyph elements": 13,
+    "id": "",
+    "links": 7,
+    "ok": true,
+    "size": [
+     "61.95mm",
+     "19.10mm",
+     "8.5358 0.0001 35.2540 10.8712"
+    ]
+   },
+   "path preview": {
+    "exit": 0,
+    "files": 1,
+    "glyph elements": 13,
+    "id": "",
+    "links": 7,
+    "ok": true,
+    "size": [
+     "61.95mm",
+     "19.10mm",
+     "8.5358 0.0001 35.2540 10.8712"
+    ]
+   },
+   "path-cairo cropped": {
+    "exit": 0,
+    "files": 1,
+    "glyph elements": 13,
+    "id": "",
+    "links": 7,
+    "ok": true,
+    "size": [
+     "61.95mm",
+     "19.10mm",
+     "8.5358 0.0001 35.2540 10.8712"
+    ]
+   },
+   "path-cairo preview": {
+    "exit": 0,
+    "files": 1,
+    "glyph elements": 13,
+    "id": "",
+    "links": 7,
+    "ok": true,
+    "size": [
+     "61.95mm",
+     "19.10mm",
+     "8.5358 0.0001 35.2540 10.8712"
+    ]
+   }
+  },
+  "2.27.6": {
+   "cairo cropped": {
+    "exit": 0,
+    "files": 1,
+    "glyph elements": 13,
+    "id": "id=\"glyph-0-0\"",
+    "links": 0,
+    "ok": true,
+    "size": [
+     "177pt",
+     "55pt",
+     "0 0 177 55"
+    ]
+   },
+   "cairo preview": {
+    "exit": 0,
+    "files": 1,
+    "glyph elements": 13,
+    "id": "id=\"glyph-0-0\"",
+    "links": 0,
+    "ok": true,
+    "size": [
+     "177pt",
+     "55pt",
+     "0 0 177 55"
+    ]
+   },
+   "native-use cropped": {
+    "exit": 0,
+    "files": 1,
+    "glyph elements": 13,
+    "id": "",
+    "links": 7,
+    "ok": true,
+    "size": [
+     "61.95mm",
+     "19.10mm",
+     "8.5358 0.0001 35.2540 10.8712"
+    ]
+   },
+   "native-use preview": {
+    "exit": 0,
+    "files": 1,
+    "glyph elements": 13,
+    "id": "",
+    "links": 7,
+    "ok": true,
+    "size": [
+     "61.95mm",
+     "19.10mm",
+     "8.5358 0.0001 35.2540 10.8712"
+    ]
+   },
+   "path cropped": {
+    "exit": 0,
+    "files": 1,
+    "glyph elements": 13,
+    "id": "",
+    "links": 7,
+    "ok": true,
+    "size": [
+     "61.95mm",
+     "19.10mm",
+     "8.5358 0.0001 35.2540 10.8712"
+    ]
+   },
+   "path preview": {
+    "exit": 0,
+    "files": 1,
+    "glyph elements": 13,
+    "id": "",
+    "links": 7,
+    "ok": true,
+    "size": [
+     "61.95mm",
+     "19.10mm",
+     "8.5358 0.0001 35.2540 10.8712"
+    ]
+   },
+   "path-cairo cropped": {
+    "exit": 0,
+    "files": 1,
+    "glyph elements": 13,
+    "id": "",
+    "links": 7,
+    "ok": true,
+    "size": [
+     "61.95mm",
+     "19.10mm",
+     "8.5358 0.0001 35.2540 10.8712"
+    ]
+   },
+   "path-cairo preview": {
+    "exit": 0,
+    "files": 1,
+    "glyph elements": 13,
+    "id": "",
+    "links": 7,
+    "ok": true,
+    "size": [
+     "61.95mm",
+     "19.10mm",
+     "8.5358 0.0001 35.2540 10.8712"
+    ]
+   }
+  }
+ },
+ "fonts": {
+  "2.26.0": {
+   "cairo": {
+    "bytes": 89547,
+    "exit": 0,
+    "ok": true,
+    "warnings": []
+   },
+   "native-use": {
+    "bytes": 48390,
+    "exit": 0,
+    "ok": true,
+    "warnings": []
+   },
+   "native-use no text glyph left": {
+    "ok": true
+   },
+   "path": {
+    "bytes": 73550,
+    "exit": 0,
+    "ok": true,
+    "warnings": []
+   },
+   "path no text glyph left": {
+    "ok": true
+   },
+   "path-cairo": {
+    "bytes": 74191,
+    "exit": 0,
+    "ok": true,
+    "warnings": []
+   },
+   "path-cairo no text glyph left": {
+    "ok": true
+   },
+   "svgfont": {
+    "bytes": 51471,
+    "exit": 0,
+    "ok": true,
+    "warnings": []
+   },
+   "svgfont no text glyph left": {
+    "ok": true
+   },
+   "text": {
+    "bytes": 31734,
+    "exit": 0,
+    "ok": true,
+    "warnings": []
+   },
+   "use": {
+    "ids": 28,
+    "ok": true,
+    "outlines": {
+     "Bravura": 14,
+     "Leland": 14
+    }
+   }
+  },
+  "2.27.6": {
+   "cairo": {
+    "bytes": 89547,
+    "exit": 0,
+    "ok": true,
+    "warnings": []
+   },
+   "native-use": {
+    "bytes": 48390,
+    "exit": 0,
+    "ok": true,
+    "warnings": []
+   },
+   "native-use no text glyph left": {
+    "ok": true
+   },
+   "path": {
+    "bytes": 73550,
+    "exit": 0,
+    "ok": true,
+    "warnings": []
+   },
+   "path no text glyph left": {
+    "ok": true
+   },
+   "path-cairo": {
+    "bytes": 74191,
+    "exit": 0,
+    "ok": true,
+    "warnings": []
+   },
+   "path-cairo no text glyph left": {
+    "ok": true
+   },
+   "svgfont": {
+    "bytes": 51471,
+    "exit": 0,
+    "ok": true,
+    "warnings": []
+   },
+   "svgfont no text glyph left": {
+    "ok": true
+   },
+   "text": {
+    "bytes": 31734,
+    "exit": 0,
+    "ok": true,
+    "warnings": []
+   },
+   "use": {
+    "ids": 28,
+    "ok": true,
+    "outlines": {
+     "Bravura": 14,
+     "Leland": 14
+    }
+   }
+  }
+ },
+ "injection": {
+  "2.26.0": {
+   "LilyPond alone, attribute value kept out": {
+    "exit": 0,
+    "ok": false
+   },
+   "LilyPond alone, event attribute kept out": {
+    "exit": 0,
+    "ok": false
+   },
+   "LilyPond alone, font family kept out": {
+    "exit": 0,
+    "ok": false
+   },
+   "LilyPond alone, text kept out": {
+    "exit": 0,
+    "ok": true
+   },
+   "LilyPond alone, url attribute kept out": {
+    "exit": 0,
+    "ok": false
+   },
+   "LilyPond alone, url with a script scheme kept out": {
+    "exit": 0,
+    "ok": false
+   },
+   "cairo attribute value kept out": {
+    "exit": 0,
+    "ok": true
+   },
+   "cairo event attribute kept out": {
+    "exit": 0,
+    "ok": true
+   },
+   "cairo font family kept out": {
+    "exit": 0,
+    "ok": true
+   },
+   "cairo text kept out": {
+    "exit": 0,
+    "ok": true
+   },
+   "cairo url attribute kept out": {
+    "exit": 0,
+    "ok": true
+   },
+   "cairo url with a script scheme kept out": {
+    "exit": 0,
+    "ok": true
+   },
+   "file name": {
+    "exit": 0,
+    "link": "ection/a%20%26%20b%20%22c%22%20%3cd%3e%20%27e%27%20%2541%20%23f/score.ly:3:11:12",
+    "ok": true
+   },
+   "path attribute value kept out": {
+    "exit": 0,
+    "ok": false
+   },
+   "path event attribute kept out": {
+    "exit": 0,
+    "ok": false
+   },
+   "path font family kept out": {
+    "exit": 0,
+    "ok": false
+   },
+   "path text kept out": {
+    "exit": 0,
+    "ok": true
+   },
+   "path url attribute kept out": {
+    "exit": 0,
+    "ok": false
+   },
+   "path url with a script scheme kept out": {
+    "exit": 0,
+    "ok": false
+   }
+  },
+  "2.27.6": {
+   "LilyPond alone, attribute value kept out": {
+    "exit": 0,
+    "ok": false
+   },
+   "LilyPond alone, event attribute kept out": {
+    "exit": 0,
+    "ok": false
+   },
+   "LilyPond alone, font family kept out": {
+    "exit": 0,
+    "ok": false
+   },
+   "LilyPond alone, text kept out": {
+    "exit": 0,
+    "ok": true
+   },
+   "LilyPond alone, url attribute kept out": {
+    "exit": 0,
+    "ok": false
+   },
+   "LilyPond alone, url with a script scheme kept out": {
+    "exit": 0,
+    "ok": false
+   },
+   "cairo attribute value kept out": {
+    "exit": 0,
+    "ok": true
+   },
+   "cairo event attribute kept out": {
+    "exit": 0,
+    "ok": true
+   },
+   "cairo font family kept out": {
+    "exit": 0,
+    "ok": true
+   },
+   "cairo text kept out": {
+    "exit": 0,
+    "ok": true
+   },
+   "cairo url attribute kept out": {
+    "exit": 0,
+    "ok": true
+   },
+   "cairo url with a script scheme kept out": {
+    "exit": 0,
+    "ok": true
+   },
+   "file name": {
+    "exit": 0,
+    "link": "ection/a%20%26%20b%20%22c%22%20%3cd%3e%20%27e%27%20%2541%20%23f/score.ly:3:11:12",
+    "ok": true
+   },
+   "path attribute value kept out": {
+    "exit": 0,
+    "ok": false
+   },
+   "path event attribute kept out": {
+    "exit": 0,
+    "ok": false
+   },
+   "path font family kept out": {
+    "exit": 0,
+    "ok": false
+   },
+   "path text kept out": {
+    "exit": 0,
+    "ok": true
+   },
+   "path url attribute kept out": {
+    "exit": 0,
+    "ok": false
+   },
+   "path url with a script scheme kept out": {
+    "exit": 0,
+    "ok": false
+   }
+  }
+ },
+ "no_gs": {
+  "2.26.0": {
+   "cairo": {
+    "exit": 0,
+    "gs": false,
+    "ok": true
+   },
+   "path": {
+    "exit": 0,
+    "gs": false,
+    "ok": true
+   },
+   "path-cairo": {
+    "exit": 0,
+    "gs": false,
+    "ok": true
+   }
+  },
+  "2.27.6": {
+   "cairo": {
+    "exit": 0,
+    "gs": false,
+    "ok": true
+   },
+   "path": {
+    "exit": 0,
+    "gs": false,
+    "ok": true
+   },
+   "path-cairo": {
+    "exit": 0,
+    "gs": false,
+    "ok": true
+   }
+  }
+ },
+ "no_links": {
+  "2.26.0": {
+   "path": {
+    "bytes": 19972,
+    "exit": 0,
+    "ok": true
+   }
+  },
+  "2.27.6": {
+   "path": {
+    "bytes": 19972,
+    "exit": 0,
+    "ok": true
+   }
+  }
+ },
+ "same_layout": {
+  "2.26.0": {
+   "bravura path": {
+    "ok": true,
+    "pages": 2
+   },
+   "bravura path-cairo": {
+    "ok": true,
+    "pages": 2
+   },
+   "bravura use": {
+    "ok": true,
+    "pages": 2
+   },
+   "leland path": {
+    "ok": true,
+    "pages": 2
+   },
+   "leland path-cairo": {
+    "ok": true,
+    "pages": 2
+   },
+   "leland use": {
+    "ok": true,
+    "pages": 2
+   },
+   "petaluma path": {
+    "ok": true,
+    "pages": 2
+   },
+   "petaluma path-cairo": {
+    "ok": true,
+    "pages": 2
+   },
+   "petaluma use": {
+    "ok": true,
+    "pages": 2
+   }
+  },
+  "2.27.6": {
+   "bravura path": {
+    "ok": true,
+    "pages": 2
+   },
+   "bravura path-cairo": {
+    "ok": true,
+    "pages": 2
+   },
+   "bravura use": {
+    "ok": true,
+    "pages": 2
+   },
+   "leland path": {
+    "ok": true,
+    "pages": 2
+   },
+   "leland path-cairo": {
+    "ok": true,
+    "pages": 2
+   },
+   "leland use": {
+    "ok": true,
+    "pages": 2
+   },
+   "petaluma path": {
+    "ok": true,
+    "pages": 2
+   },
+   "petaluma path-cairo": {
+    "ok": true,
+    "pages": 2
+   },
+   "petaluma use": {
+    "ok": true,
+    "pages": 2
+   }
+  }
+ },
+ "transforms": {
+  "2.26.0": {
+   "cairo": {
+    "beyond": 6,
+    "exit": 0,
+    "glyphs": 9,
+    "max": 0.002276,
+    "median": 0.001539,
+    "missing": 0,
+    "ok": false
+   },
+   "native-use": {
+    "beyond": 0,
+    "exit": 0,
+    "glyphs": 9,
+    "max": 7.7e-05,
+    "median": 5.6e-05,
+    "missing": 0,
+    "ok": true
+   },
+   "path": {
+    "beyond": 0,
+    "exit": 0,
+    "glyphs": 9,
+    "max": 0.000116,
+    "median": 8.8e-05,
+    "missing": 0,
+    "ok": true
+   },
+   "path-cairo": {
+    "beyond": 0,
+    "exit": 0,
+    "glyphs": 9,
+    "max": 0.000111,
+    "median": 6.3e-05,
+    "missing": 0,
+    "ok": true
+   }
+  },
+  "2.27.6": {
+   "cairo": {
+    "beyond": 6,
+    "exit": 0,
+    "glyphs": 9,
+    "max": 0.002276,
+    "median": 0.001539,
+    "missing": 0,
+    "ok": false
+   },
+   "native-use": {
+    "beyond": 0,
+    "exit": 0,
+    "glyphs": 9,
+    "max": 7.7e-05,
+    "median": 5.6e-05,
+    "missing": 0,
+    "ok": true
+   },
+   "path": {
+    "beyond": 0,
+    "exit": 0,
+    "glyphs": 9,
+    "max": 0.000116,
+    "median": 8.8e-05,
+    "missing": 0,
+    "ok": true
+   },
+   "path-cairo": {
+    "beyond": 0,
+    "exit": 0,
+    "glyphs": 9,
+    "max": 0.000111,
+    "median": 6.3e-05,
+    "missing": 0,
+    "ok": true
+   }
+  }
+ },
+ "truetype": {
+  "2.26.0": {
+   "cairo": {
+    "beyond": 17,
+    "exit": 0,
+    "glyphs": 20,
+    "max": 0.001936,
+    "median": 0.001423,
+    "missing": 0,
+    "ok": false
+   },
+   "composite used": {
+    "ok": true
+   },
+   "outlines": {
+    "glyphs": 408,
+    "ok": true,
+    "segments": "LMQ"
+   },
+   "path": {
+    "beyond": 0,
+    "exit": 0,
+    "glyphs": 20,
+    "max": 0.000118,
+    "median": 5.8e-05,
+    "missing": 0,
+    "ok": true
+   },
+   "path-cairo": {
+    "beyond": 0,
+    "exit": 0,
+    "glyphs": 20,
+    "max": 9.9e-05,
+    "median": 5.6e-05,
+    "missing": 0,
+    "ok": true
+   }
+  },
+  "2.27.6": {
+   "cairo": {
+    "beyond": 17,
+    "exit": 0,
+    "glyphs": 20,
+    "max": 0.001936,
+    "median": 0.001423,
+    "missing": 0,
+    "ok": false
+   },
+   "composite used": {
+    "ok": true
+   },
+   "outlines": {
+    "glyphs": 408,
+    "ok": true,
+    "segments": "LMQ"
+   },
+   "path": {
+    "beyond": 0,
+    "exit": 0,
+    "glyphs": 20,
+    "max": 0.000118,
+    "median": 5.8e-05,
+    "missing": 0,
+    "ok": true
+   },
+   "path-cairo": {
+    "beyond": 0,
+    "exit": 0,
+    "glyphs": 20,
+    "max": 9.9e-05,
+    "median": 5.6e-05,
+    "missing": 0,
+    "ok": true
+   }
+  }
+ }
+}

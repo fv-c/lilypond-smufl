@@ -1,0 +1,215 @@
+{
+ "repeat": 3,
+ "scores": {
+  "2.27.6": {
+   "varied-256": {
+    "plain": {
+     "seconds": 3.768,
+     "min": 3.712,
+     "max": 3.771,
+     "memory_mb": 290.258,
+     "pages": 11,
+     "bytes": 3862609,
+     "gzip": 253109,
+     "elements": 28902,
+     "uses": 0,
+     "paths": 6164
+    },
+    "text": {
+     "seconds": 4.014,
+     "min": 4.003,
+     "max": 4.107,
+     "memory_mb": 323.039,
+     "pages": 9,
+     "bytes": 2665642,
+     "gzip": 150660,
+     "elements": 35056,
+     "uses": 0,
+     "paths": 0
+    },
+    "path": {
+     "seconds": 5.705,
+     "min": 5.587,
+     "max": 6.724,
+     "memory_mb": 325.668,
+     "pages": 9,
+     "bytes": 7561271,
+     "gzip": 626112,
+     "elements": 28892,
+     "uses": 0,
+     "paths": 6164
+    },
+    "path-cairo": {
+     "seconds": 6.169,
+     "min": 5.734,
+     "max": 6.244,
+     "memory_mb": 463.719,
+     "pages": 9,
+     "bytes": 7649180,
+     "gzip": 635409,
+     "elements": 28892,
+     "uses": 0,
+     "paths": 6164
+    },
+    "svgfont": {
+     "seconds": 4.935,
+     "min": 4.867,
+     "max": 4.956,
+     "memory_mb": 333.508,
+     "pages": 9,
+     "bytes": 4864215,
+     "gzip": 457017,
+     "elements": 28892,
+     "uses": 0,
+     "paths": 6164
+    },
+    "native-use": {
+     "seconds": 5.102,
+     "min": 4.996,
+     "max": 6.961,
+     "memory_mb": 337.547,
+     "pages": 9,
+     "bytes": 2645295,
+     "gzip": 192597,
+     "elements": 29164,
+     "uses": 6164,
+     "paths": 136
+    },
+    "cairo": {
+     "seconds": 3.215,
+     "min": 3.2,
+     "max": 3.299,
+     "memory_mb": 223.086,
+     "pages": 9,
+     "bytes": 3365962,
+     "gzip": 495895,
+     "elements": 19760,
+     "uses": 6302,
+     "paths": 7022
+    },
+    "use": {
+     "rewrite_seconds": 0.016,
+     "pages": 9,
+     "bytes": 2681337,
+     "gzip": 190794,
+     "elements": 29037,
+     "uses": 6164,
+     "paths": 136
+    },
+    "font-woff": {
+     "rewrite_seconds": 0.168,
+     "pages": 9,
+     "bytes": 2855303,
+     "gzip": 236004,
+     "elements": 35056,
+     "uses": 0,
+     "paths": 0
+    }
+   },
+   "repeated-50": {
+    "plain": {
+     "seconds": 1.467,
+     "min": 1.44,
+     "max": 1.775,
+     "memory_mb": 149.043,
+     "pages": 2,
+     "bytes": 846269,
+     "gzip": 41663,
+     "elements": 7731,
+     "uses": 0,
+     "paths": 1676
+    },
+    "text": {
+     "seconds": 1.855,
+     "min": 1.761,
+     "max": 2.087,
+     "memory_mb": 173.352,
+     "pages": 2,
+     "bytes": 728446,
+     "gzip": 25313,
+     "elements": 9279,
+     "uses": 0,
+     "paths": 0
+    },
+    "path": {
+     "seconds": 1.986,
+     "min": 1.947,
+     "max": 2.072,
+     "memory_mb": 173.883,
+     "pages": 2,
+     "bytes": 1242338,
+     "gzip": 47648,
+     "elements": 7611,
+     "uses": 0,
+     "paths": 1668
+    },
+    "path-cairo": {
+     "seconds": 1.982,
+     "min": 1.937,
+     "max": 2.551,
+     "memory_mb": 244.613,
+     "pages": 2,
+     "bytes": 1266508,
+     "gzip": 47948,
+     "elements": 7611,
+     "uses": 0,
+     "paths": 1668
+    },
+    "svgfont": {
+     "seconds": 2.117,
+     "min": 2.056,
+     "max": 2.132,
+     "memory_mb": 180.785,
+     "pages": 2,
+     "bytes": 892980,
+     "gzip": 41616,
+     "elements": 7611,
+     "uses": 0,
+     "paths": 1668
+    },
+    "native-use": {
+     "seconds": 2.129,
+     "min": 2.113,
+     "max": 2.524,
+     "memory_mb": 182.871,
+     "pages": 2,
+     "bytes": 707612,
+     "gzip": 28962,
+     "elements": 7633,
+     "uses": 1668,
+     "paths": 11
+    },
+    "cairo": {
+     "seconds": 1.559,
+     "min": 1.547,
+     "max": 1.573,
+     "memory_mb": 124.0,
+     "pages": 2,
+     "bytes": 821797,
+     "gzip": 100007,
+     "elements": 5180,
+     "uses": 1698,
+     "paths": 1763
+    },
+    "use": {
+     "rewrite_seconds": 0.006,
+     "pages": 2,
+     "bytes": 717573,
+     "gzip": 29464,
+     "elements": 7624,
+     "uses": 1668,
+     "paths": 11
+    },
+    "font-woff": {
+     "rewrite_seconds": 0.034,
+     "pages": 2,
+     "bytes": 771252,
+     "gzip": 40665,
+     "elements": 9279,
+     "uses": 0,
+     "paths": 0
+    }
+   }
+  }
+ }
+}

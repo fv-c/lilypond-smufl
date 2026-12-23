@@ -1,0 +1,60 @@
+--- a/scm/output-svg.scm
++++ b/scm/output-svg.scm
+@@ -182,11 +182,26 @@
+       (set-attribute 'transform (string-append
+                                  "scale(" scale ", -" scale ")")))
+ 
+-  (set-attribute 'd path)
+   (set-attribute 'fill "currentColor")
+-  (apply entity 'path "" #t (reverse alist)))
++  ;; The outline is written once in a file, where the glyph is first used.
++  (string-append
++   (if (hash-ref defined-glyphs current-glyph #f)
++       ""
++       (begin
++         (hash-set! defined-glyphs current-glyph #t)
++         (string-append "<defs>"
++                        (entity 'path "" #f `(id . ,current-glyph) `(d . ,path))
++                        "</defs>\n")))
++   (apply entity 'use "" #t
++          `(xlink:href . ,(string-append "#" current-glyph))
++          (reverse alist))))
+ 
++;; Ids of the outlines already written in this file: font and glyph name, so that the
++;; same id is the same drawing in every file.
++(define defined-glyphs (make-hash-table))
++(define current-glyph #f)
+ 
++
+ ;; A global variable for keeping track of the *cumulative*
+ ;; horizontal advance for glyph strings, but only if there
+ ;; is more than one glyph.
+@@ -232,7 +247,9 @@
+          (d-attr? (regexp-match? d-attr))
+          ;; TODO: not urgent, but do not hard-code this value
+          (units-per-em 1000)
+-         (font-scale (ly:format "~4f" (/ size units-per-em)))
++         ;; four decimals would be an error of up to 1% at small sizes
++         (font-scale (number->string
++                      (/ (round (* 1e7 (/ size units-per-em))) 1e7)))
+          (path ""))
+ 
+     (if (and unicode-attr? (not unicode-attr-value))
+@@ -275,6 +292,9 @@
+     (substring svg-font (+ start 7) (- end 1))))
+ 
+ (define (cache-font svg-font size glyph)
++  (set! current-glyph
++        (string-append (basename svg-font ".svg") "-"
++                       (if (list? glyph) (last glyph) glyph)))
+   (let ((all-glyphs (svg-defs (cached-file-contents svg-font))))
+     (if (list? glyph)
+         (extract-glyph-info all-glyphs glyph size)
+@@ -633,6 +653,7 @@
+ 
+ (define (set-unit-length len)
+   (set! lily-unit-length len)
++  (hash-clear! defined-glyphs)          ; called once for each file
+   "")
+ 
+ (define-public stencil-dispatch-alist

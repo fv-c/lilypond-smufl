@@ -1,0 +1,44 @@
+{
+ "plain": {
+  "pages": 11,
+  "elements": 28906,
+  "ms": 89,
+  "min": 85,
+  "max": 92
+ },
+ "path": {
+  "pages": 9,
+  "elements": 28896,
+  "ms": 129,
+  "min": 121,
+  "max": 137
+ },
+ "use": {
+  "pages": 9,
+  "elements": 29041,
+  "ms": 120,
+  "min": 114,
+  "max": 142
+ },
+ "native-use": {
+  "pages": 9,
+  "elements": 29168,
+  "ms": 137,
+  "min": 110,
+  "max": 179
+ },
+ "font-woff": {
+  "pages": 9,
+  "elements": 35060,
+  "ms": 156,
+  "min": 148,
+  "max": 176
+ },
+ "cairo": {
+  "pages": 9,
+  "elements": 19764,
+  "ms": 102,
+  "min": 97,
+  "max": 109
+ }
+}

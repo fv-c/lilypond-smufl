@@ -1,0 +1,74 @@
+{
+ "bravura-mapped-numbers.scm": {
+  "glyphs": 408,
+  "bytes": 296653,
+  "2.26.0": 0.212,
+  "2.27.6": 0.23
+ },
+ "bravura-mapped-strings.scm": {
+  "glyphs": 408,
+  "bytes": 207873,
+  "2.26.0": 0.009,
+  "2.27.6": 0.01
+ },
+ "bravura-all-numbers.scm": {
+  "glyphs": 3435,
+  "bytes": 2976943,
+  "2.26.0": 1.984,
+  "2.27.6": 2.193
+ },
+ "bravura-all-strings.scm": {
+  "glyphs": 3435,
+  "bytes": 2052033,
+  "2.26.0": 0.094,
+  "2.27.6": 0.101
+ },
+ "leland-mapped-numbers.scm": {
+  "glyphs": 185,
+  "bytes": 141863,
+  "2.26.0": 0.093,
+  "2.27.6": 0.104
+ },
+ "leland-mapped-strings.scm": {
+  "glyphs": 185,
+  "bytes": 98292,
+  "2.26.0": 0.005,
+  "2.27.6": 0.005
+ },
+ "leland-all-numbers.scm": {
+  "glyphs": 488,
+  "bytes": 420498,
+  "2.26.0": 0.271,
+  "2.27.6": 0.311
+ },
+ "leland-all-strings.scm": {
+  "glyphs": 488,
+  "bytes": 291480,
+  "2.26.0": 0.013,
+  "2.27.6": 0.014
+ },
+ "petaluma-mapped-numbers.scm": {
+  "glyphs": 293,
+  "bytes": 309238,
+  "2.26.0": 0.208,
+  "2.27.6": 0.234
+ },
+ "petaluma-mapped-strings.scm": {
+  "glyphs": 293,
+  "bytes": 222566,
+  "2.26.0": 0.009,
+  "2.27.6": 0.01
+ },
+ "petaluma-all-numbers.scm": {
+  "glyphs": 1487,
+  "bytes": 1866960,
+  "2.26.0": 1.287,
+  "2.27.6": 1.375
+ },
+ "petaluma-all-strings.scm": {
+  "glyphs": 1487,
+  "bytes": 1342754,
+  "2.26.0": 0.055,
+  "2.27.6": 0.057
+ }
+}

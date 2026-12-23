@@ -15,3 +15,54 @@ Unità: spazi di rigo del rigo da 20 pt (l'unità delle pagine di LilyPond).
 Un'uscita che supera la tolleranza è riportata con lo scarto misurato; la tolleranza non cambia.
 Il riferimento è il layout finito (`truth.ily`), non un altro SVG: i contorni vengono dal file
 del font letto con `smufl_core.outline`, posizione, scala e rotazione dallo stencil della pagina.
+
+## Contenuto
+
+| File | A che cosa serve |
+|---|---|
+| `proto.py`, `proto.ily` | compila lo stesso spartito con ogni strategia |
+| `native/output-svg-<versione>.patch` | strategia F: patch Scheme al backend, applicata a una copia privata |
+| `truth.ily`, `inspect_svg.py` | geometria di ogni glifo e struttura dei file |
+| `cases.py` | casi singoli: più font, TrueType, trasformazioni, crop, injection, senza Ghostscript |
+| `browser_pages.py`, `checks.js`, `chrome.mjs`, `webkit.swift`, `browser_report.py` | prove nei browser |
+| `bench.py`, `browser_cost.mjs`, `read_cost.py` | tempi, memoria, dimensioni |
+| `results/` | risultati in JSON, macchina dell'audit |
+| [corpus/svg](../../corpus/svg/notation.ly) | corpus diagnostico |
+
+## Comandi
+
+Servono `.cache` (binari e font fissati, `python3 tools/baseline.py fetch`; i font come in `docs/implementation/contract/04.01-discovery.md`) e Python ≥ 3.10. Solo per gli
+esperimenti: `fontTools` (sottoinsiemi e font TrueType), Pillow e numpy (`browser_report.py`), Node
+≥ 22 e Chrome, `swiftc` su macOS. Il progetto non dipende da nessuno di questi. Nessun comando usa
+la rete. `OUT` è una cartella qualsiasi fuori dal repository.
+
+```bash
+OUT=/tmp/svg01
+python3 proto.py build --out $OUT
+python3 inspect_svg.py geometry $OUT --json results/geometry.json
+python3 inspect_svg.py structure $OUT --json results/structure.json
+python3 cases.py --out $OUT --json results/cases.json
+
+python3 browser_pages.py $OUT/2.26.0/bravura $OUT/web
+node chrome.mjs $OUT/web
+swiftc -O webkit.swift -o $OUT/webkit && $OUT/webkit $OUT/web
+python3 browser_report.py $OUT/web --json results/browser.json --picture $OUT/confronto.png
+
+# da soli, a macchina scarica
+python3 bench.py --out $OUT/bench --repeat 5 --json results/bench.json
+python3 bench.py --out $OUT/long --version 2.27.6 --bars 256 --repeat 3 --json results/bench-long.json
+node browser_cost.mjs results/browser-cost.json 7 \
+  $(for v in plain path use native-use font-woff cairo; do echo $v=$OUT/long/2.27.6/varied-256/$v; done)
+python3 read_cost.py --out $OUT --json results/read.json
+```
+
+Le uscite di `cases.py` marcate `NO` sono risposte, non errori dello strumento: per esempio «Cairo
+oltre la tolleranza» e i casi di injection che LilyPond lascia passare anche senza adapter.
+
+## Isolamento
+
+`proto.ily` sostituisce in memoria `smufl::draw-new` per il solo documento che lo include. La patch
+di `native/` va su una copia dei binari in `OUT/work`. `.cache` e `adapter/` non cambiano.
+
+Il font TrueType di `cases.py` è una versione modificata di Bravura (SIL OFL 1.1): ha un altro nome,
+resta in `OUT` e non va distribuito.

@@ -32,12 +32,13 @@ music = <<
 
 #(define-public (svg-attributes id) `((id . ,id) (class . "chosen") (data-voice . "upper")))
 
-sizes = \relative c'' {
-  \once \override NoteHead.output-attributes = #(svg-attributes "head-1")
+sizes =
+#(define-music-function (id) (string?) #{ \relative c'' {
+  \once \override NoteHead.output-attributes = #(svg-attributes id)
   c8 cis d-. es
   \once \override NoteHead.color = #red f4 \tweak font-size #-4 g |
   \once \override Script.rotation = #'(20 0 0) a4-> b\fermata c2\ff | \bar "|."
-}
+} #})
 
 \markup \column {
   \line { "Music in text:" \note {8.} #UP \musicglyph "scripts.trill" \with-url "https://lilypond.org/" "a link" }
@@ -46,10 +47,10 @@ sizes = \relative c'' {
 \pageBreak
 \score {
   <<
-    \new Staff \with { instrumentName = "20" } \sizes
-    \new Staff \with { instrumentName = "14" \magnifyStaff #14/20 } \sizes
-    \new Staff \with { instrumentName = "26" \magnifyStaff #26/20 } \sizes
-    \new Staff \with { instrumentName = "-3" fontSize = #-3 } \sizes
+    \new Staff \with { instrumentName = "20" } \sizes "head-20"
+    \new Staff \with { instrumentName = "14" \magnifyStaff #14/20 } \sizes "head-14"
+    \new Staff \with { instrumentName = "26" \magnifyStaff #26/20 } \sizes "head-26"
+    \new Staff \with { instrumentName = "-3" fontSize = #-3 } \sizes "head-3"
   >>
 }
 \score { \music }
