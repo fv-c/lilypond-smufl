@@ -2,8 +2,8 @@
 
 Stato: accettato (approvazione formale dell'utente, 2026-12-23). Proposto in SVG.01. Estende
 [ADR-0012](ADR-0012-backend.md), che resta il comportamento senza file di contorni.
-**Implementato** in SVG.02 ([rapporto](../contract/svg.02-implementazione.md)), sul branch
-`task/svg.02-implementation`: l'integrazione in `main` è da autorizzare.
+**Implementato** in SVG.02 ([rapporto](../contract/svg.02-implementazione.md)), approvato con una deroga
+(sotto), sul branch `task/svg.02-implementation`: l'integrazione in `main` è da autorizzare.
 
 ## Contesto e vincoli
 
@@ -58,6 +58,21 @@ Conseguenze approvate insieme alla strategia:
 - **Sicurezza**: un formato di dati in più, letto con il lettore ristretto e limiti propri.
 - **Licenze**: il file di contorni si genera dal proprio font e non si distribuisce col progetto.
 - **Prestazioni**: nessun costo con gli altri backend.
+
+## Implementazione (SVG.02) e deroga
+
+Due precisazioni sulla decisione, decise in SVG.02:
+
+- **tutti** i contorni del file sono validati al caricamento del font; la traduzione in stencil resta al
+  primo disegno. Un file malformato non produce mai una partitura in parte SMuFL;
+- il controllo usa le espressioni regolari di LilyPond, con la grammatica di `outlines-check`.
+
+**Deroga (utente, 2026-12-23): PASS WITH WAIVER.** Il criterio «tempo non peggiore del prototipo» non è
+soddisfatto (+0,05–0,17 s nella stessa corsa); è accettato per la robustezza data dalla validazione
+preventiva. Nessuna soglia è modificata. Dettagli:
+[svg.02-implementazione](../contract/svg.02-implementazione.md#deroga-sui-tempi).
+
+Restano aperti: memoria, dimensioni degli SVG, strategia D (rinviata, non respinta).
 
 ## Test e criteri di revisione
 

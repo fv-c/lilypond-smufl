@@ -2393,3 +2393,26 @@ avviato. **Sostituisce l'esito della voce precedente.**
 
 Nessuno. L'utente decide se accettare il distacco sui tempi e chiudere SVG.02; push, merge, SVG.03,
 GATE-SVG e fase 07 restano da autorizzare.
+
+## SVG.02: approvazione con deroga e brief di SVG.03 (2026-12-23)
+
+L'utente ha **approvato SVG.02**, accettando esplicitamente lo scostamento di prestazioni rispetto al
+prototipo di SVG.01 per la maggiore robustezza data dalla validazione preventiva.
+
+- **Stato: PASS WITH WAIVER.** Sostituisce il PARTIAL della voce precedente, che resta come registro. Il
+  criterio «tempo non peggiore del prototipo» resta **non soddisfatto** e derogato
+  ([deroga](contract/svg.02-implementazione.md#deroga-sui-tempi)). Nessuna soglia né criterio modificato.
+- **Aperte:** memoria, dimensioni degli SVG, strategia D.
+- **CI:** run 51316079261 sul codice `7654c6a` ancora in corso alla scrittura (7 job su 13 verdi, 0
+  falliti); il push di questo commit la annulla e ne avvia una sullo stesso codice, il cui esito **non è
+  registrato qui**.
+- **Autorizzati:** commit finale e push di `task/svg.02-implementation`. **Non autorizzati:** merge,
+  SVG.03.
+- **Revisione:** codice `7654c6a` invariato; questa voce aggiunge solo Markdown: ADR-0016 e indice,
+  `ROADMAP.md`, `svg.02-implementazione.md`, intestazioni di `svg.02.md` e `svg.01-architecture.md`, il
+  nuovo brief autonomo [operativi/svg/svg.03.md](operativi/svg/svg.03.md), questo registro.
+- **Verifiche:** `tests.test_audit`, `tests.test_svg_audit`, `tests.test_invariance_check` (exit 0);
+  link relativi dei file toccati e percorsi citati nel brief esistenti. Gli altri controlli sono quelli
+  della voce precedente, su codice identico.
+
+Prossimo task: **SVG.03, non autorizzato.** GATE-SVG, merge e fase 07 restano da autorizzare.

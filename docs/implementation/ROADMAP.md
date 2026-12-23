@@ -159,8 +159,12 @@ Scelta: contorni come stencil `path` nel backend `svg`, da un file scritto dal c
 | Task | Stato | Documento |
 |---|---|---|
 | SVG.01 audit e architettura | **PASS, architettura approvata** | [svg.01-audit](contract/svg.01-audit.md) |
-| SVG.02 implementazione | **PARTIAL** (tempi), non integrato in `main` | [svg.02-implementazione](contract/svg.02-implementazione.md) |
-| SVG.03 validazione | non autorizzato | [criteri](contract/svg.01-architecture.md#criteri-di-svg03-validazione) |
+| SVG.02 implementazione | **PASS WITH WAIVER** (tempi), non integrato in `main` | [svg.02-implementazione](contract/svg.02-implementazione.md) |
+| SVG.03 validazione | non autorizzato; brief pronto | [svg.03](operativi/svg/svg.03.md) |
 | GATE-SVG | non autorizzato | [criteri](contract/svg.01-architecture.md#criteri-di-gate-svg) |
+
+PASS WITH WAIVER: tutti i criteri soddisfatti tranne uno, derogato dall'utente senza cambiare soglie
+([deroga](contract/svg.02-implementazione.md#deroga-sui-tempi)). Restano aperti memoria, dimensioni degli
+SVG e strategia D.
 
 La fase 07 resta non avviata e non dipende da questa sequenza.

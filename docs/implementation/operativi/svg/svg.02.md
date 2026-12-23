@@ -3,7 +3,9 @@
 **Prompt autonomo da inviare all'agente.** Esegui esclusivamente questo task. Non serve altro contesto
 oltre a questo repository.
 
-- **Stato:** eseguito il 2026-12-23: vedi [svg.02-implementazione](../../contract/svg.02-implementazione.md).
+- **Stato:** eseguito e approvato il 2026-12-23, **PASS WITH WAIVER**: vedi
+  [svg.02-implementazione](../../contract/svg.02-implementazione.md). Questo testo resta com'era per
+  criteri e soglie; la regola 5 di §4.3 è stata poi sostituita dall'utente. Non rieseguirlo.
 - **Autorizzati:** codice, test e documenti su un branch nuovo, con commit locali.
 - **Non autorizzati:** push, merge, PR, SVG.03, GATE-SVG, fase 07.
 

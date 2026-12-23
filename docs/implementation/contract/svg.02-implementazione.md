@@ -1,8 +1,9 @@
 # SVG.02 — Glifi SMuFL come contorni nel backend `svg`
 
 Stato: implementato nel task SVG.02 (2026-12-23) sul branch `task/svg.02-implementation`, **non
-integrato**. Esito **PARTIAL**: il criterio sui tempi non è soddisfatto nel confronto diretto con il
-prototipo (vedi «Tempo di compilazione»); gli altri sono soddisfatti. Decisione: [ADR-0016](../adr/ADR-0016-svg.md). Brief: [svg.02](../operativi/svg/svg.02.md).
+integrato**. Esito **PASS WITH WAIVER**: il criterio sui tempi non è soddisfatto nel confronto diretto
+con il prototipo e l'utente lo ha derogato ([sotto](#deroga-sui-tempi)); gli altri sono soddisfatti.
+Il passo successivo, non autorizzato, è [SVG.03](../operativi/svg/svg.03.md). Decisione: [ADR-0016](../adr/ADR-0016-svg.md). Brief: [svg.02](../operativi/svg/svg.02.md).
 
 ## Che cosa fa
 
@@ -243,6 +244,32 @@ revisione. Il rapporto JSON riporta le revisioni, gli SHA-256 dei font e di ogni
 | 2.27.6 | solo incluso | −1,5 % | +0,0 % |
 | 2.27.6 | caricato, non attivo | +15,4 % | +15,2 % |
 | 2.27.6 | attivo | +22,4 % | +22,8 % |
+
+## Deroga sui tempi
+
+Approvata dall'utente il 2026-12-23, con SVG.02.
+
+| | |
+|---|---|
+| criterio | «Tempo con il backend `svg` misurato con `bench.py`; non peggiore del prototipo» |
+| esito misurato | **non soddisfatto**: l'adapter è più lento del prototipo `path` nella stessa corsa, di 0,05–0,17 s, su tutti gli spartiti |
+| motivo della deroga | maggiore robustezza: tutti i contorni sono validati prima di disegnare, quindi nessuna partitura ibrida |
+| portata | solo questo criterio di SVG.02 |
+
+Il criterio e le soglie restano scritti com'erano: la deroga non li cambia e non ne crea di nuovi. M7
+(≤ 25 %) e la tolleranza geometrica (0,001 spazi) restano in vigore. La motivazione è quella
+dell'approvazione; va letta sapendo che il distacco era di 0,03–0,10 s già prima della validazione
+preventiva, e che il resto non è stato scomposto.
+
+## Questioni aperte
+
+La deroga non le chiude.
+
+| Questione | Stato misurato | Dove si riprende |
+|---|---|---|
+| memoria | sullo spartito di 16 battute il massimo è +35 MB (2.26.0) e +18 MB (2.27.6) rispetto al prototipo; uguale su quelli lunghi. Causa non indagata | SVG.03 |
+| dimensioni degli SVG | 9 pagine: 7,54 MB (626 kB gzip), contro 2,64 MB (149 kB) con `svg-text keep` | SVG.03 |
+| strategia D (`<defs>`/`<use>`) | non implementata; il prototipo `use` porta le stesse 9 pagine a 2,65 MB (191 kB) | decisione in SVG.03; implementazione da autorizzare a parte |
 
 ## Scostamenti dal brief
 
