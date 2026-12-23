@@ -7,7 +7,9 @@ Compiles ``corpus/output/smoke.ly`` and ``corpus/essential/*.ly`` with the pinne
 SMuFL font switched on from outside, to every target of :data:`TARGETS`, and reads back what
 is in the files: which fonts, which SMuFL codepoints (compared with those that the probe of
 ``adapter_check.py`` reads in the layout), how many pages and how large. The svg backend of
-LilyPond is checked to be refused, and to be what the contract says when it is asked for.
+LilyPond is checked, without an outline file, to be refused and to be what the contract says when
+the text is asked for; with one (``svg-outlines``) to hold no text of the font, and to be the file
+of ``svg-text`` in everything but the glyphs, links included.
 
 Needs .cache (binaries, and the pinned fonts). Exit codes: 0 ok, 1 problems, 3 not available.
 """
@@ -39,7 +41,7 @@ TARGETS = {                             # name -> options of lilypond
     "pdf": ("--pdf",), "ps": ("--ps",), "png": ("--png",),
     "cairo-pdf": ("-dbackend=cairo", "--pdf"), "cairo-ps": ("-dbackend=cairo", "--ps"),
     "cairo-png": ("-dbackend=cairo", "--png"), "cairo-svg": ("-dbackend=cairo", "--svg"),
-    "svg": ("--svg",), "svg-text": ("--svg",),
+    "svg": ("--svg",), "svg-text": ("--svg",), "svg-outlines": ("--svg", "-dpoint-and-click"),
 }
 A4 = (595.28, 841.89)                   # points; the cairo backend rounds to integers
 # grobs of the smoke score that must print glyphs of the SMuFL font, and others that must be there
@@ -51,10 +53,37 @@ REFUSAL = "the svg backend does not put the glyphs of"
 SVG_TEXT = "\\smuflSet svg-text keep\n"
 _SVG = "{http://www.w3.org/2000/svg}"
 _HREF = "{http://www.w3.org/1999/xlink}href"
+# a glyph of the SMuFL font in an SVG of the svg backend: as an outline, or as text
+GLYPH_PATH = re.compile(r'<path stroke-width="0" [^>]*?(?:/>|></path>)\n')
+GLYPH_TEXT = re.compile(r'<text [^>]*>\n<tspan>[\ue000-\uf8ff]</tspan>\n</text>\n')
 
 
 def private(code) -> bool:
     return 0xE000 <= code <= 0xF8FF
+
+
+def without_glyphs(path) -> str:
+    """The text of an SVG, each music glyph replaced by one word, however it is drawn."""
+    return GLYPH_TEXT.sub("GLYPH\n", GLYPH_PATH.sub("GLYPH\n", Path(path).read_text(encoding="utf-8")))
+
+
+def outline_problems(out, text_out, stems, family) -> list:
+    """What is wrong in the SVG files that the outlines gave, compared with those of svg-text."""
+    found = []
+    for stem in stems:
+        files, others = pages_of(out, stem, "svg"), pages_of(text_out, stem, "svg")
+        if not files or [p.name for p in files] != [p.name for p in others]:
+            found.append(f"{stem}: pages {[p.name for p in files]}, as text {[p.name for p in others]}")
+            continue
+        for path, other in zip(files, others):
+            svg, text = read_svg(path), path.read_text(encoding="utf-8")
+            if any(private(ord(c)) for c in text) or family in svg["text"]:
+                found.append(f"{path.name}: the SMuFL font is left as text")
+            if svg["outside"] or svg["missing"]:
+                found.append(f"{path.name}: references {svg['outside']} {svg['missing']}")
+            if not GLYPH_PATH.search(text) or without_glyphs(path) != without_glyphs(other):
+                found.append(f"{path.name}: differs from svg-text in more than the glyphs")
+    return found
 
 
 def settings(target, font, profile_file) -> str:
@@ -188,7 +217,7 @@ def pages_of(out, stem, suffix) -> list:
 
 # ------------------------------------------------------------------ checks
 
-def smoke_problems(target, version, out, run, family, font, plain, by_name) -> list:
+def smoke_problems(target, version, out, run, family, font, plain, by_name, text_out=None) -> list:
     """What is wrong in the files that ``target`` wrote for the smoke score."""
     found = []
     used = {code for p in run.printed for name, code, _em in p.smufl if name == str(font.resolve())}
@@ -210,7 +239,14 @@ def smoke_problems(target, version, out, run, family, font, plain, by_name) -> l
     need(not set(FROM_SMUFL) - with_smufl, f"no SMuFL glyph in {sorted(set(FROM_SMUFL) - with_smufl)}")
     need(not set(OTHERS) - there, f"lacks {sorted(set(OTHERS) - there)}")
     need(not legacy, f"leaves glyphs of Emmentaler: {legacy}")
-    if target.endswith("pdf"):
+    if target == "svg-outlines":
+        files = pages_of(out, "smoke", "svg")
+        need(len(files) == SMOKE_PAGES, f"has {len(files)} files")
+        for path in files:
+            size = read_svg(path)["size"]
+            need(max(abs(a - b) for a, b in zip(size, A4)) < 1, f"{path.name}: size {size}")
+        found += outline_problems(out, text_out, ["smoke"], family)
+    elif target.endswith("pdf"):
         pdf = read_pdf(out / "smoke.pdf")
         need(pdf.pages == SMOKE_PAGES, f"has {pdf.pages} pages")
         need(pdf.boxes and all(max(abs(a - b) for a, b in zip(box, A4)) < 1 for box in pdf.boxes),
@@ -279,6 +315,9 @@ def check(font_ids, keep=None, versions=adapter.VERSIONS) -> int:
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(keep).resolve() if keep else Path(tmp)
         files = {f: adapter.write_profile(f, tmp) for f in font_ids}
+        drawn = Path(tmp) / "with-outlines"       # apart: without the file the backend refuses
+        drawn.mkdir()
+        outlined = {f: adapter.write_outlines(f, drawn) for f in font_ids}
         # the smoke score in Emmentaler, what a refused backend has to give
         plain = {v: base / v / "emmentaler-svg" for v in versions}
         names = {f: {str(x[0]): x[1] for x in dict((str(y[0]), y[1:]) for y in
@@ -289,7 +328,7 @@ def check(font_ids, keep=None, versions=adapter.VERSIONS) -> int:
 
         def one(job):
             font_id, version, target = job
-            font, profile_file = files[font_id]
+            font, profile_file = (outlined if target == "svg-outlines" else files)[font_id]
             family = adapter.FONTS[font_id]
             out = base / version / font_id / target
             text = settings(target, font, profile_file)
@@ -298,7 +337,13 @@ def check(font_ids, keep=None, versions=adapter.VERSIONS) -> int:
             refusals = [w for w in run.warnings if REFUSAL in w]
             if run.exit_code or len(run.warnings) != len(refusals) or len(refusals) != (target == "svg"):
                 return [f"smoke: exit {run.exit_code}, warnings {run.warnings} {run.log[-800:]}"]
-            found = smoke_problems(target, version, out, run, family, font, plain[version], names[font_id])
+            text_out = text_settings = None
+            if target == "svg-outlines":        # the same score, with the glyphs as text
+                text_out = base / version / font_id / "text-for-outlines"
+                text_settings = settings("svg-text", font, profile_file)
+                adapter.compile_(version, [SMOKE], text_out, text_settings, args=TARGETS[target])
+            found = smoke_problems(target, version, out, run, family, font, plain[version], names[font_id],
+                                   text_out)
             if target in ("ps", "cairo-ps", "cairo-pdf"):
                 # every PostScript and PDF draws the same pages: ink within a point and a half
                 other = base / version / font_id / f"pdf-for-{target}"
@@ -316,6 +361,16 @@ def check(font_ids, keep=None, versions=adapter.VERSIONS) -> int:
                     found.append(f"essential: exit {run.exit_code}, warnings {sorted(set(run.warnings))}")
                 else:
                     found += essential_problems(target, rest, essential, run, family, font, names[font_id])
+            elif target == "svg-outlines":
+                rest, rest_text = out / "essential", base / version / font_id / "essential-text"
+                run = adapter.compile_(version, essential, rest, text, cwd=adapter.corpus_requests.CORPUS,
+                                       args=TARGETS[target])
+                adapter.compile_(version, essential, rest_text, text_settings,
+                                 cwd=adapter.corpus_requests.CORPUS, args=TARGETS[target])
+                if run.exit_code or set(run.warnings) != adapter.WARNINGS:
+                    found.append(f"essential: exit {run.exit_code}, warnings {sorted(set(run.warnings))}")
+                else:
+                    found += outline_problems(rest, rest_text, [s.stem for s in essential], family)
             return found
 
         total = 0

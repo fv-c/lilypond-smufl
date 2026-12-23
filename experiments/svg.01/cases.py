@@ -79,7 +79,7 @@ def fonts(case, version):
 
 def same_layout(case, version):
     for font_id in proto.adapter.FONTS:
-        for variant in ("path", "path-cairo", "use"):
+        for variant in ("path", "path-cairo", "use", "adapter"):
             base = case.build / version / font_id
             if not (base / variant).is_dir():
                 continue
@@ -140,7 +140,7 @@ def truetype(case, version):
     file = work / "SvgAuditTT.otf"                      # the adapter asks the profile, not the suffix
     if not file.exists():
         truetype_font(file)
-    from smufl_core import fontcache, profile
+    from smufl_core import fontcache, outlinefile, profile
     catalog = adapter.b.load_catalog()
     meta = json.loads((proto.ROOT / "data/fonts/bravura/bravura_metadata.json").read_text("utf-8"))
     (work / "metadata.json").write_text(json.dumps({**meta, "fontName": "SvgAuditTT"}), encoding="utf-8")
@@ -149,16 +149,22 @@ def truetype(case, version):
     font = proto.Font(file)
     codes = proto.mapped_codepoints(work / "tt.smufl.scm")
     count = proto.write_outlines(font, work / "tt.outlines.scm", codes)
+    drawn = work / "adapter"                            # the files a user would have
+    drawn.mkdir(exist_ok=True)
+    (drawn / "tt.smufl.scm").write_bytes((work / "tt.smufl.scm").read_bytes())
+    (drawn / "tt.outlines.scm").write_bytes(outlinefile.generate(entry, catalog))
     kinds = {s[0] for c in codes if c in font.gids for k in font.contours(c) for s in k}
     yield "outlines", kinds == {"M", "L", "Q"} and count > 100, {"glyphs": count, "segments": "".join(sorted(kinds))}
-    for variant in ("text", "path", "path-cairo", "cairo"):
-        text = "\n".join([
+    for variant in ("text", "path", "path-cairo", "cairo", "adapter"):
+        text = None if variant == "adapter" else "\n".join([
             '\\version "2.26.0"', f"#(define-public svg-proto-mode '{proto.LILYPOND[variant]})",
             f"#(define-public svg-proto-outlines '((\"SvgAuditTT.otf\" . {proto.scheme(work / 'tt.outlines.scm')})))",
             f"\\include {proto.scheme(adapter.ADAPTER)}", "\\smuflSet svg-text keep",
             f"\\smuflLoad {proto.scheme(file)} {proto.scheme(work / 'tt.smufl.scm')}",
             f"\\include {proto.scheme(proto.HERE / 'proto.ily')}", "\\layout { \\context { \\Score \\smuflOn } }",
             f"\\include {proto.scheme(proto.HERE / 'truth.ily')}"]) + "\n"
+        if variant == "adapter":
+            text = adapter.settings(file, drawn / "tt.smufl.scm", probe=False)
         score = r"\score { { \key es \major c'4-. g'\mf beses'8 fis''16 eisis'' r2 \clef bass c1\trill } }"
         out, code, err = run(case, "truetype", variant, version, score, text=text, truth=True)
         if variant == "text":
@@ -186,7 +192,7 @@ def transforms(case, version):
     score = r'''\markup \line { \rotate #30 \smuflGlyph "gClef" \scale #'(2 . 0.5) \smuflGlyph "fClef"
       \scale #'(-1 . 1) \rotate #200 \smuflGlyph "flag8thUp" \with-color #red \magnify #3 \smuflGlyph "ornamentTrill" }
       \score { { \override NoteHead.color = #blue c'4 \once \override NoteHead.rotation = #'(45 0 0) c'2-> } }'''
-    for variant in ("text", "path", "path-cairo", "native-use", "cairo"):
+    for variant in ("text", "path", "path-cairo", "native-use", "cairo", "adapter"):
         out, code, err = run(case, "transforms", variant, version, score, truth=True)
         if variant == "text":
             continue

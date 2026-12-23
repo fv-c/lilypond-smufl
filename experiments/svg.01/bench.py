@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import inspect_svg  # noqa: E402
 import proto  # noqa: E402
 
-VARIANTS = ("plain", "text", "path", "path-cairo", "svgfont", "native-use", "cairo")
+VARIANTS = ("plain", "text", "path", "adapter", "path-cairo", "svgfont", "native-use", "cairo")
 SLOW = {("2.26.0", "svgfont"), ("2.26.0", "native-use")}
 PITCHES = "c d ees fis g aes b c' cis' d' e' f'".split()
 MARKS = ("", "-.", "", "->", "\\mf", "", "\\trill", "", "\\p", "-_", "")
@@ -62,8 +62,7 @@ def one(variant, version, source, out, work):
     name = "text" if plain else variant
     binary = proto.patched_tree(version, work) if variant == "native-use" else proto.baseline.binary(version)
     settings = out / "settings.ily"
-    settings.write_text('\\version "2.26.0"\n' if plain else
-                        proto.settings(proto.LILYPOND[name], ["bravura"], work, keep=variant != "cairo"), "utf-8")
+    settings.write_text('\\version "2.26.0"\n' if plain else proto.variant_settings(name, "bravura", work), "utf-8")
     env = proto.baseline.clean_env()
     env["GUILE_AUTO_COMPILE"] = "0"
     command = ["/usr/bin/time", "-l", str(binary), *(["-dbackend=cairo"] if variant == "cairo" else []), "--svg",

@@ -15,6 +15,7 @@ Writes ``DIR/<version>/<font>/<variant>/*.svg`` and prints one line for each. Va
   use         D   ``text`` rewritten by :func:`to_use`: ``<defs>`` once, ``<use>`` for each glyph
   native-use  F   ``svgfont`` with the svg backend patched (``native/``) to write defs and use
   cairo       E   the cairo backend
+  adapter     C   not a prototype: the adapter as it is (SVG.02), with the outlines of the core
 
 Nothing here is used by the adapter. Needs ``.cache`` (binaries and fonts).
 """
@@ -43,8 +44,8 @@ from smufl_core import otf, outline  # noqa: E402
 from smufl_core.safejson import read_bounded  # noqa: E402
 
 VARIANTS = ("text", "font-otf", "font-sub", "font-woff", "svgfont", "path", "path-cairo", "use",
-            "native-use", "cairo")
-LILYPOND = {"text": "text", "font-otf": "text", "font-sub": "text", "font-woff": "text", "use": "text",
+            "native-use", "cairo", "adapter")
+LILYPOND = {"adapter": "adapter", "text": "text", "font-otf": "text", "font-sub": "text", "font-woff": "text", "use": "text",
             "svgfont": "svgfont", "native-use": "svgfont", "path": "path", "path-cairo": "cairo",
             "cairo": "text"}
 CORPUS = ROOT / "corpus" / "svg" / "notation.ly"
@@ -262,12 +263,23 @@ def settings(mode, font_ids, data, on=True, truth=False, keep=True):
     return "\n".join(lines) + "\n"
 
 
+def variant_settings(variant, font_id, work, truth=False):
+    """Text for ``-dinclude-settings`` of one variant; ``adapter`` has no ``proto.ily`` and asks
+    for no text: what it draws is what a user gets."""
+    if variant == "adapter":
+        return adapter.settings(adapter.OTF / f"{adapter.FONTS[font_id]}.otf",
+                                Path(work) / "adapter" / f"{font_id}.smufl.scm", probe=False)
+    return settings(LILYPOND[variant], [font_id], work, truth=truth, keep=variant != "cairo")
+
+
 def prepare(work, font_ids):
     """Profiles, outlines and SVG fonts of the fonts, written once in ``work``."""
     work = Path(work).resolve()
     work.mkdir(parents=True, exist_ok=True)
     fonts = {}
+    (work / "adapter").mkdir(exist_ok=True)     # apart: the prototypes have outline files too
     for font_id in font_ids:
+        adapter.write_outlines(font_id, work / "adapter")
         _, profile_file = adapter.write_profile(font_id, work)
         font = fonts[font_id] = Font(adapter.OTF / f"{adapter.FONTS[font_id]}.otf")
         write_outlines(font, work / f"{font_id}.outlines.scm", mapped_codepoints(profile_file))
@@ -281,8 +293,7 @@ def compile_(variant, version, font_id, source, out, work, truth=False, args=(),
     out.mkdir(parents=True, exist_ok=True)
     binary = patched_tree(version, work) if variant == "native-use" else baseline.binary(version)
     file = out / "settings.ily"
-    file.write_text(text or settings(LILYPOND[variant], [font_id], work, truth=truth, keep=variant != "cairo"),
-                    encoding="utf-8")
+    file.write_text(text or variant_settings(variant, font_id, work, truth), encoding="utf-8")
     backend = ["-dbackend=cairo"] if variant == "cairo" else []
     env = baseline.clean_env()
     env["GUILE_AUTO_COMPILE"] = "0"

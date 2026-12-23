@@ -34,7 +34,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import baseline  # noqa: E402
 import corpus_requests  # noqa: E402
-from smufl_core import build as b, fontcache as fc, profile  # noqa: E402
+from smufl_core import build as b, fontcache as fc, outlinefile, profile  # noqa: E402
 
 ADAPTER = ROOT / "adapter" / "ly" / "smufl" / "smufl.ily"
 FONTS = {"bravura": "Bravura", "leland": "Leland", "petaluma": "Petaluma"}
@@ -171,6 +171,16 @@ def write_profile(font_id, directory) -> tuple:
     entry = fc.FontCache(catalog).load(font, ROOT / "data" / "fonts" / font_id / f"{font_id}_metadata.json")
     path = Path(directory) / f"{font_id}.smufl.scm"
     path.write_bytes(profile.generate(entry, catalog))
+    return font, path
+
+
+def write_outlines(font_id, directory) -> tuple:
+    """``(font file, profile file)`` for a pinned font, with its outline file next to the
+    profile, so that the svg backend draws the glyphs (SVG.02)."""
+    font, path = write_profile(font_id, directory)
+    catalog = b.load_catalog()
+    entry = fc.FontCache(catalog).load(font, ROOT / "data" / "fonts" / font_id / f"{font_id}_metadata.json")
+    outlinefile.name_for(path).write_bytes(outlinefile.generate(entry, catalog))
     return font, path
 
 
