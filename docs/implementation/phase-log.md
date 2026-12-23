@@ -2428,3 +2428,67 @@ Autorizzata dall'utente («fai merge e push»).
 - **Stato di SVG.02:** PASS WITH WAIVER, invariato. Memoria, dimensioni degli SVG e strategia D aperte.
 
 Prossimo task: **SVG.03, non autorizzato e non avviato**. GATE-SVG e fase 07 restano da autorizzare.
+
+## Task SVG.03: validazione del SVG con i contorni (2026-12-23)
+
+Autorizzato dall'utente («esegui SVG.03 secondo i requisiti e i criteri di accettazione già
+documentati»). **Non autorizzati:** push, merge, GATE-SVG, fase 07, strategia D, modifiche alle soglie.
+
+- **Stato: PARTIAL.**
+- **Revisione:** branch `task/svg.03-validation` da `main` `f29db74`. Strumenti e risultati: `cc58dc3`; il
+  commit successivo aggiunge i documenti. Nessun push.
+- **Ambiente:** macOS 14.8.9, LilyPond 2.26.0 e 2.27.6 x86_64 (Rosetta), Python 3.13.0, Node 25.8.1,
+  Chrome 159.0.8154.113, Safari 26.6.1, Firefox 162.0.2 scaricato in una cartella temporanea (con il
+  consenso dell'utente; DMG SHA-256 `ee89a010cdb8febbc9883fa48b690f5c301971a0ea40050920242a50bacb62e6`,
+  firma Mozilla verificata).
+- **Modificati:** nuovi `experiments/svg.03/` e `contract/svg.03-validazione.md`; aggiornati
+  `contract/05.03-output.md`, `ROADMAP.md`, questo registro. `adapter/`, `src/`, `tools/`, `tests/`,
+  `corpus/` e le soglie invariati.
+
+### Criteri
+
+Matrice e motivi nel [rapporto](contract/svg.03-validazione.md#criteri).
+
+| Criterio | Esito |
+|---|---|
+| Chromium, Firefox, Safari su due sistemi; 0 richieste | **parziale**: solo macOS; in Safari nessun clic vero |
+| iOS e Android | **non verificato**: dispositivi impegnati |
+| Font assente dal sistema | **non verificato** |
+| Clic al grob; `textedit://` da un editor | **parziale**: editor non provato |
+| Geometria e confronto con PDF | soddisfatto |
+| `-dcrop`, `-dpreview`, `lilypond-book` | soddisfatto, con il limite dell'HTML di `lilypond-book` |
+| Tempi, memoria, dimensioni; D | soddisfatto; raccomandazione: **rinviare** D |
+| WebAssembly | soddisfatto: dichiarato non verificato (manca `emcc`) |
+
+### Comandi eseguiti
+
+`OUT` fuori dal repository.
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `unittest discover -s tests` su `f29db74`, prima del lavoro | 0 | 564 test OK |
+| `proto.py build`, `inspect_svg.py geometry` e `structure` (corpus SVG) | 0 | 2684 glifi adapter, 0 oltre 0,001 |
+| `proto.py build --source` sui 10 file essenziali, `geometry`, `structure` | 0; build di `07` 1 | 1 per gli avvisi attesi (LilyPond 0); 3348 glifi, 0 oltre 0,001 |
+| `browsers.py build`, `run chrome`, `run firefox`, `safari`, `report` | 0 | 8824 glifi con link raggiunti; 4372 clic in Chrome e Firefox |
+| `pdf_compare.py` | 0 | 72 partiture, layout identico |
+| `outputs_check.py` | 0 | 36 casi, 0 problemi |
+| `bench.py`, due corse; `preflight_cost.py --repeat 7` | 0 | tabelle nel rapporto |
+| `adapter_check.py bench --repeat 5`, due volte | 0 | attivo +20,9 % e +22,4 % (2.26.0), +22,6 % e +23,0 % (2.27.6); soglia 25 % |
+| `memory.py` | 1, poi 0 | primo giro fallito per un errore dello strumento, corretto e rieseguito |
+| `browser_cost.mjs`, `open_cost.mjs` | 0 | apertura in Chrome e Firefox |
+| `unittest discover -s tests`, con i file di SVG.03 | 0 | 564 test OK |
+| `adapter_check.py check`, `output_check.py check`, `invariance_check.py`, `anchor_check.py`, `collision_check.py`, `registration_check.py` | 0 | 0 problemi |
+| `baseline.py verify`; `verify --with-adapter` | 0 / 0 | 24 output ciascuno, 0 problemi |
+| `profile_corpus.py check --lilypond`, `profile_cases.py check`, `smufl_core verify`, `mapping --check` | 0 | identici |
+
+### ADR, rischi, lavoro residuo
+
+- Nessun ADR nuovo o modificato. La strategia D resta una decisione dell'utente.
+- Nessun difetto dell'adapter trovato. Fuori dall'adapter: HTML di `lilypond-book` senza SVG, link blu in
+  Firefox sotto CSP senza stili, arrotondamento dei glifi Emmentaler nel backend `svg`.
+- Restano: iPad, Android, Windows (o un altro sistema), font assente, clic in Safari, `textedit://` da un
+  editor, WebAssembly. La CI non ha girato su questo branch.
+
+### Prossimo task autorizzato
+
+Nessuno. Push, merge, GATE-SVG e fase 07 restano da autorizzare.
