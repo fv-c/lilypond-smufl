@@ -1,0 +1,542 @@
+{
+ "2.26.0/bravura/book-links/doc": {
+  "files": [
+   "1c/lily-d94c966b.svg",
+   "55/lily-3eb10281.svg"
+  ],
+  "glyphs": 37,
+  "html_images_without_a_file": {
+   "outlines": 2,
+   "plain": 2,
+   "text": 2
+  },
+  "links": {
+   "outlines": 0,
+   "plain": 0,
+   "text": 0
+  },
+  "problems": []
+ },
+ "2.26.0/bravura/book/doc": {
+  "files": [
+   "1c/lily-d94c966b.svg",
+   "55/lily-3eb10281.svg"
+  ],
+  "glyphs": 37,
+  "html_images_without_a_file": {
+   "outlines": 2,
+   "plain": 2,
+   "text": 2
+  },
+  "links": {
+   "outlines": 0,
+   "plain": 0,
+   "text": 0
+  },
+  "problems": []
+ },
+ "2.26.0/bravura/crop/09-system": {
+  "files": [
+   "09-system.cropped.svg",
+   "09-system.svg"
+  ],
+  "glyphs": 98,
+  "links": {
+   "outlines": 80,
+   "plain": 80,
+   "text": 80
+  },
+  "problems": []
+ },
+ "2.26.0/bravura/crop/smoke": {
+  "files": [
+   "smoke-1.svg",
+   "smoke-2.svg",
+   "smoke.cropped.svg"
+  ],
+  "glyphs": 304,
+  "links": {
+   "outlines": 284,
+   "plain": 284,
+   "text": 284
+  },
+  "problems": []
+ },
+ "2.26.0/bravura/preview/09-system": {
+  "files": [
+   "09-system.preview.svg",
+   "09-system.svg"
+  ],
+  "glyphs": 98,
+  "links": {
+   "outlines": 80,
+   "plain": 80,
+   "text": 80
+  },
+  "problems": []
+ },
+ "2.26.0/bravura/preview/smoke": {
+  "files": [
+   "smoke-1.svg",
+   "smoke-2.svg",
+   "smoke.preview.svg"
+  ],
+  "glyphs": 178,
+  "links": {
+   "outlines": 171,
+   "plain": 171,
+   "text": 171
+  },
+  "problems": []
+ },
+ "2.26.0/leland/book-links/doc": {
+  "files": [
+   "1c/lily-d94c966b.svg",
+   "55/lily-3eb10281.svg"
+  ],
+  "glyphs": 37,
+  "html_images_without_a_file": {
+   "outlines": 2,
+   "plain": 2,
+   "text": 2
+  },
+  "links": {
+   "outlines": 0,
+   "plain": 0,
+   "text": 0
+  },
+  "problems": []
+ },
+ "2.26.0/leland/book/doc": {
+  "files": [
+   "1c/lily-d94c966b.svg",
+   "55/lily-3eb10281.svg"
+  ],
+  "glyphs": 37,
+  "html_images_without_a_file": {
+   "outlines": 2,
+   "plain": 2,
+   "text": 2
+  },
+  "links": {
+   "outlines": 0,
+   "plain": 0,
+   "text": 0
+  },
+  "problems": []
+ },
+ "2.26.0/leland/crop/09-system": {
+  "files": [
+   "09-system.cropped.svg",
+   "09-system.svg"
+  ],
+  "glyphs": 98,
+  "links": {
+   "outlines": 80,
+   "plain": 80,
+   "text": 80
+  },
+  "problems": []
+ },
+ "2.26.0/leland/crop/smoke": {
+  "files": [
+   "smoke-1.svg",
+   "smoke-2.svg",
+   "smoke.cropped.svg"
+  ],
+  "glyphs": 304,
+  "links": {
+   "outlines": 284,
+   "plain": 284,
+   "text": 284
+  },
+  "problems": []
+ },
+ "2.26.0/leland/preview/09-system": {
+  "files": [
+   "09-system.preview.svg",
+   "09-system.svg"
+  ],
+  "glyphs": 98,
+  "links": {
+   "outlines": 80,
+   "plain": 80,
+   "text": 80
+  },
+  "problems": []
+ },
+ "2.26.0/leland/preview/smoke": {
+  "files": [
+   "smoke-1.svg",
+   "smoke-2.svg",
+   "smoke.preview.svg"
+  ],
+  "glyphs": 178,
+  "links": {
+   "outlines": 171,
+   "plain": 171,
+   "text": 171
+  },
+  "problems": []
+ },
+ "2.26.0/petaluma/book-links/doc": {
+  "files": [
+   "1c/lily-d94c966b.svg",
+   "55/lily-3eb10281.svg"
+  ],
+  "glyphs": 37,
+  "html_images_without_a_file": {
+   "outlines": 2,
+   "plain": 2,
+   "text": 2
+  },
+  "links": {
+   "outlines": 0,
+   "plain": 0,
+   "text": 0
+  },
+  "problems": []
+ },
+ "2.26.0/petaluma/book/doc": {
+  "files": [
+   "1c/lily-d94c966b.svg",
+   "55/lily-3eb10281.svg"
+  ],
+  "glyphs": 37,
+  "html_images_without_a_file": {
+   "outlines": 2,
+   "plain": 2,
+   "text": 2
+  },
+  "links": {
+   "outlines": 0,
+   "plain": 0,
+   "text": 0
+  },
+  "problems": []
+ },
+ "2.26.0/petaluma/crop/09-system": {
+  "files": [
+   "09-system.cropped.svg",
+   "09-system.svg"
+  ],
+  "glyphs": 98,
+  "links": {
+   "outlines": 80,
+   "plain": 80,
+   "text": 80
+  },
+  "problems": []
+ },
+ "2.26.0/petaluma/crop/smoke": {
+  "files": [
+   "smoke-1.svg",
+   "smoke-2.svg",
+   "smoke.cropped.svg"
+  ],
+  "glyphs": 304,
+  "links": {
+   "outlines": 284,
+   "plain": 284,
+   "text": 284
+  },
+  "problems": []
+ },
+ "2.26.0/petaluma/preview/09-system": {
+  "files": [
+   "09-system.preview.svg",
+   "09-system.svg"
+  ],
+  "glyphs": 98,
+  "links": {
+   "outlines": 80,
+   "plain": 80,
+   "text": 80
+  },
+  "problems": []
+ },
+ "2.26.0/petaluma/preview/smoke": {
+  "files": [
+   "smoke-1.svg",
+   "smoke-2.svg",
+   "smoke.preview.svg"
+  ],
+  "glyphs": 178,
+  "links": {
+   "outlines": 171,
+   "plain": 171,
+   "text": 171
+  },
+  "problems": []
+ },
+ "2.27.6/bravura/book-links/doc": {
+  "files": [
+   "1c/lily-d94c966b.svg",
+   "55/lily-3eb10281.svg"
+  ],
+  "glyphs": 37,
+  "html_images_without_a_file": {
+   "outlines": 2,
+   "plain": 2,
+   "text": 2
+  },
+  "links": {
+   "outlines": 0,
+   "plain": 0,
+   "text": 0
+  },
+  "problems": []
+ },
+ "2.27.6/bravura/book/doc": {
+  "files": [
+   "1c/lily-d94c966b.svg",
+   "55/lily-3eb10281.svg"
+  ],
+  "glyphs": 37,
+  "html_images_without_a_file": {
+   "outlines": 2,
+   "plain": 2,
+   "text": 2
+  },
+  "links": {
+   "outlines": 0,
+   "plain": 0,
+   "text": 0
+  },
+  "problems": []
+ },
+ "2.27.6/bravura/crop/09-system": {
+  "files": [
+   "09-system.cropped.svg",
+   "09-system.svg"
+  ],
+  "glyphs": 98,
+  "links": {
+   "outlines": 80,
+   "plain": 80,
+   "text": 80
+  },
+  "problems": []
+ },
+ "2.27.6/bravura/crop/smoke": {
+  "files": [
+   "smoke-1.svg",
+   "smoke-2.svg",
+   "smoke.cropped.svg"
+  ],
+  "glyphs": 304,
+  "links": {
+   "outlines": 284,
+   "plain": 284,
+   "text": 284
+  },
+  "problems": []
+ },
+ "2.27.6/bravura/preview/09-system": {
+  "files": [
+   "09-system.preview.svg",
+   "09-system.svg"
+  ],
+  "glyphs": 98,
+  "links": {
+   "outlines": 80,
+   "plain": 80,
+   "text": 80
+  },
+  "problems": []
+ },
+ "2.27.6/bravura/preview/smoke": {
+  "files": [
+   "smoke-1.svg",
+   "smoke-2.svg",
+   "smoke.preview.svg"
+  ],
+  "glyphs": 178,
+  "links": {
+   "outlines": 171,
+   "plain": 171,
+   "text": 171
+  },
+  "problems": []
+ },
+ "2.27.6/leland/book-links/doc": {
+  "files": [
+   "1c/lily-d94c966b.svg",
+   "55/lily-3eb10281.svg"
+  ],
+  "glyphs": 37,
+  "html_images_without_a_file": {
+   "outlines": 2,
+   "plain": 2,
+   "text": 2
+  },
+  "links": {
+   "outlines": 0,
+   "plain": 0,
+   "text": 0
+  },
+  "problems": []
+ },
+ "2.27.6/leland/book/doc": {
+  "files": [
+   "1c/lily-d94c966b.svg",
+   "55/lily-3eb10281.svg"
+  ],
+  "glyphs": 37,
+  "html_images_without_a_file": {
+   "outlines": 2,
+   "plain": 2,
+   "text": 2
+  },
+  "links": {
+   "outlines": 0,
+   "plain": 0,
+   "text": 0
+  },
+  "problems": []
+ },
+ "2.27.6/leland/crop/09-system": {
+  "files": [
+   "09-system.cropped.svg",
+   "09-system.svg"
+  ],
+  "glyphs": 98,
+  "links": {
+   "outlines": 80,
+   "plain": 80,
+   "text": 80
+  },
+  "problems": []
+ },
+ "2.27.6/leland/crop/smoke": {
+  "files": [
+   "smoke-1.svg",
+   "smoke-2.svg",
+   "smoke.cropped.svg"
+  ],
+  "glyphs": 304,
+  "links": {
+   "outlines": 284,
+   "plain": 284,
+   "text": 284
+  },
+  "problems": []
+ },
+ "2.27.6/leland/preview/09-system": {
+  "files": [
+   "09-system.preview.svg",
+   "09-system.svg"
+  ],
+  "glyphs": 98,
+  "links": {
+   "outlines": 80,
+   "plain": 80,
+   "text": 80
+  },
+  "problems": []
+ },
+ "2.27.6/leland/preview/smoke": {
+  "files": [
+   "smoke-1.svg",
+   "smoke-2.svg",
+   "smoke.preview.svg"
+  ],
+  "glyphs": 178,
+  "links": {
+   "outlines": 171,
+   "plain": 171,
+   "text": 171
+  },
+  "problems": []
+ },
+ "2.27.6/petaluma/book-links/doc": {
+  "files": [
+   "1c/lily-d94c966b.svg",
+   "55/lily-3eb10281.svg"
+  ],
+  "glyphs": 37,
+  "html_images_without_a_file": {
+   "outlines": 2,
+   "plain": 2,
+   "text": 2
+  },
+  "links": {
+   "outlines": 0,
+   "plain": 0,
+   "text": 0
+  },
+  "problems": []
+ },
+ "2.27.6/petaluma/book/doc": {
+  "files": [
+   "1c/lily-d94c966b.svg",
+   "55/lily-3eb10281.svg"
+  ],
+  "glyphs": 37,
+  "html_images_without_a_file": {
+   "outlines": 2,
+   "plain": 2,
+   "text": 2
+  },
+  "links": {
+   "outlines": 0,
+   "plain": 0,
+   "text": 0
+  },
+  "problems": []
+ },
+ "2.27.6/petaluma/crop/09-system": {
+  "files": [
+   "09-system.cropped.svg",
+   "09-system.svg"
+  ],
+  "glyphs": 98,
+  "links": {
+   "outlines": 80,
+   "plain": 80,
+   "text": 80
+  },
+  "problems": []
+ },
+ "2.27.6/petaluma/crop/smoke": {
+  "files": [
+   "smoke-1.svg",
+   "smoke-2.svg",
+   "smoke.cropped.svg"
+  ],
+  "glyphs": 304,
+  "links": {
+   "outlines": 284,
+   "plain": 284,
+   "text": 284
+  },
+  "problems": []
+ },
+ "2.27.6/petaluma/preview/09-system": {
+  "files": [
+   "09-system.preview.svg",
+   "09-system.svg"
+  ],
+  "glyphs": 98,
+  "links": {
+   "outlines": 80,
+   "plain": 80,
+   "text": 80
+  },
+  "problems": []
+ },
+ "2.27.6/petaluma/preview/smoke": {
+  "files": [
+   "smoke-1.svg",
+   "smoke-2.svg",
+   "smoke.preview.svg"
+  ],
+  "glyphs": 178,
+  "links": {
+   "outlines": 171,
+   "plain": 171,
+   "text": 171
+  },
+  "problems": []
+ }
+}

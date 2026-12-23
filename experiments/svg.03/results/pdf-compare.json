@@ -1,0 +1,2107 @@
+{
+ "summary": {
+  "scores": 72,
+  "failed": 0,
+  "glyphs": 7758,
+  "layout_max": 2.842170943040401e-14,
+  "moved_max": 0.08457,
+  "control_moved_min": 0.18955,
+  "offset_max_mm": 0.1019,
+  "offset_gap_max_mm": 0.0058,
+  "text_fonts": {
+   "serif": "Times New Roman",
+   "sans": "Arial",
+   "typewriter": "Courier New"
+  },
+  "dpi": 200,
+  "offset_dpi": 508
+ },
+ "scores": {
+  "2.26.0/bravura/notation": {
+   "layout": {
+    "glyphs": 618,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.38615,
+     "moved": 0.07268,
+     "control_moved": 0.31897
+    },
+    {
+     "different": 0.39896,
+     "moved": 0.05639,
+     "control_moved": 0.59739
+    }
+   ],
+   "pdf_pages": 2,
+   "svg_pages": 2,
+   "private_codepoints": 0,
+   "offset_mm": {
+    "smufl": {
+     "top": [
+      0.039,
+      0.0486
+     ],
+     "bottom": [
+      0.0436,
+      0.1019
+     ],
+     "left": [
+      0.0224,
+      0.0829
+     ],
+     "right": [
+      0.0597,
+      0.0774
+     ]
+    },
+    "plain": {
+     "top": [
+      0.0386,
+      0.0486
+     ],
+     "bottom": [
+      0.043,
+      0.1019
+     ],
+     "left": [
+      0.0211,
+      0.0831
+     ],
+     "right": [
+      0.0581,
+      0.077
+     ]
+    }
+   },
+   "offset_gap_mm": 0.0016
+  },
+  "2.26.0/bravura/two-fonts": {
+   "layout": {
+    "glyphs": 78,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.31441,
+     "moved": 0.03502,
+     "control_moved": 0.8365
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0,
+   "offset_mm": {
+    "smufl": {
+     "top": [
+      0.0257,
+      0.0278
+     ],
+     "left": [
+      0.0195,
+      0.0279
+     ],
+     "right": [
+      0.0436,
+      0.0273
+     ]
+    },
+    "plain": {
+     "top": [
+      0.0224,
+      0.0244
+     ],
+     "left": [
+      0.0163,
+      0.0244
+     ],
+     "right": [
+      0.0448,
+      0.0242
+     ]
+    }
+   },
+   "offset_gap_mm": 0.0035
+  },
+  "2.26.0/bravura/01-noteheads-stems": {
+   "layout": {
+    "glyphs": 36,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.36181,
+     "moved": 0.07195,
+     "control_moved": 0.37761
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0,
+   "offset_mm": {
+    "smufl": {
+     "top": [
+      0.0513,
+      0.0164
+     ],
+     "left": [
+      0.0318,
+      0.0163
+     ],
+     "right": [
+      0.0566,
+      0.0164
+     ]
+    },
+    "plain": {
+     "top": [
+      0.0502,
+      0.0167
+     ],
+     "left": [
+      0.0333,
+      0.0166
+     ],
+     "right": [
+      0.0552,
+      0.0166
+     ]
+    }
+   },
+   "offset_gap_mm": 0.0015
+  },
+  "2.26.0/bravura/02-rests": {
+   "layout": {
+    "glyphs": 26,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.4007,
+     "moved": 0.08302,
+     "control_moved": 0.30262
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0,
+   "offset_mm": {
+    "smufl": {
+     "top": [
+      0.0429,
+      0.0113
+     ],
+     "left": [
+      0.0261,
+      0.0111
+     ],
+     "right": [
+      0.0565,
+      0.0115
+     ]
+    },
+    "plain": {
+     "top": [
+      0.0427,
+      0.0113
+     ],
+     "left": [
+      0.0271,
+      0.0111
+     ],
+     "right": [
+      0.0567,
+      0.0116
+     ]
+    }
+   },
+   "offset_gap_mm": 0.001
+  },
+  "2.26.0/bravura/03-accidentals": {
+   "layout": {
+    "glyphs": 78,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.38466,
+     "moved": 0.07847,
+     "control_moved": 0.28946
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0,
+   "offset_mm": {
+    "smufl": {
+     "top": [
+      0.0438,
+      0.0158
+     ],
+     "left": [
+      0.0259,
+      0.0157
+     ],
+     "right": [
+      0.0545,
+      0.0158
+     ]
+    },
+    "plain": {
+     "top": [
+      0.0414,
+      0.0158
+     ],
+     "left": [
+      0.0241,
+      0.0157
+     ],
+     "right": [
+      0.0536,
+      0.0158
+     ]
+    }
+   },
+   "offset_gap_mm": 0.0024
+  },
+  "2.26.0/bravura/04-clefs": {
+   "layout": {
+    "glyphs": 37,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.32356,
+     "moved": 0.06208,
+     "control_moved": 0.42547
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0,
+   "offset_mm": {
+    "smufl": {
+     "top": [
+      0.0316,
+      0.0134
+     ],
+     "left": [
+      0.0213,
+      0.0163
+     ],
+     "right": [
+      0.0506,
+      0.0109
+     ]
+    },
+    "plain": {
+     "top": [
+      0.0337,
+      0.0132
+     ],
+     "left": [
+      0.024,
+      0.0164
+     ],
+     "right": [
+      0.0521,
+      0.011
+     ]
+    }
+   },
+   "offset_gap_mm": 0.0027
+  },
+  "2.26.0/bravura/05-time": {
+   "layout": {
+    "glyphs": 54,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.36134,
+     "moved": 0.05962,
+     "control_moved": 0.47218
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0,
+   "offset_mm": {
+    "smufl": {
+     "top": [
+      0.0463,
+      0.011
+     ],
+     "left": [
+      0.0312,
+      0.0111
+     ],
+     "right": [
+      0.0547,
+      0.0108
+     ]
+    },
+    "plain": {
+     "top": [
+      0.044,
+      0.0109
+     ],
+     "left": [
+      0.0289,
+      0.011
+     ],
+     "right": [
+      0.0549,
+      0.0109
+     ]
+    }
+   },
+   "offset_gap_mm": 0.0023
+  },
+  "2.26.0/bravura/06-flags-beams": {
+   "layout": {
+    "glyphs": 55,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.32158,
+     "moved": 0.03859,
+     "control_moved": 0.55238
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0,
+   "offset_mm": {
+    "smufl": {
+     "top": [
+      0.0453,
+      0.0199
+     ],
+     "left": [
+      0.0299,
+      0.02
+     ],
+     "right": [
+      0.0551,
+      0.0197
+     ]
+    },
+    "plain": {
+     "top": [
+      0.0463,
+      0.0183
+     ],
+     "left": [
+      0.0313,
+      0.0186
+     ],
+     "right": [
+      0.0561,
+      0.018
+     ]
+    }
+   },
+   "offset_gap_mm": 0.0017
+  },
+  "2.26.0/bravura/07-dots-scripts-dynamics": {
+   "layout": {
+    "glyphs": 118,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.34874,
+     "moved": 0.06288,
+     "control_moved": 0.2399
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0,
+   "offset_mm": {
+    "smufl": {
+     "top": [
+      0.0441,
+      0.0154
+     ],
+     "left": [
+      0.0267,
+      0.0155
+     ],
+     "right": [
+      0.0552,
+      0.0153
+     ]
+    },
+    "plain": {
+     "top": [
+      0.0434,
+      0.0149
+     ],
+     "left": [
+      0.027,
+      0.015
+     ],
+     "right": [
+      0.055,
+      0.0149
+     ]
+    }
+   },
+   "offset_gap_mm": 0.0007
+  },
+  "2.26.0/bravura/08-ties-slurs": {
+   "layout": {
+    "glyphs": 21,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.39457,
+     "moved": 0.06813,
+     "control_moved": 0.48359
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0,
+   "offset_mm": {
+    "smufl": {
+     "top": [
+      0.0357,
+      0.0136
+     ],
+     "left": [
+      0.0296,
+      0.0137
+     ],
+     "right": [
+      0.0453,
+      0.0135
+     ]
+    },
+    "plain": {
+     "top": [
+      0.0363,
+      0.0134
+     ],
+     "left": [
+      0.0289,
+      0.0135
+     ],
+     "right": [
+      0.0464,
+      0.0129
+     ]
+    }
+   },
+   "offset_gap_mm": 0.0011
+  },
+  "2.26.0/bravura/09-system": {
+   "layout": {
+    "glyphs": 64,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.3006,
+     "moved": 0.05138,
+     "control_moved": 0.4531
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0,
+   "offset_mm": {
+    "smufl": {
+     "top": [
+      0.0352,
+      0.0266
+     ],
+     "left": [
+      0.0192,
+      0.0266
+     ],
+     "right": [
+      0.044,
+      0.0265
+     ]
+    },
+    "plain": {
+     "top": [
+      0.0366,
+      0.0265
+     ],
+     "left": [
+      0.0193,
+      0.0265
+     ],
+     "right": [
+      0.0498,
+      0.0265
+     ]
+    }
+   },
+   "offset_gap_mm": 0.0058
+  },
+  "2.26.0/bravura/10-sizes": {
+   "layout": {
+    "glyphs": 100,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.27404,
+     "moved": 0.03608,
+     "control_moved": 0.39559
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0,
+   "offset_mm": {
+    "smufl": {
+     "top": [
+      0.0338,
+      0.03
+     ],
+     "left": [
+      0.027,
+      0.0298
+     ],
+     "right": [
+      0.0469,
+      0.0332
+     ]
+    },
+    "plain": {
+     "top": [
+      0.0348,
+      0.0302
+     ],
+     "left": [
+      0.0281,
+      0.03
+     ],
+     "right": [
+      0.0462,
+      0.033
+     ]
+    }
+   },
+   "offset_gap_mm": 0.0011
+  },
+  "2.26.0/leland/notation": {
+   "layout": {
+    "glyphs": 618,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.3772,
+     "moved": 0.06892,
+     "control_moved": 0.39984
+    },
+    {
+     "different": 0.40118,
+     "moved": 0.05431,
+     "control_moved": 0.49444
+    }
+   ],
+   "pdf_pages": 2,
+   "svg_pages": 2,
+   "private_codepoints": 0
+  },
+  "2.26.0/leland/two-fonts": {
+   "layout": {
+    "glyphs": 78,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.31441,
+     "moved": 0.03502,
+     "control_moved": 0.8365
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.26.0/leland/01-noteheads-stems": {
+   "layout": {
+    "glyphs": 36,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.35219,
+     "moved": 0.0531,
+     "control_moved": 0.36859
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.26.0/leland/02-rests": {
+   "layout": {
+    "glyphs": 26,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.42057,
+     "moved": 0.08457,
+     "control_moved": 0.28111
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.26.0/leland/03-accidentals": {
+   "layout": {
+    "glyphs": 78,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.38089,
+     "moved": 0.083,
+     "control_moved": 0.33233
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.26.0/leland/04-clefs": {
+   "layout": {
+    "glyphs": 37,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.33118,
+     "moved": 0.06356,
+     "control_moved": 0.40745
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.26.0/leland/05-time": {
+   "layout": {
+    "glyphs": 54,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.35603,
+     "moved": 0.05794,
+     "control_moved": 0.34438
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.26.0/leland/06-flags-beams": {
+   "layout": {
+    "glyphs": 55,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.31691,
+     "moved": 0.03629,
+     "control_moved": 0.84
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.26.0/leland/07-dots-scripts-dynamics": {
+   "layout": {
+    "glyphs": 118,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.35408,
+     "moved": 0.06369,
+     "control_moved": 0.30347
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.26.0/leland/08-ties-slurs": {
+   "layout": {
+    "glyphs": 21,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.37759,
+     "moved": 0.0702,
+     "control_moved": 0.18955
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.26.0/leland/09-system": {
+   "layout": {
+    "glyphs": 64,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.30433,
+     "moved": 0.05044,
+     "control_moved": 0.42986
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.26.0/leland/10-sizes": {
+   "layout": {
+    "glyphs": 100,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.27569,
+     "moved": 0.03545,
+     "control_moved": 0.29181
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.26.0/petaluma/notation": {
+   "layout": {
+    "glyphs": 638,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.3625,
+     "moved": 0.05692,
+     "control_moved": 0.92677
+    },
+    {
+     "different": 0.37271,
+     "moved": 0.06689,
+     "control_moved": 0.90605
+    }
+   ],
+   "pdf_pages": 2,
+   "svg_pages": 2,
+   "private_codepoints": 0
+  },
+  "2.26.0/petaluma/two-fonts": {
+   "layout": {
+    "glyphs": 78,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.31441,
+     "moved": 0.03502,
+     "control_moved": 0.8365
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.26.0/petaluma/01-noteheads-stems": {
+   "layout": {
+    "glyphs": 36,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.32978,
+     "moved": 0.06756,
+     "control_moved": 0.57684
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.26.0/petaluma/02-rests": {
+   "layout": {
+    "glyphs": 26,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.38016,
+     "moved": 0.07576,
+     "control_moved": 0.3261
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.26.0/petaluma/03-accidentals": {
+   "layout": {
+    "glyphs": 78,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.34443,
+     "moved": 0.06576,
+     "control_moved": 0.40381
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.26.0/petaluma/04-clefs": {
+   "layout": {
+    "glyphs": 37,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.31269,
+     "moved": 0.05662,
+     "control_moved": 0.38728
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.26.0/petaluma/05-time": {
+   "layout": {
+    "glyphs": 58,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.33833,
+     "moved": 0.07642,
+     "control_moved": 0.73572
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.26.0/petaluma/06-flags-beams": {
+   "layout": {
+    "glyphs": 55,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.28421,
+     "moved": 0.04744,
+     "control_moved": 0.59154
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.26.0/petaluma/07-dots-scripts-dynamics": {
+   "layout": {
+    "glyphs": 118,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.329,
+     "moved": 0.05473,
+     "control_moved": 0.44033
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.26.0/petaluma/08-ties-slurs": {
+   "layout": {
+    "glyphs": 21,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.33747,
+     "moved": 0.05221,
+     "control_moved": 0.74013
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.26.0/petaluma/09-system": {
+   "layout": {
+    "glyphs": 64,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.29437,
+     "moved": 0.05126,
+     "control_moved": 0.46523
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.26.0/petaluma/10-sizes": {
+   "layout": {
+    "glyphs": 100,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.26916,
+     "moved": 0.03407,
+     "control_moved": 0.50728
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.27.6/bravura/notation": {
+   "layout": {
+    "glyphs": 618,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.38615,
+     "moved": 0.07268,
+     "control_moved": 0.31895
+    },
+    {
+     "different": 0.39881,
+     "moved": 0.05621,
+     "control_moved": 0.5984
+    }
+   ],
+   "pdf_pages": 2,
+   "svg_pages": 2,
+   "private_codepoints": 0,
+   "offset_mm": {
+    "smufl": {
+     "top": [
+      0.039,
+      0.0486
+     ],
+     "bottom": [
+      0.0436,
+      0.1019
+     ],
+     "left": [
+      0.0224,
+      0.0829
+     ],
+     "right": [
+      0.0597,
+      0.0774
+     ]
+    },
+    "plain": {
+     "top": [
+      0.0386,
+      0.0486
+     ],
+     "bottom": [
+      0.043,
+      0.1019
+     ],
+     "left": [
+      0.0211,
+      0.0831
+     ],
+     "right": [
+      0.0581,
+      0.077
+     ]
+    }
+   },
+   "offset_gap_mm": 0.0016
+  },
+  "2.27.6/bravura/two-fonts": {
+   "layout": {
+    "glyphs": 78,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.30264,
+     "moved": 0.03448,
+     "control_moved": 0.83653
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0,
+   "offset_mm": {
+    "smufl": {
+     "top": [
+      0.025,
+      0.028
+     ],
+     "left": [
+      0.0189,
+      0.0281
+     ],
+     "right": [
+      0.0433,
+      0.0274
+     ]
+    },
+    "plain": {
+     "top": [
+      0.0224,
+      0.0244
+     ],
+     "left": [
+      0.0163,
+      0.0244
+     ],
+     "right": [
+      0.0448,
+      0.0242
+     ]
+    }
+   },
+   "offset_gap_mm": 0.0037
+  },
+  "2.27.6/bravura/01-noteheads-stems": {
+   "layout": {
+    "glyphs": 36,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.36181,
+     "moved": 0.07195,
+     "control_moved": 0.37761
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0,
+   "offset_mm": {
+    "smufl": {
+     "top": [
+      0.0513,
+      0.0164
+     ],
+     "left": [
+      0.0318,
+      0.0163
+     ],
+     "right": [
+      0.0566,
+      0.0164
+     ]
+    },
+    "plain": {
+     "top": [
+      0.0502,
+      0.0167
+     ],
+     "left": [
+      0.0333,
+      0.0166
+     ],
+     "right": [
+      0.0552,
+      0.0166
+     ]
+    }
+   },
+   "offset_gap_mm": 0.0015
+  },
+  "2.27.6/bravura/02-rests": {
+   "layout": {
+    "glyphs": 26,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.4007,
+     "moved": 0.08302,
+     "control_moved": 0.30262
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0,
+   "offset_mm": {
+    "smufl": {
+     "top": [
+      0.0429,
+      0.0113
+     ],
+     "left": [
+      0.0261,
+      0.0111
+     ],
+     "right": [
+      0.0565,
+      0.0115
+     ]
+    },
+    "plain": {
+     "top": [
+      0.0427,
+      0.0113
+     ],
+     "left": [
+      0.0271,
+      0.0111
+     ],
+     "right": [
+      0.0567,
+      0.0116
+     ]
+    }
+   },
+   "offset_gap_mm": 0.001
+  },
+  "2.27.6/bravura/03-accidentals": {
+   "layout": {
+    "glyphs": 78,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.38466,
+     "moved": 0.07847,
+     "control_moved": 0.28942
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0,
+   "offset_mm": {
+    "smufl": {
+     "top": [
+      0.0438,
+      0.0158
+     ],
+     "left": [
+      0.0259,
+      0.0157
+     ],
+     "right": [
+      0.0545,
+      0.0158
+     ]
+    },
+    "plain": {
+     "top": [
+      0.0414,
+      0.0158
+     ],
+     "left": [
+      0.0241,
+      0.0157
+     ],
+     "right": [
+      0.0536,
+      0.0158
+     ]
+    }
+   },
+   "offset_gap_mm": 0.0024
+  },
+  "2.27.6/bravura/04-clefs": {
+   "layout": {
+    "glyphs": 37,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.32356,
+     "moved": 0.06208,
+     "control_moved": 0.42542
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0,
+   "offset_mm": {
+    "smufl": {
+     "top": [
+      0.0316,
+      0.0134
+     ],
+     "left": [
+      0.0213,
+      0.0163
+     ],
+     "right": [
+      0.0506,
+      0.0109
+     ]
+    },
+    "plain": {
+     "top": [
+      0.0337,
+      0.0132
+     ],
+     "left": [
+      0.024,
+      0.0164
+     ],
+     "right": [
+      0.0521,
+      0.011
+     ]
+    }
+   },
+   "offset_gap_mm": 0.0027
+  },
+  "2.27.6/bravura/05-time": {
+   "layout": {
+    "glyphs": 54,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.35142,
+     "moved": 0.06008,
+     "control_moved": 0.47216
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0,
+   "offset_mm": {
+    "smufl": {
+     "top": [
+      0.0459,
+      0.011
+     ],
+     "left": [
+      0.0326,
+      0.0111
+     ],
+     "right": [
+      0.0538,
+      0.0108
+     ]
+    },
+    "plain": {
+     "top": [
+      0.044,
+      0.0109
+     ],
+     "left": [
+      0.0289,
+      0.011
+     ],
+     "right": [
+      0.0549,
+      0.0109
+     ]
+    }
+   },
+   "offset_gap_mm": 0.0037
+  },
+  "2.27.6/bravura/06-flags-beams": {
+   "layout": {
+    "glyphs": 55,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.32158,
+     "moved": 0.03859,
+     "control_moved": 0.55238
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0,
+   "offset_mm": {
+    "smufl": {
+     "top": [
+      0.0453,
+      0.0199
+     ],
+     "left": [
+      0.0299,
+      0.02
+     ],
+     "right": [
+      0.0551,
+      0.0197
+     ]
+    },
+    "plain": {
+     "top": [
+      0.0463,
+      0.0183
+     ],
+     "left": [
+      0.0313,
+      0.0186
+     ],
+     "right": [
+      0.0561,
+      0.018
+     ]
+    }
+   },
+   "offset_gap_mm": 0.0017
+  },
+  "2.27.6/bravura/07-dots-scripts-dynamics": {
+   "layout": {
+    "glyphs": 118,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.34874,
+     "moved": 0.06288,
+     "control_moved": 0.23989
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0,
+   "offset_mm": {
+    "smufl": {
+     "top": [
+      0.0441,
+      0.0154
+     ],
+     "left": [
+      0.0267,
+      0.0155
+     ],
+     "right": [
+      0.0552,
+      0.0153
+     ]
+    },
+    "plain": {
+     "top": [
+      0.0434,
+      0.0149
+     ],
+     "left": [
+      0.027,
+      0.015
+     ],
+     "right": [
+      0.055,
+      0.0149
+     ]
+    }
+   },
+   "offset_gap_mm": 0.0007
+  },
+  "2.27.6/bravura/08-ties-slurs": {
+   "layout": {
+    "glyphs": 21,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.39457,
+     "moved": 0.06813,
+     "control_moved": 0.48363
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0,
+   "offset_mm": {
+    "smufl": {
+     "top": [
+      0.0357,
+      0.0136
+     ],
+     "left": [
+      0.0296,
+      0.0137
+     ],
+     "right": [
+      0.0453,
+      0.0135
+     ]
+    },
+    "plain": {
+     "top": [
+      0.0363,
+      0.0134
+     ],
+     "left": [
+      0.0289,
+      0.0135
+     ],
+     "right": [
+      0.0464,
+      0.0129
+     ]
+    }
+   },
+   "offset_gap_mm": 0.0011
+  },
+  "2.27.6/bravura/09-system": {
+   "layout": {
+    "glyphs": 64,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.3006,
+     "moved": 0.05138,
+     "control_moved": 0.4531
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0,
+   "offset_mm": {
+    "smufl": {
+     "top": [
+      0.0352,
+      0.0266
+     ],
+     "left": [
+      0.0192,
+      0.0266
+     ],
+     "right": [
+      0.044,
+      0.0265
+     ]
+    },
+    "plain": {
+     "top": [
+      0.0366,
+      0.0265
+     ],
+     "left": [
+      0.0193,
+      0.0265
+     ],
+     "right": [
+      0.0498,
+      0.0265
+     ]
+    }
+   },
+   "offset_gap_mm": 0.0058
+  },
+  "2.27.6/bravura/10-sizes": {
+   "layout": {
+    "glyphs": 100,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.27392,
+     "moved": 0.03612,
+     "control_moved": 0.39466
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0,
+   "offset_mm": {
+    "smufl": {
+     "top": [
+      0.0337,
+      0.03
+     ],
+     "left": [
+      0.027,
+      0.0298
+     ],
+     "right": [
+      0.047,
+      0.0332
+     ]
+    },
+    "plain": {
+     "top": [
+      0.0346,
+      0.0302
+     ],
+     "left": [
+      0.0281,
+      0.03
+     ],
+     "right": [
+      0.0464,
+      0.033
+     ]
+    }
+   },
+   "offset_gap_mm": 0.0011
+  },
+  "2.27.6/leland/notation": {
+   "layout": {
+    "glyphs": 618,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.3772,
+     "moved": 0.06892,
+     "control_moved": 0.39983
+    },
+    {
+     "different": 0.40592,
+     "moved": 0.06007,
+     "control_moved": 0.49873
+    }
+   ],
+   "pdf_pages": 2,
+   "svg_pages": 2,
+   "private_codepoints": 0
+  },
+  "2.27.6/leland/two-fonts": {
+   "layout": {
+    "glyphs": 78,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.30264,
+     "moved": 0.03448,
+     "control_moved": 0.83653
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.27.6/leland/01-noteheads-stems": {
+   "layout": {
+    "glyphs": 36,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.35219,
+     "moved": 0.0531,
+     "control_moved": 0.36859
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.27.6/leland/02-rests": {
+   "layout": {
+    "glyphs": 26,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.42057,
+     "moved": 0.08457,
+     "control_moved": 0.28104
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.27.6/leland/03-accidentals": {
+   "layout": {
+    "glyphs": 78,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.38089,
+     "moved": 0.083,
+     "control_moved": 0.3323
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.27.6/leland/04-clefs": {
+   "layout": {
+    "glyphs": 37,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.33118,
+     "moved": 0.06356,
+     "control_moved": 0.40745
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.27.6/leland/05-time": {
+   "layout": {
+    "glyphs": 54,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.3578,
+     "moved": 0.05781,
+     "control_moved": 0.40736
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.27.6/leland/06-flags-beams": {
+   "layout": {
+    "glyphs": 55,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.31691,
+     "moved": 0.03629,
+     "control_moved": 0.84
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.27.6/leland/07-dots-scripts-dynamics": {
+   "layout": {
+    "glyphs": 118,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.35408,
+     "moved": 0.06369,
+     "control_moved": 0.30347
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.27.6/leland/08-ties-slurs": {
+   "layout": {
+    "glyphs": 21,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.37759,
+     "moved": 0.0702,
+     "control_moved": 0.18955
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.27.6/leland/09-system": {
+   "layout": {
+    "glyphs": 64,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.30433,
+     "moved": 0.05044,
+     "control_moved": 0.42986
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.27.6/leland/10-sizes": {
+   "layout": {
+    "glyphs": 100,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.2754,
+     "moved": 0.03548,
+     "control_moved": 0.29068
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.27.6/petaluma/notation": {
+   "layout": {
+    "glyphs": 638,
+    "identity": 0,
+    "beyond": 0,
+    "max": 2.842170943040401e-14
+   },
+   "pages": [
+    {
+     "different": 0.3625,
+     "moved": 0.05692,
+     "control_moved": 0.92677
+    },
+    {
+     "different": 0.37271,
+     "moved": 0.06689,
+     "control_moved": 0.90605
+    }
+   ],
+   "pdf_pages": 2,
+   "svg_pages": 2,
+   "private_codepoints": 0
+  },
+  "2.27.6/petaluma/two-fonts": {
+   "layout": {
+    "glyphs": 78,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.30264,
+     "moved": 0.03448,
+     "control_moved": 0.83653
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.27.6/petaluma/01-noteheads-stems": {
+   "layout": {
+    "glyphs": 36,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.32978,
+     "moved": 0.06756,
+     "control_moved": 0.57684
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.27.6/petaluma/02-rests": {
+   "layout": {
+    "glyphs": 26,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.38016,
+     "moved": 0.07576,
+     "control_moved": 0.3261
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.27.6/petaluma/03-accidentals": {
+   "layout": {
+    "glyphs": 78,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.34443,
+     "moved": 0.06576,
+     "control_moved": 0.40381
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.27.6/petaluma/04-clefs": {
+   "layout": {
+    "glyphs": 37,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.31269,
+     "moved": 0.05662,
+     "control_moved": 0.38728
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.27.6/petaluma/05-time": {
+   "layout": {
+    "glyphs": 58,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.33833,
+     "moved": 0.07642,
+     "control_moved": 0.73572
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.27.6/petaluma/06-flags-beams": {
+   "layout": {
+    "glyphs": 55,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.28421,
+     "moved": 0.04744,
+     "control_moved": 0.59154
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.27.6/petaluma/07-dots-scripts-dynamics": {
+   "layout": {
+    "glyphs": 118,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.329,
+     "moved": 0.05473,
+     "control_moved": 0.44033
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.27.6/petaluma/08-ties-slurs": {
+   "layout": {
+    "glyphs": 21,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.33747,
+     "moved": 0.05221,
+     "control_moved": 0.74013
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.27.6/petaluma/09-system": {
+   "layout": {
+    "glyphs": 64,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.29437,
+     "moved": 0.05126,
+     "control_moved": 0.46523
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  },
+  "2.27.6/petaluma/10-sizes": {
+   "layout": {
+    "glyphs": 100,
+    "identity": 0,
+    "beyond": 0,
+    "max": 0.0
+   },
+   "pages": [
+    {
+     "different": 0.26888,
+     "moved": 0.03411,
+     "control_moved": 0.5068
+    }
+   ],
+   "pdf_pages": 1,
+   "svg_pages": 1,
+   "private_codepoints": 0
+  }
+ }
+}

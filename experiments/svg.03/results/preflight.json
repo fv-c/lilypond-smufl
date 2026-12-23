@@ -1,0 +1,192 @@
+{
+ "base": "87485c0aa8801b935a359182ed9f1cea2eda8aa0",
+ "repeat": 7,
+ "check": {
+  "2.26.0": {
+   "bravura": {
+    "glyphs": 2899,
+    "seconds": 0.0579
+   },
+   "leland": {
+    "glyphs": 438,
+    "seconds": 0.0095
+   },
+   "petaluma": {
+    "glyphs": 1336,
+    "seconds": 0.0419
+   }
+  },
+  "2.27.6": {
+   "bravura": {
+    "glyphs": 2899,
+    "seconds": 0.0601
+   },
+   "leland": {
+    "glyphs": 438,
+    "seconds": 0.0099
+   },
+   "petaluma": {
+    "glyphs": 1336,
+    "seconds": 0.0444
+   }
+  }
+ },
+ "compile": {
+  "2.26.0": {
+   "16 bars": {
+    "bravura": {
+     "before": {
+      "seconds": 0.955,
+      "min": 0.953,
+      "max": 0.965
+     },
+     "after": {
+      "seconds": 1.018,
+      "min": 1.014,
+      "max": 1.035
+     }
+    },
+    "leland": {
+     "before": {
+      "seconds": 0.858,
+      "min": 0.849,
+      "max": 0.892
+     },
+     "after": {
+      "seconds": 0.86,
+      "min": 0.855,
+      "max": 0.871
+     }
+    },
+    "petaluma": {
+     "before": {
+      "seconds": 0.957,
+      "min": 0.935,
+      "max": 0.979
+     },
+     "after": {
+      "seconds": 1.01,
+      "min": 0.992,
+      "max": 1.021
+     }
+    }
+   },
+   "256 bars": {
+    "bravura": {
+     "before": {
+      "seconds": 3.94,
+      "min": 3.824,
+      "max": 4.077
+     },
+     "after": {
+      "seconds": 3.961,
+      "min": 3.848,
+      "max": 4.045
+     }
+    },
+    "leland": {
+     "before": {
+      "seconds": 3.609,
+      "min": 3.571,
+      "max": 3.698
+     },
+     "after": {
+      "seconds": 3.621,
+      "min": 3.583,
+      "max": 3.715
+     }
+    },
+    "petaluma": {
+     "before": {
+      "seconds": 4.005,
+      "min": 3.954,
+      "max": 4.116
+     },
+     "after": {
+      "seconds": 4.072,
+      "min": 4.017,
+      "max": 4.118
+     }
+    }
+   }
+  },
+  "2.27.6": {
+   "16 bars": {
+    "bravura": {
+     "before": {
+      "seconds": 1.05,
+      "min": 1.048,
+      "max": 1.095
+     },
+     "after": {
+      "seconds": 1.135,
+      "min": 1.113,
+      "max": 1.166
+     }
+    },
+    "leland": {
+     "before": {
+      "seconds": 0.956,
+      "min": 0.945,
+      "max": 1.002
+     },
+     "after": {
+      "seconds": 0.986,
+      "min": 0.961,
+      "max": 1.025
+     }
+    },
+    "petaluma": {
+     "before": {
+      "seconds": 1.045,
+      "min": 1.032,
+      "max": 1.075
+     },
+     "after": {
+      "seconds": 1.098,
+      "min": 1.077,
+      "max": 1.188
+     }
+    }
+   },
+   "256 bars": {
+    "bravura": {
+     "before": {
+      "seconds": 5.563,
+      "min": 5.416,
+      "max": 5.694
+     },
+     "after": {
+      "seconds": 5.703,
+      "min": 5.501,
+      "max": 5.865
+     }
+    },
+    "leland": {
+     "before": {
+      "seconds": 5.293,
+      "min": 5.11,
+      "max": 5.576
+     },
+     "after": {
+      "seconds": 5.247,
+      "min": 5.118,
+      "max": 5.46
+     }
+    },
+    "petaluma": {
+     "before": {
+      "seconds": 5.69,
+      "min": 5.624,
+      "max": 5.841
+     },
+     "after": {
+      "seconds": 5.711,
+      "min": 5.665,
+      "max": 5.93
+     }
+    }
+   }
+  }
+ }
+}

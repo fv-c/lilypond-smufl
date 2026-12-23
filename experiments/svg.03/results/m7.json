@@ -1,0 +1,78 @@
+{
+ "run-1": {
+  "2.26.0": {
+   "without adapter": {
+    "seconds": 1.63,
+    "percent": 0.0
+   },
+   "included only": {
+    "seconds": 1.61,
+    "percent": -1.2
+   },
+   "loaded, not on": {
+    "seconds": 1.86,
+    "percent": 14.3
+   },
+   "on": {
+    "seconds": 1.97,
+    "percent": 20.9
+   }
+  },
+  "2.27.6": {
+   "without adapter": {
+    "seconds": 1.62,
+    "percent": 0.0
+   },
+   "included only": {
+    "seconds": 1.61,
+    "percent": -0.4
+   },
+   "loaded, not on": {
+    "seconds": 1.86,
+    "percent": 15.0
+   },
+   "on": {
+    "seconds": 1.99,
+    "percent": 22.6
+   }
+  }
+ },
+ "run-2": {
+  "2.26.0": {
+   "without adapter": {
+    "seconds": 1.61,
+    "percent": 0.0
+   },
+   "included only": {
+    "seconds": 1.59,
+    "percent": -0.8
+   },
+   "loaded, not on": {
+    "seconds": 1.84,
+    "percent": 14.5
+   },
+   "on": {
+    "seconds": 1.97,
+    "percent": 22.4
+   }
+  },
+  "2.27.6": {
+   "without adapter": {
+    "seconds": 1.61,
+    "percent": 0.0
+   },
+   "included only": {
+    "seconds": 1.62,
+    "percent": 0.3
+   },
+   "loaded, not on": {
+    "seconds": 1.87,
+    "percent": 15.9
+   },
+   "on": {
+    "seconds": 1.98,
+    "percent": 23.0
+   }
+  }
+ }
+}

@@ -1,0 +1,1554 @@
+{
+ "01-noteheads-stems": {
+  "2.26.0/bravura/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 36,
+    "max": 0.000112,
+    "median": 5.6e-05
+   }
+  },
+  "2.26.0/leland/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 36,
+    "max": 0.000113,
+    "median": 5.6e-05
+   }
+  },
+  "2.26.0/petaluma/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 36,
+    "max": 0.000107,
+    "median": 5.8e-05
+   }
+  },
+  "2.27.6/bravura/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 36,
+    "max": 0.000112,
+    "median": 5.6e-05
+   }
+  },
+  "2.27.6/leland/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 36,
+    "max": 0.000113,
+    "median": 5.6e-05
+   }
+  },
+  "2.27.6/petaluma/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 36,
+    "max": 0.000107,
+    "median": 5.8e-05
+   }
+  }
+ },
+ "02-rests": {
+  "2.26.0/bravura/adapter": {
+   "emmentaler": {
+    "beyond": 0,
+    "glyphs": 4,
+    "max": 7.8e-05,
+    "median": 7.8e-05
+   },
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 22,
+    "max": 0.000112,
+    "median": 6.3e-05
+   }
+  },
+  "2.26.0/leland/adapter": {
+   "emmentaler": {
+    "beyond": 0,
+    "glyphs": 4,
+    "max": 7.8e-05,
+    "median": 7.8e-05
+   },
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 22,
+    "max": 0.000113,
+    "median": 6.2e-05
+   }
+  },
+  "2.26.0/petaluma/adapter": {
+   "emmentaler": {
+    "beyond": 0,
+    "glyphs": 4,
+    "max": 7.8e-05,
+    "median": 7.8e-05
+   },
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 22,
+    "max": 0.000107,
+    "median": 6.4e-05
+   }
+  },
+  "2.27.6/bravura/adapter": {
+   "emmentaler": {
+    "beyond": 0,
+    "glyphs": 4,
+    "max": 7.8e-05,
+    "median": 7.8e-05
+   },
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 22,
+    "max": 0.000112,
+    "median": 6.3e-05
+   }
+  },
+  "2.27.6/leland/adapter": {
+   "emmentaler": {
+    "beyond": 0,
+    "glyphs": 4,
+    "max": 7.8e-05,
+    "median": 7.8e-05
+   },
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 22,
+    "max": 0.000113,
+    "median": 6.2e-05
+   }
+  },
+  "2.27.6/petaluma/adapter": {
+   "emmentaler": {
+    "beyond": 0,
+    "glyphs": 4,
+    "max": 7.8e-05,
+    "median": 7.8e-05
+   },
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 22,
+    "max": 0.000107,
+    "median": 6.4e-05
+   }
+  }
+ },
+ "03-accidentals": {
+  "2.26.0/bravura/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 77,
+    "max": 0.000112,
+    "median": 6.8e-05
+   }
+  },
+  "2.26.0/leland/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 77,
+    "max": 0.000113,
+    "median": 6.7e-05
+   }
+  },
+  "2.26.0/petaluma/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 77,
+    "max": 0.000107,
+    "median": 7.1e-05
+   }
+  },
+  "2.27.6/bravura/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 77,
+    "max": 0.000112,
+    "median": 6.8e-05
+   }
+  },
+  "2.27.6/leland/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 77,
+    "max": 0.000113,
+    "median": 6.7e-05
+   }
+  },
+  "2.27.6/petaluma/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 77,
+    "max": 0.000107,
+    "median": 7.1e-05
+   }
+  }
+ },
+ "04-clefs": {
+  "2.26.0/bravura/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 34,
+    "max": 0.000112,
+    "median": 6e-05
+   }
+  },
+  "2.26.0/leland/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 34,
+    "max": 0.000113,
+    "median": 6.1e-05
+   }
+  },
+  "2.26.0/petaluma/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 34,
+    "max": 0.000107,
+    "median": 5.8e-05
+   }
+  },
+  "2.27.6/bravura/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 34,
+    "max": 0.000112,
+    "median": 6e-05
+   }
+  },
+  "2.27.6/leland/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 34,
+    "max": 0.000113,
+    "median": 6.1e-05
+   }
+  },
+  "2.27.6/petaluma/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 34,
+    "max": 0.000107,
+    "median": 5.8e-05
+   }
+  }
+ },
+ "05-time": {
+  "2.26.0/bravura/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 54,
+    "max": 0.000112,
+    "median": 5.6e-05
+   }
+  },
+  "2.26.0/leland/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 54,
+    "max": 0.000113,
+    "median": 5.6e-05
+   }
+  },
+  "2.26.0/petaluma/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 57,
+    "max": 0.000107,
+    "median": 5.8e-05
+   }
+  },
+  "2.27.6/bravura/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 54,
+    "max": 0.000112,
+    "median": 5.6e-05
+   }
+  },
+  "2.27.6/leland/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 54,
+    "max": 0.000113,
+    "median": 5.6e-05
+   }
+  },
+  "2.27.6/petaluma/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 57,
+    "max": 0.000107,
+    "median": 5.8e-05
+   }
+  }
+ },
+ "06-flags-beams": {
+  "2.26.0/bravura/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 54,
+    "max": 8.9e-05,
+    "median": 3.4e-05
+   }
+  },
+  "2.26.0/leland/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 54,
+    "max": 6.9e-05,
+    "median": 4.4e-05
+   }
+  },
+  "2.26.0/petaluma/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 54,
+    "max": 9.9e-05,
+    "median": 5.1e-05
+   }
+  },
+  "2.27.6/bravura/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 54,
+    "max": 8.9e-05,
+    "median": 3.4e-05
+   }
+  },
+  "2.27.6/leland/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 54,
+    "max": 6.9e-05,
+    "median": 4.4e-05
+   }
+  },
+  "2.27.6/petaluma/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 54,
+    "max": 9.9e-05,
+    "median": 5.1e-05
+   }
+  }
+ },
+ "07-dots-scripts-dynamics": {
+  "2.26.0/bravura/adapter": {
+   "emmentaler": {
+    "beyond": 0,
+    "glyphs": 5,
+    "max": 4.9e-05,
+    "median": 4.8e-05
+   },
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 112,
+    "max": 0.000112,
+    "median": 5.6e-05
+   }
+  },
+  "2.26.0/leland/adapter": {
+   "emmentaler": {
+    "beyond": 0,
+    "glyphs": 5,
+    "max": 4.9e-05,
+    "median": 8e-06
+   },
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 112,
+    "max": 0.000113,
+    "median": 5.6e-05
+   }
+  },
+  "2.26.0/petaluma/adapter": {
+   "emmentaler": {
+    "beyond": 0,
+    "glyphs": 5,
+    "max": 4.9e-05,
+    "median": 1.7e-05
+   },
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 112,
+    "max": 0.000107,
+    "median": 5.8e-05
+   }
+  },
+  "2.27.6/bravura/adapter": {
+   "emmentaler": {
+    "beyond": 0,
+    "glyphs": 5,
+    "max": 4.9e-05,
+    "median": 4.8e-05
+   },
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 112,
+    "max": 0.000112,
+    "median": 5.6e-05
+   }
+  },
+  "2.27.6/leland/adapter": {
+   "emmentaler": {
+    "beyond": 0,
+    "glyphs": 5,
+    "max": 4.9e-05,
+    "median": 8e-06
+   },
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 112,
+    "max": 0.000113,
+    "median": 5.6e-05
+   }
+  },
+  "2.27.6/petaluma/adapter": {
+   "emmentaler": {
+    "beyond": 0,
+    "glyphs": 5,
+    "max": 4.9e-05,
+    "median": 1.7e-05
+   },
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 112,
+    "max": 0.000107,
+    "median": 5.8e-05
+   }
+  }
+ },
+ "08-ties-slurs": {
+  "2.26.0/bravura/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 19,
+    "max": 7.8e-05,
+    "median": 4.8e-05
+   }
+  },
+  "2.26.0/leland/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 19,
+    "max": 9.5e-05,
+    "median": 3.9e-05
+   }
+  },
+  "2.26.0/petaluma/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 19,
+    "max": 9.3e-05,
+    "median": 4.5e-05
+   }
+  },
+  "2.27.6/bravura/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 19,
+    "max": 7.8e-05,
+    "median": 4.8e-05
+   }
+  },
+  "2.27.6/leland/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 19,
+    "max": 9.5e-05,
+    "median": 3.9e-05
+   }
+  },
+  "2.27.6/petaluma/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 19,
+    "max": 9.3e-05,
+    "median": 4.5e-05
+   }
+  }
+ },
+ "09-system": {
+  "2.26.0/bravura/adapter": {
+   "emmentaler": {
+    "beyond": 6,
+    "glyphs": 14,
+    "max": 0.011129,
+    "median": 4e-05
+   },
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 49,
+    "max": 6.4e-05,
+    "median": 4e-05
+   }
+  },
+  "2.26.0/leland/adapter": {
+   "emmentaler": {
+    "beyond": 6,
+    "glyphs": 14,
+    "max": 0.011129,
+    "median": 4e-05
+   },
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 49,
+    "max": 6.1e-05,
+    "median": 4e-05
+   }
+  },
+  "2.26.0/petaluma/adapter": {
+   "emmentaler": {
+    "beyond": 6,
+    "glyphs": 14,
+    "max": 0.011129,
+    "median": 2.2e-05
+   },
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 49,
+    "max": 4.9e-05,
+    "median": 2.8e-05
+   }
+  },
+  "2.27.6/bravura/adapter": {
+   "emmentaler": {
+    "beyond": 6,
+    "glyphs": 14,
+    "max": 0.011129,
+    "median": 4e-05
+   },
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 49,
+    "max": 6.4e-05,
+    "median": 4e-05
+   }
+  },
+  "2.27.6/leland/adapter": {
+   "emmentaler": {
+    "beyond": 6,
+    "glyphs": 14,
+    "max": 0.011129,
+    "median": 4e-05
+   },
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 49,
+    "max": 6.1e-05,
+    "median": 4e-05
+   }
+  },
+  "2.27.6/petaluma/adapter": {
+   "emmentaler": {
+    "beyond": 6,
+    "glyphs": 14,
+    "max": 0.011129,
+    "median": 2.2e-05
+   },
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 49,
+    "max": 4.9e-05,
+    "median": 2.8e-05
+   }
+  }
+ },
+ "10-sizes": {
+  "2.26.0/bravura/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 100,
+    "max": 0.000442,
+    "median": 9.6e-05
+   }
+  },
+  "2.26.0/leland/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 100,
+    "max": 0.000386,
+    "median": 9.1e-05
+   }
+  },
+  "2.26.0/petaluma/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 100,
+    "max": 0.000386,
+    "median": 0.000106
+   }
+  },
+  "2.27.6/bravura/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 100,
+    "max": 0.000442,
+    "median": 9.6e-05
+   }
+  },
+  "2.27.6/leland/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 100,
+    "max": 0.000386,
+    "median": 9.1e-05
+   }
+  },
+  "2.27.6/petaluma/adapter": {
+   "emmentaler": null,
+   "missing": 0,
+   "pages": [
+    1,
+    1
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 100,
+    "max": 0.000386,
+    "median": 0.000106
+   }
+  }
+ },
+ "corpus-svg": {
+  "2.26.0/bravura/adapter": {
+   "emmentaler": {
+    "beyond": 6,
+    "glyphs": 20,
+    "max": 0.011845,
+    "median": 4.6e-05
+   },
+   "missing": 0,
+   "pages": [
+    2,
+    2
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ],
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 442,
+    "max": 0.000362,
+    "median": 5.6e-05
+   }
+  },
+  "2.26.0/leland/adapter": {
+   "emmentaler": {
+    "beyond": 6,
+    "glyphs": 20,
+    "max": 0.011896,
+    "median": 4.5e-05
+   },
+   "missing": 0,
+   "pages": [
+    2,
+    2
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ],
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 442,
+    "max": 0.000448,
+    "median": 4.6e-05
+   }
+  },
+  "2.26.0/petaluma/adapter": {
+   "emmentaler": {
+    "beyond": 6,
+    "glyphs": 22,
+    "max": 0.0119,
+    "median": 4.3e-05
+   },
+   "missing": 0,
+   "pages": [
+    2,
+    2
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ],
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 458,
+    "max": 0.000376,
+    "median": 5e-05
+   }
+  },
+  "2.27.6/bravura/adapter": {
+   "emmentaler": {
+    "beyond": 6,
+    "glyphs": 20,
+    "max": 0.011845,
+    "median": 4.6e-05
+   },
+   "missing": 0,
+   "pages": [
+    2,
+    2
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ],
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 442,
+    "max": 0.000362,
+    "median": 5.6e-05
+   }
+  },
+  "2.27.6/leland/adapter": {
+   "emmentaler": {
+    "beyond": 6,
+    "glyphs": 20,
+    "max": 0.011896,
+    "median": 4.5e-05
+   },
+   "missing": 0,
+   "pages": [
+    2,
+    2
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ],
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 442,
+    "max": 0.000448,
+    "median": 4.6e-05
+   }
+  },
+  "2.27.6/petaluma/adapter": {
+   "emmentaler": {
+    "beyond": 6,
+    "glyphs": 22,
+    "max": 0.0119,
+    "median": 4.3e-05
+   },
+   "missing": 0,
+   "pages": [
+    2,
+    2
+   ],
+   "size_mm": [
+    [
+     210.0,
+     297.0
+    ],
+    [
+     210.0,
+     297.0
+    ]
+   ],
+   "size_ok": true,
+   "smufl": {
+    "beyond": 0,
+    "glyphs": 458,
+    "max": 0.000376,
+    "median": 5e-05
+   }
+  }
+ }
+}

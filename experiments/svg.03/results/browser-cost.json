@@ -1,0 +1,111 @@
+{
+ "chrome": {
+  "plain": {
+   "pages": 11,
+   "elements": 28906,
+   "ms": 97,
+   "min": 93,
+   "max": 102
+  },
+  "text": {
+   "pages": 9,
+   "elements": 35060,
+   "ms": 137,
+   "min": 130,
+   "max": 155
+  },
+  "path": {
+   "pages": 9,
+   "elements": 28896,
+   "ms": 127,
+   "min": 116,
+   "max": 133
+  },
+  "adapter": {
+   "pages": 9,
+   "elements": 28896,
+   "ms": 134,
+   "min": 120,
+   "max": 140
+  },
+  "use": {
+   "pages": 9,
+   "elements": 29041,
+   "ms": 132,
+   "min": 124,
+   "max": 216
+  },
+  "native-use": {
+   "pages": 9,
+   "elements": 29168,
+   "ms": 126,
+   "min": 119,
+   "max": 143
+  },
+  "font-woff": {
+   "pages": 9,
+   "elements": 35060,
+   "ms": 169,
+   "min": 153,
+   "max": 239
+  },
+  "cairo": {
+   "pages": 9,
+   "elements": 19762,
+   "ms": 136,
+   "min": 127,
+   "max": 153
+  }
+ },
+ "firefox": {
+  "engine": "Firefox 162.0.2",
+  "plain": {
+   "pages": 11,
+   "ms": 95,
+   "min": 91,
+   "max": 111
+  },
+  "text": {
+   "pages": 9,
+   "ms": 135,
+   "min": 121,
+   "max": 159
+  },
+  "path": {
+   "pages": 9,
+   "ms": 118,
+   "min": 98,
+   "max": 129
+  },
+  "adapter": {
+   "pages": 9,
+   "ms": 111,
+   "min": 96,
+   "max": 126
+  },
+  "use": {
+   "pages": 9,
+   "ms": 112,
+   "min": 100,
+   "max": 118
+  },
+  "native-use": {
+   "pages": 9,
+   "ms": 126,
+   "min": 120,
+   "max": 155
+  },
+  "font-woff": {
+   "pages": 9,
+   "ms": 137,
+   "min": 123,
+   "max": 153
+  },
+  "cairo": {
+   "pages": 9,
+   "ms": 121,
+   "min": 101,
+   "max": 142
+  }
+ }
+}

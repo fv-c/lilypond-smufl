@@ -1,0 +1,657 @@
+{
+ "repeat": 5,
+ "scores": {
+  "2.26.0": {
+   "varied-16": {
+    "plain": {
+     "seconds": 2.753,
+     "min": 2.742,
+     "max": 2.79,
+     "memory_mb": 118.727,
+     "pages": 1,
+     "bytes": 243837,
+     "gzip": 16437,
+     "elements": 1810,
+     "uses": 0,
+     "paths": 392
+    },
+    "text": {
+     "seconds": 0.842,
+     "min": 0.816,
+     "max": 0.857,
+     "memory_mb": 121.379,
+     "pages": 1,
+     "bytes": 166412,
+     "gzip": 9618,
+     "elements": 2202,
+     "uses": 0,
+     "paths": 0
+    },
+    "path": {
+     "seconds": 0.889,
+     "min": 0.875,
+     "max": 0.891,
+     "memory_mb": 120.477,
+     "pages": 1,
+     "bytes": 483724,
+     "gzip": 39715,
+     "elements": 1810,
+     "uses": 0,
+     "paths": 392
+    },
+    "adapter": {
+     "seconds": 1.013,
+     "min": 1.004,
+     "max": 1.032,
+     "memory_mb": 155.074,
+     "pages": 1,
+     "bytes": 483724,
+     "gzip": 39715,
+     "elements": 1810,
+     "uses": 0,
+     "paths": 392
+    },
+    "path-cairo": {
+     "seconds": 0.936,
+     "min": 0.92,
+     "max": 0.988,
+     "memory_mb": 257.855,
+     "pages": 1,
+     "bytes": 489309,
+     "gzip": 40043,
+     "elements": 1810,
+     "uses": 0,
+     "paths": 392
+    },
+    "svgfont": {
+     "seconds": 16.858,
+     "min": 15.877,
+     "max": 17.84,
+     "memory_mb": 181.424,
+     "pages": 1,
+     "bytes": 309330,
+     "gzip": 29092,
+     "elements": 1810,
+     "uses": 0,
+     "paths": 392
+    },
+    "native-use": {
+     "seconds": 16.411,
+     "min": 15.817,
+     "max": 17.004,
+     "memory_mb": 169.023,
+     "pages": 1,
+     "bytes": 169520,
+     "gzip": 14263,
+     "elements": 1842,
+     "uses": 392,
+     "paths": 16
+    },
+    "cairo": {
+     "seconds": 0.808,
+     "min": 0.804,
+     "max": 0.811,
+     "memory_mb": 120.988,
+     "pages": 1,
+     "bytes": 217765,
+     "gzip": 33518,
+     "elements": 1252,
+     "uses": 395,
+     "paths": 441
+    },
+    "use": {
+     "rewrite_seconds": 0.001,
+     "pages": 1,
+     "bytes": 171775,
+     "gzip": 14032,
+     "elements": 1827,
+     "uses": 392,
+     "paths": 16
+    },
+    "font-woff": {
+     "rewrite_seconds": 0.017,
+     "pages": 1,
+     "bytes": 183277,
+     "gzip": 19157,
+     "elements": 2202,
+     "uses": 0,
+     "paths": 0
+    }
+   },
+   "varied-64": {
+    "plain": {
+     "seconds": 9.799,
+     "min": 9.711,
+     "max": 10.219,
+     "memory_mb": 188.309,
+     "pages": 3,
+     "bytes": 969173,
+     "gzip": 64558,
+     "elements": 7234,
+     "uses": 0,
+     "paths": 1548
+    },
+    "text": {
+     "seconds": 1.299,
+     "min": 1.273,
+     "max": 1.336,
+     "memory_mb": 167.621,
+     "pages": 3,
+     "bytes": 665957,
+     "gzip": 38148,
+     "elements": 8782,
+     "uses": 0,
+     "paths": 0
+    },
+    "path": {
+     "seconds": 1.468,
+     "min": 1.445,
+     "max": 1.519,
+     "memory_mb": 184.07,
+     "pages": 3,
+     "bytes": 1911671,
+     "gzip": 157468,
+     "elements": 7234,
+     "uses": 0,
+     "paths": 1548
+    },
+    "adapter": {
+     "seconds": 1.606,
+     "min": 1.542,
+     "max": 1.629,
+     "memory_mb": 184.391,
+     "pages": 3,
+     "bytes": 1911671,
+     "gzip": 157468,
+     "elements": 7234,
+     "uses": 0,
+     "paths": 1548
+    },
+    "path-cairo": {
+     "seconds": 1.525,
+     "min": 1.499,
+     "max": 1.548,
+     "memory_mb": 304.699,
+     "pages": 3,
+     "bytes": 1933702,
+     "gzip": 159101,
+     "elements": 7234,
+     "uses": 0,
+     "paths": 1548
+    },
+    "cairo": {
+     "seconds": 1.236,
+     "min": 1.192,
+     "max": 1.277,
+     "memory_mb": 135.41,
+     "pages": 3,
+     "bytes": 858329,
+     "gzip": 128883,
+     "elements": 4971,
+     "uses": 1573,
+     "paths": 1767
+    },
+    "use": {
+     "rewrite_seconds": 0.004,
+     "pages": 3,
+     "bytes": 677060,
+     "gzip": 51356,
+     "elements": 7283,
+     "uses": 1548,
+     "paths": 46
+    },
+    "font-woff": {
+     "rewrite_seconds": 0.051,
+     "pages": 3,
+     "bytes": 721716,
+     "gzip": 65962,
+     "elements": 8782,
+     "uses": 0,
+     "paths": 0
+    }
+   },
+   "repeated-50": {
+    "plain": {
+     "seconds": 10.408,
+     "min": 10.272,
+     "max": 10.978,
+     "memory_mb": 171.754,
+     "pages": 2,
+     "bytes": 847819,
+     "gzip": 41659,
+     "elements": 7731,
+     "uses": 0,
+     "paths": 1676
+    },
+    "text": {
+     "seconds": 1.462,
+     "min": 1.456,
+     "max": 1.63,
+     "memory_mb": 167.086,
+     "pages": 2,
+     "bytes": 729996,
+     "gzip": 25384,
+     "elements": 9279,
+     "uses": 0,
+     "paths": 0
+    },
+    "path": {
+     "seconds": 1.566,
+     "min": 1.562,
+     "max": 1.757,
+     "memory_mb": 172.57,
+     "pages": 2,
+     "bytes": 1243888,
+     "gzip": 47656,
+     "elements": 7611,
+     "uses": 0,
+     "paths": 1668
+    },
+    "adapter": {
+     "seconds": 1.686,
+     "min": 1.632,
+     "max": 1.763,
+     "memory_mb": 170.43,
+     "pages": 2,
+     "bytes": 1243888,
+     "gzip": 47656,
+     "elements": 7611,
+     "uses": 0,
+     "paths": 1668
+    },
+    "path-cairo": {
+     "seconds": 1.607,
+     "min": 1.552,
+     "max": 1.641,
+     "memory_mb": 242.836,
+     "pages": 2,
+     "bytes": 1268058,
+     "gzip": 47954,
+     "elements": 7611,
+     "uses": 0,
+     "paths": 1668
+    },
+    "cairo": {
+     "seconds": 1.405,
+     "min": 1.379,
+     "max": 1.424,
+     "memory_mb": 122.23,
+     "pages": 2,
+     "bytes": 821789,
+     "gzip": 100000,
+     "elements": 5180,
+     "uses": 1698,
+     "paths": 1763
+    },
+    "use": {
+     "rewrite_seconds": 0.003,
+     "pages": 2,
+     "bytes": 719123,
+     "gzip": 29505,
+     "elements": 7624,
+     "uses": 1668,
+     "paths": 11
+    },
+    "font-woff": {
+     "rewrite_seconds": 0.029,
+     "pages": 2,
+     "bytes": 772802,
+     "gzip": 40702,
+     "elements": 9279,
+     "uses": 0,
+     "paths": 0
+    }
+   }
+  },
+  "2.27.6": {
+   "varied-16": {
+    "plain": {
+     "seconds": 0.742,
+     "min": 0.737,
+     "max": 0.785,
+     "memory_mb": 106.996,
+     "pages": 1,
+     "bytes": 243837,
+     "gzip": 16436,
+     "elements": 1810,
+     "uses": 0,
+     "paths": 392
+    },
+    "text": {
+     "seconds": 0.896,
+     "min": 0.891,
+     "max": 0.942,
+     "memory_mb": 130.715,
+     "pages": 1,
+     "bytes": 166412,
+     "gzip": 9618,
+     "elements": 2202,
+     "uses": 0,
+     "paths": 0
+    },
+    "path": {
+     "seconds": 1.032,
+     "min": 1.017,
+     "max": 1.061,
+     "memory_mb": 140.199,
+     "pages": 1,
+     "bytes": 483724,
+     "gzip": 39715,
+     "elements": 1810,
+     "uses": 0,
+     "paths": 392
+    },
+    "adapter": {
+     "seconds": 1.111,
+     "min": 1.105,
+     "max": 1.168,
+     "memory_mb": 157.348,
+     "pages": 1,
+     "bytes": 483724,
+     "gzip": 39715,
+     "elements": 1810,
+     "uses": 0,
+     "paths": 392
+    },
+    "path-cairo": {
+     "seconds": 1.038,
+     "min": 1.031,
+     "max": 1.042,
+     "memory_mb": 277.367,
+     "pages": 1,
+     "bytes": 489309,
+     "gzip": 40043,
+     "elements": 1810,
+     "uses": 0,
+     "paths": 392
+    },
+    "svgfont": {
+     "seconds": 1.548,
+     "min": 1.537,
+     "max": 1.574,
+     "memory_mb": 144.457,
+     "pages": 1,
+     "bytes": 309330,
+     "gzip": 29092,
+     "elements": 1810,
+     "uses": 0,
+     "paths": 392
+    },
+    "native-use": {
+     "seconds": 1.617,
+     "min": 1.58,
+     "max": 2.749,
+     "memory_mb": 149.426,
+     "pages": 1,
+     "bytes": 169520,
+     "gzip": 14263,
+     "elements": 1842,
+     "uses": 392,
+     "paths": 16
+    },
+    "cairo": {
+     "seconds": 0.838,
+     "min": 0.833,
+     "max": 0.87,
+     "memory_mb": 122.426,
+     "pages": 1,
+     "bytes": 217769,
+     "gzip": 33521,
+     "elements": 1252,
+     "uses": 395,
+     "paths": 441
+    },
+    "use": {
+     "rewrite_seconds": 0.001,
+     "pages": 1,
+     "bytes": 171775,
+     "gzip": 14032,
+     "elements": 1827,
+     "uses": 392,
+     "paths": 16
+    },
+    "font-woff": {
+     "rewrite_seconds": 0.017,
+     "pages": 1,
+     "bytes": 183277,
+     "gzip": 19157,
+     "elements": 2202,
+     "uses": 0,
+     "paths": 0
+    }
+   },
+   "varied-64": {
+    "plain": {
+     "seconds": 1.271,
+     "min": 1.255,
+     "max": 1.321,
+     "memory_mb": 151.449,
+     "pages": 3,
+     "bytes": 969173,
+     "gzip": 64555,
+     "elements": 7234,
+     "uses": 0,
+     "paths": 1548
+    },
+    "text": {
+     "seconds": 1.5,
+     "min": 1.486,
+     "max": 1.535,
+     "memory_mb": 167.414,
+     "pages": 3,
+     "bytes": 665880,
+     "gzip": 38160,
+     "elements": 8782,
+     "uses": 0,
+     "paths": 0
+    },
+    "path": {
+     "seconds": 1.823,
+     "min": 1.818,
+     "max": 1.854,
+     "memory_mb": 185.344,
+     "pages": 3,
+     "bytes": 1911594,
+     "gzip": 157969,
+     "elements": 7234,
+     "uses": 0,
+     "paths": 1548
+    },
+    "adapter": {
+     "seconds": 1.918,
+     "min": 1.905,
+     "max": 1.934,
+     "memory_mb": 184.41,
+     "pages": 3,
+     "bytes": 1911671,
+     "gzip": 157468,
+     "elements": 7234,
+     "uses": 0,
+     "paths": 1548
+    },
+    "path-cairo": {
+     "seconds": 1.908,
+     "min": 1.887,
+     "max": 1.931,
+     "memory_mb": 303.688,
+     "pages": 3,
+     "bytes": 1933625,
+     "gzip": 160260,
+     "elements": 7234,
+     "uses": 0,
+     "paths": 1548
+    },
+    "svgfont": {
+     "seconds": 2.126,
+     "min": 2.116,
+     "max": 2.189,
+     "memory_mb": 193.281,
+     "pages": 3,
+     "bytes": 1226770,
+     "gzip": 113222,
+     "elements": 7234,
+     "uses": 0,
+     "paths": 1548
+    },
+    "native-use": {
+     "seconds": 2.155,
+     "min": 2.143,
+     "max": 2.189,
+     "memory_mb": 196.598,
+     "pages": 3,
+     "bytes": 667972,
+     "gzip": 52068,
+     "elements": 7326,
+     "uses": 1548,
+     "paths": 46
+    },
+    "cairo": {
+     "seconds": 1.292,
+     "min": 1.276,
+     "max": 1.295,
+     "memory_mb": 134.594,
+     "pages": 3,
+     "bytes": 858341,
+     "gzip": 128893,
+     "elements": 4971,
+     "uses": 1573,
+     "paths": 1767
+    },
+    "use": {
+     "rewrite_seconds": 0.004,
+     "pages": 3,
+     "bytes": 676983,
+     "gzip": 51419,
+     "elements": 7283,
+     "uses": 1548,
+     "paths": 46
+    },
+    "font-woff": {
+     "rewrite_seconds": 0.051,
+     "pages": 3,
+     "bytes": 721639,
+     "gzip": 66337,
+     "elements": 8782,
+     "uses": 0,
+     "paths": 0
+    }
+   },
+   "repeated-50": {
+    "plain": {
+     "seconds": 1.401,
+     "min": 1.376,
+     "max": 1.476,
+     "memory_mb": 148.105,
+     "pages": 2,
+     "bytes": 847819,
+     "gzip": 41657,
+     "elements": 7731,
+     "uses": 0,
+     "paths": 1676
+    },
+    "text": {
+     "seconds": 1.699,
+     "min": 1.694,
+     "max": 1.763,
+     "memory_mb": 173.801,
+     "pages": 2,
+     "bytes": 729996,
+     "gzip": 25384,
+     "elements": 9279,
+     "uses": 0,
+     "paths": 0
+    },
+    "path": {
+     "seconds": 1.926,
+     "min": 1.86,
+     "max": 1.969,
+     "memory_mb": 173.055,
+     "pages": 2,
+     "bytes": 1243888,
+     "gzip": 47656,
+     "elements": 7611,
+     "uses": 0,
+     "paths": 1668
+    },
+    "adapter": {
+     "seconds": 2.046,
+     "min": 1.982,
+     "max": 2.087,
+     "memory_mb": 171.613,
+     "pages": 2,
+     "bytes": 1243888,
+     "gzip": 47656,
+     "elements": 7611,
+     "uses": 0,
+     "paths": 1668
+    },
+    "path-cairo": {
+     "seconds": 1.905,
+     "min": 1.865,
+     "max": 2.19,
+     "memory_mb": 242.82,
+     "pages": 2,
+     "bytes": 1268058,
+     "gzip": 47954,
+     "elements": 7611,
+     "uses": 0,
+     "paths": 1668
+    },
+    "svgfont": {
+     "seconds": 2.04,
+     "min": 2.02,
+     "max": 2.197,
+     "memory_mb": 176.477,
+     "pages": 2,
+     "bytes": 894530,
+     "gzip": 41626,
+     "elements": 7611,
+     "uses": 0,
+     "paths": 1668
+    },
+    "native-use": {
+     "seconds": 2.141,
+     "min": 2.043,
+     "max": 2.174,
+     "memory_mb": 178.188,
+     "pages": 2,
+     "bytes": 709162,
+     "gzip": 29008,
+     "elements": 7633,
+     "uses": 1668,
+     "paths": 11
+    },
+    "cairo": {
+     "seconds": 1.522,
+     "min": 1.494,
+     "max": 1.569,
+     "memory_mb": 123.461,
+     "pages": 2,
+     "bytes": 821797,
+     "gzip": 100007,
+     "elements": 5180,
+     "uses": 1698,
+     "paths": 1763
+    },
+    "use": {
+     "rewrite_seconds": 0.003,
+     "pages": 2,
+     "bytes": 719123,
+     "gzip": 29505,
+     "elements": 7624,
+     "uses": 1668,
+     "paths": 11
+    },
+    "font-woff": {
+     "rewrite_seconds": 0.029,
+     "pages": 2,
+     "bytes": 772802,
+     "gzip": 40702,
+     "elements": 9279,
+     "uses": 0,
+     "paths": 0
+    }
+   }
+  }
+ }
+}

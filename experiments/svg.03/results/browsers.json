@@ -1,0 +1,183 @@
+{
+ "chrome": {
+  "control_network_seen": {
+   "requests": 1,
+   "resources": 1
+  },
+  "csp_strict_fill": [
+   "rgb(0, 0, 0)"
+  ],
+  "engine": "Chrome/159.0.8154.113",
+  "headless": true,
+  "other_fill": [
+   "rgb(0, 0, 0)",
+   "rgb(255, 0, 0)"
+  ],
+  "pages": 111,
+  "picture_moved_max": {
+   "control-plain-csp-strict": 0.00296,
+   "csp-inline": 0,
+   "csp-strict": 0.00309,
+   "hidden": 0,
+   "img": 0.00751,
+   "stack": 0,
+   "standalone": 0.00751
+  },
+  "problems": [],
+  "totals": {
+   "clicked": 4372,
+   "empty": 0,
+   "glyphs": 12526,
+   "linked": 8824,
+   "miss": 0,
+   "noPixel": 0,
+   "nothing": 0,
+   "other": 0,
+   "own": 8824,
+   "right": 4372,
+   "sameGrob": 0,
+   "wrong": 0
+  }
+ },
+ "firefox": {
+  "control_network_seen": {
+   "requests": 1,
+   "resources": 1
+  },
+  "csp_strict_fill": [
+   "rgb(0, 0, 0)",
+   "rgb(0, 0, 238)"
+  ],
+  "engine": "Firefox 162.0.2",
+  "headless": false,
+  "other_fill": [
+   "rgb(0, 0, 0)",
+   "rgb(255, 0, 0)"
+  ],
+  "pages": 111,
+  "picture_moved_max": {
+   "control-plain-csp-strict": 0.00288,
+   "csp-inline": 0,
+   "csp-strict": 0.00301,
+   "hidden": 0,
+   "img": 0.02946,
+   "stack": 0,
+   "standalone": 0
+  },
+  "problems": [],
+  "totals": {
+   "clicked": 4372,
+   "empty": 0,
+   "glyphs": 12526,
+   "linked": 8824,
+   "miss": 0,
+   "noPixel": 0,
+   "nothing": 0,
+   "other": 0,
+   "own": 8824,
+   "right": 4372,
+   "sameGrob": 0,
+   "wrong": 0
+  }
+ },
+ "safari": {
+  "control_network_seen": {
+   "requests": 0,
+   "resources": 1
+  },
+  "csp_strict_fill": [
+   "rgb(0, 0, 0)"
+  ],
+  "engine": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6.1 Safari/605.1.15",
+  "headless": null,
+  "img_drawn_by_safari": {
+   "2.26.0-bravura-notation-img": {
+    "moved_from_chrome": 0.01874,
+    "reference_size": [
+     820,
+     1140
+    ],
+    "size": [
+     793,
+     1122
+    ]
+   },
+   "2.26.0-leland-notation-img": {
+    "moved_from_chrome": 0.01888,
+    "reference_size": [
+     820,
+     1140
+    ],
+    "size": [
+     793,
+     1122
+    ]
+   },
+   "2.26.0-petaluma-notation-img": {
+    "moved_from_chrome": 0.04281,
+    "reference_size": [
+     820,
+     1140
+    ],
+    "size": [
+     793,
+     1122
+    ]
+   },
+   "2.27.6-bravura-notation-img": {
+    "moved_from_chrome": 0.01874,
+    "reference_size": [
+     820,
+     1140
+    ],
+    "size": [
+     793,
+     1122
+    ]
+   },
+   "2.27.6-leland-notation-img": {
+    "moved_from_chrome": 0.01888,
+    "reference_size": [
+     820,
+     1140
+    ],
+    "size": [
+     793,
+     1122
+    ]
+   },
+   "2.27.6-petaluma-notation-img": {
+    "moved_from_chrome": 0.04281,
+    "reference_size": [
+     820,
+     1140
+    ],
+    "size": [
+     793,
+     1122
+    ]
+   }
+  },
+  "other_fill": [
+   "rgb(0, 0, 0)",
+   "rgb(255, 0, 0)"
+  ],
+  "pages": 105,
+  "picture_moved_max": {},
+  "problems": [],
+  "totals": {
+   "clicked": 0,
+   "empty": 0,
+   "glyphs": 12526,
+   "linked": 8824,
+   "miss": 0,
+   "noPixel": 0,
+   "nothing": 0,
+   "other": 0,
+   "own": 8824,
+   "right": 0,
+   "sameGrob": 0,
+   "wrong": 0
+  }
+ }
+}
