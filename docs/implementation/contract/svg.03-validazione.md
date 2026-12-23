@@ -1,8 +1,8 @@
 # SVG.03 — Validazione del SVG con i contorni
 
-Stato: eseguito il 2026-12-23 sul branch `task/svg.03-validation`. Esito **PARTIAL**: quattro criteri
-richiedono piattaforme o strumenti non disponibili ([tabella](#criteri)). Nessuna soglia e nessun
-criterio modificati, nessuna deroga chiesta, adapter e core non toccati, strategia D non implementata.
+Stato: eseguito il 2026-12-23 sul branch `task/svg.03-validation`. Esito **PARTIAL**: due criteri
+restano parziali ([tabella](#criteri)). Nessuna soglia e nessun criterio modificati, nessuna deroga
+chiesta, adapter e core non toccati, strategia D non implementata.
 Brief: [svg.03](../operativi/svg/svg.03.md). Strumenti: [experiments/svg.03](../../../experiments/svg.03/README.md).
 
 Ogni affermazione è di uno di tre tipi: **provato** (eseguito qui, con l'uscita osservata),
@@ -12,27 +12,32 @@ Ogni affermazione è di uno di tre tipi: **provato** (eseguito qui, con l'uscita
 
 MacBook Pro (M3 Max, alimentato), macOS 14.8.9. LilyPond 2.26.0 e 2.27.6 fissati, x86_64 sotto
 Rosetta 2. Bravura 1.482, Leland 0.80, Petaluma 1.065 con gli SHA-256 del brief, **installati anche
-nel sistema** (`/Library/Fonts`). Chrome 159.0.8154.113 senza finestra, Firefox 162.0.2 (scaricato da
-mozilla.org in una cartella temporanea, profilo nuovo, con finestra), applicazione Safari 26.6.1,
-Python 3.13.0, Node 25.8.1.
+nel sistema del Mac** (`/Library/Fonts`). Chrome 159.0.8154.113 senza finestra, Firefox 162.0.2
+(scaricato da mozilla.org in una cartella temporanea, profilo nuovo, con finestra), applicazione Safari
+26.6.1, Python 3.13.0, Node 25.8.1.
+
+Dispositivi veri, collegati via USB:
+
+- **iPad Air 13** (iPad15,5), iPadOS 27.2, Safari 27.2. Non pilotabile (modalità sviluppatore spenta):
+  le pagine si percorrono da sole, l'utente tocca e guarda. Server raggiungibile solo dal cavo.
+- **Tablet Huawei AGS-L09**, Android 7.0, Chrome 114, 800×1280. Pilotato via `adb` e dal protocollo
+  DevTools; pagine servite su `127.0.0.1` del Mac e raggiunte con `adb reverse`.
 
 ## Matrice piattaforma × prova
 
-| Prova | macOS Chrome | macOS Firefox | macOS Safari | iPad | Android | Windows / Linux |
+| Prova | macOS Chrome | macOS Firefox | macOS Safari | iPad Safari | Android Chrome | Windows / Linux |
 |---|---|---|---|---|---|---|
-| file (`file://`), inline, `<img>` | sì | sì | sì | non verificato | non verificato | non verificato |
-| SVG da solo | sì | sì | sì, solo a vista | non verificato | non verificato | non verificato |
-| due SVG in pagina, primo nascosto | sì | sì | sì | non verificato | non verificato | non verificato |
-| CSP (due politiche) | sì | sì, con link blu (sotto) | sì | non verificato | non verificato | non verificato |
-| 0 richieste di rete | sì | sì | sì, con un metodo più debole | non verificato | non verificato | non verificato |
-| il motore trova ogni glifo con link | sì | sì | sì | non verificato | non verificato | non verificato |
-| clic vero del puntatore | sì | sì | **non verificato** | tocco non verificato | tocco non verificato | non verificato |
-| font assente dal sistema | non verificato | non verificato | non verificato | non verificato | non verificato | non verificato |
+| `file://` | sì | sì | sì | no, HTTP sul cavo | no, HTTP sul cavo | non verificato |
+| inline e `<img>` | sì | sì | sì | sì | sì | non verificato |
+| SVG da solo | sì | sì | solo a vista | non verificato | sì | non verificato |
+| due SVG in pagina, primo nascosto | sì | sì | sì | sì | sì | non verificato |
+| CSP (due politiche) | sì | sì, con link blu (sotto) | sì | sì | sì | non verificato |
+| 0 richieste di rete | sì | sì | sì, metodo più debole | sì, metodo più debole | sì | non verificato |
+| il motore trova ogni glifo con link | sì | sì | sì | sì | sì | non verificato |
+| clic o tocco vero | sì | sì | **non verificato** | col dito, campione | sì ([risultati](#tocco-sui-dispositivi-provato)) | non verificato |
+| font assente dal sistema | no: installati | no: installati | no: installati | **sì** | **sì** | non verificato |
 
-Dispositivi: al momento delle prove iPad e Android erano impegnati (l'utente chiede di essere
-interpellato prima di usarli) e il computer Windows non era disponibile. Il
-[kit](../../../experiments/svg.03/kit.py) è pronto. **Nessun dispositivo è stato simulato**: la prova
-di funzionamento del kit in Chrome a dimensione di telefono non conta come prova su dispositivo.
+Il computer Windows non era disponibile. **Nessun dispositivo è stato simulato.**
 
 ## Browser (provato)
 
@@ -41,19 +46,22 @@ tre di controllo. Ogni pagina chiede al motore, glifo per glifo, se nel punto de
 (`elementFromPoint`); sulle pagine inline Chrome e Firefox lo cliccano poi con il puntatore del
 protocollo di automazione.
 
-| | Chrome | Firefox | Safari |
-|---|---|---|---|
-| pagine percorse | 111 | 111 | 105 (senza i sei SVG da soli) |
-| istanze di glifo controllate | 12 526 | 12 526 | 12 526 |
-| di cui con link, raggiunte | 8824 su 8824 | 8824 su 8824 | 8824 su 8824 |
-| clic veri, link giusto | 4372 su 4372 | 4372 su 4372 | non eseguiti |
-| clic sul link sbagliato | 0 | 0 | — |
-| richieste di rete delle pagine | 0 | 0 | 0 risorse |
+| | Chrome | Firefox | Safari | iPad | Android |
+|---|---|---|---|---|---|
+| pagine percorse | 111 | 111 | 105 (senza i sei SVG da soli) | 105 (come Safari) | 111 |
+| istanze di glifo controllate | 12 526 | 12 526 | 12 526 | 12 526 | 12 526 |
+| di cui con link, raggiunte | 8824 su 8824 | 8824 su 8824 | 8824 su 8824 | 8824 su 8824 | 8824 su 8824 |
+| clic o tocchi automatici sul link giusto | 4372 su 4372 | 4372 su 4372 | non eseguiti | non eseguiti | 4070 su 4372 |
+| sul link sbagliato | 0 | 0 | — | — | 10 |
+| richieste di rete delle pagine | 0 | 0 | 0 risorse | 0 risorse | 0 |
 
-- I glifi senza link (chiavi, armature, indicazioni di tempo e simili) non ne hanno nemmeno con
-  `svg-text keep`: tolti i glifi, i due file sono uguali byte per byte.
-- La pagina di controllo, che chiede un'immagine a `127.0.0.1`, è rilevata: la prova «0 richieste»
-  può vedere una richiesta. In Safari non c'è un monitor di rete: si usano la Resource Timing API della
+- I glifi senza link (chiavi, indicazioni di tempo, **alterazioni delle note** e simili) non ne hanno
+  nemmeno con `svg-text keep`: tolti i glifi, i due file sono uguali byte per byte. Le alterazioni in
+  chiave il link ce l'hanno, e porta a `\key`. Che le alterazioni delle note non ne abbiano è di
+  LilyPond: verificato con la 2.26.0 senza adapter.
+- La pagina di controllo, che chiede un'immagine a `127.0.0.1`, è rilevata ovunque: la prova «0
+  richieste» può vedere una richiesta. L'icona (`favicon.ico`) che il browser chiede da sé a un server
+  non è contata. In Safari non c'è un monitor di rete: si usano la Resource Timing API della
   pagina e il registro del raccoglitore locale, che ha visto solo la richiesta del controllo.
 - Safari non si lascia pilotare senza cambiare le sue impostazioni: le pagine si passano da sole i
   risultati. Lì il test di collisione è del motore, ma **nessun clic vero è stato fatto**.
@@ -65,12 +73,12 @@ protocollo di automazione.
 
 Confronto delle schermate con la pagina inline dello stesso motore (`moved` di SVG.01, limite 1 %).
 
-| Pagina | Chrome | Firefox |
-|---|---|---|
-| due SVG impilati; primo nascosto; CSP che ammette gli stili | 0 % | 0 % |
-| SVG da solo | 0,75 % | 0 % |
-| `<img>` | 0,75 % | **2,9 %** |
-| CSP che vieta gli stili | 0,31 % | 0,30 % |
+| Pagina | Chrome | Firefox | Android |
+|---|---|---|---|
+| due SVG impilati; primo nascosto; CSP che ammette gli stili | 0 % | 0 % | 0 % |
+| SVG da solo | 0,75 % | 0 % | 0 % |
+| `<img>` | 0,75 % | **2,9 %** | 0 % |
+| CSP che vieta gli stili | 0,31 % | 0,30 % | 0,75 % |
 
 - `<img>` in Firefox supera l'1 %. Le differenze viste stanno nell'antialiasing di righi e gambi; le
   stesse pagine a densità 3× scendono allo 0,04 %. Che a densità 1 lo scarto sia solo antialiasing è
@@ -83,6 +91,40 @@ Confronto delle schermate con la pagina inline dello stesso motore (`moved` di S
   dell'1,9–4,3 % (motori diversi, nessuna soglia applicabile); inline, da solo, due SVG e CSP severa
   sono stati guardati a schermo su un caso ciascuno, senza glifi mancanti o fuori posto. È un
   controllo **a vista**, non una misura.
+- iPad: `<img>` riletto da `canvas` differisce da Chrome del 2,5–4,6 %. L'utente ha visto le sezioni
+  inline, `<img>` e a due SVG complete (**a vista**).
+
+### Font assente dal sistema (provato)
+
+- **Android:** fra i 149 file di `/system/fonts` nessuno è Bravura, Leland, Petaluma, Emmentaler o SMuFL;
+  la pagina non rileva Bravura; il controllo con i glifi come testo mostra riquadri vuoti (schermata), e
+  nella stessa pagina la musica con i contorni è completa.
+- **iPad:** la pagina non rileva Bravura e l'utente vede riquadri vuoti nel controllo e la musica completa
+  altrove. L'elenco dei font di iPadOS non è leggibile da qui.
+
+### Tocco sui dispositivi (provato)
+
+**Android**, tocchi generati dentro Chrome su ogni glifo con link di ogni pagina inline, mirati
+sull'inchiostro:
+
+| | Tocchi | Link giusto | A vuoto | Link sbagliato |
+|---|---|---|---|---|
+| adapter | 4372 | 4070 (93,1 %) | 292 (6,7 %) | 10 (0,2 %) |
+| controllo: LilyPond senza adapter, una pagina | 132 | 121 (91,7 %) | 11 (8,3 %) | 0 |
+| adapter, tocchi di Android (`adb input tap`), campione | 78 | 77 | 0 | 1 |
+
+- I 10 link sbagliati sono tutti una **dinamica** accanto a una sillaba del testo cantato: si apre il
+  link della sillaba.
+- A vuoto restano soprattutto tocchi su simboli piccoli: sui 252 esaminati il riquadro mediano è di
+  9 × 7 px CSS, circa 2 × 1,5 mm sullo schermo. In 189 il glifo è proprio l'elemento nel punto del clic, ma
+  Chrome consegna il clic a una linea vicina o allo sfondo; negli altri 63 il punto era già fuori.
+- **Valutazione:** è la correzione del tocco di Chrome, che sceglie un bersaglio nel raggio del dito. Il
+  controllo senza adapter ha una quota simile di tocchi a vuoto, ma è una sola pagina con un'altra
+  impaginazione: non prova che i link sbagliati si avrebbero anche lì.
+
+**iPad**, col dito, a mano: nel primo giro tre tocchi registrati, su nota, pausa e dinamica (quelli a vuoto non lo erano); nel secondo
+sei tocchi, quattro sul simbolo (nota, corona, trillo, dinamica) e **due a vuoto**: un'alterazione, che
+non ha link, e un **accento**, che lo ha ed è largo circa 2 mm. È un campione, non una frequenza.
 
 ## Geometria (provato)
 
@@ -140,9 +182,10 @@ Gli altri formati di `lilypond-book` (LaTeX, Texinfo, DocBook) non sono stati pr
 ## Clic e `textedit://`
 
 - **Provato:** ogni glifo con link sta dentro il link del proprio grob, lo stesso di `svg-text keep`;
-  in Chrome e Firefox il clic vero ci arriva. I 4444 URL `textedit://` dei file dell'adapter indicano
-  un file, una riga e un carattere che esistono (quelli delle note di abbellimento puntano, come fa
-  LilyPond, al suo `grace-init.ly`).
+  i motori lo trovano tutti, in Chrome e Firefox su Mac il clic vero ci arriva. Con il dito e con i
+  tocchi non sempre ([sopra](#tocco-sui-dispositivi-provato)). I 4444 URL `textedit://` dei file
+  dell'adapter indicano un file, una riga e un carattere che esistono (quelli delle note di abbellimento
+  puntano, come fa LilyPond, al suo `grace-init.ly`).
 - **Non verificato:** `textedit://` aperto da un editor. L'utente ha chiesto di non toccare il sistema:
   nessun gestore del protocollo è stato registrato né provato.
 
@@ -227,10 +270,21 @@ fino al secondo fotogramma dopo il caricamento, mediana di 7, browser senza fine
 | Cairo | 3 364 526 | 495 kB | 136 | 121 |
 
 Una pagina (16 battute): 484 kB, 40 kB gzip, contro 166 kB e 10 kB con `keep`. Le differenze di
-apertura fra adapter e `use` stanno nella dispersione delle misure. Safari e dispositivi mobili: non
-misurati.
+apertura fra adapter e `use` stanno nella dispersione delle misure. Safari e iPad: non misurati.
 
-## Strategia D: raccomandazione **rinviare**
+Stesse nove pagine sul **tablet Android** (`android_open.mjs`, mediana di 5, pagine via cavo):
+
+| Variante | Apertura | dopo l'arrivo del file |
+|---|---|---|
+| Emmentaler (11 pagine) | 8,7 s | 8,4 s |
+| **adapter** | **10,0 s** (9,8–10,1) | 9,3 s |
+| Cairo | 12,9 s | 12,7 s |
+| prototipo `use` (D) | **15,7 s** (15,1–15,7) | 15,5 s |
+| `svg-text keep`, font assente | 110 s | 110 s |
+
+L'ultima riga è il testo senza il font, con un riquadro per glifo: non dice nulla del testo con il font.
+
+## Strategia D: raccomandazione **no**
 
 Non implementata. La decisione resta all'utente.
 
@@ -239,18 +293,20 @@ Non implementata. La decisione resta all'utente.
 | dimensioni | `use` toglie il 65 % dei byte e il 70 % del gzip su nove pagine |
 | geometria di `use` sul corpus SVG, rimisurata | entro 0,001 (massimo 0,00087) |
 | apertura in Chrome e Firefox sul Mac | nessun guadagno visibile |
+| apertura sul tablet Android | **più lento**: 15,7 s contro 10,0 s (+57 %) |
 | costo della riscrittura | circa 15 ms per nove pagine |
 
 **Valutazione:**
 
-- il guadagno è solo nel peso del file. 627 kB compressi per nove pagine non impediscono l'uso su un
-  computer;
+- il guadagno è solo nel peso, e sul dispositivo debole si paga in tempo di apertura;
+- per recuperare 5,7 s con i 436 kB compressi risparmiati servirebbe una rete sotto circa 0,6 Mbit/s
+  (conto, non misura);
 - D è un passaggio dopo LilyPond, che legge il testo scritto da LilyPond: un pezzo in più da mantenere,
-  legato al formato del backend (dichiarato *legacy*);
-- «no» sarebbe prematuro: non è misurato che cosa fanno 7,5 MB su un tablet o un telefono.
+  legato al formato del backend (dichiarato *legacy*).
 
-**Quando riaprirla:** se sul dispositivo le pagine risultano lente, o se chi pubblica SVG in rete ha un
-problema concreto di peso. Questa raccomandazione non introduce soglie.
+**Quando riaprirla:** se chi pubblica SVG ha un limite di peso o una rete molto lenta, o se su altri
+dispositivi le misure dicono il contrario. È misurato **un solo tablet, vecchio**. La raccomandazione non
+introduce soglie. Sostituisce il «rinviare» scritto prima delle prove sul tablet.
 
 ## WebAssembly
 
@@ -267,19 +323,20 @@ ugualmente. I 13 comandi escono con 0: 564 test, 60 combinazioni di uscita, 54 c
 
 | Criterio | Esito | Che cosa manca |
 |---|---|---|
-| Chromium, Firefox e Safari veri su almeno due sistemi; file, inline, `<img>`, più SVG, CSP; 0 richieste | **parziale** | il secondo sistema; in Safari clic vero e monitor di rete |
-| Telefono o tablet iOS e uno Android | **non verificato** | iPad e Android impegnati |
-| Font assente dal sistema, verificato | **non verificato** | sul Mac i font sono installati; serve un dispositivo senza |
+| Chromium, Firefox e Safari veri su almeno due sistemi; file, inline, `<img>`, più SVG, CSP; 0 richieste | **parziale** | Firefox su un secondo sistema; clic veri in Safari su Mac |
+| Telefono o tablet iOS e uno Android: resa e tocco | **soddisfatto**, con i limiti del tocco | — |
+| Font assente dal sistema, verificato | **soddisfatto** (Android e iPad) | — |
 | Clic al proprio grob; `textedit://` da un editor vero | **parziale** | l'editor |
 | Geometria su corpus essenziale e SVG; PDF a parità di testo | **soddisfatto** | — |
 | `-dcrop`, `-dpreview`, `lilypond-book` | **soddisfatto**, con il limite dell'HTML di `lilypond-book` | — |
-| Tempi, memoria, dimensioni; decisione su D | **soddisfatto** (D: rinviare, raccomandazione) | — |
+| Tempi, memoria, dimensioni; decisione su D | **soddisfatto** (D: no, raccomandazione) | — |
 | WebAssembly provato o dichiarato non verificato | **soddisfatto** (dichiarato non verificato) | — |
+
+Il primo criterio è letto in senso stretto: ogni browser su due sistemi. Se si intende «i tre browser,
+nell'insieme, su almeno due sistemi», è soddisfatto: la lettura spetta all'utente.
 
 ## Come chiudere ciò che manca
 
-1. Aprire `svg03-kit.html` (`browsers.py build` e poi `kit.py`) su iPad, Android e Windows: dice che
-   cosa guardare, e il pulsante in fondo scrive il testo da riportare. Il controllo D, con i glifi come
-   testo, mostra se il font Bravura manca davvero.
-2. Nello stesso kit, in Safari sul Mac, cliccare alcuni simboli: la barra in basso dice il link.
+1. Firefox su Windows, Linux o Android (`browsers.py` o il kit).
+2. In Safari sul Mac, aprire `svg03-kit.html` e cliccare alcuni simboli: la barra in basso dice il link.
 3. Con un editor che gestisce `textedit://`, aprire un SVG e cliccare.

@@ -2492,3 +2492,31 @@ Matrice e motivi nel [rapporto](contract/svg.03-validazione.md#criteri).
 ### Prossimo task autorizzato
 
 Nessuno. Push, merge, GATE-SVG e fase 07 restano da autorizzare.
+
+## SVG.03: prove su iPad e tablet Android (2026-12-23)
+
+L'utente ha comunicato che iPad e Android Huawei erano liberi e collegati; per l'iPad ha autorizzato un
+server temporaneo, prima sul solo cavo USB (è bastato: la rete Wi-Fi non è stata usata). Il telefono
+Android collegato in Wi-Fi, non nominato, **non è stato usato**.
+
+- **Stato: PARTIAL**, sostituisce la voce precedente. Ora soddisfatti: iOS e Android (con i limiti del
+  tocco) e font assente. Parziali: Firefox su un secondo sistema e clic veri in Safari su Mac;
+  `textedit://` da un editor.
+- **D:** la raccomandazione passa da «rinviare» a **no**: sul tablet `use` apre nove pagine in 15,7 s contro
+  10,0 s dell'adapter.
+- **Modificati:** `experiments/svg.03/` (`android.mjs`, `android_open.mjs`, `ipad.py` nuovi;
+  `browsers.py`, README, risultati), rapporto SVG.03, `05.03-output.md`, `ROADMAP.md`, questo registro.
+  Codice di prodotto invariato.
+- **Revisione:** strumenti e risultati `ca67413`; il commit successivo aggiunge i documenti. Nessun push.
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `android.mjs` (corsa completa, dopo prove su singole pagine per mettere a punto i tocchi) | 0 | 111 pagine, 8824 glifi con link raggiunti; 4070 tocchi giusti su 4372, 10 su un altro link |
+| `android_open.mjs`, 5 ripetizioni | 0 | adapter 10,0 s, `use` 15,7 s |
+| `ipad.py` | 0 | 105 pagine, 8824 su 8824; rapporto del kit ricevuto |
+| `browsers.py report` | **1** | solo per i tocchi a vuoto o sbagliati di Android: nessun altro problema |
+| `unittest discover -s tests`, con questi file | 0 | 564 test OK |
+
+Sul tablet: nessun inoltro di porte e nessuna scheda di prova lasciati aperti. Sull'iPad l'utente ha
+anche rimosso il certificato temporaneo rimasto dalle prove di un altro progetto; queste prove non ne
+hanno installato.
