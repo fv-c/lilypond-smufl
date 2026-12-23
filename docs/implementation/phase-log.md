@@ -2520,3 +2520,17 @@ Android collegato in Wi-Fi, non nominato, **non è stato usato**.
 Sul tablet: nessun inoltro di porte e nessuna scheda di prova lasciati aperti. Sull'iPad l'utente ha
 anche rimosso il certificato temporaneo rimasto dalle prove di un altro progetto; queste prove non ne
 hanno installato.
+
+## SVG.03: push del branch ed esito della CI (2026-12-23)
+
+Autorizzato dall'utente («Procedi», alla domanda sul push). **Non autorizzati:** PR, merge, GATE-SVG.
+
+- **Push:** `task/svg.03-validation` fino a `5d19f96`, ramo nuovo su `origin`. Sostituisce i «nessun push»
+  delle due voci precedenti, che restano come registro.
+- **CI:** [run 51396904580](https://github.com/fv-c/lilypond-smufl/actions/runs/51396904580) su `5d19f96`,
+  **verde, 13 job su 13**, job `lilypond` compreso. La CI non esegue le prove di `experiments/svg.03`:
+  quelle su browser e dispositivi restano quelle fatte a mano.
+- **Stato di SVG.03:** PARTIAL, invariato.
+- **Revisione:** questa voce cambia solo il registro ed è un commit locale.
+
+Prossimo task: nessuno autorizzato. PR, merge, GATE-SVG e fase 07 restano da autorizzare.
