@@ -14,7 +14,7 @@ Ogni prompt contiene il mandato permanente, i prerequisiti e criteri di accettaz
 ## Contenuto
 
 - `macro/`: 12 prompt completi, 3 task ciascuno.
-- `operativi/`: 36 prompt autonomi numerati.
+- `operativi/`: 36 prompt autonomi numerati; `operativi/svg/` per i task straordinari SVG, fuori dalle 12 fasi.
 - `AGENT_CONTRACT.md`: regole condivise (già incluse nei 48 prompt).
 - `ROADMAP.md`: milestones e gate.
 - `FONTI.md`: fonti pubbliche per verifica tecnica.

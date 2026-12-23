@@ -152,7 +152,15 @@ richiesta esplicita.
 ## Task SVG.01 (2026-12-23)
 
 Attività straordinaria fra le fasi 06 e 07: audit del SVG ([svg.01-audit](contract/svg.01-audit.md)).
-Proposta: contorni come stencil `path` nel backend `svg`, da un file scritto dal core
-([svg.01-architecture](contract/svg.01-architecture.md), ADR-0016 **proposta**). Fasi e gate invariati,
-adapter non modificato. Sequenza: SVG.02 (implementazione), SVG.03 (validazione), GATE-SVG, con i
-criteri scritti nell'architettura. Prossimo: SVG.02, solo dopo l'approvazione dell'architettura.
+Scelta: contorni come stencil `path` nel backend `svg`, da un file scritto dal core
+([svg.01-architecture](contract/svg.01-architecture.md)). **ADR-0016 accettata** dall'utente il
+2026-12-23. Fasi e gate invariati, adapter non modificato.
+
+| Task | Stato | Documento |
+|---|---|---|
+| SVG.01 audit e architettura | **PASS, architettura approvata** | [svg.01-audit](contract/svg.01-audit.md) |
+| SVG.02 implementazione | **autorizzato, non avviato** | [svg.02](operativi/svg/svg.02.md) |
+| SVG.03 validazione | non autorizzato | [criteri](contract/svg.01-architecture.md#criteri-di-svg03-validazione) |
+| GATE-SVG | non autorizzato | [criteri](contract/svg.01-architecture.md#criteri-di-gate-svg) |
+
+La fase 07 resta non avviata e non dipende da questa sequenza.

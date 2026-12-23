@@ -2178,9 +2178,10 @@ questo esito modifica solo Markdown.
 
 - **Origine:** task chiesto dall'utente dopo il GATE-06.
 - **Revisione iniziale/finale:** `230070c` su `main` / branch `task/svg.01-audit`: `9339e2c` (tolleranze e
-  corpus, prima dei confronti), `8cd994f` (prototipi, strumenti, misure) e il commit con questi
-  documenti. Nessun merge, nessun push.
-- **Stato del task:** **PASS** come audit. Le piattaforme non provate sono sotto e passano a SVG.03.
+  corpus, prima dei confronti), `8cd994f` (prototipi, strumenti, misure), `f5d9a3e` (documenti) e il
+  commit che registra l'approvazione. Nessun merge.
+- **Stato del task:** **PASS**; architettura **approvata** (sotto). Le piattaforme non provate passano a
+  SVG.03.
 - **Prerequisiti:** GATE-06 (`ee1522e`) antenato di `main`; `main` uguale a `origin/main` e pulito;
   ultima run CI registrata, verde.
 
@@ -2198,7 +2199,7 @@ questo esito modifica solo Markdown.
   il backend `svg` lo scrive come `<text>`. Dimostrata con un backend non modificato (`svgfont`).
 - Dieci varianti compilate per tre font e due versioni; 2684 glifi per variante misurati.
 - Raccomandata C (`path` da un file del core); alternativa praticabile Cairo. Nessun C++ necessario.
-- ADR-0016 **proposta**, non accettata: serve la decisione dell'utente.
+- ADR-0016 proposta dall'audit e poi accettata dall'utente (sotto).
 
 ### Criteri
 
@@ -2245,4 +2246,24 @@ pagina con un font SVG grande, per cui quelle due varianti sono state misurate d
 
 ### Prossimo task autorizzato
 
-Nessuno. SVG.02 dopo l'approvazione esplicita dell'architettura.
+**SVG.02 — autorizzato, non avviato.** Istruzioni complete per chi lo esegue, senza bisogno di altro
+contesto: [operativi/svg/svg.02.md](operativi/svg/svg.02.md). SVG.03, GATE-SVG, il merge in `main` e la
+fase 07 restano da autorizzare.
+
+### Approvazione dell'architettura (2026-12-23)
+
+L'utente ha approvato formalmente l'architettura C di ADR-0016 e chiesto di registrarla, di rendere
+autosufficiente la documentazione di SVG.02 e di pubblicare il branch `task/svg.01-audit`; nessun
+merge, SVG.02 non avviato.
+
+- ADR-0016 accettata; ADR-0012 resta in vigore finché SVG.02 non è integrato.
+- Creato `operativi/svg/svg.02.md`. Aggiornati ADR-0012 (solo il rinvio), ADR-0016, indice delle ADR,
+  roadmap, README del pacchetto, i tre contratti `svg.01-*` e questo registro. Solo Markdown.
+- Precisato rispetto al piano di SVG.01, leggendo il codice da modificare: i contorni si indicano con il
+  **nome** del glifo e non con il codepoint, perché le voci di uno schema hanno per chiave un simbolo o
+  una stringa; il codice nuovo sta in un file letto solo con `svg`, perché ogni riga in più di
+  `adapter.scm` si compila per tutti i formati e il margine su M7 è di 1–2 punti.
+- Lo schema del file di contorni scritto in `svg.02.md` è stato provato fuori dal repository con i lettori
+  attuali: valido in Python e in Scheme (2.26.0 e 2.27.6) per i tre font.
+- `python3 -m unittest discover -s tests`: 539 test, exit 0. Gli altri controlli non sono stati ripetuti,
+  perché cambia solo Markdown.

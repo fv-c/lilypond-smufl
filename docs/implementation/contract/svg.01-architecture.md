@@ -1,9 +1,9 @@
-# SVG.01 — Architettura proposta
+# SVG.01 — Architettura
 
-Stato: **proposta**, in attesa di approvazione ([ADR-0016](../adr/ADR-0016-svg.md)). Nulla di ciò che segue è
-implementato. Fatti e misure: [svg.01-audit](svg.01-audit.md).
+Stato: **approvata** dall'utente il 2026-12-23 ([ADR-0016](../adr/ADR-0016-svg.md), accettato). Nulla di ciò
+che segue è ancora implementato. Per lavorarci: [SVG.02](../operativi/svg/svg.02.md). Fatti e misure: [svg.01-audit](svg.01-audit.md).
 
-## Raccomandazione
+## Scelta
 
 **Contorni come stencil `path`, scritti dall'adapter nel backend `svg`** (strategia C). I contorni
 vengono da un file di dati che il core Python scrive accanto al profilo.
@@ -64,25 +64,26 @@ lo evita disegnando sempre alla stessa grandezza.
 **Serve C++? No.** Migliorerebbe l'uso, non il risultato. Va ricordato che dalla 2.27 il progetto
 LilyPond chiama *legacy* il backend `svg`: una patch upstream potrebbe non interessare.
 
-## Decisioni chieste all'approvazione
+## Decisioni approvate
 
-1. Strategia C con file di contorni, oppure una delle due alternative.
+1. Strategia C con file di contorni.
 2. Con i contorni presenti, `--svg` li usa **da solo**. È un cambio della politica di ADR-0012: oggi
-   dà Emmentaler e un avviso. Senza il file resta tutto come oggi.
+   dà Emmentaler e un avviso. Senza il file resta tutto come oggi; `svg-text keep` dà sempre il testo.
 3. D resta fuori da SVG.02.
 
 ## Piano di SVG.02
 
-Perimetro chiuso; complessità **media**: il prototipo esiste, il lavoro è sui dati non fidati.
+Perimetro chiuso; complessità **media**: il prototipo esiste, il lavoro è sui dati non fidati. Questo è il
+sommario; le istruzioni complete sono in [svg.02](../operativi/svg/svg.02.md).
 
 1. **Core.** Funzione che scrive `<font>.outlines.scm`: formato 1, unità per em, impronta e dimensione
-   del font, un contorno per codepoint. Le quadratiche diventano cubiche (lo stencil `path` non ne ha
+   del font, un contorno per nome di glifo SMuFL. Le quadratiche diventano cubiche (lo stencil `path` non ne ha
    altre). Scrittura atomica, limiti dichiarati, uscita identica a parità di ingresso.
 2. **Forma del file.** Un contorno per stringa: si interpreta solo ciò che si disegna
-   (misurato: tutti i 3435 glifi di Bravura in 0,1 s, contro 2 s con un numero per coordinata).
+   (misurato: 3435 glifi di Bravura in 0,1 s, contro 2 s con un numero per coordinata).
 3. **Lettore.** Quello ristretto di `profile.scm` con uno schema proprio e limiti propri. Mai `read`.
    La stringa ammette solo cifre, `.`, `-`, spazio e `M L C Z`.
-4. **Adapter.** Un ramo in `smufl::draw-new`, attivo solo con il backend `svg`: stencil di oggi per
+4. **Adapter.** Un ramo in `smufl::draw-new`, il codice nuovo in un file letto solo con `svg`, attivo solo con il backend `svg`: stencil di oggi per
    riquadro e skyline, `path` per il disegno, `ly:stencil-outline` per tenerli insieme. La memoria di
    `smufl::draw` resta com'è.
 5. **Dove si trova il file.** Accanto al profilo, stesso nome: nessun comando nuovo.

@@ -1,6 +1,6 @@
 # SVG.01 — Audit del SVG
 
-Stato: audit concluso, nessuna modifica all'adapter. Scelta proposta:
+Stato: audit concluso, nessuna modifica all'adapter. Scelta approvata il 2026-12-23:
 [ADR-0016](../adr/ADR-0016-svg.md). Architettura e piano: [svg.01-architecture](svg.01-architecture.md).
 Confronto delle strategie: [svg.01-decision-matrix](svg.01-decision-matrix.md). Strumenti, prototipi e
 misure: [experiments/svg.01](../../../experiments/svg.01/README.md).

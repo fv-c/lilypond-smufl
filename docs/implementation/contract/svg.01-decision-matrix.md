@@ -1,5 +1,7 @@
 # SVG.01 — Matrice decisionale
 
+Strategia C approvata il 2026-12-23 ([ADR-0016](../adr/ADR-0016-svg.md)).
+
 Prove e misure: [svg.01-audit](svg.01-audit.md). Raccomandazione: [svg.01-architecture](svg.01-architecture.md).
 
 Ogni casella dice **quanto è provata** l'affermazione, poi l'affermazione. Nessun punteggio.
@@ -58,6 +60,6 @@ patch Scheme provata, C++ solo analizzato.
 
 ### Conflitto fra requisiti
 
-Uno solo, e chiede una decisione: **file più piccolo** contro **nessuno strumento in più**. C da sola
-scrive file più grandi; con D si riducono, ma serve un passaggio dopo LilyPond. La proposta è C
+Uno solo, deciso con l'approvazione: **file più piccolo** contro **nessuno strumento in più**. C da sola
+scrive file più grandi; con D si riducono, ma serve un passaggio dopo LilyPond. La decisione è C
 adesso e D soltanto se le dimensioni risultano un problema reale in SVG.03.

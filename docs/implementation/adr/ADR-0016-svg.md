@@ -1,7 +1,8 @@
 # ADR-0016 — Glifi SMuFL nel backend `svg`
 
-Stato: **proposto** (SVG.01, 2026-12-23). Se accettato, estende
-[ADR-0012](ADR-0012-backend.md), che resta valido finché SVG.02 non è integrato.
+Stato: accettato (approvazione formale dell'utente, 2026-12-23). Proposto in SVG.01. Estende
+[ADR-0012](ADR-0012-backend.md), che resta il comportamento in vigore finché SVG.02 non è integrato.
+Non ancora implementato: [SVG.02](../operativi/svg/svg.02.md) è autorizzato, non avviato.
 
 ## Contesto e vincoli
 
@@ -35,13 +36,18 @@ Dettagli: [svg.01-audit](../contract/svg.01-audit.md).
 L'obiezione di ADR-0012 ai contorni («il profilo non li ha; secondo lettore di font in Scheme»)
 cade: li legge e li scrive il core Python, che ha già quel lettore (ADR-0008).
 
-## Decisione proposta
+## Decisione
 
 **C.** Il core scrive, accanto al profilo, un file di contorni facoltativo. L'adapter lo legge solo
 con il backend `svg` e disegna il glifo con `path`, conservando riquadro e skyline di oggi. Senza
 quel file, o se non è valido, vale ADR-0012. Il profilo formato 1 non cambia (ADR-0003).
 
-D e la patch di F restano possibili dopo, senza rifare C.
+Conseguenze approvate insieme alla strategia:
+
+1. con un file di contorni valido, `--svg` disegna i glifi **senza altre opzioni**; prima ripiegava
+   su Emmentaler con un avviso;
+2. `\smuflSet svg-text keep` continua a dare il testo, anche se i contorni ci sono;
+3. D (`<defs>`/`<use>`) e la patch di F sono rinviate: restano possibili dopo, senza rifare C.
 
 ## Impatto
 

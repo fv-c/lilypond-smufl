@@ -1,6 +1,7 @@
 # ADR-0012 — Backend che non portano i glifi nel file
 
-Stato: accettato (GATE-05, 2026-12-22). Proposto in 05.03.
+Stato: accettato (GATE-05, 2026-12-22). Proposto in 05.03. Esteso da
+[ADR-0016](ADR-0016-svg.md), accettato ma non ancora implementato: fino a SVG.02 vale quanto segue.
 
 ## Contesto
 
