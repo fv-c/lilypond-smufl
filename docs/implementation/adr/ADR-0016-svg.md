@@ -3,7 +3,7 @@
 Stato: accettato (approvazione formale dell'utente, 2026-12-23). Proposto in SVG.01. Estende
 [ADR-0012](ADR-0012-backend.md), che resta il comportamento senza file di contorni.
 **Implementato** in SVG.02 ([rapporto](../contract/svg.02-implementazione.md)), approvato con una deroga
-(sotto), sul branch `task/svg.02-implementation`: l'integrazione in `main` è da autorizzare.
+(sotto), e integrato in `main` il 2026-12-23.
 
 ## Contesto e vincoli
 

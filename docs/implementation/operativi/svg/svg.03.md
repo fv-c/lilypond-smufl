@@ -44,8 +44,7 @@ git log --oneline -5
 PYTHONPATH=src python3 -m unittest discover -s tests    # circa 7 minuti con i binari, 564 test o più
 ```
 
-- **Base del branch.** Se `task/svg.02-implementation` è già in `main`, parti da `main`; altrimenti da
-  quel branch. Nome suggerito: `task/svg.03-validation`.
+- **Base del branch.** `main`, dove SVG.02 è integrato. Nome suggerito: `task/svg.03-validation`.
 - **Binari:** in `.cache/lilypond/`, fissati in `baseline/pins.json` (solo pacchetti macOS; le misure
   finora usano x86_64). Se mancano, `python3 tools/baseline.py fetch` li scarica: chiedi prima.
 - **Font:** `.cache/fonts/otf/`, non versionati e non scaricati dal progetto. Repository e commit in

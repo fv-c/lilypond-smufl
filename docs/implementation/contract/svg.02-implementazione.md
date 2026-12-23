@@ -1,7 +1,7 @@
 # SVG.02 — Glifi SMuFL come contorni nel backend `svg`
 
-Stato: implementato nel task SVG.02 (2026-12-23) sul branch `task/svg.02-implementation`, **non
-integrato**. Esito **PASS WITH WAIVER**: il criterio sui tempi non è soddisfatto nel confronto diretto
+Stato: implementato nel task SVG.02 (2026-12-23) sul branch `task/svg.02-implementation`, **integrato
+in `main`** per fast-forward. Esito **PASS WITH WAIVER**: il criterio sui tempi non è soddisfatto nel confronto diretto
 con il prototipo e l'utente lo ha derogato ([sotto](#deroga-sui-tempi)); gli altri sono soddisfatti.
 Il passo successivo, non autorizzato, è [SVG.03](../operativi/svg/svg.03.md). Decisione: [ADR-0016](../adr/ADR-0016-svg.md). Brief: [svg.02](../operativi/svg/svg.02.md).
 

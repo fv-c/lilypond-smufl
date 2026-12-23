@@ -2416,3 +2416,15 @@ prototipo di SVG.01 per la maggiore robustezza data dalla validazione preventiva
   della voce precedente, su codice identico.
 
 Prossimo task: **SVG.03, non autorizzato.** GATE-SVG, merge e fase 07 restano da autorizzare.
+
+## SVG.02: integrazione in `main` (2026-12-23)
+
+Autorizzata dall'utente («fai merge e push»).
+
+- **Prima del merge:** run CI 51316658207 su `683562b`, **verde, 13 job su 13**, job `lilypond` compreso.
+  Completa la voce precedente, che non ne registrava l'esito.
+- **Integrazione:** `main` (`230070c`) antenato diretto: `git merge --ff-only` fino a `683562b`, poi il
+  commit di questa voce, che cambia solo Markdown (stato «in `main`»), e `git push`.
+- **Stato di SVG.02:** PASS WITH WAIVER, invariato. Memoria, dimensioni degli SVG e strategia D aperte.
+
+Prossimo task: **SVG.03, non autorizzato e non avviato**. GATE-SVG e fase 07 restano da autorizzare.

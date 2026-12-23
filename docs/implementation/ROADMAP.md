@@ -159,7 +159,7 @@ Scelta: contorni come stencil `path` nel backend `svg`, da un file scritto dal c
 | Task | Stato | Documento |
 |---|---|---|
 | SVG.01 audit e architettura | **PASS, architettura approvata** | [svg.01-audit](contract/svg.01-audit.md) |
-| SVG.02 implementazione | **PASS WITH WAIVER** (tempi), non integrato in `main` | [svg.02-implementazione](contract/svg.02-implementazione.md) |
+| SVG.02 implementazione | **PASS WITH WAIVER** (tempi), in `main` | [svg.02-implementazione](contract/svg.02-implementazione.md) |
 | SVG.03 validazione | non autorizzato; brief pronto | [svg.03](operativi/svg/svg.03.md) |
 | GATE-SVG | non autorizzato | [criteri](contract/svg.01-architecture.md#criteri-di-gate-svg) |
 
