@@ -1,4 +1,103 @@
 {
+ "android": {
+  "control_network_seen": {
+   "requests": 1,
+   "resources": 1
+  },
+  "csp_strict_fill": [
+   "rgb(0, 0, 0)"
+  ],
+  "engine": "Chrome/114.0.5735.196 on AGS-L09, Android 7.0",
+  "headless": false,
+  "other_fill": [
+   "rgb(0, 0, 0)",
+   "rgb(255, 0, 0)"
+  ],
+  "pages": 111,
+  "picture_moved_max": {
+   "control-plain-csp-strict": 0.00606,
+   "csp-inline": 0,
+   "csp-strict": 0.00745,
+   "hidden": 0,
+   "img": 0,
+   "stack": 0,
+   "standalone": 0
+  },
+  "problems": [
+   "2.26.0-bravura-01-noteheads-stems-inline-1: clicks {'tried': 35, 'right': 33, 'wrong': 0, 'nothing': 2, 'noPixel': 0} for 35 glyphs",
+   "2.26.0-bravura-02-rests-inline-1: clicks {'tried': 21, 'right': 19, 'wrong': 0, 'nothing': 2, 'noPixel': 0} for 21 glyphs",
+   "2.26.0-bravura-03-accidentals-inline-1: clicks {'tried': 53, 'right': 48, 'wrong': 0, 'nothing': 5, 'noPixel': 0} for 53 glyphs",
+   "2.26.0-bravura-04-clefs-inline-1: clicks {'tried': 19, 'right': 18, 'wrong': 0, 'nothing': 1, 'noPixel': 0} for 19 glyphs",
+   "2.26.0-bravura-06-flags-beams-inline-1: clicks {'tried': 39, 'right': 37, 'wrong': 0, 'nothing': 2, 'noPixel': 0} for 39 glyphs",
+   "2.26.0-bravura-07-dots-scripts-dynamics-inline-1: clicks {'tried': 106, 'right': 100, 'wrong': 0, 'nothing': 6, 'noPixel': 0} for 106 glyphs",
+   "2.26.0-bravura-08-ties-slurs-inline-1: clicks {'tried': 17, 'right': 15, 'wrong': 0, 'nothing': 2, 'noPixel': 0} for 17 glyphs",
+   "2.26.0-bravura-09-system-inline-1: clicks {'tried': 33, 'right': 32, 'wrong': 0, 'nothing': 1, 'noPixel': 0} for 33 glyphs",
+   "2.26.0-bravura-10-sizes-inline-1: clicks {'tried': 60, 'right': 56, 'wrong': 0, 'nothing': 4, 'noPixel': 0} for 60 glyphs",
+   "2.26.0-bravura-notation-inline-1: clicks {'tried': 126, 'right': 113, 'wrong': 1, 'nothing': 12, 'noPixel': 0} for 126 glyphs",
+   "2.26.0-bravura-notation-inline-2: clicks {'tried': 182, 'right': 159, 'wrong': 1, 'nothing': 22, 'noPixel': 0} for 182 glyphs",
+   "2.26.0-leland-01-noteheads-stems-inline-1: clicks {'tried': 35, 'right': 31, 'wrong': 0, 'nothing': 4, 'noPixel': 0} for 35 glyphs",
+   "2.26.0-leland-02-rests-inline-1: clicks {'tried': 21, 'right': 19, 'wrong': 0, 'nothing': 2, 'noPixel': 0} for 21 glyphs",
+   "2.26.0-leland-03-accidentals-inline-1: clicks {'tried': 53, 'right': 39, 'wrong': 0, 'nothing': 14, 'noPixel': 0} for 53 glyphs",
+   "2.26.0-leland-06-flags-beams-inline-1: clicks {'tried': 39, 'right': 36, 'wrong': 0, 'nothing': 3, 'noPixel': 0} for 39 glyphs",
+   "2.26.0-leland-07-dots-scripts-dynamics-inline-1: clicks {'tried': 106, 'right': 103, 'wrong': 0, 'nothing': 3, 'noPixel': 0} for 106 glyphs",
+   "2.26.0-leland-08-ties-slurs-inline-1: clicks {'tried': 17, 'right': 16, 'wrong': 0, 'nothing': 1, 'noPixel': 0} for 17 glyphs",
+   "2.26.0-leland-09-system-inline-1: clicks {'tried': 33, 'right': 32, 'wrong': 0, 'nothing': 1, 'noPixel': 0} for 33 glyphs",
+   "2.26.0-leland-10-sizes-inline-1: clicks {'tried': 60, 'right': 55, 'wrong': 0, 'nothing': 5, 'noPixel': 0} for 60 glyphs",
+   "2.26.0-leland-notation-inline-1: clicks {'tried': 126, 'right': 117, 'wrong': 1, 'nothing': 8, 'noPixel': 0} for 126 glyphs",
+   "2.26.0-leland-notation-inline-2: clicks {'tried': 182, 'right': 167, 'wrong': 1, 'nothing': 14, 'noPixel': 0} for 182 glyphs",
+   "2.26.0-petaluma-01-noteheads-stems-inline-1: clicks {'tried': 35, 'right': 34, 'wrong': 0, 'nothing': 1, 'noPixel': 0} for 35 glyphs",
+   "2.26.0-petaluma-03-accidentals-inline-1: clicks {'tried': 53, 'right': 47, 'wrong': 0, 'nothing': 6, 'noPixel': 0} for 53 glyphs",
+   "2.26.0-petaluma-04-clefs-inline-1: clicks {'tried': 19, 'right': 18, 'wrong': 0, 'nothing': 1, 'noPixel': 0} for 19 glyphs",
+   "2.26.0-petaluma-06-flags-beams-inline-1: clicks {'tried': 39, 'right': 37, 'wrong': 0, 'nothing': 2, 'noPixel': 0} for 39 glyphs",
+   "2.26.0-petaluma-07-dots-scripts-dynamics-inline-1: clicks {'tried': 106, 'right': 96, 'wrong': 0, 'nothing': 10, 'noPixel': 0} for 106 glyphs",
+   "2.26.0-petaluma-10-sizes-inline-1: clicks {'tried': 60, 'right': 58, 'wrong': 0, 'nothing': 2, 'noPixel': 0} for 60 glyphs",
+   "2.26.0-petaluma-notation-inline-1: clicks {'tried': 126, 'right': 119, 'wrong': 1, 'nothing': 6, 'noPixel': 0} for 126 glyphs",
+   "2.26.0-petaluma-notation-inline-2: clicks {'tried': 182, 'right': 175, 'wrong': 0, 'nothing': 7, 'noPixel': 0} for 182 glyphs",
+   "2.27.6-bravura-01-noteheads-stems-inline-1: clicks {'tried': 35, 'right': 33, 'wrong': 0, 'nothing': 2, 'noPixel': 0} for 35 glyphs",
+   "2.27.6-bravura-02-rests-inline-1: clicks {'tried': 21, 'right': 19, 'wrong': 0, 'nothing': 2, 'noPixel': 0} for 21 glyphs",
+   "2.27.6-bravura-03-accidentals-inline-1: clicks {'tried': 53, 'right': 48, 'wrong': 0, 'nothing': 5, 'noPixel': 0} for 53 glyphs",
+   "2.27.6-bravura-04-clefs-inline-1: clicks {'tried': 19, 'right': 18, 'wrong': 0, 'nothing': 1, 'noPixel': 0} for 19 glyphs",
+   "2.27.6-bravura-06-flags-beams-inline-1: clicks {'tried': 39, 'right': 37, 'wrong': 0, 'nothing': 2, 'noPixel': 0} for 39 glyphs",
+   "2.27.6-bravura-07-dots-scripts-dynamics-inline-1: clicks {'tried': 106, 'right': 100, 'wrong': 0, 'nothing': 6, 'noPixel': 0} for 106 glyphs",
+   "2.27.6-bravura-08-ties-slurs-inline-1: clicks {'tried': 17, 'right': 15, 'wrong': 0, 'nothing': 2, 'noPixel': 0} for 17 glyphs",
+   "2.27.6-bravura-09-system-inline-1: clicks {'tried': 33, 'right': 32, 'wrong': 0, 'nothing': 1, 'noPixel': 0} for 33 glyphs",
+   "2.27.6-bravura-10-sizes-inline-1: clicks {'tried': 60, 'right': 56, 'wrong': 0, 'nothing': 4, 'noPixel': 0} for 60 glyphs",
+   "2.27.6-bravura-notation-inline-1: clicks {'tried': 126, 'right': 113, 'wrong': 1, 'nothing': 12, 'noPixel': 0} for 126 glyphs",
+   "2.27.6-bravura-notation-inline-2: clicks {'tried': 182, 'right': 165, 'wrong': 1, 'nothing': 16, 'noPixel': 0} for 182 glyphs",
+   "2.27.6-leland-01-noteheads-stems-inline-1: clicks {'tried': 35, 'right': 31, 'wrong': 0, 'nothing': 4, 'noPixel': 0} for 35 glyphs",
+   "2.27.6-leland-02-rests-inline-1: clicks {'tried': 21, 'right': 19, 'wrong': 0, 'nothing': 2, 'noPixel': 0} for 21 glyphs",
+   "2.27.6-leland-03-accidentals-inline-1: clicks {'tried': 53, 'right': 39, 'wrong': 0, 'nothing': 14, 'noPixel': 0} for 53 glyphs",
+   "2.27.6-leland-06-flags-beams-inline-1: clicks {'tried': 39, 'right': 36, 'wrong': 0, 'nothing': 3, 'noPixel': 0} for 39 glyphs",
+   "2.27.6-leland-07-dots-scripts-dynamics-inline-1: clicks {'tried': 106, 'right': 103, 'wrong': 0, 'nothing': 3, 'noPixel': 0} for 106 glyphs",
+   "2.27.6-leland-08-ties-slurs-inline-1: clicks {'tried': 17, 'right': 16, 'wrong': 0, 'nothing': 1, 'noPixel': 0} for 17 glyphs",
+   "2.27.6-leland-09-system-inline-1: clicks {'tried': 33, 'right': 32, 'wrong': 0, 'nothing': 1, 'noPixel': 0} for 33 glyphs",
+   "2.27.6-leland-10-sizes-inline-1: clicks {'tried': 60, 'right': 55, 'wrong': 0, 'nothing': 5, 'noPixel': 0} for 60 glyphs",
+   "2.27.6-leland-notation-inline-1: clicks {'tried': 126, 'right': 117, 'wrong': 1, 'nothing': 8, 'noPixel': 0} for 126 glyphs",
+   "2.27.6-leland-notation-inline-2: clicks {'tried': 182, 'right': 167, 'wrong': 1, 'nothing': 14, 'noPixel': 0} for 182 glyphs",
+   "2.27.6-petaluma-01-noteheads-stems-inline-1: clicks {'tried': 35, 'right': 34, 'wrong': 0, 'nothing': 1, 'noPixel': 0} for 35 glyphs",
+   "2.27.6-petaluma-03-accidentals-inline-1: clicks {'tried': 53, 'right': 47, 'wrong': 0, 'nothing': 6, 'noPixel': 0} for 53 glyphs",
+   "2.27.6-petaluma-04-clefs-inline-1: clicks {'tried': 19, 'right': 18, 'wrong': 0, 'nothing': 1, 'noPixel': 0} for 19 glyphs",
+   "2.27.6-petaluma-06-flags-beams-inline-1: clicks {'tried': 39, 'right': 37, 'wrong': 0, 'nothing': 2, 'noPixel': 0} for 39 glyphs",
+   "2.27.6-petaluma-07-dots-scripts-dynamics-inline-1: clicks {'tried': 106, 'right': 96, 'wrong': 0, 'nothing': 10, 'noPixel': 0} for 106 glyphs",
+   "2.27.6-petaluma-10-sizes-inline-1: clicks {'tried': 60, 'right': 58, 'wrong': 0, 'nothing': 2, 'noPixel': 0} for 60 glyphs",
+   "2.27.6-petaluma-notation-inline-1: clicks {'tried': 126, 'right': 119, 'wrong': 1, 'nothing': 6, 'noPixel': 0} for 126 glyphs",
+   "2.27.6-petaluma-notation-inline-2: clicks {'tried': 182, 'right': 175, 'wrong': 0, 'nothing': 7, 'noPixel': 0} for 182 glyphs"
+  ],
+  "totals": {
+   "clicked": 4372,
+   "empty": 0,
+   "glyphs": 12526,
+   "linked": 8824,
+   "miss": 0,
+   "noPixel": 0,
+   "nothing": 292,
+   "other": 0,
+   "own": 8824,
+   "right": 4070,
+   "sameGrob": 0,
+   "wrong": 10
+  }
+ },
  "chrome": {
   "control_network_seen": {
    "requests": 1,
@@ -76,6 +175,106 @@
    "other": 0,
    "own": 8824,
    "right": 4372,
+   "sameGrob": 0,
+   "wrong": 0
+  }
+ },
+ "ipad": {
+  "control_network_seen": {
+   "requests": 0,
+   "resources": 1
+  },
+  "csp_strict_fill": [
+   "rgb(0, 0, 0)"
+  ],
+  "engine": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+  "headless": null,
+  "img_drawn_by_safari": {
+   "2.26.0-bravura-notation-img": {
+    "moved_from_chrome": 0.02459,
+    "reference_size": [
+     820,
+     1140
+    ],
+    "size": [
+     793,
+     1122
+    ]
+   },
+   "2.26.0-leland-notation-img": {
+    "moved_from_chrome": 0.02479,
+    "reference_size": [
+     820,
+     1140
+    ],
+    "size": [
+     793,
+     1122
+    ]
+   },
+   "2.26.0-petaluma-notation-img": {
+    "moved_from_chrome": 0.04574,
+    "reference_size": [
+     820,
+     1140
+    ],
+    "size": [
+     793,
+     1122
+    ]
+   },
+   "2.27.6-bravura-notation-img": {
+    "moved_from_chrome": 0.02459,
+    "reference_size": [
+     820,
+     1140
+    ],
+    "size": [
+     793,
+     1122
+    ]
+   },
+   "2.27.6-leland-notation-img": {
+    "moved_from_chrome": 0.02479,
+    "reference_size": [
+     820,
+     1140
+    ],
+    "size": [
+     793,
+     1122
+    ]
+   },
+   "2.27.6-petaluma-notation-img": {
+    "moved_from_chrome": 0.04574,
+    "reference_size": [
+     820,
+     1140
+    ],
+    "size": [
+     793,
+     1122
+    ]
+   }
+  },
+  "other_fill": [
+   "rgb(0, 0, 0)",
+   "rgb(255, 0, 0)"
+  ],
+  "pages": 105,
+  "picture_moved_max": {},
+  "problems": [],
+  "totals": {
+   "clicked": 0,
+   "empty": 0,
+   "glyphs": 12526,
+   "linked": 8824,
+   "miss": 0,
+   "noPixel": 0,
+   "nothing": 0,
+   "other": 0,
+   "own": 8824,
+   "right": 0,
    "sameGrob": 0,
    "wrong": 0
   }

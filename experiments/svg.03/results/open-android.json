@@ -1,0 +1,44 @@
+{
+ "engine": "Chrome/114.0.5735.196",
+ "repeat": 5,
+ "plain": {
+  "pages": 11,
+  "bytes": 3862818,
+  "ms": 8681,
+  "min": 8327,
+  "max": 9215,
+  "msAfterResponse": 8364
+ },
+ "text": {
+  "pages": 9,
+  "bytes": 2665849,
+  "ms": 110422,
+  "min": 108823,
+  "max": 113292,
+  "msAfterResponse": 110232
+ },
+ "adapter": {
+  "pages": 9,
+  "bytes": 7561424,
+  "ms": 10017,
+  "min": 9836,
+  "max": 10119,
+  "msAfterResponse": 9311
+ },
+ "use": {
+  "pages": 9,
+  "bytes": 2681544,
+  "ms": 15706,
+  "min": 15140,
+  "max": 15720,
+  "msAfterResponse": 15499
+ },
+ "cairo": {
+  "pages": 9,
+  "bytes": 3364382,
+  "ms": 12929,
+  "min": 12726,
+  "max": 13264,
+  "msAfterResponse": 12677
+ }
+}

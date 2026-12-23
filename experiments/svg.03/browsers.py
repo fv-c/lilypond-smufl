@@ -228,7 +228,7 @@ def report(out, target):
     web = out / "web"
     manifest = {p["name"]: p for p in json.loads((web / "manifest.json").read_text())["pages"]}
     table = {}
-    for engine in ("chrome", "firefox", "safari"):
+    for engine in ("chrome", "firefox", "safari", "android", "ipad"):
         file = web / f"{engine}.json"
         if not file.exists():
             continue
@@ -261,8 +261,10 @@ def report(out, target):
                         bad.append(f"{name}: clicks {c} for {row['linked']} glyphs")
             if not control and row.get("requests"):
                 bad.append(f"{name}: requests {row['requests'][:3]}")
-            if not control and row.get("resources"):
-                bad.append(f"{name}: resources {row['resources'][:3]}")
+            # a browser asks a server for its icon by itself: not a request of the page
+            asked = [u for u in row.get("resources", []) if not u.endswith("/favicon.ico")]
+            if not control and asked:
+                bad.append(f"{name}: resources {asked[:3]}")
             same = page.get("same_as")
             picture = web / engine / f"{name}.png"
             if same and picture.exists():
@@ -285,9 +287,9 @@ def report(out, target):
                  "other_fill": sorted({c for n, r in rows.items()
                                        if not n.endswith("-csp-strict") and not n.startswith("control-")
                                        for c in r.get("colors", [])})}
-        if engine == "safari":
+        if engine in ("safari", "ipad"):
             canvas = {}
-            for path in sorted((web / "safari").glob("*.canvas.png")):
+            for path in sorted((web / engine).glob("*.canvas.png")):
                 name = path.name.removesuffix(".canvas.png")
                 drawn = Image.open(path).convert("RGB")
                 reference = web / "chrome" / f"{name}.png"
@@ -297,7 +299,7 @@ def report(out, target):
                     b = browser_report.pixels(reference)[:a.shape[0], :a.shape[1]]
                     canvas[name] = {"size": drawn.size, "moved_from_chrome": round(browser_report.different(a, b)[1], 5),
                                     "reference_size": full.size}
-            entry["img_drawn_by_safari"] = canvas
+            entry["img_drawn_by_safari"] = canvas       # read back from a canvas of the page
         table[engine] = entry
         print(engine, json.dumps(entry, indent=1))
     if target:

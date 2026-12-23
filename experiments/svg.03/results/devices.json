@@ -1,0 +1,112 @@
+{
+ "android": {
+  "engine": "Chrome/114.0.5735.196 on AGS-L09, Android 7.0",
+  "environment": {
+   "model": "AGS-L09",
+   "android": "7.0",
+   "screen": "800x1280",
+   "density": "213"
+  },
+  "touches_in_chrome": {
+   "tried": 4372,
+   "right": 4070,
+   "wrong": 10,
+   "nothing": 292,
+   "noPixel": 0
+  },
+  "touches_in_chrome_without_adapter": {
+   "tried": 132,
+   "right": 121,
+   "wrong": 0,
+   "nothing": 11,
+   "noPixel": 0
+  },
+  "system_taps": {
+   "tried": 78,
+   "right": 77,
+   "wrong": 1,
+   "nothing": 0,
+   "noPixel": 0
+  },
+  "wrong_link_wanted_got": [
+   [
+    "notation.ly:11:6:7",
+    "notation.ly:28:32:33"
+   ],
+   [
+    "notation.ly:12:16:17",
+    "notation.ly:28:87:88"
+   ]
+  ],
+  "kit": {
+   "report": [
+    "SVG.03",
+    "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36",
+    "schermo 962x601 @1.3312500715255737",
+    "glifi in A e C: 442 (attesi 442)",
+    "glifi con link raggiunti: 308 di 308",
+    "font Bravura rilevato: no",
+    "risorse di rete richieste: 0",
+    "tocchi fatti: 0"
+   ],
+   "fonts": {
+    "Bravura": false,
+    "Leland": false,
+    "Petaluma": false,
+    "No Such Font": false
+   },
+   "fontFiles": {
+    "listed": 149,
+    "matching": []
+   }
+  }
+ },
+ "ipad": {
+  "engine": "Safari 27.2 on iPad Air 13 (iPad15,5), iPadOS 27.2",
+  "finger_taps_first_round": {
+   "report": [
+    "SVG.03",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+    "schermo 1024x1366 @2",
+    "glifi in A e C: 442 (attesi 442)",
+    "glifi con link raggiunti: 308 di 308",
+    "font Bravura rilevato: no",
+    "risorse di rete richieste: 4",
+    "tocchi fatti: 3"
+   ],
+   "taps": [
+    "Tocco 1: corpus/svg/notation.ly:11:21:22 (sul glifo)",
+    "Tocco 2: corpus/svg/notation.ly:20:20:21 (sul glifo)",
+    "Tocco 3: corpus/svg/notation.ly:11:42:43 (sul glifo)"
+   ]
+  },
+  "finger_taps_second_round": {
+   "report": [
+    "SVG.03",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+    "schermo 1024x1366 @2",
+    "glifi in A e C: 442 (attesi 442)",
+    "glifi con link raggiunti: 308 di 308",
+    "font Bravura rilevato: no",
+    "risorse di rete richieste: 7",
+    "tocchi fatti: 4"
+   ],
+   "taps": [
+    "Tocco 1: corpus/svg/notation.ly:20:13:14 (sul glifo)",
+    "a vuoto (svg in a)",
+    "Tocco 2: corpus/svg/notation.ly:11:34:35 (sul glifo)",
+    "Tocco 3: corpus/svg/notation.ly:11:46:47 (sul glifo)",
+    "Tocco 4: corpus/svg/notation.ly:11:42:43 (sul glifo)",
+    "a vuoto (svg in a)"
+   ]
+  },
+  "told_by_the_user": {
+   "sections_a_b_c": "the music is complete",
+   "section_d": "empty boxes",
+   "the_two_taps_outside_links_aimed_at": [
+    "an accidental (no link in LilyPond either)",
+    "an accent"
+   ]
+  }
+ }
+}
