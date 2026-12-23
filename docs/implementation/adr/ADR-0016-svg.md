@@ -72,7 +72,19 @@ soddisfatto (+0,05–0,17 s nella stessa corsa); è accettato per la robustezza 
 preventiva. Nessuna soglia è modificata. Dettagli:
 [svg.02-implementazione](../contract/svg.02-implementazione.md#deroga-sui-tempi).
 
-Restano aperti: memoria, dimensioni degli SVG, strategia D (rinviata, non respinta).
+Restavano aperti memoria, dimensioni degli SVG e strategia D: li riprende la sezione seguente.
+
+## Validazione (SVG.03) e decisione su D
+
+SVG.03 è **PASS WITH WAIVER** ([rapporto](../contract/svg.03-validazione.md)).
+
+**Decisione dell'utente (2026-12-23): si mantiene C; D (`<defs>`/`<use>`) non si implementa.** Sostituisce
+il «rinviate» del punto 3 per D; la patch di F resta com'era. Motivi misurati: D toglie il 65 % dei byte,
+non apre prima sui browser desktop provati e sul tablet Android provato apre nove pagine in 15,7 s contro
+10,0 s. È un solo tablet, vecchio: una nuova decisione richiederebbe nuove misure.
+
+Restano come limiti: il picco di memoria sugli spartiti brevi (lettura del file di contorni), il peso
+degli SVG non compressi, il point-and-click sul touchscreen, WebAssembly non validato.
 
 ## Test e criteri di revisione
 

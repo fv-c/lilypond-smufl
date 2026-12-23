@@ -160,11 +160,12 @@ Scelta: contorni come stencil `path` nel backend `svg`, da un file scritto dal c
 |---|---|---|
 | SVG.01 audit e architettura | **PASS, architettura approvata** | [svg.01-audit](contract/svg.01-audit.md) |
 | SVG.02 implementazione | **PASS WITH WAIVER** (tempi), in `main` | [svg.02-implementazione](contract/svg.02-implementazione.md) |
-| SVG.03 validazione | **PARTIAL** (editor; Firefox su un secondo sistema) | [svg.03-validazione](contract/svg.03-validazione.md) |
-| GATE-SVG | non autorizzato | [criteri](contract/svg.01-architecture.md#criteri-di-gate-svg) |
+| SVG.03 validazione | **PASS WITH WAIVER** (tre verifiche), sul branch `task/svg.03-validation`, non in `main` | [svg.03-validazione](contract/svg.03-validazione.md) |
+| GATE-SVG | **non avviato**; brief pronto | [gate-svg](operativi/svg/gate-svg.md) |
 
-PASS WITH WAIVER: tutti i criteri soddisfatti tranne uno, derogato dall'utente senza cambiare soglie
-([deroga](contract/svg.02-implementazione.md#deroga-sui-tempi)). SVG.03 ha misurato causa della
-memoria e dimensioni e raccomanda di **non fare** la strategia D; la decisione è dell'utente.
+PASS WITH WAIVER: l'utente ha derogato ciò che manca, senza cambiare criteri né soglie. SVG.02: il tempo
+non peggiore del prototipo ([deroga](contract/svg.02-implementazione.md#deroga-sui-tempi)). SVG.03: Firefox
+su un secondo sistema, clic in Safari su Mac, `textedit://` con un editor
+([deroga](contract/svg.03-validazione.md#deroga)). Si mantiene la strategia C; **D non si implementa**.
 
 La fase 07 resta non avviata e non dipende da questa sequenza.

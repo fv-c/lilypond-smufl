@@ -2534,3 +2534,27 @@ Autorizzato dall'utente («Procedi», alla domanda sul push). **Non autorizzati:
 - **Revisione:** questa voce cambia solo il registro ed è un commit locale.
 
 Prossimo task: nessuno autorizzato. PR, merge, GATE-SVG e fase 07 restano da autorizzare.
+
+## SVG.03: approvazione con deroga e brief di GATE-SVG (2026-12-23)
+
+L'utente ha **approvato SVG.03** con una deroga esplicita per tre verifiche mancanti: Firefox su un secondo
+sistema operativo, clic effettivi in Safari macOS, `textedit://` con un editor reale. Ha approvato di
+**mantenere la strategia C e non implementare la strategia D**.
+
+- **Stato: PASS WITH WAIVER.** Sostituisce il PARTIAL delle voci precedenti, che restano come registro. Le tre
+  verifiche restano **non eseguite** ([deroga](contract/svg.03-validazione.md#deroga)). Nessun criterio né
+  soglia modificati, nemmeno retroattivamente.
+- **Limiti mantenuti:** [elenco](contract/svg.03-validazione.md#limiti-che-restano), con il point-and-click su
+  touchscreen, il consumo di memoria e **WebAssembly non validato**.
+- **Modificati, solo Markdown:** rapporto SVG.03, `05.03-output.md`, ADR-0016 e indice, `ROADMAP.md`,
+  intestazioni di `svg.01-architecture.md`, `svg.02-implementazione.md` e `svg.03.md`, il nuovo brief
+  [operativi/svg/gate-svg.md](operativi/svg/gate-svg.md), questo registro.
+- **CI:** [run 51405971442](https://github.com/fv-c/lilypond-smufl/actions/runs/51405971442) su `6c61c71`,
+  **verde, 13 job su 13** (completa la voce precedente). L'esito della CI del commit di questa voce non è
+  registrato qui.
+- **Autorizzati:** commit e push di `task/svg.03-validation`. **Non autorizzati:** PR, merge, avvio di
+  GATE-SVG, fase 07.
+- **Verifiche:** `tests.test_audit`, `tests.test_svg_audit`, `tests.test_invariance_check` (exit 0); link
+  relativi e ancore dei file toccati esistenti. Codice identico a quello delle voci precedenti.
+
+Prossimo task: **GATE-SVG, non avviato e non autorizzato.** Merge in `main` e fase 07 restano da autorizzare.

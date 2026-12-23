@@ -3,7 +3,8 @@
 **Prompt autonomo da inviare all'agente.** Esegui esclusivamente questo task. Non serve altro contesto
 oltre a questo repository.
 
-- **Stato:** brief pronto, task **non autorizzato**. Comincia solo se l'utente te lo chiede.
+- **Stato:** **eseguito** il 2026-12-23, [PASS WITH WAIVER](../../contract/svg.03-validazione.md#deroga). Il
+  testo sotto, criteri compresi, è quello del piano e non è stato modificato.
 - **Autorizzati, quando avviato:** test, strumenti di prova e documenti su un branch nuovo, con commit
   locali; correzioni di difetti che la validazione trova, ciascuna con il suo test.
 - **Non autorizzati:** push, merge, PR, GATE-SVG, fase 07, strategia D (si **decide**, non si

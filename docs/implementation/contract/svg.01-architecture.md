@@ -2,7 +2,8 @@
 
 Stato: **approvata** dall'utente il 2026-12-23 ([ADR-0016](../adr/ADR-0016-svg.md), accettato). Il testo è
 quello del piano; che cosa è stato poi implementato: [svg.02-implementazione](svg.02-implementazione.md).
-Il prossimo passo, non autorizzato: [SVG.03](../operativi/svg/svg.03.md). Fatti e misure: [svg.01-audit](svg.01-audit.md).
+[SVG.03](svg.03-validazione.md) è PASS WITH WAIVER; il prossimo passo, non avviato, è
+[GATE-SVG](../operativi/svg/gate-svg.md). Fatti e misure: [svg.01-audit](svg.01-audit.md).
 
 ## Scelta
 

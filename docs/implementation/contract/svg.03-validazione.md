@@ -1,8 +1,10 @@
 # SVG.03 — Validazione del SVG con i contorni
 
-Stato: eseguito il 2026-12-23 sul branch `task/svg.03-validation`. Esito **PARTIAL**: due criteri
-restano parziali ([tabella](#criteri)). Nessuna soglia e nessun criterio modificati, nessuna deroga
-chiesta, adapter e core non toccati, strategia D non implementata.
+Stato: eseguito il 2026-12-23 sul branch `task/svg.03-validation`. Esito **PASS WITH WAIVER**: due
+criteri non sono soddisfatti per intero e l'utente ha derogato le parti mancanti ([sotto](#deroga)).
+Nessuna soglia e nessun criterio modificati, adapter e core non toccati. L'utente ha deciso di mantenere
+la strategia C e di **non implementare la strategia D**. Il passo successivo, non avviato, è
+[GATE-SVG](../operativi/svg/gate-svg.md).
 Brief: [svg.03](../operativi/svg/svg.03.md). Strumenti: [experiments/svg.03](../../../experiments/svg.03/README.md).
 
 Ogni affermazione è di uno di tre tipi: **provato** (eseguito qui, con l'uscita osservata),
@@ -284,9 +286,10 @@ Stesse nove pagine sul **tablet Android** (`android_open.mjs`, mediana di 5, pag
 
 L'ultima riga è il testo senza il font, con un riquadro per glifo: non dice nulla del testo con il font.
 
-## Strategia D: raccomandazione **no**
+## Strategia D: non si implementa
 
-Non implementata. La decisione resta all'utente.
+**Decisione dell'utente (2026-12-23):** si mantiene la strategia C (contorni `path` scritti dall'adapter,
+[ADR-0016](../adr/ADR-0016-svg.md)); D non si implementa. Segue la raccomandazione, con le misure.
 
 | Provato | |
 |---|---|
@@ -304,7 +307,7 @@ Non implementata. La decisione resta all'utente.
 - D è un passaggio dopo LilyPond, che legge il testo scritto da LilyPond: un pezzo in più da mantenere,
   legato al formato del backend (dichiarato *legacy*).
 
-**Quando riaprirla:** se chi pubblica SVG ha un limite di peso o una rete molto lenta, o se su altri
+**Che cosa giustificherebbe una nuova decisione** (nessun impegno): se chi pubblica SVG ha un limite di peso o una rete molto lenta, o se su altri
 dispositivi le misure dicono il contrario. È misurato **un solo tablet, vecchio**. La raccomandazione non
 introduce soglie. Sostituisce il «rinviare» scritto prima delle prove sul tablet.
 
@@ -321,21 +324,60 @@ ugualmente. I 13 comandi escono con 0: 564 test, 60 combinazioni di uscita, 54 c
 
 ## Criteri
 
+Il testo dei criteri è quello del [brief](../operativi/svg/svg.03.md#3-criteri-di-accettazione), non
+modificato.
+
 | Criterio | Esito | Che cosa manca |
 |---|---|---|
-| Chromium, Firefox e Safari veri su almeno due sistemi; file, inline, `<img>`, più SVG, CSP; 0 richieste | **parziale** | Firefox su un secondo sistema; clic veri in Safari su Mac |
+| Chromium, Firefox e Safari veri su almeno due sistemi; file, inline, `<img>`, più SVG, CSP; 0 richieste | **non soddisfatto per intero**, parte mancante [derogata](#deroga) | Firefox su un secondo sistema; clic veri in Safari su Mac |
 | Telefono o tablet iOS e uno Android: resa e tocco | **soddisfatto**, con i limiti del tocco | — |
 | Font assente dal sistema, verificato | **soddisfatto** (Android e iPad) | — |
-| Clic al proprio grob; `textedit://` da un editor vero | **parziale** | l'editor |
+| Clic al proprio grob; `textedit://` da un editor vero | **non soddisfatto per intero**, parte mancante [derogata](#deroga) | l'editor |
 | Geometria su corpus essenziale e SVG; PDF a parità di testo | **soddisfatto** | — |
 | `-dcrop`, `-dpreview`, `lilypond-book` | **soddisfatto**, con il limite dell'HTML di `lilypond-book` | — |
-| Tempi, memoria, dimensioni; decisione su D | **soddisfatto** (D: no, raccomandazione) | — |
+| Tempi, memoria, dimensioni; decisione su D | **soddisfatto** (D non si implementa) | — |
 | WebAssembly provato o dichiarato non verificato | **soddisfatto** (dichiarato non verificato) | — |
 
-Il primo criterio è letto in senso stretto: ogni browser su due sistemi. Se si intende «i tre browser,
-nell'insieme, su almeno due sistemi», è soddisfatto: la lettura spetta all'utente.
+## Deroga
 
-## Come chiudere ciò che manca
+Approvata dall'utente il 2026-12-23: «Approvo SVG.03 con deroga esplicita per le verifiche mancanti».
+
+| Verifica mancante | Criterio | Che cosa resta vero |
+|---|---|---|
+| Firefox su un secondo sistema operativo | 1 | Firefox è provato solo su macOS |
+| clic effettivi in Safari macOS | 1 | lì è provato il test di collisione del motore, non il puntatore |
+| `textedit://` con un editor reale | 4 | provati gli URL e i link al grob, non l'apertura |
+
+La deroga vale per queste tre verifiche e per SVG.03 soltanto. I criteri restano scritti com'erano; non
+nascono soglie nuove; M7 (≤ 25 %) e la tolleranza di 0,001 spazi restano in vigore. Non copre la deroga
+sui tempi di [SVG.02](svg.02-implementazione.md#deroga-sui-tempi), che resta a sé.
+
+**Come è letta la parte non derogata del criterio 4.** «Ogni glifo raggiunge il proprio grob» è
+verificato per ogni glifo **a cui LilyPond mette un link**: il motore lo trova, e con il clic del mouse in
+Chrome e Firefox arriva al link giusto. Chiavi, indicazioni di tempo e alterazioni delle note non hanno
+link, con o senza adapter. Con il tocco non tutti i glifi con link si raggiungono
+([sopra](#tocco-sui-dispositivi-provato)). Chi legge il criterio in modo più stretto lo trova qui.
+
+## Limiti che restano
+
+La deroga non li chiude; nessuno è stato corretto.
+
+| Limite | Dove è documentato |
+|---|---|
+| tocco: simboli piccoli mancati; su Android una dinamica può aprire la sillaba accanto | [tocco](#tocco-sui-dispositivi-provato) |
+| le alterazioni delle note, le chiavi e i tempi non hanno link (LilyPond) | [browser](#browser-provato) |
+| memoria: circa +28 MB sugli spartiti brevi con Bravura, per la lettura dei contorni | [memoria](#memoria) |
+| **WebAssembly non validato** | [WebAssembly](#webassembly) |
+| compilazione più lenta del prototipo `path` di 0,02–0,14 s | [compilazione](#compilazione---svg-bravura) |
+| `<img>` in Firefox al 2,9 % nel confronto di schermate, oltre l'1 % | [resa](#resa) |
+| CSP senza stili: link blu in Firefox, anche senza adapter | [resa](#resa) |
+| HTML di `lilypond-book --svg` senza immagini, anche senza adapter; altri formati non provati | [lilypond-book](#-dcrop--dpreview-lilypond-book-provato) |
+| immagini di PDF e SVG diverse fino a 0,10 mm, causa nei backend non cercata | [PDF](#confronto-con-il-pdf-a-parità-di-testo-provato) |
+| non provati: Windows, Linux, iPhone; `file://` sui dispositivi; SVG da solo su iPad | [matrice](#matrice-piattaforma--prova) |
+| un solo tablet Android, vecchio; sull'iPad il tocco è un campione a mano | [dispositivi](#ambiente) |
+| la CI non esegue le prove di `experiments/svg.03` | — |
+
+## Come chiudere ciò che è derogato
 
 1. Firefox su Windows, Linux o Android (`browsers.py` o il kit).
 2. In Safari sul Mac, aprire `svg03-kit.html` e cliccare alcuni simboli: la barra in basso dice il link.
