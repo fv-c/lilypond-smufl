@@ -104,8 +104,9 @@ class Unavailable(Exception):
     pass
 
 
-def scheme_verdicts(paths, version, locale="C") -> dict:
-    """name -> (verdict, detail, milliseconds, KiB of heap growth), read by LilyPond ``version``."""
+def scheme_verdicts(paths, version, locale="C", schema=profile.SCHEMA) -> dict:
+    """name -> (verdict, detail, milliseconds, KiB of heap growth), read by LilyPond ``version``
+    with the schema file ``schema``."""
     binary = baseline.binary(version)
     if not binary.exists():
         raise Unavailable(str(binary))
@@ -113,7 +114,7 @@ def scheme_verdicts(paths, version, locale="C") -> dict:
         out = Path(tmp) / "verdicts.txt"
         source = Path(tmp) / "driver.ly"
         source.write_text(DRIVER % {
-            "scheme": scheme_string(SCHEME), "schema": scheme_string(profile.SCHEMA),
+            "scheme": scheme_string(SCHEME), "schema": scheme_string(schema),
             "out": scheme_string(out), "files": " ".join(scheme_string(p) for p in paths)},
             encoding="utf-8")
         env = {**baseline.clean_env(), "LANG": locale, "LC_ALL": locale}

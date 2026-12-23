@@ -45,7 +45,8 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 SCHEMA = ROOT / "adapter" / "ly" / "smufl" / "profile-schema-1.scm"
 # Head of a schema file -> head of the data it describes. The mapping of the adapter
 # (:mod:`.adaptermap`) has its own schema in the same language.
-ROOTS = {"smufl-profile-schema": "smufl-profile", "smufl-mapping-schema": "smufl-mapping"}
+ROOTS = {"smufl-profile-schema": "smufl-profile", "smufl-mapping-schema": "smufl-mapping",
+         "smufl-outlines-schema": "smufl-outlines"}      # :mod:`.outlinefile`
 GENERATOR = f"smufl_core {__version__}"
 HEADER = "; SMuFL profile, format 1 (adapter/ly/smufl/profile-schema-1.scm). Plain data, never evaluated.\n"
 
@@ -356,9 +357,10 @@ def profile_datum(entry, catalog):
     ]
 
 
-def dumps(datum) -> bytes:
-    """Canonical text: one top-level field per line, one entry per line."""
-    lines = [HEADER.rstrip("\n"), "(" + str(datum[0])]
+def dumps(datum, header=HEADER) -> bytes:
+    """Canonical text: one top-level field per line, one entry per line. The outline file of the
+    same font (:mod:`.outlinefile`) is written by this too."""
+    lines = [header.rstrip("\n"), "(" + str(datum[0])]
     for item in datum[1:]:
         if item[0] in ("engraving-defaults", "glyphs") and len(item) > 1:
             lines.append(" (" + str(item[0]))

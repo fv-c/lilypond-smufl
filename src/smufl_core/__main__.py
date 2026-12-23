@@ -23,6 +23,8 @@
                               metadata are from the font file; JSON output
   profile FILE --metadata FILE -o FILE        profile of a font, read by the LilyPond adapter
   profile-check FILE          validate a profile as LilyPond will
+  outlines FILE --metadata FILE -o FILE       glyph outlines, for the svg backend of LilyPond
+  outlines-check FILE         validate an outline file, and every outline in it
   mapping [--check] [-o FILE] the mapping read by the LilyPond adapter, from the mapping table
 
 ``fonts`` and ``locate`` search only the directories given with --font-dir and, with
@@ -50,7 +52,7 @@ from pathlib import Path
 
 from . import (adaptermap as am, build as b, codepoints as cp, coverage as cov, fontfile as ff, fontfinder as fd,
                fontcache as fc, fontmetrics as fm, fontview as fv, ir, manifest as mf, mapping as mp,
-               metadata as md, profile as pf, query as q, resolver as rs, safejson, units)
+               metadata as md, outlinefile as of, profile as pf, query as q, resolver as rs, safejson, sexpr, units)
 from .diagnostics import DataError, Diagnostic
 
 
@@ -401,6 +403,34 @@ def cmd_profile(args):
     return 0
 
 
+def cmd_outlines(args):
+    catalog = b.load_catalog(args.manifest)
+    entry = fc.FontCache(catalog).load(args.file, args.metadata, args.allow_version_mismatch)
+    _print(entry.diagnostics, True)
+    data = of.generate(entry, catalog)
+    b.write_atomic(args.out, data)
+    glyphs = sum(1 for line in data.splitlines() if line.startswith(b"  ("))
+    print(f"{args.out}: {len(data)} bytes, sha256 {hashlib.sha256(data).hexdigest()}, "
+          f"outlines format 1.0, {glyphs} glyphs, {entry.font_ir.metadata.font_name} "
+          f"{entry.font_ir.metadata.font_version}")
+    return 0
+
+
+def cmd_outlines_check(args):
+    path = Path(args.file)
+    schema = of.load_schema()
+    data = safejson.read_bounded(path, schema.limits.bytes, path.name)
+    problem = of.check(data, schema)
+    if problem is not None:
+        code, where = problem
+        at = f"@{where}" if isinstance(where, int) else f"/{where}" if where else ""
+        raise DataError([Diagnostic("error", code, path.name, at, code)])
+    datum = {str(x[0]): x[1:] for x in sexpr.read(data, schema.limits)[1:]}
+    print(f"{args.file}: valid, format {datum['format'][0]}.{datum['format'][1]}, "
+          f"{len(datum['glyphs'])} glyphs, font sha256 {dict((str(k), v) for k, v in datum['font'])['sha256']}")
+    return 0
+
+
 def cmd_mapping(args):
     table = mp.load(args.mapping, b.load_registry(args.manifest)[0])
     data = am.generate(table)
@@ -502,6 +532,15 @@ def main(argv=None):
     p = sub.add_parser("profile-check", help="validate a profile as LilyPond will (GATE-04)")
     p.add_argument("file")
     p.set_defaults(func=cmd_profile_check)
+    p = sub.add_parser("outlines", help="write the glyph outlines of a font file, for the svg backend (SVG.02)")
+    p.add_argument("file", help="font file")
+    p.add_argument("--metadata", required=True, help="SMuFL metadata of that font")
+    p.add_argument("--allow-version-mismatch", action="store_true")
+    p.add_argument("-o", "--out", required=True, help="outline file to write, next to the profile")
+    p.set_defaults(func=cmd_outlines)
+    p = sub.add_parser("outlines-check", help="validate an outline file (SVG.02)")
+    p.add_argument("file")
+    p.set_defaults(func=cmd_outlines_check)
     p = sub.add_parser("metrics")
     p.add_argument("file", help="font file")
     p.add_argument("glyphs", nargs="*", metavar="GLYPH")
