@@ -141,16 +141,16 @@ class RegistrationRulesTest(unittest.TestCase):
 
 class SafetyTest(unittest.TestCase):
     def test_nothing_is_evaluated_written_or_run(self):
-        for path in (ADAPTER / "adapter.scm", ADAPTER / "smufl.ily"):
+        for path in (ADAPTER / "adapter.scm", ADAPTER / "outlines.scm", ADAPTER / "smufl.ily"):
             code = "\n".join(re.sub(r"(;|%%).*", "", x) for x in path.read_text(encoding="ascii").splitlines())
             for word in ("eval", "system*", "(system ", "open-pipe", "open-output", "call-with-output-file",
                          "delete-file", "ly:gulp", "primitive-load", "set-default", "getenv"):
                 if word == "(system ":                  # the module of the compiler
                     code = code.replace("(@ (system base compile) compile)", "")
                 self.assertNotIn(word, code, path.name)
-        # `read` and `compile` only see the two files of the adapter itself
+        # `read` and `compile` only see the files of the adapter itself
         text = (ADAPTER / "smufl.ily").read_text(encoding="ascii")
-        self.assertEqual(re.findall(r'\(forms "([^"]+)"\)', text), ["profile.scm", "adapter.scm"])
+        self.assertEqual(re.findall(r'\(forms "([^"]+)"\)', text), ["profile.scm", "adapter.scm", "outlines.scm"])
 
 
 HAVE = all(baseline.binary(v).exists() for v in tool.VERSIONS)

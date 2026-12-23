@@ -12,9 +12,14 @@
 %%   \smuflSet fallback error     emmentaler (default), empty or error; before the load
 %%   \smuflSet svg-text keep      accept text glyphs with the svg backend; before the load
 %%
-%% Output: PDF, PostScript and PNG with either backend, SVG with -dbackend=cairo. The
-%% svg backend of LilyPond (--svg alone) writes a glyph as text that needs the font
-%% installed, so there a font is not used and the score stays in Emmentaler.
+%% Output: PDF, PostScript and PNG with either backend, SVG with -dbackend=cairo and,
+%% with the outlines of the font, with the svg backend of LilyPond (--svg alone). That
+%% backend writes a glyph as text that needs the font installed, so there the glyphs
+%% are drawn from a file of outlines next to the profile, bravura.outlines.scm for
+%% bravura.smufl.scm, written once by
+%%   python3 -m smufl_core outlines Bravura.otf --metadata bravura_metadata.json -o bravura.outlines.scm
+%% Without it, or if it cannot be used, the font is not used and the score stays in
+%% Emmentaler; \smuflSet svg-text keep gives the text, outlines or not.
 %%
 %% One font for each book, bookpart or score:
 %%   \layout { \context { \Score \smuflByVariable } }
@@ -26,7 +31,7 @@
 %% gives one warning and the score stays in Emmentaler. Set the staff size
 %% (set-global-staff-size) before \smuflLoad: LilyPond forgets added fonts there.
 %% Documentation: docs/implementation/contract/05.01-adapter.md, 05.02-scoping.md and
-%% 05.03-output.md.
+%% 05.03-output.md; the svg backend: svg.02-implementazione.md.
 
 \version "2.26.0"
 
@@ -48,6 +53,7 @@
 %% The code is read by the first \smuflLoad, and compiled in memory (nothing is written):
 %% that takes about 0.1 s and saves twice as much on the profile of a large font.
 #(define smufl::code-loaded #f)
+#(define smufl::outlines-loaded #f)     % outlines.scm, read with the svg backend only
 #(define (smufl::load-code)
    (define (forms file)
      (call-with-input-file (string-append smufl::directory "/" file)
@@ -55,18 +61,24 @@
          (let loop ((out '()))
            (let ((form (read port)))
              (if (eof-object? form) (reverse out) (loop (cons form out))))))))
+   (define (compile-here list-of-forms)
+     ((@ (system base compile) compile)
+      (cons 'begin list-of-forms) #:env (current-module) #:optimization-level 1))
    (if (not smufl::code-loaded)
        (begin
-         ((@ (system base compile) compile)
-          (cons 'begin (append (forms "profile.scm") (forms "adapter.scm")))
-          #:env (current-module) #:optimization-level 1)
-         (set! smufl::code-loaded #t))))
+         (compile-here (append (forms "profile.scm") (forms "adapter.scm")))
+         (set! smufl::code-loaded #t)))
+   (if (and (not smufl::outlines-loaded) (eq? (ly:get-option 'backend) 'svg))
+       (begin
+         (compile-here (forms "outlines.scm"))
+         (set! smufl::outlines-loaded #t))))
 
 smuflSet =
 #(define-void-function (key value) (symbol? symbol?)
    (_i "Set the option @var{key} for the next fonts loaded: @code{fallback}
 (@code{emmentaler}, @code{empty} or @code{error}) or @code{svg-text}
-(@code{refuse} or @code{keep}).")
+(@code{refuse}: the svg backend draws outlines or does without the font; @code{keep}:
+it writes text).")
    (cond
     ((and (eq? key 'fallback) (memq value '(emmentaler empty error)))
      (set! smufl::fallback value))

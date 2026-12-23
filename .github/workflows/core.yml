@@ -161,7 +161,9 @@ jobs:
             tests.test_essential_corpus.LiveTest.test_recorded_requests_are_what_lilypond_asks \
             tests.test_font_metrics.LilyPondTest.test_fonts_with_different_units_per_em \
             tests.test_profile.LilyPondTest.test_corpus \
-            tests.test_adapter.LilyPondTest
+            tests.test_adapter.LilyPondTest \
+            tests.test_outline_file.LilyPondTest \
+            tests.test_svg_outlines.OutlinesTest
 
       - name: Output of LilyPond unchanged with the adapter included and not switched on
         run: python tools/baseline.py verify --with-adapter

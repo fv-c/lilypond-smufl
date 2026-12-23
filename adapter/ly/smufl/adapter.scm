@@ -18,12 +18,14 @@
 (define smufl::mapping #f)
 (define smufl::profile-schema #f)
 (define smufl::seen (make-hash-table 31))      ; warnings already given
+(define smufl::outlines #f)    ; of outlines.scm, read with the svg backend only
 
-;; Font record: #(name file glyphs usable drawn fallback)
+;; Font record: #(name file glyphs usable drawn fallback outlines)
 ;;   GLYPHS: name -> #(codepoint advance bbox anchors)
 ;;   DRAWN:  layout -> ((codepoint . em) -> stencil); by layout, because the fonts that
 ;;           LilyPond writes in the output are those asked through it
-(define (smufl-font? x) (and (vector? x) (= (vector-length x) 6) (hash-table? (vector-ref x 2))))
+;;   OUTLINES: what draws a glyph from its outline (outlines.scm, svg backend), or #f
+(define (smufl-font? x) (and (vector? x) (= (vector-length x) 7) (hash-table? (vector-ref x 2))))
 (define (smufl-font-name font) (vector-ref font 0))
 (define (smufl-font-file font) (vector-ref font 1))
 (define (smufl::glyph font name) (hashq-ref (vector-ref font 2) name #f))
@@ -78,16 +80,14 @@ the fonts of the document, so that a profile is read once."
     (smufl::give-up fallback (apply format #f message args)))
   (smufl::load-tables directory)
   (let ((file (smufl::find-file font-file))
-        (profile (smufl::find-file profile-file)))
+        (profile (smufl::find-file profile-file))
+        ;; the svg backend would write a glyph as text, a private codepoint of an
+        ;; installed font: unless the text is asked for, its outline is drawn
+        (paths (and (eq? (ly:get-option 'backend) 'svg) (eq? svg-text 'refuse))))
     (cond
-     ;; this backend writes a SMuFL glyph as text, a private codepoint of an
-     ;; installed font: whoever does not have it sees empty boxes
-     ((and (eq? (ly:get-option 'backend) 'svg) (eq? svg-text 'refuse))
-      (refuse "the svg backend does not put the glyphs of ~a in the file; use -dbackend=cairo --svg, or \\smuflSet svg-text keep"
-              font-file))
      ((not file) (refuse "font file not found: ~a" font-file))
      ((not profile) (refuse "profile not found: ~a" profile-file))
-     ((hash-ref loaded (list file profile fallback) #f)
+     ((hash-ref loaded (list file profile fallback paths) #f)
       => (lambda (font)
            ;; again: a change of staff size makes LilyPond forget added fonts
            (ly:font-config-add-font file)
@@ -115,10 +115,16 @@ the fonts of the document, so that a profile is read once."
                                          (smufl::field 'bbox parts)
                                          (or (smufl::field 'anchors parts) '())))))
                  (smufl::field 'glyphs fields))
-                (ly:font-config-add-font file)
-                (let ((record (vector name file glyphs #t (make-weak-key-hash-table 7) fallback)))
-                  (hash-set! loaded (list file profile fallback) record)
-                  record))))))))))
+                ;; before the font is added: a refusal leaves no trace in the document
+                (let ((outlines (and paths (smufl::outlines directory profile fields glyphs))))
+                  (if (string? outlines)
+                      (refuse "the svg backend does not put the glyphs of ~a in the file: ~a; write it with python3 -m smufl_core outlines FONT --metadata FILE -o FILE, or use -dbackend=cairo --svg, or \\smuflSet svg-text keep"
+                              font-file outlines)
+                      (let ((record (vector name file glyphs #t (make-weak-key-hash-table 7) fallback
+                                            outlines)))
+                        (ly:font-config-add-font file)
+                        (hash-set! loaded (list file profile fallback paths) record)
+                        record))))))))))))
 
 ;;; ------------------------------------------------------------------ drawing
 
@@ -147,9 +153,19 @@ the fonts of the document, so that a profile is read once."
           (if new (hash-set! drawn key new))
           new))))
 
+(define (smufl::unusable font what text)
+  ;; A font found unusable while drawing: an error if the user asked for one, else one
+  ;; warning, and no other glyph is taken from it
+  (vector-set! font 3 #f)
+  (if (eq? (smufl::fallback-of font) 'error)
+      (ly:error "~a" (string-append "smufl: " text)))
+  (smufl::warn-once (list what (smufl-font-file font)) "~a; Emmentaler is used from here on" text)
+  #f)
+
 (define (smufl::draw-new font layout glyph em)
   ;; Stencil of GLYPH with an em of EM units, extents from the profile; #f if Pango did
-  ;; not take it from the file of FONT, which is then no longer used.
+  ;; not take it from the file of FONT, or if its outline cannot be read: the font is
+  ;; then no longer used.
   (let* ((text (* (ly:output-def-lookup layout 'text-font-size 11) (ly:output-def-lookup layout 'pt)))
          (step (* 6 (/ (log (/ em text)) (log 2))))
          ;; the final comma: a name that ends with a number is not a size for Pango
@@ -166,19 +182,20 @@ the fonts of the document, so that a profile is read once."
                (and (file-exists? used)
                     (string=? (canonicalize-path used) (smufl-font-file font)))))
       (if box
-          (ly:make-stencil raw
-                           (cons (* scale (list-ref box 0)) (* scale (list-ref box 2)))
-                           (cons (* scale (list-ref box 1)) (* scale (list-ref box 3))))
+          (let ((text (ly:make-stencil raw
+                                       (cons (* scale (list-ref box 0)) (* scale (list-ref box 2)))
+                                       (cons (* scale (list-ref box 1)) (* scale (list-ref box 3)))))
+                (outlines (vector-ref font 6)))
+            (if outlines
+                (let ((drawn (outlines glyph em text)))
+                  (if (string? drawn) (smufl::unusable font 'outlines drawn) drawn))
+                text))
           empty-stencil))
      (else
-      (vector-set! font 3 #f)
-      (let ((text (format #f "LilyPond took ~a from ~a, not from ~a (set the staff size before \\smuflLoad)"
-                          (smufl-font-name font) (or used "no file") (smufl-font-file font))))
-        (if (eq? (smufl::fallback-of font) 'error)
-            (ly:error "~a" (string-append "smufl: " text)))
-        (smufl::warn-once (list 'file (smufl-font-file font))
-                          "~a; Emmentaler is used from here on" text))
-      #f))))
+      (smufl::unusable
+       font 'file
+       (format #f "LilyPond took ~a from ~a, not from ~a (set the staff size before \\smuflLoad)"
+               (smufl-font-name font) (or used "no file") (smufl-font-file font)))))))
 
 (define (smufl-glyph-stencil font layout name size)
   "Stencil of the SMuFL glyph NAME of FONT, SIZE font-size steps from the staff; #f without it."
