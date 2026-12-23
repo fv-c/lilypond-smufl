@@ -27,6 +27,7 @@ del font letto con `smufl_core.outline`, posizione, scala e rotazione dallo sten
 | `cases.py` | casi singoli: più font, TrueType, trasformazioni, crop, injection, senza Ghostscript |
 | `browser_pages.py`, `checks.js`, `chrome.mjs`, `webkit.swift`, `browser_report.py` | prove nei browser |
 | `bench.py`, `browser_cost.mjs`, `read_cost.py` | tempi, memoria, dimensioni |
+| `preflight_cost.py` | SVG.02: costo del controllo di tutti i contorni al caricamento, contro l'adapter che li leggeva al disegno |
 | `results/` | risultati in JSON, macchina dell'audit |
 | [corpus/svg](../../corpus/svg/notation.ly) | corpus diagnostico |
 
@@ -55,6 +56,7 @@ python3 bench.py --out $OUT/long --version 2.27.6 --bars 256 --repeat 3 --json r
 node browser_cost.mjs results/browser-cost.json 7 \
   $(for v in plain path use native-use font-woff cairo; do echo $v=$OUT/long/2.27.6/varied-256/$v; done)
 python3 read_cost.py --out $OUT --json results/read.json
+python3 preflight_cost.py --json $OUT/preflight.json    # SVG.02, da solo
 ```
 
 Le uscite di `cases.py` marcate `NO` sono risposte, non errori dello strumento: per esempio «Cairo
