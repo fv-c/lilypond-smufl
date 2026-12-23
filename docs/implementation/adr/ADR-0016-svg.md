@@ -1,0 +1,59 @@
+# ADR-0016 — Glifi SMuFL nel backend `svg`
+
+Stato: **proposto** (SVG.01, 2026-12-23). Se accettato, estende
+[ADR-0012](ADR-0012-backend.md), che resta valido finché SVG.02 non è integrato.
+
+## Contesto e vincoli
+
+ADR-0012 rifiuta il backend `svg` perché scrive i glifi come testo, e indica Cairo. Il SVG di Cairo
+però non ha link: nessun point-and-click. Vincoli: Emmentaler predefinito, SMuFL opt-in, altri
+formati invariati, geometria della fase 06, nessuna dipendenza nuova, build da sorgente bloccata.
+
+## Evidenze (2.26.0 `3596756b`, 2.27.6 `f9a83be0`)
+
+- La causa è `Pango_font::text_stencil`: il testo che non ha un `font-encoding` musicale è avvolto in
+  `utf-8-string`, e il backend lo scrive com'è.
+- La primitiva `path` e `ly:stencil-outline` sono pubbliche e uguali nelle due versioni.
+- Prototipo `path`: 2684 glifi, 0 mancanti, 0 oltre 0,001 spazi; il resto del file identico; 132 clic
+  su 132 al grob giusto in Chrome e WebKit; due SVG nella stessa pagina corretti.
+- Cairo: 0 link; id uguali in ogni file; 1882 glifi su 2684 oltre 0,001 spazi (massimo 0,0029).
+
+Dettagli: [svg.01-audit](../contract/svg.01-audit.md).
+
+## Alternative
+
+| | Strategia | Contro |
+|---|---|---|
+| A | font esterno | riquadri vuoti dove manca |
+| B | font incorporato | vietato da CSP comuni; sottoinsiemi da creare; clic su grob vicini in Chrome |
+| **C** | contorni come stencil `path`, da un file del core | un file in più; SVG non compressi più grandi |
+| C′ | gli stessi contorni chiesti a Cairo durante la compilazione | formato non documentato; file temporanei |
+| D | `<defs>`/`<use>` dopo LilyPond | uno strumento in più, legato al testo scritto da LilyPond |
+| E | solo Cairo, come oggi | niente point-and-click |
+| F | patch al backend o procedura C++ | patch per versione; C++ bloccato dalla build |
+
+L'obiezione di ADR-0012 ai contorni («il profilo non li ha; secondo lettore di font in Scheme»)
+cade: li legge e li scrive il core Python, che ha già quel lettore (ADR-0008).
+
+## Decisione proposta
+
+**C.** Il core scrive, accanto al profilo, un file di contorni facoltativo. L'adapter lo legge solo
+con il backend `svg` e disegna il glifo con `path`, conservando riquadro e skyline di oggi. Senza
+quel file, o se non è valido, vale ADR-0012. Il profilo formato 1 non cambia (ADR-0003).
+
+D e la patch di F restano possibili dopo, senza rifare C.
+
+## Impatto
+
+- **API**: nessun comando nuovo. Cambia l'esito di `--svg` quando i contorni ci sono.
+- **ADR-0004**: il font non si converte e non si installa; il file contiene dati derivati, come il
+  profilo, ma con i disegni.
+- **Sicurezza**: un formato di dati in più, letto con il lettore ristretto e limiti propri.
+- **Licenze**: il file di contorni si genera dal proprio font e non si distribuisce col progetto.
+- **Prestazioni**: nessun costo con gli altri backend.
+
+## Test e criteri di revisione
+
+Criteri di SVG.02, SVG.03 e GATE-SVG in [svg.01-architecture](../contract/svg.01-architecture.md). Da
+rivedere se cairo scrive i link nel SVG, se LilyPond toglie il backend `svg`, dichiarato *legacy*, o
+se la fase 09 offre una procedura nativa per i contorni.

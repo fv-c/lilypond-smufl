@@ -2173,3 +2173,76 @@ questo esito modifica solo Markdown.
 ### Prossimo task autorizzato
 
 07.01, solo su richiesta esplicita. Non avviato.
+
+## Task SVG.01 — Audit architetturale del SVG (2026-12-23)
+
+- **Origine:** task chiesto dall'utente dopo il GATE-06.
+- **Revisione iniziale/finale:** `230070c` su `main` / branch `task/svg.01-audit`: `9339e2c` (tolleranze e
+  corpus, prima dei confronti), `8cd994f` (prototipi, strumenti, misure) e il commit con questi
+  documenti. Nessun merge, nessun push.
+- **Stato del task:** **PASS** come audit. Le piattaforme non provate sono sotto e passano a SVG.03.
+- **Prerequisiti:** GATE-06 (`ee1522e`) antenato di `main`; `main` uguale a `origin/main` e pulito;
+  ultima run CI registrata, verde.
+
+### File
+
+- Creati: `docs/implementation/contract/svg.01-{audit,architecture,decision-matrix}.md`,
+  `svg.01-confronto.png`, `adr/ADR-0016-svg.md`, `corpus/svg/`, `experiments/svg.01/`,
+  `tests/test_svg_audit.py`.
+- Modificati: `adr/README.md`, `ROADMAP.md`, questo registro.
+- Non modificati: `adapter/`, `src/`, `tools/`, `data/`, test esistenti, baseline, CI, ADR-0012.
+
+### Esito
+
+- Causa: `Pango_font::text_stencil` avvolge in `utf-8-string` il testo senza `font-encoding` musicale, e
+  il backend `svg` lo scrive come `<text>`. Dimostrata con un backend non modificato (`svgfont`).
+- Dieci varianti compilate per tre font e due versioni; 2684 glifi per variante misurati.
+- Raccomandata C (`path` da un file del core); alternativa praticabile Cairo. Nessun C++ necessario.
+- ADR-0016 **proposta**, non accettata: serve la decisione dell'utente.
+
+### Criteri
+
+| Criterio | Esito | Evidenza |
+|---|---|---|
+| comportamento attuale riprodotto; causa nei sorgenti; percorso documentato | sì | [svg.01-audit](contract/svg.01-audit.md) §1–2 |
+| strategie A–F analizzate, ipotesi decisive provate | sì; C++ solo analisi | audit §4, [matrice](contract/svg.01-decision-matrix.md) |
+| point-and-click e browser | sì, Chrome e WebKit; altri non provati | audit §4 |
+| WebAssembly | solo analisi; provata la compilazione senza Ghostscript | audit §4 |
+| geometria, prestazioni, sicurezza, licenze | sì | audit §4–7 |
+| raccomandazione, alternativa, piano di SVG.02 | sì | [architettura](contract/svg.01-architecture.md) |
+| nessuna regressione, test esistenti | sì | sotto |
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `proto.py build` | 0 | 60 combinazioni, 2 pagine ciascuna, 0 avvisi |
+| `inspect_svg.py geometry` / `structure` | 0 / 0 | 0 glifi mancanti; 0 oltre 0,001 per `path`, `path-cairo`, `use`, `native-use` |
+| `cases.py` | 0 | risposte in `results/cases.json`; i `NO` sono Cairo oltre tolleranza e le injection di LilyPond |
+| `chrome.mjs`, `webkit.swift`, `browser_report.py` | 0 | 80 pagine per motore, 0 richieste di rete |
+| `bench.py`, `browser_cost.mjs`, `read_cost.py` | 0 | `experiments/svg.01/results/` |
+| `unittest discover -s tests` (Python 3.13.0) | 0 | 539 test OK (533 e 6 nuovi) |
+| clone pulito di `8cd994f` con questi documenti, senza `.cache` | 0 | 539 test OK, 67 saltati |
+| `anchor_check.py`, `collision_check.py`, `registration_check.py`, `adapter_check.py check`, `output_check.py check` | 0 | 0 problemi |
+| `baseline.py verify`; `verify --with-adapter` | 0 / 0 | 24 output ciascuno, 0 problemi |
+| `profile_corpus.py check --lilypond`, `profile_cases.py check`, `smufl_core verify` e `mapping --check`, `smufl_mapping.py check`, `lily_inventory.py check`, `corpus_requests.py check`, `ir_golden.py check`, `font_metrics.py report --check`, `smufl_coverage.py reports --check` | 0 | identici |
+| `adapter_check.py bench --repeat 5`, due volte | 0 | attivo: +23,1 % e +17,5 % (2.26.0), +24,4 % e +23,3 % (2.27.6); soglia 25 % |
+
+Il primo `bench` aveva valori intermedi instabili (2.27.6 «loaded, not on» +30,4 %), con il portatile a
+batteria e carico di fondo: per questo è stato ripetuto. L'adapter è lo stesso del GATE-06.
+
+Errori incontrati e corretti nei prototipi: un commento Scheme non ammesso in un file `.ily`; i
+contorni di Cairo sbagliati oltre una certa grandezza (ora sempre alla stessa); 2.26.0 oltre 15 s a
+pagina con un font SVG grande, per cui quelle due varianti sono state misurate due volte sole.
+
+### Rischi e lavoro residuo
+
+- Non provati: Firefox, Safari come applicazione, telefoni, Windows, Linux, WebAssembly, `textedit://`
+  con un editor, `lilypond-book`, WOFF2. Build da sorgente ancora bloccata.
+- LilyPond chiama *legacy* il backend `svg` nelle note di 2.27.6.
+- `path` raddoppia la dimensione dei file; rimedio possibile dopo: `<defs>`/`<use>`.
+- LilyPond non tratta URL, nomi di font e `output-attributes` nel SVG: preesistente, documentato.
+
+### Prossimo task autorizzato
+
+Nessuno. SVG.02 dopo l'approvazione esplicita dell'architettura.

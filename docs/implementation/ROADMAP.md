@@ -148,3 +148,11 @@ richiesta esplicita.
 - Margine sulla soglia M7: +23,0 % e +23,2 % contro 25 %.
 - Riserve residue: ADR-0005 provvisoria, **build da sorgente bloccante per la fase 09**.
 - Prossimo: fase 07 (07.01), solo su richiesta esplicita.
+
+## Task SVG.01 (2026-12-23)
+
+Attività straordinaria fra le fasi 06 e 07: audit del SVG ([svg.01-audit](contract/svg.01-audit.md)).
+Proposta: contorni come stencil `path` nel backend `svg`, da un file scritto dal core
+([svg.01-architecture](contract/svg.01-architecture.md), ADR-0016 **proposta**). Fasi e gate invariati,
+adapter non modificato. Sequenza: SVG.02 (implementazione), SVG.03 (validazione), GATE-SVG, con i
+criteri scritti nell'architettura. Prossimo: SVG.02, solo dopo l'approvazione dell'architettura.
