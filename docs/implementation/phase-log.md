@@ -2126,7 +2126,7 @@ Gate di fase 06, solo su richiesta esplicita. Non avviato.
 - **Origine:** gate richiesto dall'utente dopo 06.03.
 - **Revisione iniziale/finale:** `c284ec5` su `main` / branch `task/06-gate`, commit `51d36d2`
   (documenti, ADR e una riga di `anchor_check.py`) e questo registro.
-- **Stato della fase 06:** **PASS** in locale. Non integrato, CI non eseguita.
+- **Stato della fase 06:** **PASS**, in locale e in CI (sotto).
 
 ### Criteri del gate
 
@@ -2150,6 +2150,18 @@ Gate di fase 06, solo su richiesta esplicita. Non avviato.
 | `profile_corpus.py check --lilypond`, `profile_cases.py check`, `smufl_core verify` e `mapping --check`, `smufl_mapping.py check`, `lily_inventory.py check`, `corpus_requests.py check`, `ir_golden.py check`, `font_metrics.py report --check`, `smufl_coverage.py reports --check` | 0 | identici |
 | `adapter_check.py bench --repeat 5` | 0 | attivo: +23,0 % (2.26.0), +23,2 % (2.27.6); soglia 25 % |
 | i tre strumenti di misura sul corpus essenziale (comando in [gate-06](contract/gate-06.md)) | 0 | 30 esecuzioni; 5 con segnalazioni, tutte spiegate |
+
+### Integrazione e CI
+
+Autorizzate dall'utente. `main` (`c284ec5`) era antenato della punta di `task/06-gate`:
+`git merge --ff-only` e `git push` (`c284ec5..ee1522e`), senza force push né reset.
+
+**Run CI 51162284596 su `ee1522e`.** Primo tentativo: 12 job success, `core (macos-15-intel,
+Python 3.10)` annullato senza eseguire alcun passo («The job was not acquired by Runner of type
+hosted even after multiple attempts»). Rilanciato il solo job: **13/13 success**. 12 job `core`:
+533 test, 0 falliti; 67 saltati su Ubuntu e macOS, 70 su Windows. Job `lilypond`: 43 test, 36 OK
+e 7 saltati; `baseline.py verify --with-adapter`: 24 output, 0 problemi. Il commit che registra
+questo esito modifica solo Markdown.
 
 ### Rischi e lavoro residuo
 
