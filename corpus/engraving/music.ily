@@ -1,0 +1,35 @@
+%% Music of the engraving defaults corpus (task 07.01, tools/engraving_check.py).
+%% One staff group with every object whose size an entry of SMuFL engravingDefaults
+%% could govern. Absolute pitches, so that each case stands on its own.
+
+engravingUpper = {
+  %% beams: two, then four
+  c''16 d'' e'' f'' g''8 a'' r2 |
+  c'64 d' e' f' g' a' b' c'' c''8 r4 r2 |
+  %% ledger lines: quarter heads, one in each column
+  c'''4 e''' a c' |
+  %% solid slurs and ties of each kind
+  g'4( g') b'~ b' |
+  g'4\( g'\) d''\repeatTie d''\laissezVibrer |
+  e'4\< f' g' a'\! \bar "||"
+  b'1 \bar "!"
+  b'1 \bar ".|:"
+  b'1 \bar ":|."
+  \ottava #1 c'''4 d''' e''' f''' \ottava #0 |
+  \tuplet 3/2 { b'4 b' b' } b'2 |
+  \once \override TextSpanner.bound-details.right.arrow = ##t
+  b'4\startTextSpan b' b' b'\stopTextSpan |
+  \mark \markup \box "A"
+  \repeat volta 2 { b'1 | } \alternative { { b'1 } { b'1 } }
+  \compressMMRests R1*14
+  b'1 \bar "|."
+}
+
+engravingLower = {
+  \set Staff.pedalSustainStyle = #'bracket
+  c'4\sustainOn c' c' c'\sustainOff |
+}
+
+engravingVoice = {
+  c''2( d''4) e'' |
+}
