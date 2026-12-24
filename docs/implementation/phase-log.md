@@ -2661,3 +2661,76 @@ Autorizzata dall'utente («Si», alla domanda su merge di `task/gate-svg` in `ma
 
 Prossimo task: nessuno autorizzato. Fase 07 resta da autorizzare.
 
+
+## Fase 07 / Task 07.01 — Mappatura dei parametri di engraving (2026-12-24)
+
+Autorizzato dall'utente («esegui il prompt operativo 07.01»). Eseguito solo il 07.01. **Non
+autorizzati:** push, merge, task 07.02 e 07.03, gate di fase.
+
+- **Revisione:** branch `task/07.01-defaults` da `main` `e920c5c`; `ae8b338` (corpus, misure e tolleranza,
+  prima della mappa), `b56c92a` (tabella, conversione, verifica, test), poi il commit di questa voce.
+  Nessun push.
+- **Stato del task: PASS.** **La fase 07 non è PASS:** precedenze, applicazione e integrazione geometrica
+  non esistono ancora.
+- **Documento:** [07.01-engraving-defaults](contract/07.01-engraving-defaults.md) (tabella completa,
+  unità, scala, vincoli per il 07.02).
+
+### Criteri di accettazione
+
+| Criterio | Esito | Prova |
+|---|---|---|
+| Inventario delle voci ufficiali | PASS | 30 voci di SMuFL 1.4 (commit e SHA-256 della pagina); un test le confronta con quelle del parser |
+| Grob/proprietà, unità, scala, default e stato di ciascuna | PASS | 18 `supported`, 12 `partial`, 0 `unsupported`; default misurati a 20 pt, riportati anche a 16 pt |
+| Riferimento a specifica e sorgente | PASS | ogni voce cita file e brano di codice; un test li cerca nei sorgenti di 2.26.0 e 2.27.6 |
+| Conversione dimensionale | PASS | `units.scm`, 11 unità |
+| Test per i parametri applicabili | PASS | 29 lunghezze misurate sull'output in due versioni, tolleranza 0,001 spazi invariata; `textFontFamily` sul solo numero di prova |
+| Nessuna mappatura per omonimia | PASS | ogni voce è verificata sull'oggetto stampato; valori di prova tutti diversi |
+
+Gate di fase 07 («defaults applicati dove tecnicamente supportati; precedenze e unità validate»): **non
+valutato**. Le unità sono validate; applicazione e precedenze sono del 07.02.
+
+### File
+
+| File | Contenuto |
+|---|---|
+| `data/mapping/engraving-defaults.json` | nuovo: la tabella |
+| `adapter/ly/smufl/units.scm` | nuovo: conversione da spazi di rigo al valore della proprietà; non incluso da `smufl.ily` |
+| `tools/engraving_check.py`, `corpus/engraving/` | nuovi: misure sugli stencil e confronto con la tabella |
+| `tests/test_engraving.py` | nuovo: 13 test |
+| `.github/workflows/core.yml` | `tests.test_engraving.LilyPondTest` nel job `lilypond` |
+| `contract/07.01-engraving-defaults.md`, `ROADMAP.md`, questo registro | documentazione |
+
+`src/smufl_core`, `smufl.ily`, `adapter.scm` e i dati generati non sono modificati.
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `python3 tools/engraving_check.py check` | 0 | 2 versioni × 8 casi, 0 problemi |
+| `python3 tools/engraving_check.py measure` | 0 | default identici in 2.26.0 e 2.27.6 |
+| `PYTHONPATH=src python3 -m unittest discover -s tests` | 0 | 577 test OK, nessuno saltato (354 s) |
+| lo stesso da un clone senza `.cache` | 0 | 577 test OK, 85 saltati |
+| `baseline.py verify`; `verify --with-adapter` | 0 / 0 | 24 output ciascuno, 0 problemi |
+| `adapter_check.py check`, `lily_inventory.py check`, `corpus_requests.py check`, `smufl_mapping.py check`, `smufl_coverage.py reports --check`, `ir_golden.py check`, `font_metrics.py report --check`, `smufl_core verify` e `mapping --check` | 0 | identici o 0 problemi |
+
+### Che cosa è emerso (vincoli per il 07.02)
+
+- Gambi, legature, forcine e linee con parentesi sono contati in linee di rigo: seguono
+  `staffLineThickness` se non compensati.
+- Una procedura su una proprietà che `\magnifyStaff` o `\magnifyMusic` moltiplicano fa fallire 2.26.0
+  (salvo fattore esattamente 1); 2.27.6 la lascia com'è (tranne `Beam.beam-thickness`), ma fallisce con un
+  `grob-transformer`. `\box` vuole un numero in entrambe.
+- Un solo `kern` per doppia stanghetta, sottile+spessa e punti; un solo `gap` per tratto e spazio.
+- Sui righi ridotti il tratteggio tra due righi resta alla misura del rigo normale.
+
+### Artefatti, ADR, rischi, lavoro residuo
+
+- **Artefatti / diff visivi:** nessuno; nulla è applicato e l'output è quello di prima (baseline).
+- **CI:** non eseguita (nessun push).
+- **ADR:** nessuno. Da decidere nel 07.02: spessore delle linee sui righi piccoli, precedenza fra le voci
+  che condividono una proprietà, voci assenti nei metadata, procedure con i comandi `magnify`.
+- **Rischi:** margine M7 di 1,5–2,9 punti (GATE-SVG), che l'applicazione con procedure può consumare;
+  conversioni non misurate dentro `\magnifyMusic` e nei contesti di notazione antica; solo x86_64.
+- **Restano:** 07.02, 07.03 e il gate della fase 07.
+
+Prossimo task: 07.02, solo su richiesta esplicita.

@@ -174,3 +174,15 @@ stata corretta su richiesta e [rigiudicata](contract/gate-svg.md#nuovo-giudizio-
 nuova deroga.
 
 La fase 07 resta non avviata e non dipende da questa sequenza.
+
+## Task 07.01 (2026-12-24)
+
+Mappa di `engravingDefaults` in [07.01-engraving-defaults](contract/07.01-engraving-defaults.md): 30 voci, 18
+`supported`, 12 `partial`, nessuna `unsupported`, con conversione e misure su 2.26.0 e 2.27.6. Nulla è
+applicato all'output. Fasi e gate invariati; la fase 07 è aperta.
+
+| Precisazione per il 07.02 | Fonte |
+|---|---|
+| le proprietà contate in linee di rigo seguono `staffLineThickness`: l'applicazione deve compensare | 07.01, vincolo 1 |
+| dove `\magnifyStaff` o `\magnifyMusic` moltiplicano la proprietà, una procedura non è sempre ammessa | 07.01, vincolo 2 |
+| `kern` e `gap` di `BarLine` sono uno solo per più voci: serve una regola di precedenza | 07.01, vincoli 3 e 5 |
