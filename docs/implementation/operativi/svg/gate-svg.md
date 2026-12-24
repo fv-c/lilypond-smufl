@@ -18,11 +18,10 @@ corregge senza chiederlo.
 |---|---|---|
 | SVG.01 audit e architettura | PASS, architettura approvata | [svg.01-audit](../../contract/svg.01-audit.md), [svg.01-architecture](../../contract/svg.01-architecture.md) |
 | SVG.02 implementazione | PASS WITH WAIVER (tempi) | [svg.02-implementazione](../../contract/svg.02-implementazione.md), in `main` |
-| SVG.03 validazione | PASS WITH WAIVER (Firefox su un secondo sistema, clic in Safari macOS, `textedit://`) | [svg.03-validazione](../../contract/svg.03-validazione.md), branch `task/svg.03-validation` |
+| SVG.03 validazione | PASS WITH WAIVER (Firefox su un secondo sistema, clic in Safari macOS, `textedit://`) | [svg.03-validazione](../../contract/svg.03-validazione.md), in `main` |
 
-SVG.03 **non è in `main`**. Parti dal branch `task/svg.03-validation`, oppure da `main` se nel frattempo
-l'utente lo ha integrato (`git log --oneline main..origin/task/svg.03-validation`). Rispetto a `main`
-prima di SVG.03, il branch non cambia `adapter/`, `src/`, `tools/`, `tests/` né `corpus/`: verificalo.
+SVG.03 è in `main`: parti da lì. Rispetto a `f29db74`, `main` prima di SVG.03, l'integrazione non cambia
+`adapter/`, `src/`, `tools/`, `tests/` né `corpus/`: verificalo.
 
 Decisione presa e non da riaprire: si mantiene la strategia C di
 [ADR-0016](../../adr/ADR-0016-svg.md) (contorni `path`); D non si implementa. Attenzione ai nomi: la «C»
@@ -69,7 +68,7 @@ python3 tools/adapter_check.py bench --repeat 5        # M7, soglia 25 %; due co
 
 - GATE-06 ha usato anche il corpus essenziale con gli strumenti di 06.01–06.03: il comando è in
   [gate-06](../../contract/gate-06.md).
-- La CI del branch è consultabile con `gh run list --branch task/svg.03-validation`. Non esegue le prove
+- La CI è consultabile con `gh run list --branch main`. Non esegue le prove
   di `experiments/svg.03`.
 - Le prove su browser e dispositivi di SVG.03 non vanno ripetute per il gate. **Se vuoi usare i
   dispositivi dell'utente, chiedi prima**; non registrare gestori `textedit://` e non toccare impostazioni.

@@ -160,7 +160,7 @@ Scelta: contorni come stencil `path` nel backend `svg`, da un file scritto dal c
 |---|---|---|
 | SVG.01 audit e architettura | **PASS, architettura approvata** | [svg.01-audit](contract/svg.01-audit.md) |
 | SVG.02 implementazione | **PASS WITH WAIVER** (tempi), in `main` | [svg.02-implementazione](contract/svg.02-implementazione.md) |
-| SVG.03 validazione | **PASS WITH WAIVER** (tre verifiche), sul branch `task/svg.03-validation`, non in `main` | [svg.03-validazione](contract/svg.03-validazione.md) |
+| SVG.03 validazione | **PASS WITH WAIVER** (tre verifiche), in `main` | [svg.03-validazione](contract/svg.03-validazione.md) |
 | GATE-SVG | **non avviato**; brief pronto | [gate-svg](operativi/svg/gate-svg.md) |
 
 PASS WITH WAIVER: l'utente ha derogato ciò che manca, senza cambiare criteri né soglie. SVG.02: il tempo

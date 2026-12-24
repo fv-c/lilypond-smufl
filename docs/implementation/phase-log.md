@@ -2558,3 +2558,17 @@ sistema operativo, clic effettivi in Safari macOS, `textedit://` con un editor r
   relativi e ancore dei file toccati esistenti. Codice identico a quello delle voci precedenti.
 
 Prossimo task: **GATE-SVG, non avviato e non autorizzato.** Merge in `main` e fase 07 restano da autorizzare.
+
+## SVG.03: integrazione in `main` (2026-12-24)
+
+Autorizzata dall'utente («fai merge», alla domanda su merge fast-forward, roadmap e push di `main`).
+
+- **Prima del merge:** [run CI 51413551013](https://github.com/fv-c/lilypond-smufl/actions/runs/51413551013)
+  su `09cab54`, **verde, 13 job su 13** al secondo tentativo. Al primo il job `lilypond` era stato annullato
+  senza partire, perché GitHub non gli aveva assegnato un runner; rilanciato su richiesta dell'utente.
+- **Integrazione:** `main` (`f29db74`) antenato diretto: `git merge --ff-only` fino a `09cab54`, poi il
+  commit di questa voce, che cambia solo Markdown (stato «in `main`»), e `git push`.
+- **Codice:** da `f29db74` nessun file cambiato in `adapter/`, `src/`, `tools/`, `tests/`, `corpus/`.
+- **Stato di SVG.03:** PASS WITH WAIVER, invariato; verifiche derogate e limiti come nel rapporto.
+
+Prossimo task: **GATE-SVG, non avviato e non autorizzato.** Fase 07 resta da autorizzare.

@@ -1,6 +1,7 @@
 # SVG.03 — Validazione del SVG con i contorni
 
-Stato: eseguito il 2026-12-23 sul branch `task/svg.03-validation`. Esito **PASS WITH WAIVER**: due
+Stato: eseguito il 2026-12-23 sul branch `task/svg.03-validation`, **integrato in `main`** per fast-forward
+il 2026-12-24. Esito **PASS WITH WAIVER**: due
 criteri non sono soddisfatti per intero e l'utente ha derogato le parti mancanti ([sotto](#deroga)).
 Nessuna soglia e nessun criterio modificati, adapter e core non toccati. L'utente ha deciso di mantenere
 la strategia C e di **non implementare la strategia D**. Il passo successivo, non avviato, è
