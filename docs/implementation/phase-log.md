@@ -2572,3 +2572,55 @@ Autorizzata dall'utente («fai merge», alla domanda su merge fast-forward, road
 - **Stato di SVG.03:** PASS WITH WAIVER, invariato; verifiche derogate e limiti come nel rapporto.
 
 Prossimo task: **GATE-SVG, non avviato e non autorizzato.** Fase 07 resta da autorizzare.
+
+## GATE-SVG — Gate della sequenza SVG (2026-12-24)
+
+Autorizzato dall'utente («Esegui GATE-SVG su un nuovo branch `task/gate-svg`»). **Non autorizzati:** push,
+merge, fase 07. Rapporto: [gate-svg](contract/gate-svg.md).
+
+- **Stato: PARTIAL.** Criteri 1–4 PASS; criterio 5 (documentazione d'uso) PARTIAL. Nessuna regressione.
+  Nessuna deroga concessa o estesa; criteri, soglie e tolleranze invariati.
+- **Revisione:** branch `task/gate-svg` da `main` `4a8b1ba` (uguale a `origin/main`, SVG.03 integrato); il
+  commit di questa voce, solo Markdown. Nessun push.
+- **File:** nuovo `contract/gate-svg.md`; `ROADMAP.md`, questo registro. `adapter/`, `src/`, `tools/`,
+  `tests/`, `corpus/`, `data/`, `baseline/` e documenti d'uso non modificati.
+
+### Criteri
+
+| Criterio | Esito |
+|---|---|
+| SVG.02 e SVG.03 conclusi, parti non soddisfatte qualificate | PASS |
+| ADR-0016 accettata; ADR-0012 aggiornata | PASS |
+| Nessuna regressione nei gate 05 e 06; tolleranze e M7 invariate | PASS |
+| Piattaforme dichiarate soltanto se provate | PASS |
+| Documentazione d'uso | **PARTIAL**: D1 (manca `PYTHONPATH=src` nei comandi di 05.01 e 05.03), D2 (05.01 indica ancora solo Cairo per il SVG), D3 (05.02 non condiziona il rifiuto di `--svg` ai contorni) |
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `unittest discover -s tests` (Python 3.13.0) | 0 | 564 test OK |
+| lo stesso in un clone pulito senza `.cache` | 0 | 564 test, 78 saltati |
+| `adapter_check.py check`, `output_check.py check`, `invariance_check.py`, `anchor_check.py`, `collision_check.py`, `registration_check.py` | 0 | 0 problemi (2 dichiarati per versione in Leland) |
+| `baseline.py verify`; `verify --with-adapter` | 0 / 0 | 24 output ciascuno, 0 problemi |
+| `profile_corpus.py check --lilypond`, `profile_cases.py check`, `smufl_core verify` e `mapping --check`, `smufl_mapping.py check`, `lily_inventory.py check`, `corpus_requests.py check`, `ir_golden.py check`, `font_metrics.py report --check`, `smufl_coverage.py reports --check` | 0 | identici |
+| strumenti 06.01–06.03 sul corpus essenziale (comando di gate-06) | 0 | 30 corse, 5 con segnalazioni, le stesse del GATE-06 |
+| `adapter_check.py bench --repeat 5`, due volte, a batteria | 0 | attivo +22,1 % e +23,5 % (2.26.0), +22,8 % e +22,3 % (2.27.6); soglia 25 % |
+| `output_check.py check --keep`, due volte, confronto dei file | 0 / 0 | 670 file, 0 diversi |
+| `proto.py build`, `inspect_svg.py geometry` e `structure`, corpus SVG ed essenziale | 0; `build` di `07` 1 | 2684 e 3348 glifi, 0 oltre 0,001; 1 per i due avvisi attesi |
+| stessi strumenti su una partitura temporanea di override | 0 | 47 glifi per combinazione, 0 oltre 0,001 |
+| passi di 05.03 da un clone pulito, senza `PYTHONPATH` | **1** | `No module named smufl_core` (D1) |
+| passi di 05.03 con `PYTHONPATH=src`, due versioni | 0; `fallback error` 1 | comportamento come documentato |
+
+### CI, ADR, rischi, lavoro residuo
+
+- **CI:** [run 51558741505](https://github.com/fv-c/lilypond-smufl/actions/runs/51558741505) su `4a8b1ba`,
+  verde, 13 job su 13. Completa la voce precedente. La CI non ha girato su questo branch.
+- **ADR:** nessuno nuovo o modificato.
+- **Rischi:** margine M7 di 1,5–2,9 punti, che la fase 07 può consumare; le prove di `experiments/svg.03` e
+  quelle con i font fissati non sono in CI.
+- **Restano:** D1–D3 e le osservazioni O1–O4 del rapporto; i limiti noti di SVG.03, riportati e non chiusi
+  (fra cui tocco su touchscreen, memoria, **WebAssembly non validato**).
+
+Prossimo task: nessuno autorizzato. Correzione di D1–D3 o deroga sul criterio 5, merge, push e fase 07
+restano da autorizzare.
