@@ -6,8 +6,9 @@
 ;
 ; A glyph is keyed by its SMuFL name, as in the profile; its outline is one string,
 ; in font units, y upwards: closed subpaths of the commands M, L and C. The schema
-; bounds only its characters and its length: the adapter reads a string when it
-; first draws the glyph, so that only what is printed is read.
+; bounds only its characters and its length: the adapter checks the syntax of every
+; string when it reads the file, and translates a string into drawing commands when
+; it first draws the glyph.
 
 (smufl-outlines-schema
  (format 1 0)

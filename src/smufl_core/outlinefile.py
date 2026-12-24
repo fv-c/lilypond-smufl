@@ -12,7 +12,8 @@ with ``M`` and ends with ``Z``; quadratic curves (TrueType) are raised to cubic 
 
 The schema is ``adapter/ly/smufl/outlines-schema-1.scm``, in the language of the profile's
 (:mod:`.profile`). It bounds the characters and the length of a string; its syntax is checked
-here by :func:`check`, and by ``adapter/ly/smufl/outlines.scm`` when the glyph is first drawn.
+here by :func:`check`, and by ``adapter/ly/smufl/outlines.scm`` for every string of the file, when
+the file is read, before anything is drawn.
 """
 
 from __future__ import annotations
