@@ -163,7 +163,8 @@ jobs:
             tests.test_profile.LilyPondTest.test_corpus \
             tests.test_adapter.LilyPondTest \
             tests.test_outline_file.LilyPondTest \
-            tests.test_svg_outlines.OutlinesTest
+            tests.test_svg_outlines.OutlinesTest \
+            tests.test_engraving.LilyPondTest
 
       - name: Output of LilyPond unchanged with the adapter included and not switched on
         run: python tools/baseline.py verify --with-adapter
