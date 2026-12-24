@@ -2624,3 +2624,25 @@ merge, fase 07. Rapporto: [gate-svg](contract/gate-svg.md).
 
 Prossimo task: nessuno autorizzato. Correzione di D1–D3 o deroga sul criterio 5, merge, push e fase 07
 restano da autorizzare.
+
+## GATE-SVG — Correzione e nuovo giudizio del criterio 5 (2026-12-24)
+
+Autorizzato dall'utente («Correggi e rigiudica»). **Non autorizzati:** push, merge, fase 07. Aggiorna la voce
+precedente. Rapporto: [gate-svg](contract/gate-svg.md#nuovo-giudizio-del-criterio-5).
+
+- **Stato: PASS.** Criterio 5 da PARTIAL a PASS; criteri 1–4 invariati. Nessuna deroga, soglie invariate.
+- **Commit:** `417c56a` (D1–D3 e O1), `383be34` (seconda occorrenza di D2 in 05.03, sfuggita alla prima
+  esecuzione), poi quello di questa voce. Nessun push.
+- **File:** `contract/05.01-adapter.md`, `05.02-scoping.md`, `05.03-output.md`; soli commenti in
+  `adapter/ly/smufl/outlines-schema-1.scm` e `src/smufl_core/outlinefile.py`; rapporto, `ROADMAP.md`, registro.
+- **Verifiche:** comandi delle guide presi dai file ed eseguiti da un clone pulito, exit 0, due versioni, poi
+  `--svg`, Cairo, PDF, senza contorni e `svg-text keep` come documentato. Su `417c56a`: 564 test OK,
+  `adapter_check`, `output_check`, `invariance_check`, `baseline.py verify` con e senza adapter,
+  `smufl_core verify` e `mapping --check`, exit 0. 322 link relativi, nessuno rotto.
+- **Non rieseguiti:** M7, `anchor_check`, `collision_check`, `registration_check`, controlli dei profili,
+  corpus essenziale con gli strumenti della fase 06, prove sui contorni (le modifiche sono commenti e
+  Markdown). CI non eseguita sul branch.
+- **Restano:** osservazioni O2–O5 del rapporto e i limiti noti di SVG.03 (fra cui **WebAssembly non
+  validato**).
+
+Prossimo task: nessuno autorizzato. Merge, push e fase 07 restano da autorizzare.

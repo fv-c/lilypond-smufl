@@ -3,9 +3,11 @@
 Stato: eseguito il 2026-12-24 sul branch `task/gate-svg`, da `main` `4a8b1ba` (uguale a `origin/main`).
 Brief: [gate-svg](../operativi/svg/gate-svg.md).
 
-**Esito: PARTIAL.** Quattro criteri PASS. Il quinto, la documentazione d'uso, è PARTIAL per tre difetti di
-documentazione. Nessuna regressione trovata. Il gate non ha modificato codice né documenti d'uso e non
-concede deroghe.
+**Esito: PASS.** Cinque criteri PASS, nessuna regressione trovata, nessuna deroga concessa o estesa dal gate.
+
+Alla prima esecuzione l'esito era **PARTIAL**: il quinto criterio, la documentazione d'uso, mancava per tre
+difetti. Il gate li ha registrati senza toccare codice né documenti d'uso. L'utente ha poi chiesto di
+correggerli e di rigiudicare ([nuovo giudizio](#nuovo-giudizio-del-criterio-5)).
 
 ## Esito per criterio
 
@@ -17,7 +19,7 @@ Il testo è quello di [svg.01-architecture](svg.01-architecture.md#criteri-di-ga
 | 2 | ADR-0016 accettata o sostituita; ADR-0012 aggiornata di conseguenza | **PASS** |
 | 3 | Nessuna regressione nei gate 05 e 06, tolleranze e soglia M7 invariate | **PASS** |
 | 4 | Piattaforme dichiarate soltanto se provate | **PASS** |
-| 5 | Documentazione d'uso: come generare i contorni, quando preferire Cairo, limiti del testo | **PARTIAL** ([D1–D3](#difetti-del-criterio-5)) |
+| 5 | Documentazione d'uso: come generare i contorni, quando preferire Cairo, limiti del testo | **PASS** dopo la correzione di [D1–D3](#difetti-del-criterio-5); alla prima esecuzione PARTIAL |
 
 ## Ambiente
 
@@ -155,6 +157,8 @@ rete», che lì è misurato con un metodo più debole, detto in SVG.03 e non in 
 
 ## 5. Documentazione d'uso
 
+### Prima esecuzione: PARTIAL
+
 Provato da un clone pulito, con Bravura, sulle due versioni. Con `PYTHONPATH=src`:
 
 | Passo di 05.03 | Esito |
@@ -171,22 +175,60 @@ I numeri di «Quando preferire Cairo» (3,4 contro 7,6 MB; 3,3 contro 5,5 s) cor
 
 ### Difetti del criterio 5
 
-| # | Dove | Difetto | Correzione possibile, non applicata |
+| # | Dove | Difetto | Correzione proposta |
 |---|---|---|---|
 | D1 | [05.03](05.03-output.md#il-backend-svg), [05.01](05.01-adapter.md#uso), avviso dell'adapter | i comandi `python3 -m smufl_core …`, eseguiti come sono scritti, escono con 1: `No module named smufl_core`, sia dalla cartella del font sia dalla radice del repository. `PYTHONPATH=src` è detto nelle intestazioni degli esempi e nei contratti della fase 02, non lì | scriverlo in 05.01 e 05.03 |
 | D2 | [05.01](05.01-adapter.md#limiti), ultimi limiti | «il SVG va prodotto con `-dbackend=cairo`»: superato da ADR-0016, contraddice «quando preferire Cairo» di 05.03 | rimandare a 05.03 |
 | D3 | [05.02](05.02-scoping.md#font-mancanti-e-diagnostica), tabella | backend `svg`: «un avviso, Emmentaler», senza «se manca un file di contorni valido» | aggiungere la condizione |
 
-Il contenuto richiesto dal criterio c'è ed è corretto in 05.03; manca un prerequisito dei comandi e due
-documenti danno ancora l'indicazione di prima. Per questo PARTIAL e non BLOCKED.
+Il contenuto richiesto dal criterio c'era, in 05.03; mancava un prerequisito dei comandi e due documenti
+davano ancora l'indicazione di prima. Per questo PARTIAL e non BLOCKED.
+
+### Nuovo giudizio del criterio 5
+
+**PASS.** Correzioni richieste dall'utente, nei commit `417c56a` e `383be34`:
+
+| # | Corretto |
+|---|---|
+| D1 | 05.01 e 05.03 dicono `export PYTHONPATH="$PWD/src"` prima dei comandi, e in quale cartella eseguirli |
+| D2 | 05.01 indica `--svg` con i contorni o Cairo. Una seconda occorrenza, **sfuggita alla prima esecuzione**, era nella tabella dei formati di 05.03 («è la via per il SVG») ed è corretta |
+| D3 | la riga di 05.02 dice quando `--svg` rifiuta il font: senza contorni validi e senza `svg-text keep` |
+| O1 | i due commenti dicono che ogni contorno è controllato alla lettura del file |
+
+Verifiche, da un clone pulito di `417c56a` senza `.cache`, con Bravura, sulle due versioni. `383be34` cambia
+poi una sola cella di 05.03.
+
+| Prova | Esito |
+|---|---|
+| comandi di 05.01 e 05.03 **presi dai file** ed eseguiti come sono, senza `PYTHONPATH` nell'ambiente | exit 0 |
+| l'esempio di 05.01, con musica: PDF, `--svg`, `-dbackend=cairo --svg` | exit 0, nessun avviso |
+| `--svg` | nessun codepoint privato né nome del font; 11 tracciati distinti che in Emmentaler non ci sono; 10 link, come senza adapter |
+| Cairo | nessun link |
+| `--svg` senza file di contorni | un avviso; SVG uguale a quello senza adapter, a parte i percorsi nei link (spartito senza `\smuflGlyph`, che col font rifiutato avvisa e resta vuoto ma occupa spazio) |
+| lo stesso con `svg-text keep` | testo con il font, nessun avviso |
+| link e ancore relativi nei Markdown | 322, nessuno rotto |
+
+### Regressioni sul codice corretto
+
+Le modifiche a `adapter/` e `src/` sono solo commenti: l'albero sintattico di `outlinefile.py`, docstring
+di modulo a parte, e le righe non di commento di `outlines-schema-1.scm` sono identici a prima.
+
+Rieseguiti su `417c56a`, tutti con exit 0: `unittest` (564 test OK), `adapter_check.py check`,
+`output_check.py check` (60 combinazioni, 0 problemi), `invariance_check.py` (54 confronti, 0 diversi),
+`baseline.py verify` e `verify --with-adapter` (24 output ciascuno, 0 problemi), `smufl_core verify` e
+`mapping --check`. Su `383be34`: i 16 test di audit e di `invariance_check`.
+
+**Non** rieseguiti, perché le modifiche sono solo commenti e Markdown: M7, `anchor_check`, `collision_check`,
+`registration_check`, i controlli dei profili, il corpus essenziale con gli strumenti della fase 06 e le
+prove sui contorni. Restano quelli di `4a8b1ba`.
 
 ## Altre osservazioni
 
-Registrate, non corrette; non decidono alcun criterio.
+Registrate; non decidono alcun criterio. O1 è stata corretta dopo, su richiesta; le altre no.
 
-- **O1.** Due commenti dicono il contrario del comportamento:
+- **O1** (corretta in `417c56a`). Due commenti dicevano il contrario del comportamento:
   `adapter/ly/smufl/outlines-schema-1.scm` (righe 8–10) e il docstring di `src/smufl_core/outlinefile.py`
-  (righe 14–15) fanno credere che un contorno sia controllato solo al primo disegno. Da `3d57188` tutti
+  (righe 14–15) facevano credere che un contorno fosse controllato solo al primo disegno. Da `3d57188` tutti
   sono controllati al caricamento; al primo disegno si traducono soltanto.
 - **O2.** «Limiti» di [svg.02-implementazione](svg.02-implementazione.md#limiti) dice ancora SVG.03 «non
   autorizzato» e `lilypond-book` e browser non provati.
@@ -196,6 +238,9 @@ Registrate, non corrette; non decidono alcun criterio.
   per font di 05.02.
 - **O4.** Le righe di stato di `svg.01-architecture`, `svg.03-validazione` e del brief dicono ancora
   GATE-SVG «non avviato»: il brief autorizza a toccare solo questo rapporto, roadmap e registro.
+- **O5.** L'intestazione di `adapter/ly/smufl/smufl.ily` e l'avviso dell'adapter citano
+  `python3 -m smufl_core outlines` senza `PYTHONPATH`. Sono codice, fuori dalla correzione chiesta; le guide
+  d'uso dicono il prerequisito.
 
 ## Percorso implementativo principale
 
@@ -231,7 +276,5 @@ il PDF, `-dcrop`, `-dpreview`, `lilypond-book`, memoria e tempi `--svg` di SVG.0
 
 ## Che cosa resta all'utente
 
-1. Decidere sul criterio 5: far correggere D1–D3 (solo Markdown, salvo l'avviso dell'adapter se si vuole
-   cambiare anche quello) e rigiudicarlo, oppure derogarlo.
-2. Merge di `task/gate-svg` in `main` e push.
-3. Fase 07: solo su richiesta. Non è stata avviata.
+1. Merge di `task/gate-svg` in `main` e push. La CI non ha girato su questo branch.
+2. Fase 07: solo su richiesta. Non è stata avviata.
