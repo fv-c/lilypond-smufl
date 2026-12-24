@@ -1,7 +1,8 @@
 # GATE-SVG — Gate della sequenza SVG
 
 Stato: eseguito il 2026-12-24 sul branch `task/gate-svg`, da `main` `4a8b1ba` (uguale a `origin/main`).
-Brief: [gate-svg](../operativi/svg/gate-svg.md).
+Brief: [gate-svg](../operativi/svg/gate-svg.md). Integrato in `main` il 2026-12-24, su autorizzazione
+dell'utente.
 
 **Esito: PASS.** Cinque criteri PASS, nessuna regressione trovata, nessuna deroga concessa o estesa dal gate.
 
@@ -276,5 +277,5 @@ il PDF, `-dcrop`, `-dpreview`, `lilypond-book`, memoria e tempi `--svg` di SVG.0
 
 ## Che cosa resta all'utente
 
-1. Merge di `task/gate-svg` in `main` e push. La CI non ha girato su questo branch.
-2. Fase 07: solo su richiesta. Non è stata avviata.
+Fase 07: solo su richiesta. Non è stata avviata. Il merge e il push sono stati autorizzati dopo il gate
+([registro](../phase-log.md)); la CI non aveva girato sul branch prima del merge.

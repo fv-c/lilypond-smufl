@@ -2646,3 +2646,18 @@ precedente. Rapporto: [gate-svg](contract/gate-svg.md#nuovo-giudizio-del-criteri
   validato**).
 
 Prossimo task: nessuno autorizzato. Merge, push e fase 07 restano da autorizzare.
+
+## GATE-SVG: integrazione in `main` (2026-12-24)
+
+Autorizzata dall'utente («Si», alla domanda su merge di `task/gate-svg` in `main` e push di `main`).
+
+- **Integrazione:** `main` (`4a8b1ba`) antenato diretto: `git merge --ff-only` fino a `d0cdcc9`, poi il
+  commit di questa voce, che cambia solo Markdown (stato «in `main`»), e `git push`. Il branch non è stato
+  pubblicato.
+- **CI:** non eseguita prima del merge; gira sul push di `main`.
+- **Codice:** da `4a8b1ba` cambiano soli commenti, in `adapter/ly/smufl/outlines-schema-1.scm` e
+  `src/smufl_core/outlinefile.py`.
+- **Stato di GATE-SVG:** PASS, invariato; limiti e osservazioni come nel rapporto.
+
+Prossimo task: nessuno autorizzato. Fase 07 resta da autorizzare.
+
