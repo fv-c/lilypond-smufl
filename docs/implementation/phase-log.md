@@ -2734,3 +2734,24 @@ valutato**. Le unità sono validate; applicazione e precedenze sono del 07.02.
 - **Restano:** 07.02, 07.03 e il gate della fase 07.
 
 Prossimo task: 07.02, solo su richiesta esplicita.
+
+## 07.01: push del branch ed esito della CI (2026-12-25)
+
+Autorizzati dall'utente («push», poi «Sì, registra l'esito»). **Non autorizzati:** PR, merge, 07.02.
+
+- **Push:** `task/07.01-defaults` fino a `e98921c`, ramo nuovo su `origin`. Sostituisce «nessun push» e «CI non
+  eseguita» della voce precedente, che resta come registro.
+- **CI:** [run 51601146377](https://github.com/fv-c/lilypond-smufl/actions/runs/51601146377) su `e98921c`,
+  **verde, 13 job su 13, al secondo tentativo**. Al primo (2026-12-24) 12 job verdi;
+  `core (macos-15-intel, Python 3.10)` non è mai partito («The job was not acquired by Runner of type
+  hosted even after multiple attempts»). Rilanciato solo quel job: superato.
+- **Job `lilypond`:** 59 test OK, 7 saltati (font fissati non in cache, in `tests.test_adapter`); i 6 test di
+  `tests.test_engraving.LilyPondTest` superati, per la prima volta in CI; `baseline.py verify --with-adapter`
+  24 output, 0 problemi.
+- **Job `core`:** 577 test OK in tutte le 12 combinazioni; saltati 86 (Ubuntu e macOS) e 89 (Windows).
+- **Non coperto in CI:** il controllo dei riferimenti ai sorgenti (`SourceTest`), che chiede `.cache/src`:
+  resta quello locale.
+- **Stato del 07.01:** PASS, invariato.
+- **Revisione:** questa voce cambia solo il registro ed è un commit locale.
+
+Prossimo task: 07.02, solo su richiesta esplicita. PR e merge restano da autorizzare.
