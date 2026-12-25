@@ -2846,3 +2846,68 @@ push, merge, task 07.03, gate di fase.
   unità validate»), non valutato.
 
 Prossimo task: 07.03, solo su richiesta esplicita.
+
+## 07.02: tagli addizionali, correzione e tempi (2026-12-25)
+
+Autorizzato dall'utente: alla domanda «Cosa consigli» sul punto (1) della voce precedente è seguito «Sì,
+applica e correggi i documenti». **Non autorizzati:** push, merge, task 07.03, gate di fase.
+
+- **Revisione:** branch `task/07.02-defaults`; `1d8b4f3` (codice, test, strumenti), poi il commit di questa voce
+  (contratto, ADR, immagine, roadmap, registro). Nessun push.
+- **Stato del task: PARTIAL.** I criteri di accettazione del 07.02 restano PASS; la soglia di prestazioni M7
+  dell'adapter è superata su 2.27.6 (sotto). Questa voce sostituisce lo stato della precedente.
+  **La fase 07 non è PASS:** manca il 07.03.
+
+### Modifica
+
+`legerLineExtension` si applica solo se è più corta di quella di LilyPond (0,25 volte la testa): con Bravura,
+Leland e Petaluma restano i tagli di LilyPond. Un test nuovo fissa la regola con due font sintetici (0,2
+applicato, 0,6 no). Tolte le due sovrapposizioni dichiarate in `collision_check.py`, che torna alla versione di
+`main`. Aggiornati `engraving_check.py applied`, la tabella (`limit` della voce, dati dell'adapter rigenerati),
+il contratto («Tagli addizionali»), l'ADR-0017 (punto 7), `07.02-dopo.png` e la roadmap.
+
+### Correzione della voce precedente
+
+«In due accordi di seconda del corpus il taglio entra in un diesis per 0,018–0,049 spazi» descriveva solo i
+casi del corpus. Su 288 accordi con l'alterazione su una sola nota (seconde, terze, quarte, seste), i tagli
+lunghi quanto chiede il font toccavano l'alterazione in 85 accordi con Bravura e 101 con Petaluma, fino a
+0,074 spazi. Con la regola attuale, su 348 casi (con 60 note singole) e due versioni: Bravura 0, Leland 0,
+Petaluma 6, fino a 0,008; con i soli glifi i 6 di Petaluma c'erano già (0,009). Misure con script di lavoro
+non versionati.
+
+### Comandi eseguiti sull'albero finale
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `PYTHONPATH=src python3 -m unittest discover -s tests` | 0 | 589 test OK, nessuno saltato (409 s) |
+| `engraving_check.py applied`; `engraving_check.py check` | 0 / 0 | 30 esecuzioni; 16 casi; 0 problemi |
+| `collision_check.py` | 0 | 0 problemi; dichiarate restano solo le 2 di Leland per versione |
+| `baseline.py verify`; `verify --with-adapter` | 0 / 0 | 0 problemi |
+| `adapter_check.py check`, `anchor_check.py`, `registration_check.py`, `output_check.py check`, `profile_cases.py check`, `profile_corpus.py check --lilypond` | 0 | 0 problemi |
+| `smufl_core engraving --check`, `mapping --check`, `verify`; `smufl_mapping.py check`, `smufl_coverage.py reports --check`, `ir_golden.py check`, `font_metrics.py report --check`, `lily_inventory.py check`, `corpus_requests.py check` | 0 | identici o 0 problemi |
+| `adapter_check.py bench --repeat 11` | 0 | adapter acceso +23,5 % (2.26.0), **+25,4 % (2.27.6)**; soglia M7 25 % |
+
+Non ripetute per questa modifica: la copia senza `.cache` e quella con i soli binari. CI non eseguita (nessun
+push).
+
+### Prestazioni (criterio M7 non soddisfatto su 2.27.6)
+
+- Misure ripetute su 2.27.6: da +25,1 % a +25,7 %; con `engraving.scm` della voce precedente da +23,8 % a
+  +24,3 %. Su 2.26.0 nessuna differenza (+23,2 – +23,7 %).
+- L'adapter compila il suo Scheme a ogni esecuzione; la crescita di `engraving.scm` porta le raccolte di
+  memoria da 21 a 24, circa 20 ms. Succede anche aggiungendo una, due o quattro funzioni mai chiamate, non con
+  otto o sedici: è un gradino, su un margine già sotto un punto.
+- Scartati: aggiungere codice per spostare il gradino (nasconde il difetto) e compilare con
+  `optimization-level 0` (nessun guadagno). Soglia invariata.
+
+### Rischi e lavoro residuo
+
+- **Da decidere (utente):** ridurre il costo di caricamento dell'adapter prima di chiudere il 07.02, o
+  accettare il superamento. Una riduzione verificata non c'è ancora.
+- **Deciso:** il punto (1) della voce precedente (lunghezza di LilyPond). **Invariato** il punto (2): i valori
+  del font sono attivi appena il font è acceso.
+- **Gap per il motore nativo (07.03):** LilyPond accorcia vicino a un'alterazione solo il taglio della testa
+  che la porta.
+- **Restano:** 07.03 e il gate della fase 07, non valutato.
+
+Prossimo task: 07.03, solo su richiesta esplicita.

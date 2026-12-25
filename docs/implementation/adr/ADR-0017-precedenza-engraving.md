@@ -33,6 +33,8 @@ Esperimenti su entrambe le versioni:
 | `grob-transformer` o procedura su ogni proprietà | in 2.26.0 fa fallire i comandi `magnify` (07.01); la precedenza dipende dall'ordine degli override |
 | applicazione solo con un comando esplicito per voce | il font non sarebbe mai «default»; il task chiede che un font valido prevalga su LilyPond |
 | nessuna modifica | non soddisfa il 07.02 |
+| `legerLineExtension` del font anche quando allunga | con Bravura e Petaluma circa un terzo degli accordi con alterazione su una sola nota tocca il taglio (07.02, «Tagli addizionali») |
+| prestare l'alterazione alle altre teste mentre si disegnano i tagli | risolve le seconde, non gli intervalli più larghi; cambia oggetti che altri leggono |
 
 ## Decisione e motivazione
 
@@ -45,6 +47,8 @@ Esperimenti su entrambe le versioni:
    fonte per core, adapter e, in futuro, supporto nativo.
 5. **Attivo con il font**: `\smuflSet engraving-defaults lilypond` torna ai soli glifi.
 6. `textFontFamily` non si applica.
+7. **I tagli addizionali non superano quelli di LilyPond** (scelta dell'utente, 2026-12-25, su
+   raccomandazione): il font può accorciarli, non allungarli.
 
 ## Impatto su API, compatibilità, sicurezza e licenze
 
