@@ -2911,3 +2911,55 @@ push).
 - **Restano:** 07.03 e il gate della fase 07, non valutato.
 
 Prossimo task: 07.03, solo su richiesta esplicita.
+
+## 07.02: tempo di caricamento dell'adapter (2026-12-25)
+
+Autorizzato dall'utente: alla domanda se ridurre il tempo di caricamento per riportare il 07.02 sotto la soglia
+M7 è seguito «Sì, riduci il tempo di caricamento». **Non autorizzati:** push, merge, task 07.03, gate di fase.
+
+- **Revisione:** branch `task/07.02-defaults`; `0f02f03` (codice e test), poi il commit di questa voce
+  (contratto, roadmap, registro). Nessun push.
+- **Stato del task: PASS.** Criteri di accettazione del 07.02 invariati; M7 di nuovo rispettata. Questa voce
+  sostituisce lo stato della precedente. **La fase 07 non è PASS:** manca il 07.03.
+
+### Modifica
+
+`smufl.ily` compila il codice con `#:warning-level 0` (variabile `smufl::compile-warnings`): le analisi di
+Guile danno solo messaggi. Un test nuovo in `test_adapter.py` le riaccende e non ammette messaggi, con backend
+PDF e svg; verificato che fallisce con un riferimento inesistente in `units.scm` e in `outlines.scm`. Nessuna
+dipendenza nuova, niente scritto su disco.
+
+### Misure
+
+Caricamento di un font, 2.26.0 (sonda di lavoro non versionata): compilazione circa 185 ms (`profile.scm` 105,
+con il compilatore; `adapter.scm` 55; `engraving.scm` 20; `units.scm` 3), lettura del profilo di Bravura e
+delle tabelle circa 45 ms. Con le analisi spente la compilazione è 147 ms (157 in 2.27.6).
+
+| Alternativa sul benchmark | Esito |
+|---|---|
+| interpretare tutto il codice, o tutto tranne `profile.scm`, o il solo `profile.scm` | da 8 a 14 punti peggio |
+| analisi spente e `engraving.scm` interpretato | 3 punti peggio |
+| analisi spente e `optimization-level 0` | nessun guadagno |
+| analisi spente (scelta) | da 1,5 a 3,6 punti meglio |
+
+### Comandi eseguiti sull'albero finale
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `PYTHONPATH=src python3 -m unittest discover -s tests` | 0 | 590 test OK, nessuno saltato (402 s) |
+| `adapter_check.py bench --repeat 11` | 0 | adapter acceso +22,0 % (2.26.0), +21,8 % (2.27.6); caricato e spento +14,9 % e +14,6 % |
+| confronto PNG prima/dopo, benchmark, `essential.ly`, `two-fonts.ly` (script di lavoro) | 0 | 18 pagine, 0 diverse |
+| `adapter_check.py check`, `anchor_check.py`, `collision_check.py`, `registration_check.py`, `output_check.py check`, `engraving_check.py check`, `applied`, `profile_cases.py check`, `profile_corpus.py check --lilypond`, `baseline.py verify`, `verify --with-adapter` | 0 | 0 problemi |
+| `smufl_core engraving --check`, `mapping --check`, `verify`; `smufl_mapping.py check`, `smufl_coverage.py reports --check`, `ir_golden.py check`, `font_metrics.py report --check`, `lily_inventory.py check`, `corpus_requests.py check` | 0 | identici o 0 problemi |
+
+Non ripetute: la copia senza `.cache` e quella con i soli binari. CI non eseguita (nessun push).
+
+### Rischi e lavoro residuo
+
+- Su 2.27.6 il tempo cambia di circa 20 ms con la dimensione del codice compilato (raccolte di memoria): il
+  margine attuale, circa 3 punti, è maggiore.
+- Un errore che il compilatore segnalerebbe ora si vede solo nei test, non a chi usa l'adapter.
+- Misure su un solo Mac x86_64; in CI il benchmark non gira.
+- **Restano:** 07.03 e il gate della fase 07, non valutato.
+
+Prossimo task: 07.03, solo su richiesta esplicita.

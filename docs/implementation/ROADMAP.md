@@ -196,5 +196,5 @@ proposto). Fasi e gate invariati; la fase 07 è aperta.
 | Precisazione per il 07.03 | Fonte |
 |---|---|
 | gap nativo: `legerLineExtension` si applica solo se accorcia, perché LilyPond accorcia un taglio vicino a un'alterazione solo per la testa che la porta | 07.02, «Tagli addizionali» |
-| **soglia M7 superata su 2.27.6:** +25,4 % contro 25 % (+23,5 % su 2.26.0) | 07.02, «Costo» |
+| margine M7 di circa 3 punti: +22,0 % e +21,8 % contro 25 % | 07.02, «Costo» |
 | spaziatura, impaginazione e interferenze dei nuovi spessori non sono misurate | 07.02, «Limiti noti» |
