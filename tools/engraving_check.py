@@ -620,8 +620,9 @@ def applied(values, plain, head_width, magnification=1) -> dict:
             out[key] = (value,)
         else:
             out[key] = tuple(sorted(set(measure(key, plain))))
-    if "legerLineExtension" not in values:          # a fraction of the head that is printed
-        out["legerLineExtension"] = (LEDGER_FRACTION * head_width,)
+    # a fraction of the head that is printed, and never longer than that of LilyPond
+    longest = LEDGER_FRACTION * head_width
+    out["legerLineExtension"] = (min(values.get("legerLineExtension", longest), longest),)
     # dash and gap make one staff space, and the length of the dash comes first
     if "dashedBarlineDashLength" in values:
         out["dashedBarlineGapLength"] = (1 - values["dashedBarlineDashLength"],)

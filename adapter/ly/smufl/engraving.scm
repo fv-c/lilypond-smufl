@@ -165,8 +165,15 @@
                                               (ly:staff-symbol-staff-space grob))
                                       #f #f #f #f))
           ((head-widths)
-           (let ((width (smufl::head-width font grob)))
-             (and width (> width 0) (convert space width))))
+           ;; never longer than that of LilyPond, which shortens a ledger line near an
+           ;; accidental only for the head that has it: with longer ones, in a chord, the
+           ;; line of another head runs into the accidental (contract 07.02)
+           (let* ((width (smufl::head-width font grob))
+                  (new (and width (> width 0) (convert space width))))
+             (and new
+                  (< new (assq-ref (assq-ref all-grob-descriptions 'LedgerLineSpanner)
+                                   'length-fraction))
+                  new)))
           (else (convert space #f))))))
 
 ;;; ------------------------------------------------------------------ applying

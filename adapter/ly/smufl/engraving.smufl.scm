@@ -4,7 +4,7 @@
  (format 1 0)
  (smufl-version "1.4")
  (generator "smufl_core 0.2.0")
- (source "0cc902001c7db497bcc27f7170671908570927bad4507851652f7e5d52c46eab")
+ (source "9d19bb574f500fb70d4db0d61aa40e404912ffa2bab3f661cc0ec81173ec7c90")
  (parameters
   (staffLineThickness (range 0.01 1) (targets (t1 StaffSymbol thickness layout-lines (magnify-staff grow))))
   (stemThickness (range 0.01 1) (targets (t1 Stem thickness staff-lines)))

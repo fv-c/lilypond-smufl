@@ -62,7 +62,7 @@
    "targets": [{"grob": "LedgerLineSpanner", "property": "length-fraction", "unit": "head-widths", "needs": "head-width"}],
    "lilypondDefault": [0.3261],
    "source": [{"file": "lily/ledger-line-spanner.cc", "find": "length_fraction * head_extent.length ()"}],
-   "limits": ["one fraction for all heads: exact for heads of the width used, wider heads get longer extensions", "LedgerLineSpanner keeps the normal font size on a reduced staff: the width has to be taken from its note heads, at their largest size", "ledger lines near another head are shortened by LilyPond (minimum-length-fraction)", "VaticanaStaff sets its own value"]},
+   "limits": ["one fraction for all heads: exact for heads of the width used, wider heads get longer extensions", "LedgerLineSpanner keeps the normal font size on a reduced staff: the width has to be taken from its note heads, at their largest size", "ledger lines near another head are shortened by LilyPond (minimum-length-fraction)", "VaticanaStaff sets its own value", "the adapter applies the value only if shorter than that of LilyPond, which shortens a ledger line near an accidental only for the head that has it (07.02)"]},
   {"key": "slurEndpointThickness", "status": "supported", "range": [0, 0.5],
    "targets": [{"grob": "Slur", "property": "line-thickness", "unit": "staff-lines", "procedureFails": "magnifyMusic"},
                {"grob": "PhrasingSlur", "property": "line-thickness", "unit": "staff-lines", "procedureFails": "magnifyMusic"}],

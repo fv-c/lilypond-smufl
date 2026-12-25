@@ -17,7 +17,8 @@
 %% beams, bar lines, slurs and so on, in staff spaces): where the property still has the
 %% definition that LilyPond ships. Your \override, \tweak or context definition wins, as do
 %% the values of grace notes, cue voices, ancient notation and \magnifyMusic. A value
-%% outside its range is ignored with a warning (contract 07.02).
+%% outside its range is ignored with a warning. Ledger lines are never longer than those
+%% of LilyPond (contract 07.02).
 %%
 %% Output: PDF, PostScript and PNG with either backend, SVG with -dbackend=cairo and,
 %% with the outlines of the font, with the svg backend of LilyPond (--svg alone). That

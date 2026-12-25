@@ -366,6 +366,18 @@ class AppliedTest(discovery.Base):
                     expected.pop("repeatBarlineDotSeparation")
                     self.assertEqual(tool.compare_sizes(expected, grobs), [])
 
+    def test_a_ledger_line_is_never_longer_than_that_of_lilypond(self):
+        head = adapter_tests.SHAPES["noteheadBlack"]
+        longest = tool.LEDGER_FRACTION * (head[2] - head[0])          # 0.375
+        for name, asked, printed in (("shorter", 0.2, 0.2), ("longer", 0.6, longest)):
+            font = self.make_font(f"Smufl{name}", name, cff=name[:4].encode(),
+                                  defaults={"legerLineExtension": asked})
+            compiled = self.grobs({name: (self.head(font), r"{ a''4 r4 }")})
+            for (version, _name), grobs in compiled.items():
+                with self.subTest(version=version, asked=asked):
+                    found = {round(v, 3) for v in tool.measure("legerLineExtension", grobs)}
+                    self.assertEqual(found, {round(printed, 3)})
+
     def test_zero_is_a_value_and_out_of_range_is_not(self):
         zero = {"slurEndpointThickness": 0, "legerLineExtension": 0, "barlineSeparation": 0}
         outside = {"stemThickness": 0, "staffLineThickness": 50, "beamThickness": 3}
