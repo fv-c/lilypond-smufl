@@ -2755,3 +2755,16 @@ Autorizzati dall'utente («push», poi «Sì, registra l'esito»). **Non autoriz
 - **Revisione:** questa voce cambia solo il registro ed è un commit locale.
 
 Prossimo task: 07.02, solo su richiesta esplicita. PR e merge restano da autorizzare.
+
+## 07.01: integrazione in `main` (2026-12-25)
+
+Autorizzata dall'utente («Sì, unisci e fai push», alla domanda su merge di `task/07.01-defaults` in `main` e
+push di `main`).
+
+- **Integrazione:** `main` (`e920c5c`) antenato diretto: `git merge --ff-only` fino a `0212c83`, poi il commit di
+  questa voce, che cambia solo Markdown, e `git push`. Il branch su `origin` resta a `e98921c`.
+- **CI:** verde sul branch a `e98921c` (voce precedente); da allora cambiano soli file Markdown. Gira di nuovo sul
+  push di `main`.
+- **Stato del 07.01:** PASS, invariato. La fase 07 resta aperta.
+
+Prossimo task: 07.02, solo su richiesta esplicita.
