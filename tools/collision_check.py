@@ -40,8 +40,13 @@ COMPOSED = ("Accidental", "AccidentalCautionary", "AccidentalSuggestion", "KeySi
 # a ledger line goes through its notehead: this overlap must be there, however deep
 EXPECTED = {"LedgerLineSpanner", "NoteHead"}
 # Declared overlaps that the adapter does not remove, {(font, grobs): bound}: the curl of
-# the 16th flag of Leland, stem down, reaches into its own notehead (contract 06.02).
-KNOWN = {("leland", frozenset({"NoteHead", "Flag"})): 0.029}
+# the 16th flag of Leland, stem down, reaches into its own notehead (contract 06.02); and
+# with the longer ledger lines that a font asks for in its engravingDefaults, the ledger of a
+# head reaches into the sharp of the other head of a second, which LilyPond shortens only
+# for the head that has the sharp (contract 07.02).
+LEDGER = frozenset({"LedgerLineSpanner", "Accidental"})
+KNOWN = {("leland", frozenset({"NoteHead", "Flag"})): 0.029,
+         ("bravura", LEDGER): 0.044, ("petaluma", LEDGER): 0.049}
 
 # A part is one glyph of a stencil (the whole stencil for ledger lines), at its place in the
 # system. PAIR: two parts that overlap. GAP: the clearance of a part of a composed grob from

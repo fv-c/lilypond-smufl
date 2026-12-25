@@ -1,9 +1,10 @@
 ;;; From a value of SMuFL engravingDefaults to the value of a LilyPond property
 ;;; (task 07.01, contract 07.01). The table of the targets and of their units is
-;;; data/mapping/engraving-defaults.json. Arithmetic only, and not loaded by smufl.ily:
-;;; applying the values is task 07.02.
+;;; data/mapping/engraving-defaults.json. Arithmetic only: who gets which value is in
+;;; engraving.scm (task 07.02).
 ;;;
-;;; VALUE is the entry of the font, in staff spaces. SPACE is the staff space of the grob,
+;;; VALUE is the entry of the font, in staff spaces. SPACE is the staff space in which it
+;;; is counted, that of the grob or of the layout (engraving.scm),
 ;;; LINE the thickness of the lines of its staff and LAYOUT-LINE the line-thickness of its
 ;;; layout, the three in the units of the grobs: (ly:staff-symbol-staff-space grob),
 ;;; (ly:staff-symbol-line-thickness grob) and

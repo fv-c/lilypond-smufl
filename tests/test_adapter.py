@@ -141,7 +141,8 @@ class RegistrationRulesTest(unittest.TestCase):
 
 class SafetyTest(unittest.TestCase):
     def test_nothing_is_evaluated_written_or_run(self):
-        for path in (ADAPTER / "adapter.scm", ADAPTER / "outlines.scm", ADAPTER / "smufl.ily"):
+        for path in (ADAPTER / "adapter.scm", ADAPTER / "outlines.scm", ADAPTER / "units.scm",
+                     ADAPTER / "engraving.scm", ADAPTER / "smufl.ily"):
             code = "\n".join(re.sub(r"(;|%%).*", "", x) for x in path.read_text(encoding="ascii").splitlines())
             for word in ("eval", "system*", "(system ", "open-pipe", "open-output", "call-with-output-file",
                          "delete-file", "ly:gulp", "primitive-load", "set-default", "getenv"):
@@ -150,7 +151,8 @@ class SafetyTest(unittest.TestCase):
                 self.assertNotIn(word, code, path.name)
         # `read` and `compile` only see the files of the adapter itself
         text = (ADAPTER / "smufl.ily").read_text(encoding="ascii")
-        self.assertEqual(re.findall(r'\(forms "([^"]+)"\)', text), ["profile.scm", "adapter.scm", "outlines.scm"])
+        self.assertEqual(re.findall(r'\(forms "([^"]+)"\)', text),
+                         ["profile.scm", "adapter.scm", "units.scm", "engraving.scm", "outlines.scm"])
 
 
 HAVE = all(baseline.binary(v).exists() for v in tool.VERSIONS)
@@ -163,7 +165,7 @@ class LilyPondTest(discovery.Base):
         super().setUp()
         self.font, self.profile = self.make_font()
 
-    def make_font(self, family=FAMILY, folder="font", shapes=None, cff=b"Test", anchors=None):
+    def make_font(self, family=FAMILY, folder="font", shapes=None, cff=b"Test", anchors=None, defaults=None):
         shapes = shapes or SHAPES
         registry = self.catalog().registry
         boxes = [[round(v * 250) for v in box] for box in shapes.values()]
@@ -174,7 +176,8 @@ class LilyPondTest(discovery.Base):
         meta = self.put(f"{folder}/meta.json", json.dumps({
             "fontName": family, "fontVersion": 1.0,
             "glyphBBoxes": {n: {"bBoxSW": x[:2], "bBoxNE": x[2:]} for n, x in shapes.items()},
-            "glyphsWithAnchors": anchors or ANCHORS}).encode())
+            "glyphsWithAnchors": anchors or ANCHORS,
+            **({"engravingDefaults": defaults} if defaults else {})}).encode())
         entry = fc.FontCache(self.catalog()).load(font, meta)
         return font, self.put(f"{folder}/font.smufl.scm", profile.generate(entry, self.catalog()))
 

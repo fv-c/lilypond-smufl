@@ -46,7 +46,8 @@ SCHEMA = ROOT / "adapter" / "ly" / "smufl" / "profile-schema-1.scm"
 # Head of a schema file -> head of the data it describes. The mapping of the adapter
 # (:mod:`.adaptermap`) has its own schema in the same language.
 ROOTS = {"smufl-profile-schema": "smufl-profile", "smufl-mapping-schema": "smufl-mapping",
-         "smufl-outlines-schema": "smufl-outlines"}      # :mod:`.outlinefile`
+         "smufl-outlines-schema": "smufl-outlines",      # :mod:`.outlinefile`
+         "smufl-engraving-schema": "smufl-engraving"}    # :mod:`.adapterengraving`
 GENERATOR = f"smufl_core {__version__}"
 HEADER = "; SMuFL profile, format 1 (adapter/ly/smufl/profile-schema-1.scm). Plain data, never evaluated.\n"
 

@@ -26,6 +26,8 @@
   outlines FILE --metadata FILE -o FILE       glyph outlines, for the svg backend of LilyPond
   outlines-check FILE         validate an outline file, and every outline in it
   mapping [--check] [-o FILE] the mapping read by the LilyPond adapter, from the mapping table
+  engraving [--check] [-o FILE]
+                              the engraving defaults applied by the LilyPond adapter, from their table
 
 ``fonts`` and ``locate`` search only the directories given with --font-dir and, with
 --system, the standard ones of the platform. Nothing is downloaded or installed. Metadata
@@ -50,7 +52,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import (adaptermap as am, build as b, codepoints as cp, coverage as cov, fontfile as ff, fontfinder as fd,
+from . import (adapterengraving as ae, adaptermap as am, build as b, codepoints as cp, coverage as cov, fontfile as ff, fontfinder as fd,
                fontcache as fc, fontmetrics as fm, fontview as fv, ir, manifest as mf, mapping as mp,
                metadata as md, outlinefile as of, profile as pf, query as q, resolver as rs, safejson, sexpr, units)
 from .diagnostics import DataError, Diagnostic
@@ -444,6 +446,17 @@ def cmd_mapping(args):
     return 0
 
 
+def cmd_engraving(args):
+    if args.check:
+        same = ae.check(args.out, args.table)
+        print(f"{args.out}: " + ("identical" if same else "differs"))
+        return 0 if same else 1
+    data = ae.generate(args.table)
+    b.write_atomic(args.out, data)
+    print(f"{args.out}: {len(data)} bytes, sha256 {hashlib.sha256(data).hexdigest()}, engraving format 1.0")
+    return 0
+
+
 def cmd_profile_check(args):
     datum = pf.load(args.file)
     fields = {str(x[0]): x[1:] for x in datum[1:] if isinstance(x, list) and x}
@@ -529,6 +542,11 @@ def main(argv=None):
     p.add_argument("--check", action="store_true", help="compare the bytes instead of writing")
     p.add_argument("-o", "--out", default=str(am.OUTPUT))
     p.set_defaults(func=cmd_mapping)
+    p = sub.add_parser("engraving", help="write the engraving defaults applied by the LilyPond adapter (07.02)")
+    p.add_argument("--table", default=str(ae.TABLE))
+    p.add_argument("--check", action="store_true", help="compare the bytes instead of writing")
+    p.add_argument("-o", "--out", default=str(ae.OUTPUT))
+    p.set_defaults(func=cmd_engraving)
     p = sub.add_parser("profile-check", help="validate a profile as LilyPond will (GATE-04)")
     p.add_argument("file")
     p.set_defaults(func=cmd_profile_check)

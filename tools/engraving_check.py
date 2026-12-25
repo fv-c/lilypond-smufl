@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""What the entries of SMuFL ``engravingDefaults`` govern in LilyPond (task 07.01).
+"""What the entries of SMuFL ``engravingDefaults`` govern in LilyPond (tasks 07.01 and 07.02).
 
   engraving_check.py check [--keep DIR]     the table against what LilyPond prints
   engraving_check.py measure [--keep DIR]   print the size of every object, in staff spaces
+  engraving_check.py applied [--keep DIR]   what the adapter prints with real fonts (07.02)
 
 Compiles ``corpus/engraving/defaults.ly`` with the pinned binaries, reads the lines, boxes and
 curves of the finished stencils and gives, for each key of ``engravingDefaults`` that is a
@@ -14,7 +15,11 @@ with distinct values at staff sizes 20 and 16, with those of the metadata of Bra
 and Petaluma, on staves reduced by ``\\magnifyStaff``, and without any override against the
 defaults of the table. No font other than LilyPond's is needed.
 
-Needs .cache (binaries). Exit codes: 0 ok, 1 problems, 3 not available.
+``applied`` compiles the same music with the adapter switched on and the fonts Bravura, Leland
+and Petaluma, and compares what is printed with their metadata: at staff sizes 20 and 16, on
+reduced and on enlarged staves, and with ``\\smuflSet engraving-defaults lilypond``.
+
+Needs .cache (binaries; fonts for ``applied``). Exit codes: 0 ok, 1 problems, 3 not available.
 """
 
 from __future__ import annotations
@@ -22,6 +27,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -32,7 +38,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tools"))
 
+import adapter_check as adapter  # noqa: E402
 import baseline  # noqa: E402
+from smufl_core import profile  # noqa: E402
 
 TOLERANCE = 0.001           # staff spaces; fixed before the first measure (contract 07.01)
 CORPUS = ROOT / "corpus" / "engraving"
@@ -61,7 +69,7 @@ TEXT_FONT = "TeX Gyre Schola"                  # comes with LilyPond
 # G id system name glyph-name duration-log staff-space staff-line-thickness line-thickness x
 # staff-position
 # P id kind numbers... (line: thickness x0 y0 x1 y1; box and glyph: x0 x1 y0 y1;
-#   polygon: blot x y x y...; path: thickness and the 8 points; text: font file)
+#   polygon: blot x y x y...; path: thickness and the 8 points; text: x y em codepoint font file)
 PROBE = r"""
 #(define (engraving-numbers commands)
    (filter number? commands))
@@ -69,7 +77,7 @@ PROBE = r"""
    (if (null? numbers) '()
        (cons (+ (car numbers) dx)
              (cons (+ (cadr numbers) dy) (engraving-shift (cddr numbers) dx dy)))))
-#(define (engraving-walk expr dx dy)
+#(define (engraving-walk expr dx dy text mm)
    (define (at list-of-points) (engraving-shift list-of-points dx dy))
    (define (arg n) (list-ref expr n))
    (cond
@@ -77,10 +85,10 @@ PROBE = r"""
     (else
      (case (car expr)
        ((translate-stencil)
-        (engraving-walk (arg 2) (+ dx (car (arg 1))) (+ dy (cdr (arg 1)))))
+        (engraving-walk (arg 2) (+ dx (car (arg 1))) (+ dy (cdr (arg 1))) text mm))
        ((combine-stencil)
-        (append-map (lambda (e) (engraving-walk e dx dy)) (cdr expr)))
-       ((color) (engraving-walk (arg 2) dx dy))
+        (append-map (lambda (e) (engraving-walk e dx dy text mm)) (cdr expr)))
+       ((color) (engraving-walk (arg 2) dx dy text mm))
        ((draw-line)
         (list (cons* 'line (arg 1) (at (list (arg 2) (arg 3) (arg 4) (arg 5))))))
        ((dashed-line)        ; thickness on off dx dy phase
@@ -94,8 +102,11 @@ PROBE = r"""
                (x (ly:stencil-extent glyph X))
                (y (ly:stencil-extent glyph Y)))
           (list (list 'glyph (+ dx (car x)) (+ dx (cdr x)) (+ dy (car y)) (+ dy (cdr y))))))
-       ((utf-8-string) (engraving-walk (arg 3) dx dy))
-       ((glyph-string) (list (list 'text (arg 6))))
+       ((utf-8-string) (engraving-walk (arg 3) dx dy (arg 2) mm))
+       ((glyph-string)                  ; the size is in mm
+        (list (list 'text dx dy (* (arg 3) mm)
+                    (if (= 1 (string-length text)) (char->integer (string-ref text 0)) 0)
+                    (arg 6))))
        (else '())))))
 #(define engraving-count 0)
 #(define engraving-systems 0)
@@ -121,7 +132,8 @@ PROBE = r"""
                        (map (lambda (v) (format #f "~a" (if (number? v) (exact->inexact v) v)))
                             (cdr primitive))
                        "\t")))
-            (engraving-walk (ly:stencil-expr s) 0 0))))))
+            (engraving-walk (ly:stencil-expr s) 0 0 ""
+                            (ly:output-def-lookup (ly:grob-layout grob) 'mm)))))))
 #(define (engraving-probe layout pages)
    (for-each
     (lambda (page)
@@ -156,7 +168,9 @@ class Grob:
         return [v for k, v in self.prims if k == kind]
 
 
-def parse(stdout) -> list:
+def parse(stdout, boxes=None) -> list:
+    """Grobs of the output of the probe. ``boxes`` (codepoint -> bbox of a profile) turns the
+    characters of a SMuFL font into glyphs with their ink."""
     grobs = {}
     for text in stdout.splitlines():
         parts = text.split("\t")
@@ -166,7 +180,15 @@ def parse(stdout) -> list:
                                 float(layout_line), float(x), staff, [])
         elif parts[0] == "P":
             _, ident, kind, *values = parts
-            if kind != "text":
+            if kind == "text":
+                *numbers, file = values
+                x, y, em, code = map(float, numbers)
+                box = (boxes or {}).get(int(code))
+                if box:
+                    x0, y0, x1, y1 = (v * em / 4 for v in box)
+                    grobs[ident].prims.append(("glyph", [x + x0, x + x1, y + y0, y + y1]))
+                values = [file]
+            else:
                 values = [float(v) for v in values]
             grobs[ident].prims.append((kind, values))
     # a span bar is on no staff and draws with the values of the bar lines that it joins, so
@@ -292,7 +314,9 @@ def _ledger_extension(grobs) -> list:
             left, right = g.x + x0, g.x + x1
             for staff, a, b in heads:
                 width = b - a
-                if staff == (g.system, g.staff) and left < a and b < right and right - left < 2 * width:
+                # no shorter than the head: an extension of zero is a value too
+                if (staff == (g.system, g.staff) and left < a + TOLERANCE and b - TOLERANCE < right
+                        and right - left < 2 * width):
                     found.append((right - left - width) / 2)
         if found:
             out.append((max(found), g.space))
@@ -352,8 +376,9 @@ def measure(key, grobs) -> list:
 
 # ------------------------------------------------------------------ LilyPond
 
-def compile_(version, source, out, settings="") -> list:
-    """Grobs of ``source`` compiled with ``settings`` included first; RuntimeError if it fails."""
+def compile_(version, source, out, settings="", boxes=None, allow=None) -> list:
+    """Grobs of ``source`` compiled with ``settings`` included first; RuntimeError if it fails,
+    or warns of something that ``allow`` (a regular expression) does not match."""
     binary = baseline.binary(version)
     if not binary.exists():
         raise FileNotFoundError(binary)
@@ -364,9 +389,11 @@ def compile_(version, source, out, settings="") -> list:
     result = baseline.run([str(binary), "-dno-point-and-click", f"-dinclude-settings={file}",
                            "-o", str(out), str(source)], cwd=out)
     complaints = [t for t in result.stderr.splitlines() if "warning:" in t or "error:" in t]
+    if allow is not None:
+        complaints = [t for t in complaints if not re.search(allow, t)]
     if result.returncode or complaints:
         raise RuntimeError("\n".join(complaints) or result.stderr[-2000:])
-    return parse(result.stdout)
+    return parse(result.stdout, boxes)
 
 
 # ------------------------------------------------------------------ the table applied
@@ -565,6 +592,126 @@ def source_of(scenario) -> Path:
     return CORPUS / ("magnified.ly" if scenario.magnified else "defaults.ly")
 
 
+# ------------------------------------------------------------------ the adapter (07.02)
+
+# What LilyPond counts in staff lines: a staff reduced by \magnifyStaff keeps it, as it keeps
+# its lines, so in staff spaces of that staff it is larger
+KEPT_ON_REDUCED_STAVES = (
+    "staffLineThickness", "stemThickness", "legerLineThickness", "slurEndpointThickness",
+    "slurMidpointThickness", "tieEndpointThickness", "tieMidpointThickness", "hairpinThickness",
+    "octaveLineThickness", "pedalLineThickness", "arrowShaftThickness", "tupletBracketThickness")
+LEDGER_FRACTION = 0.25          # LedgerLineSpanner.length-fraction of LilyPond
+
+
+def applied(values, plain, head_width, magnification=1) -> dict:
+    """key -> the sizes, in staff spaces, that the adapter may print with a font that gives
+    ``values`` and a black notehead ``head_width`` wide: the value of the font where it is in
+    range, else LilyPond's own, ``plain`` being what it prints without the adapter at the same
+    staff size and magnification."""
+    table_ = parameters()
+    values = {k: v for k, v in values.items()
+              if k in MEASURES and table_[k]["range"][0] <= v <= table_[k]["range"][1]}
+    out = {}
+    for key in MEASURES:
+        if key in values:
+            value = values[key]
+            if magnification < 1 and key in KEPT_ON_REDUCED_STAVES:
+                value /= magnification
+            out[key] = (value,)
+        else:
+            out[key] = tuple(sorted(set(measure(key, plain))))
+    if "legerLineExtension" not in values:          # a fraction of the head that is printed
+        out["legerLineExtension"] = (LEDGER_FRACTION * head_width,)
+    # dash and gap make one staff space, and the length of the dash comes first
+    if "dashedBarlineDashLength" in values:
+        out["dashedBarlineGapLength"] = (1 - values["dashedBarlineDashLength"],)
+    elif "dashedBarlineGapLength" in values:
+        out["dashedBarlineDashLength"] = (1 - values["dashedBarlineGapLength"],)
+    return out
+
+
+def compare_sizes(expected, grobs) -> list:
+    """What the objects of each key of ``expected`` print that is none of its sizes."""
+    problems = []
+    for key, want in expected.items():
+        found = measure(key, grobs)
+        off = [v for v in found if all(abs(v - w) > TOLERANCE for w in want)]
+        if not found:
+            problems.append(f"{key}: nothing to measure")
+        elif off:
+            problems.append(f"{key}: expected {[round(w, 4) for w in want]}, {len(off)} of {len(found)} "
+                            f"off, {sorted({round(v, 4) for v in off})}")
+    return problems
+
+
+def adapter_settings(font, profile_file, size=20, options="") -> str:
+    """Settings that switch the adapter on for the whole score."""
+    head = f"#(set-global-staff-size {size})\n" if size != 20 else ""
+    return (head + f"\\include {adapter.scheme_string(adapter.ADAPTER)}\n" + options
+            + f"\\smuflLoad {adapter.scheme_string(font)} {adapter.scheme_string(profile_file)}\n"
+            + "\\layout { \\context { \\Score \\smuflOn } }\n")
+
+
+def magnified_source(magnification, directory) -> Path:
+    """``magnified.ly`` with another magnification of its staves."""
+    text = (CORPUS / "magnified.ly").read_text(encoding="utf-8")
+    text = text.replace("2/3", magnification).replace('"music.ily"', f'"{(CORPUS / "music.ily").as_posix()}"')
+    path = Path(directory) / "resized.ly"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+# name, magnification of the staves, staff size, options before the load
+APPLIED = (("normal", None, 20, ""), ("16pt", None, 16, ""), ("reduced", "2/3", 20, ""),
+           ("enlarged", "3/2", 20, ""), ("off", None, 20, "\\smuflSet engraving-defaults lilypond\n"))
+
+
+def check_applied(font_ids=FONTS, keep=None, versions=VERSIONS) -> int:
+    total = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(keep or tmp).resolve()
+        files = {f: adapter.write_profile(f, tmp) for f in font_ids}
+        sources = {None: CORPUS / "defaults.ly", "2/3": CORPUS / "magnified.ly",
+                   "3/2": magnified_source("3/2", tmp)}
+        jobs = [(f, v, case) for f in font_ids for v in versions for case in APPLIED]
+        # LilyPond alone, for what a font does not give
+        plain_jobs = sorted({(v, m, s) for _f, v, (_n, m, s, _o) in jobs}, key=str)
+
+        def alone(job):
+            version, magnification, size = job
+            head = f"#(set-global-staff-size {size})\n" if size != 20 else ""
+            out = base / version / "lilypond" / f"{size}-{(magnification or '1').replace('/', '-')}"
+            return compile_(version, sources[magnification], out, head)
+
+        def one(job):
+            font_id, version, (name, magnification, size, options) = job
+            font, profile_file = files[font_id]
+            return compile_(version, sources[magnification], base / version / font_id / name,
+                            adapter_settings(font, profile_file, size, options),
+                            adapter.glyph_boxes(profile_file))
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            compiled = list(pool.map(one, jobs))
+            plain = dict(zip(plain_jobs, pool.map(alone, plain_jobs)))
+        heads = {}
+        for font_id, (_font, profile_file) in files.items():
+            fields = {str(x[0]): x[1:] for x in profile.load(profile_file)[1:]}
+            code = next(c for n, c, *_ in fields["glyphs"] if n == "noteheadBlack")
+            box = adapter.glyph_boxes(profile_file)[code]
+            heads[font_id] = box[2] - box[0]
+    for (font_id, version, (name, magnification, size, _options)), grobs in zip(jobs, compiled):
+        values = {} if name == "off" else metadata_values(font_id)
+        top, bottom = map(int, (magnification or "1/1").split("/"))
+        found = compare_sizes(applied(values, plain[version, magnification, size], heads[font_id],
+                                      top / bottom), grobs)
+        sizes = sum(len(measure(k, grobs)) for k in MEASURES)
+        print(f"{version} {font_id} {name}: {len(MEASURES)} keys, {sizes} sizes, {len(found)} problems")
+        for line in found:
+            print(f"  {line}")
+        total += len(found)
+    return 1 if total else 0
+
+
 def check(keep=None, versions=VERSIONS) -> int:
     total = 0
     with tempfile.TemporaryDirectory() as tmp:
@@ -612,10 +759,13 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
     for name, text in (("check", "the table against what LilyPond prints"),
-                       ("measure", "print the size of every object")):
+                       ("measure", "print the size of every object"),
+                       ("applied", "what the adapter prints with real fonts")):
         sub.add_parser(name, help=text).add_argument("--keep", help="write the output of LilyPond here")
     args = parser.parse_args(argv)
     try:
+        if args.command == "applied":
+            return check_applied(keep=args.keep)
         return {"check": check, "measure": report}[args.command](args.keep)
     except FileNotFoundError as exc:
         print(f"unavailable: {exc}", file=sys.stderr)

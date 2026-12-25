@@ -20,12 +20,13 @@
 (define smufl::seen (make-hash-table 31))      ; warnings already given
 (define smufl::outlines #f)    ; of outlines.scm, read with the svg backend only
 
-;; Font record: #(name file glyphs usable drawn fallback outlines)
+;; Font record: #(name file glyphs usable drawn fallback outlines engraving)
 ;;   GLYPHS: name -> #(codepoint advance bbox anchors)
 ;;   DRAWN:  layout -> ((codepoint . em) -> stencil); by layout, because the fonts that
 ;;           LilyPond writes in the output are those asked through it
 ;;   OUTLINES: what draws a glyph from its outline (outlines.scm, svg backend), or #f
-(define (smufl-font? x) (and (vector? x) (= (vector-length x) 7) (hash-table? (vector-ref x 2))))
+;;   ENGRAVING: key of engravingDefaults -> staff spaces, those applied (engraving.scm)
+(define (smufl-font? x) (and (vector? x) (= (vector-length x) 8) (hash-table? (vector-ref x 2))))
 (define (smufl-font-name font) (vector-ref font 0))
 (define (smufl-font-file font) (vector-ref font 1))
 (define (smufl::glyph font name) (hashq-ref (vector-ref font 2) name #f))
@@ -59,7 +60,8 @@
          (smufl::field 'elements (cddr found)))
         (set! smufl::profile-schema
               (smufl-profile:load-schema (string-append directory "/profile-schema-1.scm")))
-        (set! smufl::mapping table))))
+        (set! smufl::mapping table)))
+  (smufl::load-engraving directory))
 
 (define (smufl::find-file name)
   ;; Absolute path without links, or #f; relative names as \include looks for them.
@@ -73,7 +75,7 @@
       (ly:warning "~a" (string-append "smufl: " text "; the score stays in Emmentaler")))
   #f)
 
-(define (smufl::load-font loaded directory font-file profile-file fallback svg-text)
+(define (smufl::load-font loaded directory font-file profile-file fallback svg-text engraving)
   "The font in FONT-FILE described by PROFILE-FILE, or #f after a warning; LOADED keeps
 the fonts of the document, so that a profile is read once."
   (define (refuse message . args)
@@ -87,7 +89,7 @@ the fonts of the document, so that a profile is read once."
     (cond
      ((not file) (refuse "font file not found: ~a" font-file))
      ((not profile) (refuse "profile not found: ~a" profile-file))
-     ((hash-ref loaded (list file profile fallback paths) #f)
+     ((hash-ref loaded (list file profile fallback paths engraving) #f)
       => (lambda (font)
            ;; again: a change of staff size makes LilyPond forget added fonts
            (ly:font-config-add-font file)
@@ -121,9 +123,14 @@ the fonts of the document, so that a profile is read once."
                       (refuse "the svg backend does not put the glyphs of ~a in the file: ~a; write it with python3 -m smufl_core outlines FONT --metadata FILE -o FILE, or use -dbackend=cairo --svg, or \\smuflSet svg-text keep"
                               font-file outlines)
                       (let ((record (vector name file glyphs #t (make-weak-key-hash-table 7) fallback
-                                            outlines)))
+                                            outlines
+                                            (if (eq? engraving 'lilypond)
+                                                (make-hash-table 1)
+                                                (smufl::engraving-values
+                                                 name (or (smufl::field 'engraving-defaults fields) '())
+                                                 fallback)))))
                         (ly:font-config-add-font file)
-                        (hash-set! loaded (list file profile fallback paths) record)
+                        (hash-set! loaded (list file profile fallback paths engraving) record)
                         record))))))))))))
 
 ;;; ------------------------------------------------------------------ drawing
@@ -624,6 +631,19 @@ the fonts of the document, so that a profile is read once."
             (vector-set! shifts i shift)
             (loop (cdr order) (cons i left) shift))))))
 
+(define (smufl::beside new old offset middle)
+  ;; A dot of a repeat bar line keeps the side that faces the lines where LilyPond had
+  ;; it, so that its distance from them stays the kern of the bar line, whatever the width
+  ;; of the dot (task 07.02). OFFSET is where OLD is, MIDDLE that of the whole bar line.
+  (let ((from (ly:stencil-extent old X))
+        (to (ly:stencil-extent new X)))
+    (define (keep end)
+      (ly:stencil-translate-axis new (- (end from) (end to)) X))
+    (cond ((or (interval-empty? from) (interval-empty? to)) new)
+          ((> (+ offset (smufl::center from)) (+ middle 1e-6)) (keep car))
+          ((< (+ offset (smufl::center from)) (- middle 1e-6)) (keep cdr))
+          (else new))))
+
 (define (smufl::rewrite font grob stencil)
   "STENCIL with its Emmentaler glyphs replaced; the same object if none is."
   (let* ((name (grob::name grob))
@@ -638,7 +658,9 @@ the fonts of the document, so that a profile is read once."
     (define (leaf expr)
       (set! opaque #t)
       (ly:make-stencil expr empty-interval empty-interval))
-    (define (walk expr)
+    (define middle
+      (and (eq? name 'BarLine) (smufl::center (ly:stencil-extent stencil X))))
+    (define (walk expr x)               ; X: where EXPR is in the stencil
       (cond
        ((not (pair? expr)) empty-stencil)
        (else
@@ -650,14 +672,17 @@ the fonts of the document, so that a profile is read once."
                     (let ((shift (car shifts)))
                       (set! shifts (cdr shifts))
                       (ly:stencil-translate-axis new shift X)))
+                   ((and new middle (ly:stencil? new) (string=? (caddr expr) "dots.dot"))
+                    (smufl::beside new (ly:font-get-glyph (cadr expr) (caddr expr)) x middle))
                    (new new)
                    (else (ly:font-get-glyph (cadr expr) (caddr expr))))))
-          ((translate-stencil) (ly:stencil-translate (walk (caddr expr)) (cadr expr)))
+          ((translate-stencil)
+           (ly:stencil-translate (walk (caddr expr) (+ x (car (cadr expr)))) (cadr expr)))
           ((combine-stencil)            ; drawn from the last to the first
            (let loop ((parts (reverse (cdr expr))) (out empty-stencil))
              (if (null? parts) out
-                 (loop (cdr parts) (ly:stencil-add out (walk (car parts)))))))
-          ((utf-8-string) (if (= 1 (smufl::count expr)) (walk (cadddr expr)) (leaf expr)))
+                 (loop (cdr parts) (ly:stencil-add out (walk (car parts) x))))))
+          ((utf-8-string) (if (= 1 (smufl::count expr)) (walk (cadddr expr) x) (leaf expr)))
           ((glyph-string)
            (let ((new (and (smufl::music-run? expr) (smufl::run font grob expr how))))
              (if new
@@ -665,13 +690,13 @@ the fonts of the document, so that a profile is read once."
                  (let ((box (smufl::run-box (list-ref expr 5))))
                    (ly:make-stencil expr (car box) (cdr box))))))
           ((color)
-           (let ((inner (walk (caddr expr))))
+           (let ((inner (walk (caddr expr) x)))
              (ly:make-stencil (list 'color (cadr expr) (ly:stencil-expr inner))
                               (ly:stencil-extent inner X) (ly:stencil-extent inner Y))))
           (else (leaf expr))))))
     (if (zero? (smufl::count (ly:stencil-expr stencil)))
         stencil
-        (let ((new (walk (ly:stencil-expr stencil))))
+        (let ((new (walk (ly:stencil-expr stencil) 0)))
           (cond
            ((not replaced) stencil)
            (opaque
@@ -712,7 +737,9 @@ the fonts of the document, so that a profile is read once."
                    own)))
     (and (smufl-font? font) (smufl::usable? font) font)))
 
-(define (smufl::grob-names) (map car smufl::grobs))
+(define (smufl::grob-names)
+  ;; those with glyphs, and those whose sizes the font may give
+  (delete-duplicates (append (map car smufl::grobs) (smufl::engraving-grobs))))
 
 (define (smufl::overrides)
   ;; ((GROB PROPERTY VALUE) ...): the value LilyPond or the user had set is transformed
@@ -724,6 +751,12 @@ the fonts of the document, so that a profile is read once."
                     (let ((font (and (ly:stencil? old) (smufl::font-of grob))))
                       (if font (smufl::rewrite font grob old) old))))))
         smufl::grobs)
+   ;; engravingDefaults, read by every grob once after the music (engraving.scm)
+   (map (lambda (name)
+          (list name 'before-line-breaking
+                (grob-transformer 'before-line-breaking
+                  (lambda (grob old) (smufl::engrave grob) old))))
+        (smufl::engraving-grobs))
    (list (list 'NoteHead 'stem-attachment
                (grob-transformer 'stem-attachment
                  (lambda (grob old)

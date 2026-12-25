@@ -1,4 +1,5 @@
-"""``engravingDefaults`` in LilyPond: the table, and what 2.26.0 and 2.27.6 print (task 07.01)."""
+"""``engravingDefaults`` in LilyPond: the table, what 2.26.0 and 2.27.6 print (task 07.01), and
+what the adapter gives them of the values of a font (task 07.02)."""
 
 import contextlib
 import io
@@ -7,15 +8,20 @@ import re
 import sys
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tests"))
 
+import adapter_check  # noqa: E402
 import baseline  # noqa: E402
 import engraving_check as tool  # noqa: E402
-from smufl_core import metadata  # noqa: E402
+import test_adapter as adapter_tests  # noqa: E402
+import test_font_discovery as discovery  # noqa: E402
+from smufl_core import adapterengraving as generator, metadata, profile  # noqa: E402
 
 LENGTHS = set(metadata._ENGRAVING_1_4)          # every entry of SMuFL 1.4 but textFontFamily
 DOCUMENT = ROOT / "docs" / "implementation" / "contract" / "07.01-engraving-defaults.md"
@@ -167,6 +173,246 @@ class LilyPondTest(unittest.TestCase):
             found = tool.measure("stemThickness", self.grobs(version, "{ c''4 }", settings))
             widths[version] = round(found[0], 4)
         self.assertEqual(widths, {"2.26.0": 0.13, "2.27.6": 0.5})
+
+
+class AdapterDataTest(unittest.TestCase):
+    """engraving.smufl.scm says what the table says, and nothing else."""
+
+    def test_versioned_file_is_what_the_generator_writes(self):
+        data = generator.OUTPUT.read_bytes()
+        self.assertEqual(data, generator.generate())
+        self.assertIsNone(profile.check(data, profile.load_schema(generator.SCHEMA)))
+
+    def test_every_length_has_a_range_and_every_grob_target_is_written(self):
+        text = generator.OUTPUT.read_text(encoding="utf-8")
+        for p in tool.table()["parameters"]:
+            if p["key"] not in LENGTHS:
+                self.assertNotIn(p["key"], text)
+                continue
+            with self.subTest(p["key"]):
+                low, high = p["range"]
+                self.assertTrue(0 <= low < high)
+                self.assertEqual(text.count(f"({p['key']} (range "), 1)
+                for target in p["targets"]:
+                    self.assertIn(f"{target['grob']} {target['property']} {target['unit']}", text)
+        for font in tool.FONTS:                 # the values of the pinned fonts are all applied
+            for key, value in tool.metadata_values(font).items():
+                low, high = tool.parameters()[key]["range"]
+                self.assertTrue(low <= value <= high, f"{font} {key} {value}")
+
+    def test_magnify_staff_marks_the_properties_it_multiplies(self):
+        for key, target in targets():
+            self.assertEqual("magnifyStaff" in target, target.get("procedureFails") == "magnifyStaff",
+                             f"{key} {target['grob']}.{target['property']}")
+
+
+# Values unlike those of LilyPond and unlike one another
+ONE = {k: v for k, v in tool.SYNTHETIC.items() if k != "dashedBarlineGapLength"}
+TWO = {**ONE, "stemThickness": 0.2, "staffLineThickness": 0.12, "thinBarlineThickness": 0.25}
+ALONE = r"\override Stem.thickness = #2.0 "     # a value of the user, in staff lines
+MISSING = r"does not have \w+; Emmentaler is used"   # the synthetic fonts have few glyphs
+
+
+@unittest.skipUnless(HAVE or os.environ.get("SMUFL_REQUIRE_LILYPOND") == "1",
+                     "pinned LilyPond binaries not in .cache")
+class AppliedTest(discovery.Base):
+    """The adapter with synthetic fonts, so that no font has to be fetched."""
+
+    make_font = adapter_tests.LilyPondTest.make_font
+
+    def setUp(self):
+        super().setUp()
+        self.one = self.make_font(defaults=ONE)
+        self.two = self.make_font("Smuflother", "other", cff=b"Two2", defaults=TWO)
+
+    def head(self, font, options="", size=20, on=True):
+        file, profile_file = font
+        text = f"#(set-global-staff-size {size})\n" if size != 20 else ""
+        text += f"\\include {adapter_check.scheme_string(adapter_check.ADAPTER)}\n" + options
+        text += f"\\smuflLoad {adapter_check.scheme_string(file)} {adapter_check.scheme_string(profile_file)}\n"
+        return text + ("\\layout { \\context { \\Score \\smuflOn } }\n" if on else "")
+
+    def fonts(self):
+        """``one`` and ``two`` defined, and nothing switched on."""
+        text = f"\\include {adapter_check.scheme_string(adapter_check.ADAPTER)}\n"
+        for name, font in (("one", self.one), ("two", self.two)):
+            file, profile_file = map(adapter_check.scheme_string, font)
+            text += f"{name} = \\smuflFont {file} {profile_file}\n"
+        return text
+
+    def grobs(self, cases, allow=MISSING):
+        """``{(version, name): grobs}`` of ``{name: (settings, music)}``."""
+        jobs = [(v, n) for v in tool.VERSIONS for n in cases]
+        boxes = adapter_check.glyph_boxes(self.one[1])
+
+        def one(job):
+            version, name = job
+            settings, music = cases[name]
+            out = Path(tempfile.mkdtemp(prefix=f"{version}-", dir=self.tmp))
+            source = out / "score.ly"
+            source.write_text('\\version "2.26.0"\n' + music + "\n", encoding="utf-8")
+            return tool.compile_(version, source, out, settings, boxes, allow)
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            return dict(zip(jobs, pool.map(one, jobs)))
+
+    def sizes(self, grobs, key):
+        """Sizes of ``key``, from left to right."""
+        found = []
+        for grob in sorted(grobs, key=lambda g: (g.system, g.x)):
+            found += [round(v, 3) for v in tool.measure(key, [grob])]
+        return found
+
+    def expect(self, cases, head, key="stemThickness"):
+        """``cases`` = ``{name: (music, sizes)}``, all with the settings ``head``."""
+        compiled = self.grobs({name: (head, music) for name, (music, _sizes) in cases.items()})
+        for (version, name), grobs in compiled.items():
+            with self.subTest(version=version, case=name):
+                self.assertEqual(self.sizes(grobs, key), cases[name][1])
+
+    # ---------------------------------------------------------------- what is applied
+
+    def test_every_value_of_the_font_at_every_size(self):
+        music, small = tool.CORPUS / "defaults.ly", tool.CORPUS / "magnified.ly"
+        cases = {"normal": (music, 1, 20), "16pt": (music, 1, 16), "reduced": (small, 2 / 3, 20),
+                 "enlarged": (tool.magnified_source("3/2", self.tmp), 3 / 2, 20)}
+        boxes = adapter_check.glyph_boxes(self.one[1])
+        head = adapter_tests.SHAPES["noteheadBlack"]
+        for version in tool.VERSIONS:
+            for name, (source, magnification, size) in cases.items():
+                with self.subTest(version=version, case=name):
+                    staff = f"#(set-global-staff-size {size})\n"
+                    plain = tool.compile_(version, source, self.tmp / version / f"plain-{name}", staff)
+                    grobs = tool.compile_(version, source, self.tmp / version / name,
+                                          self.head(self.one, size=size), boxes, MISSING)
+                    expected = tool.applied(ONE, plain, head[2] - head[0], magnification)
+                    # this font has no dots: those of Emmentaler stay where they are
+                    expected.pop("repeatBarlineDotSeparation")
+                    self.assertEqual(tool.compare_sizes(expected, grobs), [])
+
+    # ---------------------------------------------------------------- precedence
+
+    def test_the_user_comes_before_the_font(self):
+        font, staff_line = 0.11, ONE["staffLineThickness"]      # 2.0 staff lines of the font
+        user = round(2.0 * staff_line, 3)
+        layout = r"\layout { \context { \Score %s } } { c''4 }"
+        self.expect({
+            "font alone": (layout % r"\smuflOn", [font]),
+            "layout before": (layout % (ALONE + r"\smuflOn"), [user]),
+            "layout after": (layout % (r"\smuflOn " + ALONE), [user]),
+            "music before": (r"{ " + ALONE + r"\smuflOn c''4 }", [user]),
+            "music after": (r"{ \smuflOn " + ALONE + r"c''4 }", [user]),
+            "with": (r"\new Staff \with { " + ALONE + r"} { \smuflOn c''4 }", [user]),
+            "tweak once revert": (r"{ \smuflOn \tweak Stem.thickness #2.0 c''4 c''4 "
+                                  r"\once \override Stem.thickness = #2.0 c''4 c''4 "
+                                  r"\override Stem.thickness = #2.0 c''4 \revert Stem.thickness c''4 }",
+                                  [user, font, user, font, user, font]),
+            # the value of LilyPond written again is the user's, not LilyPond's
+            "equal to the default": (r"{ \smuflOn \override Stem.thickness = #1.3 c''4 }",
+                                     [round(1.3 * staff_line, 3)]),
+        }, head=self.head(self.one, on=False))
+
+    def test_what_lilypond_sets_for_itself_stays(self):
+        head = self.head(self.one)
+        beams = r"{ c''8[ d''] \grace { e''8[ f''] } g''8[ a''] \magnifyMusic #0.63 { c''8[ d''] } }"
+        cue = r"{ { c''8[ d''] } \new CueVoice { c''8[ d''] } }"
+        # grace 0.384, cue and \magnifyMusic 0.63 0.35: LilyPond's, not the font's
+        self.expect({"grace and magnifyMusic": (beams, [0.55, 0.384, 0.55, 0.35]),
+                     "cue": (cue, [0.55, 0.35])}, head, "beamThickness")
+        context = r"\layout { \context { \Staff \override Stem.thickness = #3 } } { c''4 }"
+        self.expect({"a context definition": (context, [round(3 * ONE["staffLineThickness"], 3)])},
+                    head)
+
+    # ---------------------------------------------------------------- scope
+
+    def test_each_staff_takes_the_values_of_its_font(self):
+        two = r"<< \new Staff { c''4 } \new Staff \with { \smuflStaffUse \two } { s4 c''4 } >>"
+        staves = (r"<< \new Staff \with { \smuflStaffUse \one } { c''4 } "
+                  r"\new Staff \with { \smuflStaffUse \two } { s4 c''4 } >>")
+        score = r"\layout { \context { \Score \smuflUse \one } } "
+        lilypond = 0.13
+        cases = {
+            "staff over score": (score + two, [0.11, 0.2]),
+            "staves alone": (staves, [0.11, 0.2]),
+            "one staff": (two, [lilypond, 0.2]),
+            "no font": ("{ c''4 }", [lilypond]),
+            # the staff keeps its lines, made with the font: the stems of LilyPond follow them
+            "off and on": (r"{ \smuflUse \one c''4 \smuflOff c''4 \smuflUse \two c''4 \smuflUse ##f c''4 }",
+                           [0.11, round(1.3 * 0.15, 3), 0.2, round(1.3 * 0.15, 3)]),
+            # switched on after the staff began: the stems of the font, on the lines of LilyPond
+            "in the middle": (r"{ c''4 \smuflUse \one c''4 }", [lilypond, 0.11]),
+            "paper variable": (r"\paper { smufl-font = \two } "
+                               r"\layout { \context { \Score \smuflByVariable } } { c''4 }", [0.2]),
+        }
+        self.expect(cases, self.fonts())
+        lines = lambda top, bottom: [top] * 5 + [bottom] * 5
+        self.expect({"staff over score": (score + two, lines(0.15, 0.12)),
+                     "one staff": (two, lines(0.1, 0.12))}, self.fonts(), "staffLineThickness")
+
+    # ---------------------------------------------------------------- absent, zero, out of range
+
+    def test_what_a_font_does_not_give_stays_lilyponds(self):
+        source = tool.CORPUS / "defaults.ly"
+        only = self.make_font("Smuflonly", "only", cff=b"Onl1", defaults={"hairpinThickness": 0.25})
+        none = self.make_font("Smuflnone", "none", cff=b"Non1")
+        head = adapter_tests.SHAPES["noteheadBlack"]
+        for version in tool.VERSIONS:
+            plain = tool.compile_(version, source, self.tmp / version / "plain")
+            for name, font, values in (("one value", only, {"hairpinThickness": 0.25}), ("none", none, {})):
+                with self.subTest(version=version, font=name):
+                    grobs = tool.compile_(version, source, self.tmp / version / name.replace(" ", "-"),
+                                          self.head(font), adapter_check.glyph_boxes(font[1]), MISSING)
+                    expected = tool.applied(values, plain, head[2] - head[0])
+                    expected.pop("repeatBarlineDotSeparation")
+                    self.assertEqual(tool.compare_sizes(expected, grobs), [])
+
+    def test_zero_is_a_value_and_out_of_range_is_not(self):
+        zero = {"slurEndpointThickness": 0, "legerLineExtension": 0, "barlineSeparation": 0}
+        outside = {"stemThickness": 0, "staffLineThickness": 50, "beamThickness": 3}
+        font = self.make_font("Smuflzero", "zero", cff=b"Zer0", defaults={**zero, **outside})
+        music = r"{ c''4( d'') a''4 r4 \bar " + '"||"' + r" c''8[ d''] r4 r2 }"
+        warned = r"engraving default (stemThickness 0|staffLineThickness 50|beamThickness 3) is outside"
+        compiled = self.grobs({"zero": (self.head(font), music)}, allow=f"{MISSING}|{warned}")
+        wanted = {"slurEndpointThickness": 0.0, "legerLineExtension": 0.0, "barlineSeparation": 0.0,
+                  "stemThickness": 0.13, "staffLineThickness": 0.1, "beamThickness": 0.48}
+        for (version, _name), grobs in compiled.items():
+            for key, size in wanted.items():
+                with self.subTest(version=version, key=key):        # all the grobs: a ledger
+                    found = {round(v, 3) for v in tool.measure(key, grobs)}     # needs its head
+                    self.assertEqual(found, {size})
+
+    def test_warning_fallback_and_the_option_off(self):
+        font = self.make_font("Smuflbad", "bad", cff=b"Bad1", defaults={"stemThickness": 9})
+
+        def run(version, name, options):
+            out = self.tmp / version / name
+            out.mkdir(parents=True)
+            source = out / "score.ly"
+            source.write_text('\\version "2.26.0"\n{ c\'\'4 }\n', encoding="utf-8")
+            return adapter_check.compile_(version, [source], out, self.head(font, options))
+
+        for version in tool.VERSIONS:
+            with self.subTest(version=version):
+                warned = run(version, "default", "")
+                self.assertEqual(warned.exit_code, 0, warned.log)
+                self.assertEqual([w for w in warned.warnings if "engraving default" in w],
+                                 ["smufl: Smuflbad: engraving default stemThickness 9 is outside "
+                                  "0.01..1; LilyPond's default is used"])
+                refused = run(version, "error", "\\smuflSet fallback error\n")
+                self.assertNotEqual(refused.exit_code, 0)
+                self.assertIn("engraving default stemThickness 9 is outside", refused.log)
+                off = run(version, "off", "\\smuflSet engraving-defaults lilypond\n")
+                self.assertEqual(off.exit_code, 0, off.log)
+                self.assertNotIn("engraving default", off.log)
+
+    def test_two_loads_of_one_font_keep_their_own_choice(self):
+        file, profile_file = map(adapter_check.scheme_string, self.one)
+        head = (f"\\include {adapter_check.scheme_string(adapter_check.ADAPTER)}\n"
+                f"one = \\smuflFont {file} {profile_file}\n"
+                "\\smuflSet engraving-defaults lilypond\n"
+                f"two = \\smuflFont {file} {profile_file}\n")
+        self.expect({"same files": (r"{ \smuflUse \one c''4 \smuflUse \two c''4 \smuflUse \one c''4 }",
+                                    [0.11, round(1.3 * 0.15, 3), 0.11])}, head)
 
 
 if __name__ == "__main__":

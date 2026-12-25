@@ -11,6 +11,13 @@
 %%   \smuflStaffUse \leland       this staff only; \smuflStaffOff returns to the score's
 %%   \smuflSet fallback error     emmentaler (default), empty or error; before the load
 %%   \smuflSet svg-text keep      accept text glyphs with the svg backend; before the load
+%%   \smuflSet engraving-defaults lilypond   only the glyphs of the font; before the load
+%%
+%% A font also gives the sizes of its engravingDefaults (thickness of staff lines, stems,
+%% beams, bar lines, slurs and so on, in staff spaces): where the property still has the
+%% definition that LilyPond ships. Your \override, \tweak or context definition wins, as do
+%% the values of grace notes, cue voices, ancient notation and \magnifyMusic. A value
+%% outside its range is ignored with a warning (contract 07.02).
 %%
 %% Output: PDF, PostScript and PNG with either backend, SVG with -dbackend=cairo and,
 %% with the outlines of the font, with the svg backend of LilyPond (--svg alone). That
@@ -41,7 +48,8 @@
 #(define smufl::font #f)  % of the last \smuflLoad, or #f
 #(define smufl::fallback 'emmentaler)  % of the next load
 #(define smufl::svg-text 'refuse)  % of the next load
-#(define smufl::loaded (make-hash-table 7))  % (font profile fallback) -> font
+#(define smufl::engraving-defaults 'font)  % of the next load
+#(define smufl::loaded (make-hash-table 7))  % (font profile fallback paths engraving) -> font
 
 %% The font of a grob. A property, so that contexts, \revert, \once and \tweak give the
 %% precedence that they give to every other property. It has no effect unless a
@@ -66,7 +74,10 @@
       (cons 'begin list-of-forms) #:env (current-module) #:optimization-level 1))
    (if (not smufl::code-loaded)
        (begin
-         (compile-here (append (forms "profile.scm") (forms "adapter.scm")))
+         (compile-here (append (forms "profile.scm") (forms "adapter.scm")
+                               (forms "units.scm") (forms "engraving.scm")))
+         ;; the grobs that the commands override are those of the tables
+         (smufl::load-tables smufl::directory)
          (set! smufl::code-loaded #t)))
    (if (and (not smufl::outlines-loaded) (eq? (ly:get-option 'backend) 'svg))
        (begin
@@ -76,14 +87,17 @@
 smuflSet =
 #(define-void-function (key value) (symbol? symbol?)
    (_i "Set the option @var{key} for the next fonts loaded: @code{fallback}
-(@code{emmentaler}, @code{empty} or @code{error}) or @code{svg-text}
+(@code{emmentaler}, @code{empty} or @code{error}), @code{svg-text}
 (@code{refuse}: the svg backend draws outlines or does without the font; @code{keep}:
-it writes text).")
+it writes text) or @code{engraving-defaults} (@code{font}: the sizes of the font are
+defaults; @code{lilypond}: only its glyphs).")
    (cond
     ((and (eq? key 'fallback) (memq value '(emmentaler empty error)))
      (set! smufl::fallback value))
     ((and (eq? key 'svg-text) (memq value '(refuse keep)))
      (set! smufl::svg-text value))
+    ((and (eq? key 'engraving-defaults) (memq value '(font lilypond)))
+     (set! smufl::engraving-defaults value))
     (else (ly:error "smufl: \\smuflSet: not an option: ~a ~a" key value))))
 
 smuflFont =
@@ -92,7 +106,7 @@ smuflFont =
 @code{\\smuflUse}; @code{#f} after a warning if it cannot be used.")
    (smufl::load-code)
    (smufl::load-font smufl::loaded smufl::directory font-file profile-file smufl::fallback
-                    smufl::svg-text))
+                    smufl::svg-text smufl::engraving-defaults))
 
 smuflLoad =
 #(define-void-function (font-file profile-file) (string? string?)
