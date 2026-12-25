@@ -229,6 +229,16 @@ class LilyPondTest(discovery.Base):
                 self.assertIn("Test", tool.pdf_fonts(out / "score.pdf"))   # its CFF name
                 self.extents(run)
 
+    def test_the_code_of_the_adapter_compiles_without_messages(self):
+        # for speed it is compiled with the analyses of Guile off (07.02): here they are on
+        settings = (tool.settings(on=False, probe=False) + "#(set! smufl::compile-warnings 1)\n"
+                    f"\\smuflLoad {tool.scheme_string(self.font)} {tool.scheme_string(self.profile)}\n")
+        for name, args in (("pdf", ()), ("svg", ("--svg",))):     # svg compiles outlines.scm too
+            for (version, _), (run, _out) in self.run_all({name: "{ c'4 }"}, settings, args).items():
+                with self.subTest(version=version, output=name):
+                    self.assertEqual(run.exit_code, 0, run.log)
+                    self.assertNotIn(";;;", run.log)    # not always at the start of a line
+
     def extents(self, run):
         def near(got, want):
             for a, w in zip(got, want):

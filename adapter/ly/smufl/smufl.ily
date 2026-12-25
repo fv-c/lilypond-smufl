@@ -60,9 +60,12 @@
 #(set-object-property! 'smufl-font 'backend-doc "SMuFL font of the grob, or #f.")
 
 %% The code is read by the first \smuflLoad, and compiled in memory (nothing is written):
-%% that takes about 0.1 s and saves twice as much on the profile of a large font.
+%% that takes about 0.15 s, repaid by reading the profile of a large font and, on a long
+%% score, by drawing. The analyses of the compiler, which only give messages, are off:
+%% they were a fifth of that time. A test compiles with them on (07.02).
 #(define smufl::code-loaded #f)
 #(define smufl::outlines-loaded #f)     % outlines.scm, read with the svg backend only
+#(define smufl::compile-warnings 0)     % warning level of the compiler; a test raises it
 #(define (smufl::load-code)
    (define (forms file)
      (call-with-input-file (string-append smufl::directory "/" file)
@@ -72,7 +75,8 @@
              (if (eof-object? form) (reverse out) (loop (cons form out))))))))
    (define (compile-here list-of-forms)
      ((@ (system base compile) compile)
-      (cons 'begin list-of-forms) #:env (current-module) #:optimization-level 1))
+      (cons 'begin list-of-forms) #:env (current-module) #:optimization-level 1
+      #:warning-level smufl::compile-warnings))
    (if (not smufl::code-loaded)
        (begin
          (compile-here (append (forms "profile.scm") (forms "adapter.scm")
