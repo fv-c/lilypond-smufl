@@ -2768,3 +2768,81 @@ push di `main`).
 - **Stato del 07.01:** PASS, invariato. La fase 07 resta aperta.
 
 Prossimo task: 07.02, solo su richiesta esplicita.
+
+## Fase 07 / Task 07.02 — Applicazione e precedenze (2026-12-25)
+
+Autorizzato dall'utente («esegui il prompt operativo 07.02»). Eseguito solo il 07.02. **Non autorizzati:**
+push, merge, task 07.03, gate di fase.
+
+- **Revisione:** branch `task/07.02-defaults` da `main` `bc98250`; `32d7b47` (implementazione, test, strumenti),
+  poi il commit di questa voce (contratto, ADR, immagini, roadmap, registro). Nessun push.
+- **Stato del task: PASS**, con due punti che l'utente può voler cambiare (sotto, «Da decidere»).
+  **La fase 07 non è PASS:** manca il 07.03.
+- **Documento:** [07.02-applicazione](contract/07.02-applicazione.md);
+  [ADR-0017](adr/ADR-0017-precedenza-engraving.md) (proposto).
+
+### Criteri di accettazione
+
+| Criterio | Esito | Prova |
+|---|---|---|
+| Precedenza esplicita: utente, font, LilyPond | PASS | `AppliedTest`: `\override` prima e dopo (in `\layout` e nella musica), `\with`, `\tweak`, `\once`, `\revert`, numero uguale al default; notine, cue, `\magnifyMusic`, definizione di contesto |
+| Ambito | PASS | due font su due righi, contro il font della partitura; `\smuflOff`; `\smuflByVariable`; accensione a metà musica |
+| Scala | PASS | 20 pt, 16 pt, righi a 2/3 e a 3/2 |
+| Assente, zero, fuori intervallo | PASS | font senza `engravingDefaults` e con una voce sola; tre voci a zero; un avviso, errore con `fallback error` |
+| Misure su stencil con almeno due font | PASS | Bravura, Leland, Petaluma × 2 versioni × 5 casi, 29 voci, 300–426 dimensioni per caso, 0 problemi; tolleranza 0,001 spazi invariata |
+| Emmentaler e adapter spento invariati | PASS | `baseline.py verify` e `verify --with-adapter`: 24 output, 0 problemi |
+
+### File
+
+| File | Contenuto |
+|---|---|
+| `adapter/ly/smufl/engraving.scm` | nuovo: precedenza e applicazione |
+| `adapter/ly/smufl/engraving.smufl.scm`, `engraving-schema-1.scm` | nuovi: dati generati dalla tabella e schema |
+| `src/smufl_core/adapterengraving.py`, `__main__.py`, `profile.py` | generatore e comando `smufl_core engraving` |
+| `adapter/ly/smufl/adapter.scm`, `smufl.ily`, `profile.scm`, `units.scm` | aggancio, opzione `engraving-defaults`, punti di ritornello |
+| `data/mapping/engraving-defaults.json` | intervallo di ogni voce, proprietà moltiplicate da `\magnifyStaff` |
+| `tools/engraving_check.py` | comando `applied`; la misura dei tagli vede anche l'estensione zero |
+| `tools/collision_check.py` | due sovrapposizioni dichiarate, con limite |
+| `tests/test_engraving.py`, `tests/test_adapter.py`, `core.yml` | 11 test nuovi; font sintetici con `engravingDefaults`; il test di sicurezza copre `units.scm` e `engraving.scm` |
+| `contract/07.02-*`, `adr/ADR-0017-*`, `contract/07.01-engraving-defaults.md`, `adr/README.md`, `ROADMAP.md`, questo registro | documentazione |
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `PYTHONPATH=src python3 -m unittest discover -s tests` (prima esecuzione) | 1 | 2 fallimenti: collisioni (sotto) ed elenco dei file Scheme nel test di sicurezza; corretti |
+| lo stesso, albero finale | 0 | 588 test OK, nessuno saltato (408 s) |
+| lo stesso in una copia senza `.cache` | 0 | 588 test OK, 94 saltati |
+| parte del job `lilypond` in una copia con i soli binari, `SMUFL_REQUIRE_LILYPOND=1` | 0 | 54 test OK, 7 saltati (font non presenti) |
+| `python3 tools/engraving_check.py applied` | 0 | 30 esecuzioni, 0 problemi |
+| `python3 tools/engraving_check.py check` | 0 | 2 versioni × 8 casi, 0 problemi |
+| `baseline.py verify`; `verify --with-adapter` | 0 / 0 | 24 output ciascuno, 0 problemi |
+| `adapter_check.py check`, `anchor_check.py`, `registration_check.py`, `output_check.py check` (60 combinazioni), `profile_cases.py check`, `profile_corpus.py check --lilypond` (152 casi) | 0 | 0 problemi |
+| `collision_check.py` | 0 | 0 problemi; dichiarate per versione: Bravura 2, Leland 2, Petaluma 1 |
+| `smufl_core engraving --check`, `mapping --check`, `verify`; `smufl_mapping.py check`, `smufl_coverage.py reports --check`, `ir_golden.py check`, `font_metrics.py report --check`, `lily_inventory.py check`, `corpus_requests.py check` | 0 | identici o 0 problemi |
+| `adapter_check.py bench --repeat 5` (prima delle modifiche) | 0 | adapter acceso +22,3 % (2.26.0), +21,6 % (2.27.6) |
+| `adapter_check.py bench --repeat 5`, poi `--repeat 11` (dopo) | 0 | +24,0 % e +23,8 %, poi +24,1 % e +24,2 %; soglia M7 25 % |
+
+### Che cosa cambia per chi usa l'adapter
+
+- Con un font SMuFL acceso, spessori e distanze sono quelli del font; `\smuflSet engraving-defaults
+  lilypond` torna ai soli glifi.
+- I punti di ritornello mantengono la distanza dalle linee, anche con quella opzione.
+
+### Artefatti, ADR, rischi, lavoro residuo
+
+- **Diff visivo:** [prima](contract/07.02-prima.png) (adapter di `main`) e [dopo](contract/07.02-dopo.png),
+  Bravura e Petaluma, 2.26.0.
+- **ADR:** 0017, proposto.
+- **CI:** non eseguita (nessun push).
+- **Rischi:** margine M7 sotto un punto; la precedenza si regge sul fatto che LilyPond non copia le
+  definizioni dei grob nei contesti (un test fallirebbe se cambiasse); `TextScript.thickness` è letto da
+  altri comandi di markup oltre a `\box`; spaziatura e impaginazione non verificate; solo x86_64.
+- **Da decidere (utente):** (1) con l'estensione dei tagli di Bravura e Petaluma, in due accordi di seconda
+  del corpus il taglio entra in un diesis per 0,018–0,049 spazi: si è tenuto il valore del font, l'alternativa
+  è la lunghezza di LilyPond; (2) i valori del font sono attivi appena il font è acceso («defaults per font
+  opt-in» letto come «default dei font scelti»); l'alternativa è accenderli con un'opzione.
+- **Restano:** 07.03 e il gate della fase 07 («defaults applicati dove tecnicamente supportati; precedenze e
+  unità validate»), non valutato.
+
+Prossimo task: 07.03, solo su richiesta esplicita.

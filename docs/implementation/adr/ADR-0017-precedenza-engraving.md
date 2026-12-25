@@ -1,0 +1,65 @@
+# ADR-0017 — Precedenza e applicazione di `engravingDefaults`
+
+Stato: proposto (task 07.02, 2026-12-25)
+
+## Contesto e vincoli
+
+- Il font raccomanda 29 dimensioni (07.01). L'utente deve poterle sovrascrivere come sovrascrive i
+  default di LilyPond, prima o dopo l'accensione del font.
+- L'adapter gira su LilyPond 2.26.0 e 2.27.6 non modificati, ed è acceso con comandi di contesto.
+- `\magnifyStaff` e `\magnifyMusic` moltiplicano alcune delle proprietà interessate, e in 2.26.0
+  falliscono se nel contesto trovano una procedura (07.01, vincolo 2).
+- Molte unità dipendono dal rigo del grob (spessore delle linee, spazio), ignoti prima.
+
+## Evidenze (revisioni, sorgenti, esperimenti)
+
+Esperimenti su entrambe le versioni:
+
+- finché nessuno le tocca, le definizioni di un grob nei contesti sono **gli stessi oggetti**
+  (`eq?`) di `all-grob-descriptions`; un `\override`, anche con lo stesso numero, ne crea uno nuovo;
+  nessuno dei default interessati è un intero esatto, per cui `eq?` non può confondere due valori;
+- `\tweak` scrive nei dati mutabili del grob (`ly:grob-property-data`), distinti da
+  `ly:grob-basic-properties`;
+- `\magnifyStaff` scrive nel contesto `d × fattore` (`d × max(1, fattore)` per lo spessore del rigo);
+  `\magnifyMusic` scrive valori propri;
+- `before-line-breaking` non è definita in nessuno dei grob interessati ed è letta per ogni grob dopo
+  l'interpretazione della musica e prima del layout.
+
+## Alternative (incluso riuso e nessuna modifica)
+
+| Alternativa | Perché no |
+|---|---|
+| `\override` con numeri nel contesto all'accensione | vince su un override dell'utente scritto prima; i numeri non possono dipendere dal rigo del grob |
+| `grob-transformer` o procedura su ogni proprietà | in 2.26.0 fa fallire i comandi `magnify` (07.01); la precedenza dipende dall'ordine degli override |
+| applicazione solo con un comando esplicito per voce | il font non sarebbe mai «default»; il task chiede che un font valido prevalga su LilyPond |
+| nessuna modifica | non soddisfa il 07.02 |
+
+## Decisione e motivazione
+
+1. **Un solo aggancio per grob**, `before-line-breaking`, che scrive con `ly:grob-set-property!`: mai
+   nel contesto, quindi i comandi `magnify` non incontrano nulla di nuovo.
+2. **Precedenza per identità**: il font sostituisce solo la definizione distribuita da LilyPond; il
+   fattore di `\magnifyStaff` è riconosciuto e conservato.
+3. **Intervalli nei dati**, non nel codice; fuori intervallo il valore si ignora con un avviso.
+4. **Dati generati** dalla tabella del 07.01 (`python3 -m smufl_core engraving`), con schema: una sola
+   fonte per core, adapter e, in futuro, supporto nativo.
+5. **Attivo con il font**: `\smuflSet engraving-defaults lilypond` torna ai soli glifi.
+6. `textFontFamily` non si applica.
+
+## Impatto su API, compatibilità, sicurezza e licenze
+
+- API: una sola aggiunta, il valore `engraving-defaults` di `\smuflSet`.
+- **Comportamento:** chi usa già l'adapter vede spessori diversi a parità di sorgente. Emmentaler e
+  l'adapter incluso ma spento non cambiano (baseline). I punti di ritornello cambiano posizione anche
+  con l'opzione `lilypond` (07.02, «Che cosa cambia oltre agli spessori»).
+- Sicurezza: i valori vengono dal profilo, già validato; qui sono solo numeri filtrati per intervallo.
+  I dati generati si leggono con `smufl-profile:load`, senza `eval`.
+- Licenze: nessun dato nuovo di terzi.
+- Tempo: margine M7 sotto un punto (07.02, «Costo»).
+
+## Test e criteri di revisione
+
+`tests/test_engraving.py` (`AdapterDataTest`, `AppliedTest`) e `tools/engraving_check.py applied`.
+Da rivedere se: una versione di LilyPond copia le definizioni nei contesti (cadrebbe la regola per
+identità: `AppliedTest` fallirebbe); il supporto nativo (fase 10) permette default di layout veri; il
+07.03 trova interferenze che rendono un valore del font inapplicabile.

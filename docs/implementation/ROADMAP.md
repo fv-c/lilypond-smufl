@@ -186,3 +186,15 @@ applicato all'output. Fasi e gate invariati; la fase 07 è aperta.
 | le proprietà contate in linee di rigo seguono `staffLineThickness`: l'applicazione deve compensare | 07.01, vincolo 1 |
 | dove `\magnifyStaff` o `\magnifyMusic` moltiplicano la proprietà, una procedura non è sempre ammessa | 07.01, vincolo 2 |
 | `kern` e `gap` di `BarLine` sono uno solo per più voci: serve una regola di precedenza | 07.01, vincoli 3 e 5 |
+
+## Task 07.02 (2026-12-25)
+
+L'adapter applica `engravingDefaults` del font acceso: utente, poi font, poi LilyPond
+([07.02-applicazione](contract/07.02-applicazione.md), [ADR-0017](adr/ADR-0017-precedenza-engraving.md),
+proposto). Fasi e gate invariati; la fase 07 è aperta.
+
+| Precisazione per il 07.03 | Fonte |
+|---|---|
+| il taglio addizionale più lungo del font entra nel diesis dell'altra testa di una seconda (0,018–0,049 spazi), dichiarato nel controllo delle collisioni | 07.02, «Limiti noti» |
+| margine M7 sotto un punto: +24,1 % e +24,2 % contro 25 % | 07.02, «Costo» |
+| spaziatura, impaginazione e interferenze dei nuovi spessori non sono misurate | 07.02, «Limiti noti» |
