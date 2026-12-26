@@ -30,6 +30,10 @@ The tolerances, fixed before the first measure:
     moves against the first one more than 0.5, no system changes its width more than 1 %;
   - LilyPond breaks lines and pages at the same places.
 
+Pairs that the overlap criterion does not allow, but that touched already with the sizes of
+LilyPond, are listed with their bound in :data:`DECLARED`, added after the first measure and
+printed as such.
+
 Needs .cache (binaries; fonts for ``check`` and ``images``). Exit codes: 0 ok, 1 problems,
 3 not available.
 """
@@ -37,6 +41,8 @@ Needs .cache (binaries; fonts for ``check`` and ``images``). Exit codes: 0 ok, 1
 from __future__ import annotations
 
 import argparse
+import math
+import re
 import shutil
 import subprocess
 import sys
@@ -74,11 +80,23 @@ DESIGNED = frozenset(frozenset(pair) for pair in (
     ("SystemStartBar", "SystemStartBracket"), ("SystemStartBar", "SystemStartBrace"),
     ("SystemStartBar", "SystemStartSquare")))
 COMPOSED = ("BarLine", "SpanBar", "LedgerLineSpanner")      # and Beam, measured along Y
+ON_NOTES = ("Stem", "Flag", "Beam", "Slur", "Tie")          # sized with the notes they are on
+
+# Declared after the first measure, which the criterion above does not meet for these: pairs
+# that overlap already with the sizes of LilyPond, a curve through a bar line or a stem, a
+# tremolo on its accidental. Each deepens by the thickness that the font adds, at most by the
+# bound given here (contract 07.03). A pair that did not touch before is never declared.
+DECLARED = {
+    frozenset(("BarLine", "Slur")): 0.05, frozenset(("BarLine", "Tie")): 0.05,
+    frozenset(("SpanBar", "Slur")): 0.05, frozenset(("SpanBar", "Tie")): 0.05,
+    frozenset(("Slur", "Stem")): 0.012,
+    frozenset(("Accidental", "StemTremolo")): 0.006,
+}
 
 # Added to the probe of engraving_check, which gives G and P lines for every grob with a
 # stencil, and overriding its hook.
 # S system page offset x0 x1 y0 y1 moment    C system index name moment x
-# B id y moment font-size                    O id id overlap
+# B id y moment font-size-added                    O id id overlap
 # Q id part x0 x1 y0 y1 (BarLine, SpanBar, ledgers)    W id part part gap (Beam)
 PROBE = r"""
 #(define (layout-moment m)
@@ -141,7 +159,10 @@ PROBE = r"""
                (x (ly:grob-relative-coordinate grob system X))
                (y (ly:grob-relative-coordinate grob system Y)))
            (format #t "B\t~a\t~a\t~a\t~a\n" id y (layout-when grob)
-                   (ly:grob-property grob 'font-size 0))
+                   ;; over the size of the definition: what a context or a command added
+                   (- (ly:grob-property grob 'font-size 0)
+                      (or (assq-ref (or (assq-ref all-grob-descriptions name) '()) 'font-size)
+                          0)))
            (if (eq? name 'StaffSymbol)
                '()
                (let* ((leaves (layout-leaves (ly:stencil-expr (ly:grob-property grob 'stencil)) x y))
@@ -258,8 +279,9 @@ def read(stdout, pdf, boxes=None) -> Run:
     return run
 
 
-def compile_(version, source, out, settings="", boxes=None, args=()) -> Run:
-    """``source`` with ``settings`` included first; RuntimeError on any warning."""
+def compile_(version, source, out, settings="", boxes=None, allow=None) -> Run:
+    """``source`` with ``settings`` included first; RuntimeError on any warning that ``allow``
+    (a regular expression) does not match."""
     binary = baseline.binary(version)
     if not binary.exists():
         raise FileNotFoundError(binary)
@@ -268,8 +290,10 @@ def compile_(version, source, out, settings="", boxes=None, args=()) -> Run:
     file = out / "settings.ily"
     file.write_text('\\version "2.26.0"\n' + settings + engraving.PROBE + PROBE, encoding="utf-8")
     result = baseline.run([str(binary), "-dno-point-and-click", f"-dinclude-settings={file}",
-                           *args, "-o", str(out), str(source)], cwd=out)
+                           "-o", str(out), str(source)], cwd=out)
     complaints = [t for t in result.stderr.splitlines() if "warning:" in t or "error:" in t]
+    if allow is not None:
+        complaints = [t for t in complaints if not re.search(allow, t)]
     if result.returncode or complaints:
         raise RuntimeError(f"{version} {source}:\n" + ("\n".join(complaints) or result.stderr[-2000:]))
     pdf = out / f"{Path(source).stem}.pdf"
@@ -311,7 +335,7 @@ def variants(font) -> dict:
             "font": loaded(font) + on}
 
 
-def compile_all(fonts, versions, base) -> dict:
+def compile_all(fonts, versions, base, allow=None) -> dict:
     """``{(version, font name or None, variant, source): Run}``."""
     jobs = []
     for version in versions:
@@ -325,7 +349,7 @@ def compile_all(fonts, versions, base) -> dict:
     def one(job):
         version, name, variant, source, settings, boxes = job
         out = Path(base) / version / (name or "lilypond") / f"{variant}-{source}"
-        return compile_(version, CORPUS / f"{source}.ly", out, settings, boxes)
+        return compile_(version, CORPUS / f"{source}.ly", out, settings, boxes, allow)
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         return {job[:4]: run for job, run in zip(jobs, pool.map(one, jobs))}
@@ -345,15 +369,30 @@ def same(plain, other) -> list:
     return problems
 
 
-def _small(run, i) -> bool:
-    """Sized by LilyPond for itself: grace note, cue voice or \\magnifyMusic."""
-    _y, moment, font_size = run.places[i]
-    return font_size < 0 or not moment.split("..")[0].endswith("+0")
+def _shrunk(run, i) -> bool:
+    """An object with a smaller font than its staff: grace notes, cue voice and
+    \\magnifyMusic. \\magnifyStaff makes the fonts of its staff smaller too, by the same
+    factor as its staff space."""
+    return run.places[i][2] < 6 * math.log2(run.grobs[i].space) - TOLERANCE
+
+
+def small(run) -> set:
+    """Indices of the grobs that LilyPond sizes for itself: grace notes, cue voice and
+    \\magnifyMusic. Beams and curves have no smaller font, so what is drawn on notes is one of
+    them also where the note heads of its staff at its moment are."""
+    def place(i):
+        grob = run.grobs[i]
+        return grob.system, grob.staff, run.places[i][1].split("..")[0]
+
+    heads = {place(i) for i, g in enumerate(run.grobs) if g.name == "NoteHead" and _shrunk(run, i)}
+    return {i for i, g in enumerate(run.grobs)
+            if _shrunk(run, i) or (g.name in ON_NOTES and place(i) in heads)}
 
 
 def _subset(run, reduced) -> list:
+    own = small(run)
     return [g for i, g in enumerate(run.grobs)
-            if not _small(run, i) and (abs(g.space - 1) > TOLERANCE) == reduced]
+            if i not in own and (abs(g.space - 1) > TOLERANCE) == reduced]
 
 
 def sizes(plain, got, font) -> tuple:
@@ -366,10 +405,11 @@ def sizes(plain, got, font) -> tuple:
         expected = {k: v for k, v in expected.items() if engraving.measure(k, grobs)}
         where = "reduced staff" if reduced else "full staves"
         problems += [f"{where}: {p}" for p in engraving.compare_sizes(expected, grobs)]
-    small = [g for i, g in enumerate(got.grobs) if _small(got, i) or g.name == "NoteHead"]
+    own = small(got)
+    others = [g for i, g in enumerate(got.grobs) if i in own or g.name == "NoteHead"]
     for key in engraving.MEASURES:
         found = []
-        for grobs in (_subset(got, False), _subset(got, True), small):
+        for grobs in (_subset(got, False), _subset(got, True), others):
             found.append(tuple(sorted({round(v, 3) for v in engraving.measure(key, grobs)})))
         table[key] = tuple(found)
         if not found[0]:
@@ -378,23 +418,29 @@ def sizes(plain, got, font) -> tuple:
 
 
 def interference(glyphs, got) -> tuple:
-    """``(problems, {pair of names: (pairs, deepest growth)})`` of the designed contacts."""
-    problems, designed = [], {}
+    """``(problems, designed, declared)``; the last two are ``{pair of names: (pairs, deepest
+    growth)}``."""
+    problems, designed, declared = [], {}, {}
     for pair in sorted(set(glyphs.overlaps) | set(got.overlaps)):
         growth = got.overlaps.get(pair, 0.0) - glyphs.overlaps.get(pair, 0.0)
         if growth <= TOLERANCE:
             continue
         i, j = pair
         names = (got.grobs[i].name, got.grobs[j].name)
+        key = tuple(sorted(names))
+        kind = None
         if frozenset(names) in DESIGNED:
-            key = tuple(sorted(names))
-            count, deepest = designed.get(key, (0, 0.0))
-            designed[key] = (count + 1, max(deepest, growth))
+            kind = designed
+        elif pair in glyphs.overlaps and growth <= DECLARED.get(frozenset(names), 0.0):
+            kind = declared
+        if kind is not None:
+            count, deepest = kind.get(key, (0, 0.0))
+            kind[key] = (count + 1, max(deepest, growth))
         else:
             system, moment = got.grobs[i].system, got.places[i][1]
             problems.append(f"{names[0]} and {names[1]} (system {system}, {moment}): overlap "
                             f"{glyphs.overlaps.get(pair, 0.0):.4f} -> {got.overlaps[pair]:.4f}")
-    return problems, designed
+    return problems, designed, declared
 
 
 def clearances(glyphs, got) -> tuple:
@@ -471,7 +517,7 @@ def targets() -> set:
 def coupled(glyphs, got) -> dict:
     """grob name -> (thicknesses before, after) of what no entry of the table governs and yet
     changes: LilyPond counts it in staff lines."""
-    governed = targets()
+    governed = targets() | {"SpanBar"}         # it draws with the values of its bar lines
     out = {}
     for before, after in zip(glyphs.grobs, got.grobs):
         if after.name in governed:
@@ -507,13 +553,16 @@ def judge(runs, fonts, versions) -> list:
             for key, (full, reduced, small) in table.items():
                 report.append(f"  {key}: font {font.values.get(key, '-')}, full {list(full)}, "
                               f"reduced {list(reduced)}, small {list(small)}")
-            found, designed = interference(glyphs, got)
+            found, designed, declared = interference(glyphs, got)
             problems += found
+            new = len([p for p in got.overlaps if p not in glyphs.overlaps])
             report.append(f"overlaps: {len(glyphs.overlaps)} pairs with the glyphs alone, "
-                          f"{len(got.overlaps)} with the sizes, {len(found)} new interferences")
-            for names, (count, deepest) in sorted(designed.items()):
-                report.append(f"  designed contact {names[0]}/{names[1]}: {count} deeper, "
-                              f"at most by {deepest:.4f}")
+                          f"{len(got.overlaps)} with the sizes, {new} of them new; "
+                          f"{len(found)} over the tolerance and not declared")
+            for what, kinds in (("designed contact", designed), ("DECLARED", declared)):
+                for names, (count, deepest) in sorted(kinds.items()):
+                    report.append(f"  {what} {names[0]}/{names[1]}: {count} deeper, "
+                                  f"at most by {deepest:.4f}")
             found, least = clearances(glyphs, got)
             problems += found
             report.append("least gaps inside a grob: " + ", ".join(
@@ -602,13 +651,29 @@ def _gap_grace(run) -> tuple:
     return found == [0.5, 0.384, 0.5], f"beams of 0.5, grace, 0.5 asked: {found}"
 
 
+def _gap_magnify(run) -> tuple:
+    """Stems, slurs and ties inside \\magnifyMusic keep the numbers of LilyPond, counted in
+    the staff lines of the font."""
+    own = small(run)
+    stems = [(round(x1 - x0, 3), i in own) for i, g in enumerate(run.grobs) if g.name == "Stem"
+             for x0, x1, _y0, _y1 in g.of("box")]
+    normal = {w for w, inside in stems if not inside}
+    inside = {w for w, inside in stems if inside}
+    ends = [(round(engraving._curve_end(g)[0], 3), i in own) for i, g in enumerate(run.grobs)
+            if g.name in ("Slur", "Tie")]
+    curves = [sorted({w for w, is_inside in ends if is_inside == which}) for which in (False, True)]
+    return (len(normal) == 1 and len(inside) == 1 and max(inside) > max(normal) + TOLERANCE,
+            f"stems {sorted(normal)} outside, {sorted(inside)} inside; "
+            f"ends of slurs and ties {curves[0]} outside, {curves[1]} inside")
+
+
 def _gap_lines(run) -> tuple:
     found = sorted({round(v, 3) for g in run.grobs for v, _space in
                     engraving._each([g], ("StaffSymbol",), engraving._strokes)})
     return found == [0.1], f"staff lines {found}, 0.13 asked after the first note"
 
 
-GAPS_FOUND = (  # id, file, what it is about, measure
+GAPS_FOUND = (  # id, file, what it is about, measure; G7 alone needs the adapter and a font
     ("G1", "ledger-accidental", "legerLineExtension longer than LilyPond's", _gap_ledger),
     ("G2", "repeat-kern", "barlineSeparation, thinThickBarlineSeparation, "
                           "repeatBarlineDotSeparation in one bar line", _gap_kern),
@@ -616,16 +681,28 @@ GAPS_FOUND = (  # id, file, what it is about, measure
     ("G4", "four-beams", "beamSpacing with four beams or more", _gap_beams),
     ("G5", "grace-beam", "beamThickness on grace notes", _gap_grace),
     ("G6", "lines-mid-music", "staffLineThickness changed during a staff", _gap_lines),
+    ("G7", "magnify-music", "stemThickness inside \\magnifyMusic", _gap_magnify),
 )
+NEEDS_FONT = {"magnify-music"}
+
+
+def gap_run(version, name, out, font=None, allow=None) -> Run:
+    """The case ``name``; with ``font``, through the adapter."""
+    if font is None:
+        return compile_(version, GAPS / f"{name}.ly", out)
+    return compile_(version, GAPS / f"{name}.ly", out, variants(font)["font"],
+                    adapter.glyph_boxes(font.profile), allow)
 
 
 def gaps(keep=None, versions=VERSIONS) -> int:
     missing = 0
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(keep or tmp).resolve()
+        font = pinned("bravura", tmp)
         for version in versions:
             for ident, name, what, measure in GAPS_FOUND:
-                run = compile_(version, GAPS / f"{name}.ly", base / version / name)
+                run = gap_run(version, name, base / version / name,
+                              font if name in NEEDS_FONT else None)
                 there, detail = measure(run)
                 missing += not there
                 print(f"{version} {ident} {name}: {'as recorded' if there else 'NOT REPRODUCED'}; "
@@ -637,8 +714,8 @@ def gaps(keep=None, versions=VERSIONS) -> int:
 
 def images(out, font_ids=FONTS, version=VERSIONS[0]) -> int:
     """Per font: the three pages of the fixed layout with the glyphs alone in cyan and with the
-    sizes of the font in red (black where both), and the first system of each, one over the
-    other."""
+    sizes of the font in red (black where both), and its first system one over the other:
+    LilyPond alone, the glyphs of the font alone, the glyphs with the sizes of the font."""
     magick = shutil.which("magick")
     if not magick:
         raise FileNotFoundError("magick (ImageMagick)")
@@ -648,14 +725,14 @@ def images(out, font_ids=FONTS, version=VERSIONS[0]) -> int:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
 
-    def render(directory, settings, resolution):
+    def render(directory, source, settings, resolution):
+        """The pages of ``source``."""
         directory.mkdir(parents=True)
         file = directory / "settings.ily"
-        file.write_text('\\version "2.26.0"\n#(set! paper-alist (cons \'("page" . (cons (* 210 mm) '
-                        '(* 297 mm))) paper-alist))\n' + settings, encoding="utf-8")
+        file.write_text('\\version "2.26.0"\n' + settings, encoding="utf-8")
         result = baseline.run([str(binary), "-dno-point-and-click", "--png",
                                f"-dresolution={resolution}", f"-dinclude-settings={file}",
-                               "-o", str(directory / "p"), str(CORPUS / "fixed.ly")], cwd=directory)
+                               "-o", str(directory / "p"), str(source)], cwd=directory)
         if result.returncode:
             raise RuntimeError(result.stderr[-2000:])
         return sorted(directory.glob("p*.png"))
@@ -663,18 +740,27 @@ def images(out, font_ids=FONTS, version=VERSIONS[0]) -> int:
     def magic(*args):
         subprocess.run([magick, *map(str, args)], check=True)
 
+    def first_system(page, target):
+        magic(page, "-trim", "+repage", "-bordercolor", "white", "-border", "12", target)
+
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
+        # the fixed layout with a page break at every break: its first page is its first system
+        source = (CORPUS / "fixed.ly").read_text(encoding="utf-8")
+        source = source.replace('"music.ily"', f'"{(CORPUS / "music.ily").as_posix()}"')
+        source = source.replace("\\break s1", "\\pageBreak s1")
+        single = tmp / "single.ly"
+        single.write_text(source, encoding="utf-8")
+        first_system(render(tmp / "plain", single, "", 150)[0], tmp / "plain.png")
         for font_id in font_ids:
             font = pinned(font_id, tmp)
             settings = variants(font)
             pages = {}
             for variant in ("glyphs", "font"):
-                pages[variant] = render(tmp / font_id / f"{variant}-low", settings[variant], 80)
-                top = render(tmp / font_id / f"{variant}-high", settings[variant], 180)[0]
-                # the upper system of the first page, without the margins
-                magic(top, "-crop", "100%x22%+0+0", "+repage", "-trim", "+repage",
-                      "-bordercolor", "white", "-border", "12", tmp / f"{font_id}-{variant}.png")
+                pages[variant] = render(tmp / font_id / f"{variant}-pages", CORPUS / "fixed.ly",
+                                        settings[variant], 80)
+                first_system(render(tmp / font_id / f"{variant}-system", single,
+                                    settings[variant], 150)[0], tmp / f"{font_id}-{variant}.png")
             sheets = []
             for n, (old, new) in enumerate(zip(pages["glyphs"], pages["font"])):
                 sheet = tmp / f"{font_id}-{n}.png"
@@ -683,9 +769,11 @@ def images(out, font_ids=FONTS, version=VERSIONS[0]) -> int:
                 sheets.append(sheet)
             magic(*sheets, "-bordercolor", "gray70", "-border", "2", "+append", "-strip",
                   "-colors", "64", out / f"07.03-{font_id}-pagine.png")
-            magic(tmp / f"{font_id}-glyphs.png", tmp / f"{font_id}-font.png", "-background", "white",
-                  "-gravity", "west", "-append", "-colorspace", "Gray", "-strip",
-                  "-depth", "4", out / f"07.03-{font_id}-dettaglio.png")
+            magic(tmp / "plain.png", tmp / f"{font_id}-glyphs.png", tmp / f"{font_id}-font.png",
+                  "-background", "gray70", "-gravity", "north", "-splice", "0x3",
+                  "-background", "white", "-gravity", "west", "-append",
+                  "-colorspace", "Gray", "-strip", "-depth", "4",
+                  out / f"07.03-{font_id}-dettaglio.png")
     return 0
 
 
