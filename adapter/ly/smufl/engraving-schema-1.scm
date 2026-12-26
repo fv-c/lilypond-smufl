@@ -41,7 +41,7 @@
    TempoMark JumpScript CombineTextScript InstrumentSwitch SostenutoPedal UnaCordaPedal)
   (property
    thickness beam-thickness length-fraction ledger-line-thickness line-thickness
-   hair-thickness thick-thickness gap kern)
+   hair-thickness thick-thickness gap kern segno-kern)
   (unit
    staff-spaces staff-lines layout-lines layout-lines-per-space absolute ledger-pair
    head-widths curve-middle beam-gap dash-of-space gap-of-space)

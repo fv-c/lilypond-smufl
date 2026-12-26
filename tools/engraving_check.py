@@ -359,7 +359,8 @@ MEASURES = {
     # not SpanBar: between reduced staves it keeps the staff space of the normal ones
     "dashedBarlineDashLength": _simple(("BarLine",), _dash_length, ("!",)),
     "dashedBarlineGapLength": _simple(("BarLine",), _dash_gap, ("!",)),
-    "barlineSeparation": _simple(BARS, _between("thin", "thin"), ("||",)),
+    # the segno is drawn over two thin lines
+    "barlineSeparation": _simple(BARS, _between("thin", "thin"), ("||", "S", "S-S")),
     "thinThickBarlineSeparation": _simple(BARS, _between("thin", "thick"), ("|.", "|.S")),
     "repeatBarlineDotSeparation": lambda grobs: (
         _each(grobs, BARS, _between("thin", "glyph"), (".|:", "[|:"))

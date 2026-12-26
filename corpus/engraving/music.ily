@@ -27,6 +27,8 @@ engravingUpper = {
   b'1 \bar "[|:"
   b'1 \bar ":|]"
   b'1 \bar "|.S"
+  %% the two thin lines under a segno are a double bar line with a distance of its own
+  b'1 \bar "S"
   %% boxes around the other text instructions; \tempoMark is new in 2.27
   b'1^\markup \box "C"
   \textMark \markup \box "D" b'1

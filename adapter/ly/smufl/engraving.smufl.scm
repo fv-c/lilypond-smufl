@@ -4,7 +4,7 @@
  (format 1 0)
  (smufl-version "1.4")
  (generator "smufl_core 0.2.0")
- (source "4914bff0c59bc32a2b05eeaf0cafc7a49a5cfc26c7e7476e8b0169644b70e811")
+ (source "3084f0e04adcba00552f74af296f8f71524f5529e53834323f7414ad38fa69c2")
  (parameters
   (staffLineThickness (range 0.01 1) (targets (t1 StaffSymbol thickness layout-lines (magnify-staff grow))))
   (stemThickness (range 0.01 1) (targets (t1 Stem thickness staff-lines (magnify-music grow))))
@@ -21,7 +21,7 @@
   (dashedBarlineThickness (range 0.01 1) (targets (t1 BarLine hair-thickness layout-lines (when ("!")) (magnify-staff both))))
   (dashedBarlineDashLength (range 0.01 1) (targets (t1 BarLine gap dash-of-space)))
   (dashedBarlineGapLength (range 0 0.99) (targets (t1 BarLine gap gap-of-space)))
-  (barlineSeparation (range 0 2) (targets (t1 BarLine kern layout-lines (when ("||")) (magnify-staff both))))
+  (barlineSeparation (range 0 2) (targets (t1 BarLine kern layout-lines (when ("||")) (magnify-staff both)) (t2 BarLine segno-kern layout-lines (magnify-staff both))))
   (thinThickBarlineSeparation (range 0 2) (targets (t1 BarLine kern layout-lines (when ("|.") (".|") ("|.|") ("|.S")) (magnify-staff both))))
   (repeatBarlineDotSeparation (range 0 2) (targets (t1 BarLine kern layout-lines (when (".|:") (":|.") (":..:") (":|.|:") (":.|.:") (":|.:") ("[|:") (":|]") (":|][|:") ("S.|:") (":|.S") ("|.S.|:") (":|.S.|:")) (magnify-staff both))))
   (bracketThickness (range 0.01 2) (targets (t1 SystemStartBracket thickness absolute)))

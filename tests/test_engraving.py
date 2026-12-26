@@ -119,6 +119,20 @@ class LilyPondTest(unittest.TestCase):
             grobs = tool.compile_(tool.VERSIONS[0], tool.source_of(scenario), tmp)
         self.assertEqual(len(tool.compare(scenario, grobs)), len(LENGTHS))
 
+    def test_every_size_the_bar_line_code_reads_is_in_the_table(self):
+        """LilyPond may keep a distance of bar lines in a property of its own, like
+        segno-kern for the two thin lines of a segno (GATE-07)."""
+        table = {t["property"] for s in tool.parameters().values() for t in s["targets"]
+                 if t.get("grob") == "BarLine"}
+        elsewhere = {"thickness"}       # that of VoltaBracket, read to shorten it
+        for version in tool.VERSIONS:
+            share = baseline.binary(version).parents[1] / "share" / "lilypond" / version
+            text = (share / "scm" / "lily" / "bar-line.scm").read_text(encoding="utf-8")
+            read = set(re.findall(r"ly:grob-property [a-z-]+ '([a-z-]*(?:kern|thickness|gap))\b", text))
+            with self.subTest(version=version):
+                self.assertIn("segno-kern", read)
+                self.assertEqual(sorted(read - table - elsewhere), [])
+
     def test_every_text_object_has_its_box_decided(self):
         """textEnclosureThickness goes to what carries text instructions. Each other object
         that prints text is named here with why not: one of a new version fails until someone
@@ -338,9 +352,11 @@ class AppliedTest(discovery.Base):
     def test_every_bar_line_takes_the_distances_of_what_it_draws(self):
         """Every bar line that LilyPond defines, read from its own sources: dots take the
         distance of the dots, else thick and thin that of the pair, else two thin lines
-        theirs; the others keep the kern of LilyPond (GATE-07)."""
-        hook = ("#(define (bar-kern grob) (format #t \"K\\t~a\\t~a\\n\" "
-                "(ly:grob-property grob 'glyph-name) (ly:grob-property grob 'kern)))\n"
+        theirs; the others keep the kern of LilyPond. The two thin lines under a segno have a
+        property of their own, and always take the distance of two thin lines (GATE-07)."""
+        hook = ("#(define (bar-kern grob) (format #t \"K\\t~a\\t~a\\t~a\\n\" "
+                "(ly:grob-property grob 'glyph-name) (ly:grob-property grob 'kern) "
+                "(ly:grob-property grob 'segno-kern)))\n"
                 "\\layout { \\context { \\Score \\override BarLine.after-line-breaking = #bar-kern } }\n")
         for version in tool.VERSIONS:
             share = baseline.binary(version).parents[1] / "share" / "lilypond" / version
@@ -373,11 +389,13 @@ class AppliedTest(discovery.Base):
             result = baseline.run([str(baseline.binary(version)), "-o", str(out),
                                    str(out / "score.ly")], cwd=out)
             self.assertEqual(result.returncode, 0, result.stderr[-2000:])
-            found = {}
+            found, segno = {}, set()
             for text in result.stdout.splitlines():
                 if text.startswith("K\t"):
-                    _, name, value = text.split("\t")
+                    _, name, value, under = text.split("\t")
                     found.setdefault(name, set()).add(round(float(value), 3))
+                    segno.add(round(float(under), 3))
+            self.assertEqual(segno, {round(ONE["barlineSeparation"] / 0.1, 3)}, version)
             printed = {n for n in names if n.split("-")[0] not in ("", "x")}    # these two
             self.assertLessEqual(printed, set(found), version)                  # draw nothing
             wrong = {n: sorted(v) for n, v in found.items() if v != {round(kern(n), 3)}}
