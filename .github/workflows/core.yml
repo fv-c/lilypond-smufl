@@ -167,7 +167,8 @@ jobs:
             tests.test_engraving.LilyPondTest \
             tests.test_engraving.AppliedTest \
             tests.test_layout.LilyPondTest \
-            tests.test_glyphs.LilyPondTest
+            tests.test_glyphs.LilyPondTest \
+            tests.test_microtones.LilyPondTest
 
       - name: Output of LilyPond unchanged with the adapter included and not switched on
         run: python tools/baseline.py verify --with-adapter

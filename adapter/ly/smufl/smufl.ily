@@ -16,6 +16,13 @@
 %%   python3 -m smufl_core variants Bravura.otf --metadata bravura_metadata.json -o bravura.variants.scm
 %% and read only when a score asks for one of them.
 %%
+%% Microtones and techniques (task 08.02). The pitch is LilyPond's and never changes.
+%%   \set Staff.alterationGlyphs = #'((1/4 . "smufl.accidentalQuarterToneSharpArrowUp") ...)
+%%                                a glyph of the font for an alteration, in LilyPond's table
+%%   \tweak smufl-technique #'brass-mute \stopped    also percussion,
+%%                                left-hand-pizzicato and, for \open, open-string
+%%   c4\smuflScript "stringsOverpressureUpBow"      a sign of the font as an articulation
+%%
 %% Two fonts or more:
 %%   leland = \smuflFont "Leland.otf" "leland.smufl.scm"  a font as a value
 %%   \smuflUse \leland            the score uses it from here on; ##f is Emmentaler
@@ -70,6 +77,11 @@
 #(define (smufl-font-or-false? x) (or (not x) (vector? x)))
 #(set-object-property! 'smufl-font 'backend-type? smufl-font-or-false?)
 #(set-object-property! 'smufl-font 'backend-doc "SMuFL font of the grob, or #f.")
+#(define (smufl-technique-or-false? x)
+   (or (not x) (and (memq x '(brass-mute percussion left-hand-pizzicato open-string)) #t)))
+#(set-object-property! 'smufl-technique 'backend-type? smufl-technique-or-false?)
+#(set-object-property! 'smufl-technique 'backend-doc
+                       "What \\stopped or \\open mean on this script, or #f.")
 
 %% The code is read by the first \smuflLoad, and compiled in memory (nothing is written):
 %% that takes about 0.15 s, repaid by reading the profile of a large font and, on a long
@@ -78,9 +90,11 @@
 #(define smufl::code-loaded #f)
 #(define smufl::outlines-loaded #f)     % outlines.scm, read with the svg backend only
 #(define smufl::glyphs-loaded #f)       % glyphs.scm, read for what the profile cannot answer
+#(define smufl::alterations-loaded #f)  % alterations.scm, read for microtonal tables only
 #(define smufl::module (current-module))  % where the code goes, also while typesetting
 #(define smufl::compile-warnings 0)     % warning level of the compiler; a test raises it
-#(define (smufl::load-code . glyphs)
+%% PARTS: what else to read, of glyphs and alterations
+#(define (smufl::load-code . parts)
    (define (forms file)
      (call-with-input-file (string-append smufl::directory "/" file)
        (lambda (port)
@@ -102,13 +116,21 @@
        (begin
          (compile-here (forms "outlines.scm"))
          (set! smufl::outlines-loaded #t)))
-   (if (and (pair? glyphs) (not smufl::glyphs-loaded))
+   (if (and (memq 'glyphs parts) (not smufl::glyphs-loaded))
        (begin
          (compile-here (forms "glyphs.scm"))
-         (set! smufl::glyphs-loaded #t))))
+         (set! smufl::glyphs-loaded #t)))
+   (if (and (memq 'alterations parts) (not smufl::alterations-loaded))
+       (begin
+         (compile-here (forms "alterations.scm"))
+         (set! smufl::alterations-loaded #t))))
 
 #(define (smufl::of-glyphs name)
    (smufl::load-code 'glyphs)
+   (module-ref smufl::module name))
+
+#(define (smufl::of-alterations name)
+   (smufl::load-code 'alterations)
    (module-ref smufl::module name))
 
 smuflSet =
@@ -235,6 +257,27 @@ for the glyph @var{base}; the font is chosen as for @code{\\smuflGlyph}. Without
          (begin
            (ly:warning "smufl: \\smuflAlternate: no font for ~a" base)
            empty-stencil))))
+
+%% The stencil of \smuflScript: the glyph, at the size of the script, of the first font of its
+%% chain that has it.
+#(define ((smufl::script-stencil name) grob)
+   (smufl::load-code)
+   (let* ((layout (ly:grob-layout grob))
+          (fonts (smufl::chain layout (ly:grob-property grob 'smufl-font #f))))
+     (if (pair? fonts)
+         (or (smufl::first-stencil fonts layout name (ly:grob-property grob 'font-size 0))
+             ((smufl::of-glyphs 'smufl::no-glyph) fonts name "\\smuflScript"))
+         (begin
+           (ly:warning "smufl: \\smuflScript: no font for ~a" name)
+           empty-stencil))))
+
+smuflScript =
+#(define-event-function (name) (string?)
+   (_i "The glyph @var{name} of a SMuFL font as an articulation of the note: centred on it,
+stacked like the other scripts, above unless @code{_} puts it below. It is placed as
+@code{\\upbow} is, and has no effect on pitch or MIDI. The font is chosen as for
+@code{\\smuflGlyph}.")
+   #{ \tweak stencil #(smufl::script-stencil name) \upbow #})
 
 #(define-markup-command (smuflWithFont layout props fonts arg) (smufl-fonts? markup?)
    "Print @var{arg} with @var{fonts} for its glyphs by name: a font of @code{\\smuflFont},

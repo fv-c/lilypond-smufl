@@ -12,7 +12,8 @@
 ;;; smufl-glyph-present?, smufl-glyph-stencil; `smufl::` is internal. Nothing here
 ;;; changes a default: only the overrides of \smuflOn and \smuflUse call it.
 ;;; A glyph asked by name or codepoint that the profile does not have is looked for
-;;; by glyphs.scm, read then (task 08.01).
+;;; by glyphs.scm, read then (task 08.01); microtonal tables are the work of
+;;; alterations.scm, read only when a score has one (task 08.02).
 
 ;;; ------------------------------------------------------------------ data
 
@@ -221,7 +222,7 @@ NAME is a standard name, a name of a glyph that the font adds or a codepoint U+X
 (define (smufl::markup-glyph fonts layout name size)
   ;; \smuflGlyph: the first of FONTS that has NAME, else a warning or an error
   (or (smufl::first-stencil fonts layout name size)
-      ((smufl::of-glyphs 'smufl::no-glyph) fonts name)))
+      ((smufl::of-glyphs 'smufl::no-glyph) fonts name "\\smuflGlyph")))
 
 ;;; ------------------------------------------------------------------ mapping
 
@@ -255,9 +256,23 @@ NAME is a standard name, a name of a glyph that the font adds or a codepoint U+X
      (let ((table (property 'alteration-glyph-name-alist)))
        (cond ((or (not table) (equal? table standard-alteration-glyph-name-alist)) "standard")
              ((equal? table makam-alteration-glyph-name-alist) "makam")
-             (else #f))))
+             (else ((smufl::of-alterations 'smufl::table-name) table)))))
+    ((technique)          ; what the user says \stopped or \open mean: LilyPond does not
+     (let ((technique (property 'smufl-technique)))
+       (cond ((not (symbol? technique)) #f)
+             ((smufl-technique-or-false? technique) (symbol->string technique))
+             (else                 ; \tweak does not check the type of what it sets
+              (smufl::warn-once (list 'technique technique)
+                                "smufl-technique: ~a is not a technique" technique)
+              #f))))
     ((alteration)
-     (let ((a (property 'alteration))) (and (number? a) (exact? a) (number->string a))))
+     ;; a key signature has no alteration of its own: the one for which its table has this
+     ;; sign, when there is only one
+     (let* ((a (or (property 'alteration)
+                   (let ((entries (filter (lambda (e) (equal? (cdr e) element))
+                                          (or (property 'alteration-glyph-name-alist) '()))))
+                     (and (= (length entries) 1) (car (car entries)))))))
+       (and (number? a) (exact? a) (number->string a))))
     ((staffLines)
      (let ((staff (ly:grob-object grob 'staff-symbol #f)))
        (and staff (number->string (ly:grob-property staff 'line-count 5)))))
@@ -717,6 +732,58 @@ NAME is a standard name, a name of a glyph that the font adds or a codepoint U+X
                              (interval-union (ly:stencil-extent new Y) (ly:stencil-extent stencil Y))))
            (else new))))))
 
+;;; ------------------------------------------------------------------ tables of the user
+
+;; A value "smufl.NAME" in alterationGlyphs is a glyph of the SMuFL font, which LilyPond
+;; cannot print: alterations.scm does, in the place of its print function, and only there.
+;; A stencil of the user, anywhere under the commands of the adapter, stays.
+(define (smufl::smufl-name value)
+  (and (string? value) (string-prefix? "smufl." value) (substring value 6)))
+
+(define (smufl::stand-in name alteration)
+  ;; The glyph of LilyPond that the glyph NAME of a table stands in for: its place and its
+  ;; clearances are those of NAME, and LilyPond shortens ledger lines by it
+  (cond ((not (smufl::smufl-name name)) name)
+        ((not (number? alteration)) name)
+        ((positive? alteration) "accidentals.sharp")
+        ((negative? alteration) "accidentals.flat")
+        (else "accidentals.natural")))
+
+(define (smufl::uses-table? grob)
+  ;; whether one of the glyphs that GROB takes from its table is such a value
+  (let ((table (ly:grob-property grob 'alteration-glyph-name-alist '())))
+    (define (asked? alteration) (smufl::smufl-name (assv-ref table alteration)))
+    (and (pair? table)
+         (if (grob::has-interface grob 'key-signature-interface)
+             (let ((cancellation (grob::has-interface grob 'key-cancellation-interface)))
+               (any (lambda (entry) (asked? (if cancellation 0 (cdr entry))))
+                    (ly:grob-property grob 'alteration-alist '())))
+             (asked? (ly:grob-property grob 'alteration #f))))))
+
+(define (smufl::lilypond-print? definitions)
+  ;; whether the first of DEFINITIONS that is not of the adapter is the print of LilyPond
+  (let loop ((rest definitions))
+    (and (pair? rest)
+         (let ((entry (car rest)))
+           (if (or (not (eq? (car entry) 'stencil)) (object-property (cdr entry) 'smufl-own))
+               (loop (cdr rest))
+               (memq (cdr entry)
+                     (list ly:accidental-interface::print ly:key-signature-interface::print)))))))
+
+(define (smufl::own definition)
+  (set-object-property! definition 'smufl-own #t)
+  definition)
+
+(define (smufl::table-override)
+  ;; Above the stencil transformer of the same command, which stays for every other grob
+  (define (self grob)
+    (let* ((found (member (cons 'stencil self) (ly:grob-basic-properties grob)))
+           (below (if found (cdr found) '())))
+      (if (and (smufl::uses-table? grob) (smufl::lilypond-print? below))
+          ((smufl::of-alterations 'smufl::table-stencil) grob)
+          (ly:unpure-call (assq-ref below 'stencil) grob))))
+  (smufl::own self))
+
 ;;; ------------------------------------------------------------------ overrides
 
 (define (smufl::rest-extent font grob axis old)
@@ -751,18 +818,49 @@ NAME is a standard name, a name of a glyph that the font adds or a codepoint U+X
 
 (define (smufl::grob-names)
   ;; those with glyphs, and those whose sizes the font may give
-  (delete-duplicates (append (map car smufl::grobs) (smufl::engraving-grobs))))
+  (delete-duplicates (append (map car smufl::grobs) '(Fingering) (smufl::engraving-grobs))))
+
+;; \thumb is a Fingering, the only one that is replaced: digits stay as they are
+(define (smufl::thumb font grob expr)
+  ;; EXPR with the thumb of FONT in place of that of LilyPond, or #f for any other fingering
+  (define (inside e) (smufl::thumb font grob e))
+  (case (and (pair? expr) (car expr))
+    ((named-glyph)
+     (and (equal? (caddr expr) "scripts.thumb")
+          (smufl::named-glyph font grob (cadr expr) (caddr expr) 'xy)))
+    ((scale-stencil)      ; the size of a fingering is a scale of its markup
+     (let ((new (inside (caddr expr))))
+       (and new (ly:stencil-scale new (car (cadr expr)) (cadr (cadr expr))))))
+    ((translate-stencil)
+     (let ((new (inside (caddr expr))))
+       (and new (ly:stencil-translate new (cadr expr)))))
+    (else #f)))
 
 (define (smufl::overrides)
   ;; ((GROB PROPERTY VALUE) ...): the value LilyPond or the user had set is transformed
   (append
    (map (lambda (entry)
           (list (car entry) 'stencil
-                (grob-transformer 'stencil
-                  (lambda (grob old)
-                    (let ((font (and (ly:stencil? old) (smufl::font-of grob))))
-                      (if font (smufl::rewrite font grob old) old))))))
+                (smufl::own
+                 (grob-transformer 'stencil
+                   (lambda (grob old)
+                     (let ((font (and (ly:stencil? old) (smufl::font-of grob))))
+                       (if font (smufl::rewrite font grob old) old)))))))
         smufl::grobs)
+   (list (list 'Fingering 'stencil
+               (grob-transformer 'stencil
+                 (lambda (grob old)
+                   (let ((font (and (ly:stencil? old) (smufl::font-of grob))))
+                     (or (and font (smufl::thumb font grob (ly:stencil-expr old))) old))))))
+   (map (lambda (name) (list name 'stencil (smufl::table-override))) smufl::composed)
+   (map (lambda (name)
+          (list name 'glyph-name
+                (grob-transformer 'glyph-name
+                  (lambda (grob old)
+                    (if (smufl::smufl-name old)
+                        (smufl::stand-in old (ly:grob-property grob 'alteration #f))
+                        old)))))
+        (remove (lambda (name) (memq name '(KeySignature KeyCancellation))) smufl::composed))
    ;; engravingDefaults, read by every grob once after the music (engraving.scm)
    (map (lambda (name)
           (list name 'before-line-breaking

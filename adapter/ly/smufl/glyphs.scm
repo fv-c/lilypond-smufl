@@ -180,9 +180,9 @@
      (else
       (format #f "unknown glyph name ~a: not in SMuFL 1.4~a" text (smufl::without-variants fonts))))))
 
-(define (smufl::no-glyph fonts name)
+(define (smufl::no-glyph fonts name command)
   ;; The first font says how much it matters
-  (let ((text (string-append "smufl: \\smuflGlyph: " (smufl::why-not fonts name))))
+  (let ((text (string-append "smufl: " command ": " (smufl::why-not fonts name))))
     (if (eq? (smufl::fallback-of (car fonts)) 'error)
         (ly:error "~a" text)
         (ly:warning "~a" text))

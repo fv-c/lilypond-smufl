@@ -239,3 +239,18 @@ solo quando serve. Nessun effetto su altezza e MIDI. Fase 08 aperta; gate invari
 | catalogo (08.03): i nomi propri e le varianti stanno nel file delle varianti, non nel profilo | ADR-0018 |
 
 Prossimo: 08.02, solo su richiesta esplicita.
+
+## Task 08.02 (2026-12-26)
+
+Microtoni e tecniche estese ([08.02](contract/08.02-microtoni.md), ADR-0019 proposta): le tabelle di
+LilyPond (arabo, persiano, makam, makam turco, frecce) stampano i glifi SMuFL anche nei segni contestuali,
+`alterationGlyphs` accetta `smufl.NOME`, `\thumb` e le tecniche dichiarate con `smufl-technique` usano il
+font, `\smuflScript` mette un segno qualsiasi. Altezze e MIDI invariati. Fase 08 aperta; gate invariati.
+
+| Per 08.03 e il gate | Fonte |
+|---|---|
+| in armatura i `mirroredflat` del makam restano Emmentaler | 08.02, «Limiti» |
+| i `mirroredflat` di makam e makam turco senza glifo SMuFL restano Emmentaler | 08.02, «Supporto per famiglia» |
+| nessuna promessa sull'intonazione all'ascolto: verificato solo il pitch bend scritto | 08.02, «MIDI e intonazione» |
+
+Prossimo: 08.03, solo su richiesta esplicita.
