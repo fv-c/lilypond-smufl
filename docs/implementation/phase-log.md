@@ -3468,3 +3468,17 @@ Autorizzato dall'utente («Sì», alla domanda sul push di `task/08.02-microtoni
 - **Revisione:** questa voce cambia solo il registro ed è un commit locale sul branch.
 
 Prossimo passo consentito: il merge in `main` se autorizzato; 08.03 solo su richiesta esplicita.
+
+## 08.02: integrazione in `main` (2026-12-26)
+
+Autorizzata dall'utente («Sì», alla domanda su integrare `task/08.02-microtoni` in `main` e fare il push di
+`main`). **Non autorizzati:** PR, 08.03, gate di fase.
+
+- **Integrazione:** `main` (`349ebb1`) antenato diretto: avanzamento fast-forward fino al commit di questa voce,
+  senza cambiare branch (`git fetch . task/08.02-microtoni:main`), poi `git push origin main`. Entrano i commit
+  del 08.02. Il branch su `origin` resta a `5d20f74`.
+- **CI:** verde sul branch a `5d20f74` (voce precedente); da allora cambia il solo registro. Gira di nuovo sul
+  push di `main`.
+- **Stato:** 08.02 PASS, in `main`. La fase 08 resta aperta: mancano 08.03 e il gate.
+
+Prossimo passo consentito: 08.03, solo su richiesta esplicita.
