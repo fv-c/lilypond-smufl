@@ -21,7 +21,7 @@
   (name (chars "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789") (length 1 64))
   (sha256 (chars "0123456789abcdef") (length 64 64))
   (text (chars any) (length 1 256))
-  (bar (chars "|.:!") (length 1 8)))
+  (bar (chars "|.:![]S") (length 1 8)))
 
  (enums
   (parameter
@@ -37,7 +37,8 @@
    StaffSymbol Stem Beam LedgerLineSpanner Slur PhrasingSlur Tie RepeatTie LaissezVibrerTie
    BarLine SystemStartBar SystemStartBracket SystemStartSquare Hairpin OttavaBracket
    PianoPedalBracket VoltaBracket TextSpanner LyricExtender RehearsalMark TextScript
-   TupletBracket MultiMeasureRest)
+   TupletBracket MultiMeasureRest MultiMeasureRestText TextMark SectionLabel MetronomeMark
+   TempoMark JumpScript CombineTextScript InstrumentSwitch SostenutoPedal UnaCordaPedal)
   (property
    thickness beam-thickness length-fraction ledger-line-thickness line-thickness
    hair-thickness thick-thickness gap kern)
@@ -55,7 +56,7 @@
    (parameters required (args) (rest entries parameter 64)))
   (parameter
    (range required (args (real 0 256) (real 0 256)) (ordered 0 1))
-   (targets required (args) (rest entries target 8)))
+   (targets required (args) (rest entries target 16)))
   (target
    (when optional (args) (rest entries bar 16))
    (magnify-staff optional (args (symbol-of scaled)))

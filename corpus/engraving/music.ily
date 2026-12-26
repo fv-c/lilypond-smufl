@@ -21,7 +21,23 @@ engravingUpper = {
   b'4\startTextSpan b' b' b'\stopTextSpan |
   \mark \markup \box "A"
   \repeat volta 2 { b'1 | } \alternative { { b'1 } { b'1 } }
-  \compressMMRests R1*14
+  \compressMMRests R1*14^\markup \box "B"
+  %% the bar lines with brackets and segno take the same distances
+  b'1 \bar ":|.:"
+  b'1 \bar "[|:"
+  b'1 \bar ":|]"
+  b'1 \bar "|.S"
+  %% boxes around the other text instructions; \tempoMark is new in 2.27
+  b'1^\markup \box "C"
+  \textMark \markup \box "D" b'1
+  \sectionLabel \markup \box "E" b'1
+  \tempo \markup \box "F" b'1
+  \jump \markup \box "G" b'1
+  \set Staff.instrumentCueName = \markup \box "H" b'1
+  %% the pedals written in words: their strings are the context's, a box is asked with a tweak
+  \set Staff.pedalSustainStyle = #'text
+  b'1-\tweak text \markup \box "K" \sostenutoOn-\tweak text \markup \box "L" \unaCorda
+  b'1\sostenutoOff\treCorde
   b'1 \bar "|."
 }
 
@@ -29,6 +45,9 @@ engravingLower = {
   \set Staff.pedalSustainStyle = #'bracket
   c'4\sustainOn c' c' c'\sustainOff |
 }
+
+%% two players on one staff: the part combiner writes the boxed text
+engravingParts = \partCombine { c''2 c'' } { c''2 c'' }
 
 engravingVoice = {
   c''2( d''4) e'' |

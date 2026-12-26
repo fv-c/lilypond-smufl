@@ -65,7 +65,9 @@
         (set! smufl::engraving-targets grobs))))
 
 (define (smufl::engraving-grobs)
-  (hash-map->list (lambda (grob properties) grob) smufl::engraving-targets))
+  ;; those of the table that this LilyPond has: TempoMark is new in 2.27
+  (filter (lambda (grob) (assq grob all-grob-descriptions))
+          (hash-map->list (lambda (grob properties) grob) smufl::engraving-targets)))
 
 (define (smufl::engraving-values name entries fallback)
   ;; key -> value for the entries of a profile that can be applied. A value outside its
@@ -225,6 +227,12 @@
 
 ;;; ------------------------------------------------------------------ applying
 
+(define (smufl::drawn-bar name)
+  ;; LilyPond draws a bar line without what follows "-" in its name (strip-string-annotation,
+  ;; private to bar-line.scm): ".|:-||" prints what ".|:" prints
+  (let ((cut (string-index name #\-)))
+    (if cut (substring name 0 cut) name)))
+
 (define (smufl::engrave grob)
   "Set on GROB what the engraving defaults of its font give; a second call changes nothing."
   (let* ((font (smufl::font-of grob))
@@ -241,7 +249,8 @@
         (let* ((candidate (car rest))
                (value (hashq-ref values (vector-ref candidate 0) #f))
                (bars (vector-ref candidate 2)))
-          (if (and value (or (not bars) (member (ly:grob-property grob 'glyph-name) bars)))
+          (if (and value (or (not bars)
+                             (member (smufl::drawn-bar (ly:grob-property grob 'glyph-name)) bars)))
               (let* ((factor (smufl::own-factor grob property (vector-ref candidate 3)))
                      (music (and (not factor) (vector-ref candidate 4)
                                  (smufl::music-factor grob property))))

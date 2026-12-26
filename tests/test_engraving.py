@@ -119,6 +119,38 @@ class LilyPondTest(unittest.TestCase):
             grobs = tool.compile_(tool.VERSIONS[0], tool.source_of(scenario), tmp)
         self.assertEqual(len(tool.compare(scenario, grobs)), len(LENGTHS))
 
+    def test_every_text_object_has_its_box_decided(self):
+        """textEnclosureThickness goes to what carries text instructions. Each other object
+        that prints text is named here with why not: one of a new version fails until someone
+        decides for it (GATE-07)."""
+        left_out = {
+            "numbers": "BarNumber CenteredBarNumber MultiMeasureRestNumber TupletNumber "
+                       "DoublePercentRepeatCounter PercentRepeatCounter MeasureCounter "
+                       "LyricRepeatCount StanzaNumber",
+            "names and words": "InstrumentName LyricText NoteName ChordName GridChordName BassFigure",
+            "fingerings": "Fingering StringNumber StrokeFinger",
+            "dynamics": "DynamicText DynamicTextSpanner",
+            "their thickness is that of a line": "BendSpanner MeasureSpanner OttavaBracket "
+                                                 "VoltaBracket HorizontalBracketText",
+            "annotations and editing aids": "BalloonText Footnote ControlPoint ControlPolygon",
+            "glyphs": "BreathingSign ClefModifier CodaMark SegnoMark Divisio StaffEllipsis "
+                      "TabNoteHead SustainPedal",     # the pedal: its print draws "Ped." as glyphs
+        }
+        excluded = set(" ".join(left_out.values()).split())
+        table = {t["grob"] for t in tool.parameters()["textEnclosureThickness"]["targets"]}
+        self.assertEqual(table, set(tool.TEXT_BOXES))
+        script = ("#(for-each (lambda (e) (if (memq 'text-interface (assq-ref (assq-ref (cdr e) "
+                  "'meta) 'interfaces)) (format #t \"T ~a\\n\" (car e)))) all-grob-descriptions)\n")
+        for version in tool.VERSIONS:
+            with self.subTest(version=version), tempfile.TemporaryDirectory() as tmp:
+                source = Path(tmp).resolve() / "case.ly"
+                source.write_text('\\version "2.26.0"\n' + script, encoding="utf-8")
+                result = baseline.run([str(baseline.binary(version)), "-o", tmp, str(source)], cwd=tmp)
+                printing = {t.split()[1] for t in result.stdout.splitlines() if t.startswith("T ")}
+                self.assertGreater(len(printing), 40, result.stderr[-2000:])
+                self.assertEqual(sorted(printing - table - excluded), [])
+                self.assertEqual(sorted(table & excluded), [])
+
     def test_procedure_fails_where_lilypond_multiplies(self):
         for version in tool.VERSIONS:
             share = baseline.binary(version).parents[1] / "share" / "lilypond" / version
@@ -302,6 +334,100 @@ class AppliedTest(discovery.Base):
                     # this font has no dots: those of Emmentaler stay where they are
                     expected.pop("repeatBarlineDotSeparation")
                     self.assertEqual(tool.compare_sizes(expected, grobs), [])
+
+    def test_every_bar_line_takes_the_distances_of_what_it_draws(self):
+        """Every bar line that LilyPond defines, read from its own sources: dots take the
+        distance of the dots, else thick and thin that of the pair, else two thin lines
+        theirs; the others keep the kern of LilyPond (GATE-07)."""
+        hook = ("#(define (bar-kern grob) (format #t \"K\\t~a\\t~a\\n\" "
+                "(ly:grob-property grob 'glyph-name) (ly:grob-property grob 'kern)))\n"
+                "\\layout { \\context { \\Score \\override BarLine.after-line-breaking = #bar-kern } }\n")
+        for version in tool.VERSIONS:
+            share = baseline.binary(version).parents[1] / "share" / "lilypond" / version
+            definitions = (share / "scm" / "lily" / "bar-line.scm").read_text(encoding="utf-8")
+            names = []
+            for line in re.findall(r"^\(define-bar-line (.*)\)", definitions, re.M):
+                # the bar line, what it becomes at the end and at the beginning of a line
+                names += [a[1:-1] for a in re.findall(r'"[^"]*"|#[tf]', line)[:3] if a[0] == '"']
+            names = sorted(set(names) - {""})
+            self.assertGreater(len(names), 40, version)
+
+            def kern(name):
+                drawn = name.split("-")[0]          # what follows "-" is not drawn
+                if ":" in drawn:
+                    key = "repeatBarlineDotSeparation"
+                elif "|." in drawn or ".|" in drawn:
+                    key = "thinThickBarlineSeparation"
+                elif "||" in drawn:
+                    key = "barlineSeparation"
+                else:
+                    return 3.0                      # the kern of LilyPond
+                return ONE[key] / 0.1               # line-thickness is 0.1 spaces at 20 pt
+
+            out = self.tmp / version / "bars"
+            out.mkdir(parents=True)
+            music = " ".join(f'c\'1 \\bar "{n}"' for n in names) + " c'1"
+            (out / "score.ly").write_text(
+                '\\version "2.26.0"\n' + self.head(self.one) + hook
+                + "{ " + music + " }\n\\layout { line-width = 900\\mm }\n", encoding="utf-8")
+            result = baseline.run([str(baseline.binary(version)), "-o", str(out),
+                                   str(out / "score.ly")], cwd=out)
+            self.assertEqual(result.returncode, 0, result.stderr[-2000:])
+            found = {}
+            for text in result.stdout.splitlines():
+                if text.startswith("K\t"):
+                    _, name, value = text.split("\t")
+                    found.setdefault(name, set()).add(round(float(value), 3))
+            printed = {n for n in names if n.split("-")[0] not in ("", "x")}    # these two
+            self.assertLessEqual(printed, set(found), version)                  # draw nothing
+            wrong = {n: sorted(v) for n, v in found.items() if v != {round(kern(n), 3)}}
+            self.assertEqual(wrong, {}, version)
+
+    def test_every_box_around_a_text_instruction_takes_the_value_of_the_font(self):
+        r"""SMuFL gives textEnclosureThickness to the boxes around text instructions: not
+        only rehearsal marks and text scripts (GATE-07)."""
+        music = r"""
+<<
+  \new Staff \with { instrumentName = "" } {
+    \mark \markup \box A  c''1^\markup \box B
+    R1^\markup \box C
+    \textMark \markup \box D  c''1
+    \sectionLabel \markup \box E  c''1
+    \tempo \markup \box F  c''1
+    \jump \markup \box G  c''1
+    \set Staff.instrumentCueName = \markup \box H  c''1
+  }
+  \new Staff \with { aDueText = \markup \box I } \partCombine { c''1*8 } { c''1*8 }
+  %% the texts of the pedals are strings of the context: a box is asked with a tweak
+  \new Staff \with { pedalSustainStyle = #'text } {
+    c''1-\tweak text \markup \box L \sostenutoOn-\tweak text \markup \box M \unaCorda
+    c''1\sostenutoOff\treCorde
+  }
+>>
+"""
+        texts = {"RehearsalMark", "TextScript", "MultiMeasureRestText", "TextMark",
+                 "SectionLabel", "MetronomeMark", "JumpScript", "InstrumentSwitch",
+                 "CombineTextScript", "SostenutoPedal", "UnaCordaPedal"}
+        cases = {v: (music, texts) for v in tool.VERSIONS}
+        # new in 2.27
+        cases["2.27.6"] = (music.replace(r"c''1^\markup \box B", r"c''1^\markup \box B "
+                                         r"\tempoMark \markup \box J"), texts | {"TempoMark"})
+        value = ONE["textEnclosureThickness"]
+        for version, (source, expected) in cases.items():
+            with self.subTest(version=version):
+                out = self.tmp / version / "boxes"
+                out.mkdir(parents=True)
+                (out / "score.ly").write_text(
+                    '\\version "2.26.0"\n' + source + "\n", encoding="utf-8")
+                grobs = tool.compile_(version, out / "score.ly", out, self.head(self.one),
+                                      adapter_check.glyph_boxes(self.one[1]), MISSING)
+                found = {}
+                for grob in grobs:
+                    frame = tool._frame(grob)
+                    if grob.name in expected and frame:
+                        found.setdefault(grob.name, set()).update(
+                            round(v / grob.space, 3) for v in frame)
+                self.assertEqual(found, {name: {value} for name in expected})
 
     # ---------------------------------------------------------------- precedence
 

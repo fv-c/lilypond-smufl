@@ -13,6 +13,7 @@
         \new Staff { s1*30 }
       >>
     >>
+    \new Staff \with { aDueText = \markup \box "I" } \engravingParts
     \new Staff \new Voice = "sung" \engravingVoice
     \new Lyrics \lyricsto "sung" { la __ la }
   >>

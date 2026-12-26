@@ -15,6 +15,7 @@
         \new Staff { \magnifyStaff #2/3 s1*30 }
       >>
     >>
+    \new Staff \with { \magnifyStaff #2/3 aDueText = \markup \box "I" } \engravingParts
     \new Staff \new Voice = "sung" { \magnifyStaff #2/3 \engravingVoice }
     \new Lyrics \lyricsto "sung" { la __ la }
   >>

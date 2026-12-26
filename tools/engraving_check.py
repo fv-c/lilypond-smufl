@@ -331,6 +331,10 @@ def _ledger_extension(grobs) -> list:
 SLURS = ("Slur", "PhrasingSlur")
 TIES = ("Tie", "RepeatTie", "LaissezVibrerTie")
 BARS = ("BarLine", "SpanBar")
+# what carries the text instructions of a score
+TEXT_BOXES = ("RehearsalMark", "TextScript", "MultiMeasureRestText", "TextMark", "SectionLabel",
+              "MetronomeMark", "TempoMark", "JumpScript", "CombineTextScript", "InstrumentSwitch",
+              "SostenutoPedal", "UnaCordaPedal")
 
 
 def _simple(names, function, glyphs=None):
@@ -356,10 +360,10 @@ MEASURES = {
     "dashedBarlineDashLength": _simple(("BarLine",), _dash_length, ("!",)),
     "dashedBarlineGapLength": _simple(("BarLine",), _dash_gap, ("!",)),
     "barlineSeparation": _simple(BARS, _between("thin", "thin"), ("||",)),
-    "thinThickBarlineSeparation": _simple(BARS, _between("thin", "thick"), ("|.",)),
+    "thinThickBarlineSeparation": _simple(BARS, _between("thin", "thick"), ("|.", "|.S")),
     "repeatBarlineDotSeparation": lambda grobs: (
-        _each(grobs, BARS, _between("thin", "glyph"), (".|:",))
-        + _each(grobs, BARS, _between("glyph", "thin"), (":|.",))),
+        _each(grobs, BARS, _between("thin", "glyph"), (".|:", "[|:"))
+        + _each(grobs, BARS, _between("glyph", "thin"), (":|.", ":|]", ":|.:"))),
     "bracketThickness": _simple(("SystemStartBracket",), _widths),
     "subBracketThickness": _simple(("SystemStartSquare",), _strokes),
     "hairpinThickness": _simple(("Hairpin",), _strokes),
@@ -368,7 +372,10 @@ MEASURES = {
     "repeatEndingLineThickness": _simple(("VoltaBracket",), _strokes),
     "arrowShaftThickness": _simple(("TextSpanner",), _strokes),
     "lyricLineThickness": _simple(("LyricExtender",), _heights),
-    "textEnclosureThickness": _simple(("RehearsalMark",), _frame),
+    # a box does not follow \magnifyStaff, in LilyPond too: counted in the spaces of the
+    # layout (GATE-07)
+    "textEnclosureThickness": lambda grobs: [(v, 1.0) for g in grobs if g.name in TEXT_BOXES
+                                             for v in _frame(g)],
     "tupletBracketThickness": _simple(("TupletBracket",), _strokes),
     "hBarThickness": _simple(("MultiMeasureRest",), _h_bar),
 }
