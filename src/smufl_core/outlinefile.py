@@ -72,6 +72,11 @@ def path_text(contours) -> str:
     return "".join(out)
 
 
+def is_path(text) -> bool:
+    """Whether ``text`` is the outline of a glyph: closed subpaths of M, L and C."""
+    return _PATH.fullmatch(text) is not None
+
+
 def outlines_datum(entry, catalog):
     """The outlines of a :class:`.fontcache.Entry` that has metadata, as a datum. Which glyphs,
     under which names and in which order, is what the profile of the same entry says."""

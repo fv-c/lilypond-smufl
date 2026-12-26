@@ -25,6 +25,10 @@
   profile-check FILE          validate a profile as LilyPond will
   outlines FILE --metadata FILE -o FILE       glyph outlines, for the svg backend of LilyPond
   outlines-check FILE         validate an outline file, and every outline in it
+  variants FILE --metadata FILE -o FILE       what a font adds to the standard glyphs (its own
+                              glyphs, alternates, outlines), read by the adapter when asked
+  glyphnames [--check] [-o FILE]
+                              the standard names and codepoints read by the LilyPond adapter
   mapping [--check] [-o FILE] the mapping read by the LilyPond adapter, from the mapping table
   engraving [--check] [-o FILE]
                               the engraving defaults applied by the LilyPond adapter, from their table
@@ -54,7 +58,8 @@ from pathlib import Path
 
 from . import (adapterengraving as ae, adaptermap as am, build as b, codepoints as cp, coverage as cov, fontfile as ff, fontfinder as fd,
                fontcache as fc, fontmetrics as fm, fontview as fv, ir, manifest as mf, mapping as mp,
-               metadata as md, outlinefile as of, profile as pf, query as q, resolver as rs, safejson, sexpr, units)
+               metadata as md, namesfile as nf, outlinefile as of, profile as pf, query as q, resolver as rs, safejson,
+               sexpr, units, variantsfile as vf)
 from .diagnostics import DataError, Diagnostic
 
 
@@ -457,6 +462,33 @@ def cmd_engraving(args):
     return 0
 
 
+def cmd_variants(args):
+    catalog = b.load_catalog(args.manifest)
+    entry = fc.FontCache(catalog).load(args.file, args.metadata, args.allow_version_mismatch)
+    _print(entry.diagnostics, True)
+    data = vf.generate(entry, catalog)
+    b.write_atomic(args.out, data)
+    counts = {str(x[0]): len(x) - 1 for x in sexpr.read(data, vf.load_schema().limits)[1:]}
+    print(f"{args.out}: {len(data)} bytes, sha256 {hashlib.sha256(data).hexdigest()}, variants format 1.0, "
+          f"{counts['glyphs']} glyphs, {counts['missing']} declared but not in the font file, "
+          f"{counts['alternates']} glyphs with alternates, {entry.font_ir.metadata.font_name} "
+          f"{entry.font_ir.metadata.font_version}")
+    return 0
+
+
+def cmd_glyphnames(args):
+    catalog = b.load_catalog(args.manifest)
+    if args.check:
+        same = nf.check(args.out, catalog)
+        print(f"{args.out}: " + ("identical" if same else "differs"))
+        return 0 if same else 1
+    data = nf.generate(catalog)
+    b.write_atomic(args.out, data)
+    print(f"{args.out}: {len(data)} bytes, sha256 {hashlib.sha256(data).hexdigest()}, glyphnames format 1.0, "
+          f"{len(catalog.registry.glyphs)} glyphs")
+    return 0
+
+
 def cmd_profile_check(args):
     datum = pf.load(args.file)
     fields = {str(x[0]): x[1:] for x in datum[1:] if isinstance(x, list) and x}
@@ -559,6 +591,16 @@ def main(argv=None):
     p = sub.add_parser("outlines-check", help="validate an outline file (SVG.02)")
     p.add_argument("file")
     p.set_defaults(func=cmd_outlines_check)
+    p = sub.add_parser("variants", help="write the font's own glyphs and alternates for the adapter (08.01)")
+    p.add_argument("file", help="font file")
+    p.add_argument("--metadata", required=True, help="SMuFL metadata of that font")
+    p.add_argument("--allow-version-mismatch", action="store_true")
+    p.add_argument("-o", "--out", required=True, help="variants file to write, next to the profile")
+    p.set_defaults(func=cmd_variants)
+    p = sub.add_parser("glyphnames", help="write the standard names read by the LilyPond adapter (08.01)")
+    p.add_argument("--check", action="store_true", help="compare the bytes instead of writing")
+    p.add_argument("-o", "--out", default=str(nf.OUTPUT))
+    p.set_defaults(func=cmd_glyphnames)
     p = sub.add_parser("metrics")
     p.add_argument("file", help="font file")
     p.add_argument("glyphs", nargs="*", metavar="GLYPH")

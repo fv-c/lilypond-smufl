@@ -47,7 +47,9 @@ SCHEMA = ROOT / "adapter" / "ly" / "smufl" / "profile-schema-1.scm"
 # (:mod:`.adaptermap`) has its own schema in the same language.
 ROOTS = {"smufl-profile-schema": "smufl-profile", "smufl-mapping-schema": "smufl-mapping",
          "smufl-outlines-schema": "smufl-outlines",      # :mod:`.outlinefile`
-         "smufl-engraving-schema": "smufl-engraving"}    # :mod:`.adapterengraving`
+         "smufl-engraving-schema": "smufl-engraving",    # :mod:`.adapterengraving`
+         "smufl-variants-schema": "smufl-variants",      # :mod:`.variantsfile`
+         "smufl-glyphnames-schema": "smufl-glyphnames"}  # :mod:`.namesfile`
 GENERATOR = f"smufl_core {__version__}"
 HEADER = "; SMuFL profile, format 1 (adapter/ly/smufl/profile-schema-1.scm). Plain data, never evaluated.\n"
 

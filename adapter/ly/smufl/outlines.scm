@@ -110,14 +110,20 @@ of the text, and gives the stencil of the outline."
                         (smufl::field 'glyphs written))
                   => (lambda (g) (invalid 'bad-path (format #f "glyphs/~a" (car g)))))
                  (else
-                  (let ((units (field 'units-per-em font)))
-                    (lambda (glyph em text)
-                      (ly:stencil-outline
-                       (ly:make-stencil
-                        (list 'path 0
-                              (smufl::path-commands (hashq-ref table glyph)
-                                                    (exact->inexact (/ em units)))
-                              'round 'round #t)
-                        (ly:stencil-extent text X)
-                        (ly:stencil-extent text Y))
-                       text)))))))))))
+                  (let* ((units (field 'units-per-em font))
+                         (draw (lambda (glyph em text)
+                                 (ly:stencil-outline
+                                  (ly:make-stencil
+                                   (list 'path 0
+                                         (smufl::path-commands (hashq-ref table glyph)
+                                                               (exact->inexact (/ em units)))
+                                         'round 'round #t)
+                                   (ly:stencil-extent text X)
+                                   (ly:stencil-extent text Y))
+                                  text))))
+                    ;; the glyphs that a variants file adds bring their own outlines
+                    (set-procedure-property! draw 'smufl-add
+                                             (lambda (glyph path)
+                                               (and (smufl::path? path)
+                                                    (begin (hashq-set! table glyph path) #t))))
+                    draw)))))))))

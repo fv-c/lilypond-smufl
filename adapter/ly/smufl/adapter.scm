@@ -11,6 +11,8 @@
 ;;; for a font of \smuflFont: smufl-font?, smufl-font-name, smufl-font-file,
 ;;; smufl-glyph-present?, smufl-glyph-stencil; `smufl::` is internal. Nothing here
 ;;; changes a default: only the overrides of \smuflOn and \smuflUse call it.
+;;; A glyph asked by name or codepoint that the profile does not have is looked for
+;;; by glyphs.scm, read then (task 08.01).
 
 ;;; ------------------------------------------------------------------ data
 
@@ -20,20 +22,27 @@
 (define smufl::seen (make-hash-table 31))      ; warnings already given
 (define smufl::outlines #f)    ; of outlines.scm, read with the svg backend only
 
-;; Font record: #(name file glyphs usable drawn fallback outlines engraving)
+;; Font record: #(name file glyphs usable drawn fallback outlines engraving source variants)
 ;;   GLYPHS: name -> #(codepoint advance bbox anchors)
 ;;   DRAWN:  layout -> ((codepoint . em) -> stencil); by layout, because the fonts that
 ;;           LilyPond writes in the output are those asked through it
 ;;   OUTLINES: what draws a glyph from its outline (outlines.scm, svg backend), or #f
 ;;   ENGRAVING: key of engravingDefaults -> staff spaces, those applied (engraving.scm)
-(define (smufl-font? x) (and (vector? x) (= (vector-length x) 8) (hash-table? (vector-ref x 2))))
+;;   SOURCE: #(profile-file font-fields metadata-fields), which a variants file must match
+;;   VARIANTS: 'unread until glyphs.scm reads that file; then what it holds, or #f
+(define (smufl-font? x) (and (vector? x) (= (vector-length x) 10) (hash-table? (vector-ref x 2))))
 (define (smufl-font-name font) (vector-ref font 0))
 (define (smufl-font-file font) (vector-ref font 1))
 (define (smufl::glyph font name) (hashq-ref (vector-ref font 2) name #f))
 (define (smufl::usable? font) (vector-ref font 3))
 (define (smufl::fallback-of font) (vector-ref font 5))
+(define (smufl::lookup font name)
+  ;; The glyph NAME of the profile, else what glyphs.scm finds: a glyph that the font
+  ;; adds, or the glyph of a codepoint U+XXXX
+  (or (smufl::glyph font (if (string? name) (string->symbol name) name))
+      ((smufl::of-glyphs 'smufl::other-glyph) font name)))
 (define (smufl-glyph-present? font name)
-  (and (smufl::glyph font (if (string? name) (string->symbol name) name)) #t))
+  (and (smufl::lookup font name) #t))
 
 (define (smufl::warn-once key message . args)
   (if (not (hash-ref smufl::seen key #f))
@@ -128,7 +137,9 @@ the fonts of the document, so that a profile is read once."
                                                 (make-hash-table 1)
                                                 (smufl::engraving-values
                                                  name (or (smufl::field 'engraving-defaults fields) '())
-                                                 fallback)))))
+                                                 fallback))
+                                            (vector profile font (smufl::field 'metadata fields))
+                                            'unread)))
                         (ly:font-config-add-font file)
                         (hash-set! loaded (list file profile fallback paths engraving) record)
                         record))))))))))))
@@ -196,20 +207,21 @@ the fonts of the document, so that a profile is read once."
       #f))))
 
 (define (smufl-glyph-stencil font layout name size)
-  "Stencil of the SMuFL glyph NAME of FONT, SIZE font-size steps from the staff; #f without it."
-  (let ((glyph (and (smufl::usable? font)
-                    (smufl::glyph font (if (string? name) (string->symbol name) name)))))
+  "Stencil of the SMuFL glyph NAME of FONT, SIZE font-size steps from the staff; #f without it.
+NAME is a standard name, a name of a glyph that the font adds or a codepoint U+XXXX."
+  (let ((glyph (and (smufl::usable? font) (smufl::lookup font name))))
     (and glyph (smufl::draw font layout glyph
                             (* 4 (ly:output-def-lookup layout 'staff-space) (magstep size))))))
 
-(define (smufl::markup-glyph font layout name size)
-  ;; smufl-glyph-stencil for \smuflGlyph: without the glyph, a warning or an error
-  (or (smufl-glyph-stencil font layout name size)
-      (let ((text (format #f "smufl: \\smuflGlyph: no glyph ~a in ~a" name (smufl-font-name font))))
-        (if (eq? (smufl::fallback-of font) 'error)
-            (ly:error "~a" text)
-            (ly:warning "~a" text))
-        empty-stencil)))
+(define (smufl::first-stencil fonts layout name size)
+  (and (pair? fonts)
+       (or (smufl-glyph-stencil (car fonts) layout name size)
+           (smufl::first-stencil (cdr fonts) layout name size))))
+
+(define (smufl::markup-glyph fonts layout name size)
+  ;; \smuflGlyph: the first of FONTS that has NAME, else a warning or an error
+  (or (smufl::first-stencil fonts layout name size)
+      ((smufl::of-glyphs 'smufl::no-glyph) fonts name)))
 
 ;;; ------------------------------------------------------------------ mapping
 

@@ -5,6 +5,17 @@
 %%   \layout { \context { \Score \smuflOn } }            or \smuflOn ... \smuflOff in the music
 %%   \markup \smuflGlyph "gClef"                         one glyph by its SMuFL name
 %%
+%% Glyphs by name (task 08.01): they are pictures, with no musical meaning; pitch and
+%% MIDI never change.
+%%   \smuflGlyph "U+E050"                        a glyph by its codepoint
+%%   \smuflAlternate "gClef" "gClefSmall"        an alternate that the font declares
+%%   \smuflWithFont \leland ...                   in this markup, this font
+%%   \smuflWithFont #(list leland bravura) ...   the first of these that has the glyph
+%% The glyphs that a font adds to SMuFL and its alternates are in a variants file next to
+%% the profile, bravura.variants.scm for bravura.smufl.scm, written once by
+%%   python3 -m smufl_core variants Bravura.otf --metadata bravura_metadata.json -o bravura.variants.scm
+%% and read only when a score asks for one of them.
+%%
 %% Two fonts or more:
 %%   leland = \smuflFont "Leland.otf" "leland.smufl.scm"  a font as a value
 %%   \smuflUse \leland            the score uses it from here on; ##f is Emmentaler
@@ -66,8 +77,10 @@
 %% they were a fifth of that time. A test compiles with them on (07.02).
 #(define smufl::code-loaded #f)
 #(define smufl::outlines-loaded #f)     % outlines.scm, read with the svg backend only
+#(define smufl::glyphs-loaded #f)       % glyphs.scm, read for what the profile cannot answer
+#(define smufl::module (current-module))  % where the code goes, also while typesetting
 #(define smufl::compile-warnings 0)     % warning level of the compiler; a test raises it
-#(define (smufl::load-code)
+#(define (smufl::load-code . glyphs)
    (define (forms file)
      (call-with-input-file (string-append smufl::directory "/" file)
        (lambda (port)
@@ -76,7 +89,7 @@
              (if (eof-object? form) (reverse out) (loop (cons form out))))))))
    (define (compile-here list-of-forms)
      ((@ (system base compile) compile)
-      (cons 'begin list-of-forms) #:env (current-module) #:optimization-level 1
+      (cons 'begin list-of-forms) #:env smufl::module #:optimization-level 1
       #:warning-level smufl::compile-warnings))
    (if (not smufl::code-loaded)
        (begin
@@ -88,7 +101,15 @@
    (if (and (not smufl::outlines-loaded) (eq? (ly:get-option 'backend) 'svg))
        (begin
          (compile-here (forms "outlines.scm"))
-         (set! smufl::outlines-loaded #t))))
+         (set! smufl::outlines-loaded #t)))
+   (if (and (pair? glyphs) (not smufl::glyphs-loaded))
+       (begin
+         (compile-here (forms "glyphs.scm"))
+         (set! smufl::glyphs-loaded #t))))
+
+#(define (smufl::of-glyphs name)
+   (smufl::load-code 'glyphs)
+   (module-ref smufl::module name))
 
 smuflSet =
 #(define-void-function (key value) (symbol? symbol?)
@@ -177,15 +198,47 @@ smuflStaffOff =
    (_i "Return this staff to the font of the score.")
    (smufl::unuse 'Staff))
 
+%% The fonts that a markup may take: those of the property smufl-font (a font, or a list in
+%% the order in which they are tried), else of the variable smufl-font of \layout or \paper,
+%% else the last \smuflLoad. A font that could not be loaded is #f, and left out.
+#(define (smufl::chain layout smufl-font)
+   (let ((chosen (or smufl-font (ly:output-def-lookup layout 'smufl-font #f) smufl::font)))
+     (filter vector? (if (list? chosen) chosen (list chosen)))))
+
+#(define (smufl-fonts? x)
+   (or (smufl-font-or-false? x) (and (list? x) (every smufl-font-or-false? x))))
+
 #(define-markup-command (smuflGlyph layout props name) (string?)
    #:category music
    #:properties ((font-size 0) (smufl-font #f))
-   "Print the glyph @var{name} of a SMuFL font: that of the property @code{smufl-font},
-else of the variable @code{smufl-font} of @code{\\layout} or @code{\\paper}, else of the
-last @code{\\smuflLoad}."
-   (let ((font (or smufl-font (ly:output-def-lookup layout 'smufl-font #f) smufl::font)))
-     (if (vector? font)
-         (smufl::markup-glyph font layout name font-size)
+   "Print the glyph @var{name} of a SMuFL font, a picture with no musical meaning:
+a standard SMuFL name, the name of a glyph that the font adds or a codepoint
+@code{U+XXXX}. The font is that of the property @code{smufl-font}, else of the variable
+@code{smufl-font} of @code{\\layout} or @code{\\paper}, else of the last
+@code{\\smuflLoad}."
+   (let ((fonts (smufl::chain layout smufl-font)))
+     (if (pair? fonts)
+         (smufl::markup-glyph fonts layout name font-size)
          (begin
            (ly:warning "smufl: \\smuflGlyph: no font for ~a" name)
            empty-stencil))))
+
+#(define-markup-command (smuflAlternate layout props base alternate) (string? string?)
+   #:category music
+   #:properties ((font-size 0) (smufl-font #f))
+   "Print the glyph @var{alternate}, one of the alternates that the SMuFL font declares
+for the glyph @var{base}; the font is chosen as for @code{\\smuflGlyph}. Without it, what
+@code{\\smuflSet fallback} says: @var{base}, nothing or an error."
+   (let ((fonts (smufl::chain layout smufl-font)))
+     (if (pair? fonts)
+         ((smufl::of-glyphs 'smufl::markup-alternate) fonts layout base alternate font-size)
+         (begin
+           (ly:warning "smufl: \\smuflAlternate: no font for ~a" base)
+           empty-stencil))))
+
+#(define-markup-command (smuflWithFont layout props fonts arg) (smufl-fonts? markup?)
+   "Print @var{arg} with @var{fonts} for its glyphs by name: a font of @code{\\smuflFont},
+or a list of fonts tried in order. No other font is taken."
+   (interpret-markup layout
+                     (prepend-alist-chain 'smufl-font (if (list? fonts) fonts (list fonts)) props)
+                     arg))

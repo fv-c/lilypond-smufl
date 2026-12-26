@@ -199,7 +199,8 @@
 ;; Head of a schema file -> head of the data it describes (as ROOTS in smufl_core.profile).
 (define smufl-profile:roots
   '((smufl-profile-schema . smufl-profile) (smufl-mapping-schema . smufl-mapping)
-    (smufl-outlines-schema . smufl-outlines) (smufl-engraving-schema . smufl-engraving)))
+    (smufl-outlines-schema . smufl-outlines) (smufl-engraving-schema . smufl-engraving)
+    (smufl-variants-schema . smufl-variants) (smufl-glyphnames-schema . smufl-glyphnames)))
 
 (define (smufl-profile:load-schema path)
   ;; #(major minor limits patterns enums records entries root): root is the head of the

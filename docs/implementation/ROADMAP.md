@@ -224,3 +224,18 @@ GATE-07; [gate-07](contract/gate-07.md)). Gate invariati.
   dell'utente, insieme alla doppia linea sotto il segno (D3), emersa al nuovo giudizio.
 - ADR-0017 accettata. Margine sulla soglia M7 ridotto: fino a +24,0 % contro 25 %.
 - Prossimo: integrazione in `main`, poi fase 08; solo su richiesta esplicita.
+
+## Task 08.01 (2026-12-26)
+
+Glifi per nome, codepoint, varianti e liste di font ([08.01](contract/08.01-glifi.md), ADR-0018 proposta):
+`\smuflGlyph`, `\smuflAlternate`, `\smuflWithFont` e il file delle varianti (`smufl_core variants`), letto
+solo quando serve. Nessun effetto su altezza e MIDI. Fase 08 aperta; gate invariati.
+
+| Per 08.02, 08.03 e il gate | Fonte |
+|---|---|
+| un glifo stampato non ha semantica: microtoni e tecniche vanno legati a eventi o pitch | 08.01 |
+| i simboli della partitura non si sostituiscono con varianti | 08.01, «Limiti» |
+| Petaluma 1.065 dichiara 499 glifi propri e ne stampa 151 | 08.01, «File» |
+| catalogo (08.03): i nomi propri e le varianti stanno nel file delle varianti, non nel profilo | ADR-0018 |
+
+Prossimo: 08.02, solo su richiesta esplicita.
