@@ -2963,3 +2963,23 @@ Non ripetute: la copia senza `.cache` e quella con i soli binari. CI non eseguit
 - **Restano:** 07.03 e il gate della fase 07, non valutato.
 
 Prossimo task: 07.03, solo su richiesta esplicita.
+
+## 07.02: push del branch ed esito della CI (2026-12-26)
+
+Autorizzati dall'utente («Sì, fai il push»; poi «Sì, merge e push», alla domanda su annotare l'esito, unire il
+branch in `main` e fare il push di `main`). **Non autorizzati:** PR, 07.03, gate di fase.
+
+- **Push:** `task/07.02-defaults` fino a `d2c61f3`, ramo nuovo su `origin` (2026-12-25). Sostituisce «nessun
+  push» e «CI non eseguita» delle voci precedenti, che restano come registro.
+- **CI:** [run 51850333371](https://github.com/fv-c/lilypond-smufl/actions/runs/51850333371) su `d2c61f3`,
+  **verde, 13 job su 13, al primo tentativo**.
+- **Job `lilypond`:** 69 test OK, 7 saltati (font fissati non in cache, in `tests.test_adapter`); superati i
+  test di `tests.test_engraving.LilyPondTest` e, per la prima volta in CI, gli `AppliedTest` e il test che
+  compila l'adapter con le analisi accese; `baseline.py verify --with-adapter` 24 output, 0 problemi.
+- **Job `core`:** 590 test OK in tutte le 12 combinazioni; saltati 96 (Ubuntu e macOS) e 99 (Windows).
+- **Non coperto in CI:** il benchmark di M7, che resta quello locale; il controllo dei riferimenti ai sorgenti
+  (`SourceTest`), che chiede `.cache/src`.
+- **Stato del 07.02:** PASS, invariato. La fase 07 non è PASS.
+- **Revisione:** questa voce cambia solo il registro ed è un commit locale sul branch.
+
+Prossimo task: 07.03, solo su richiesta esplicita.
