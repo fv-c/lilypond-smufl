@@ -3359,3 +3359,17 @@ verifica della CI). **Non autorizzati:** merge, PR, 08.02, gate di fase.
 - **Revisione:** questa voce cambia solo il registro ed è un commit locale sul branch.
 
 Prossimo passo consentito: il merge in `main` se autorizzato; 08.02 solo su richiesta esplicita.
+
+## 08.01: integrazione in `main` (2026-12-26)
+
+Autorizzata dall'utente («Sì», alla domanda su integrare `task/08.01-glifi` in `main` e fare il push di
+`main`). **Non autorizzati:** PR, 08.02, gate di fase.
+
+- **Integrazione:** `main` (`66fbae0`) antenato diretto: avanzamento fast-forward fino al commit di questa voce,
+  senza cambiare branch (`git fetch . task/08.01-glifi:main`), poi `git push origin main`. Entrano i commit di
+  GATE-07 e del 08.01. Il branch su `origin` resta a `27376f2`.
+- **CI:** verde sul branch a `27376f2` (voce precedente); da allora cambiano soli file Markdown. Gira di nuovo
+  sul push di `main`.
+- **Stato:** GATE-07 PASS e 08.01 PASS, in `main`. La fase 08 resta aperta: mancano 08.02, 08.03 e il gate.
+
+Prossimo passo consentito: 08.02, solo su richiesta esplicita.
