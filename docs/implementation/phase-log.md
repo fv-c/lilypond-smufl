@@ -3180,3 +3180,56 @@ push di `main`, compreso il commit di registro). **Non autorizzati:** PR, gate d
 - **Stato del 07.03:** PASS, invariato. La fase 07 resta aperta: manca il gate.
 
 Prossimo passo consentito: il gate della fase 07, solo su richiesta esplicita.
+
+## Fase 07 / GATE-07 — Gate di fase (2026-12-26)
+
+- **Origine:** gate richiesto dall'utente («esegui il gate 07»). **Non autorizzati:** push, merge, PR, fase 08.
+- **Revisione:** branch `task/07-gate` da `main` `66fbae0` (uguale a `origin/main`, CI 51942663109 verde); il
+  commit di questa voce, solo Markdown.
+- **Stato della fase 07: PARTIAL.** Precedenze e unità validate; i valori del font non arrivano ovunque sia
+  tecnicamente possibile. Nessuna deroga, soglie e tolleranze invariate, nessun difetto corretto.
+- **Documento:** [gate-07](contract/gate-07.md). ADR-0017 resta **proposto**.
+
+### Criteri del gate
+
+| Criterio | Esito | Evidenza |
+|---|---|---|
+| Defaults applicati dove tecnicamente supportati | **PARTIAL** | D1: 24 nomi di stanghetta non ricevono le distanze del font; D2: `\box` in `\textMark`, `\sectionLabel` e `\tempo` resta allo spessore di LilyPond |
+| Precedenze validate | PASS | `AppliedTest`; `\undo`, `\temporary`, contesto `Voice`, `\applyOutput` |
+| Unità validate | PASS | `engraving_check.py check` e `applied`; pixel di PNG a 2400 dpi entro 1 px; corpus essenziale |
+| 07.01 | PASS, elenchi di stanghette incompleti (D1) | 30 voci della specifica e 30 in tabella |
+| 07.02 | PASS | suite e `applied` |
+| 07.03 | PASS | `layout_check.py check` e `gaps`; immagini identiche byte per byte |
+
+### File
+
+`contract/gate-07.md` (nuovo), `ROADMAP.md`, questo registro. `adapter/`, `data/`, `src/`, `tools/`,
+`tests/`, `corpus/`, `baseline/` non modificati.
+
+### Comandi eseguiti (su `66fbae0`, Python 3.13.0)
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `adapter_check.py bench --repeat 11` | 0 | adapter acceso +21,9 % (2.26.0 e 2.27.6); caricato e spento +14,8 % e +15,8 %; soglia M7 25 % |
+| `PYTHONPATH=src python3 -m unittest discover -s tests` | 0 | 598 test OK, nessuno saltato (423 s) |
+| `engraving_check.py check`; `applied` | 0 / 0 | 16 casi; 30 esecuzioni; 0 problemi |
+| `layout_check.py check`; `gaps` | 0 / 0 | 6 combinazioni, 0 problemi, sei coppie dichiarate come nel 07.03; 6 gap × 2 versioni |
+| `layout_check.py images` (cartella temporanea), confronto | 0 / 0 | 6 immagini identiche a quelle versionate |
+| `baseline.py verify`; `verify --with-adapter` | 0 / 0 | 24 output ciascuno, 0 problemi |
+| `adapter_check.py check`, `anchor_check.py`, `collision_check.py`, `registration_check.py`, `output_check.py check` (60 combinazioni), `profile_cases.py check`, `profile_corpus.py check --lilypond` (152 casi) | 0 | 0 problemi; dichiarate le 2 collisioni di Leland per versione |
+| `smufl_core engraving --check`, `mapping --check`, `verify`; `smufl_mapping.py check`, `smufl_coverage.py reports --check`, `ir_golden.py check`, `font_metrics.py report --check`, `lily_inventory.py check`, `corpus_requests.py check` | 0 | identici o 0 problemi |
+| la suite in una copia pulita senza `.cache` | 0 | 598 test OK, 99 saltati |
+| `test_adapter`, `test_engraving`, `test_layout` in una copia con i soli binari, `SMUFL_REQUIRE_LILYPOND=1` | 0 | 76 test OK, 8 saltati |
+| sonde del gate (script di lavoro non versionati): stanghette, riquadri, precedenze, corpus essenziale (10 file × 3 font × 2 versioni), pixel | 0 | D1, D2 e osservazioni O1–O2 del rapporto |
+| riproduzione di D1 e D2, presa dal rapporto | 0 | riprodotti in 2.26.0 e 2.27.6 |
+
+### Rischi e lavoro residuo
+
+- **D1, D2:** applicazione del 07.02 incompleta; nessuna correzione senza autorizzazione.
+- Osservazioni O1–O4 del rapporto: `line-thickness` di `\layout`, un contatto in `10-sizes`, una riga superata
+  nell'ADR-0017, misure su Mac arm64 con LilyPond x86_64.
+- CI non eseguita sul branch (nessun push). 2.24 e altre piattaforme non provate.
+
+### Prossimo task autorizzato
+
+Nessuno. Correzione di D1 e D2 con nuovo giudizio, o deroga, poi merge, push e fase 08: da autorizzare.

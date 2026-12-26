@@ -212,3 +212,14 @@ non è ancora valutato.
 | corretto un difetto del 07.02: dentro `\magnifyMusic` gambi e legature ora seguono il font | 07.03, «`\magnifyMusic`» |
 | sei tipi di coppia oltre il criterio di sovrapposizione, tutti già a contatto con le dimensioni di LilyPond | 07.03, «Sovrapposizioni» |
 | larghezza dei sistemi fino a 0,99 % sul limite dell'1 % (Bravura, 2.27.6) | 07.03, «Spaziatura e impaginazione» |
+
+## GATE-07 (2026-12-26)
+
+**Fase 07 non chiusa: GATE-07 PARTIAL** (vedi `phase-log.md`, voce GATE-07; [gate-07](contract/gate-07.md)).
+Gate invariati.
+
+- Precedenze e unità validate: test, sonde in più, misura sui pixel, corpus essenziale.
+- Due lacune nell'applicazione: le distanze tra stanghette non arrivano ai tipi con segno, con parentesi o
+  annotati (D1), e lo spessore dei riquadri arriva solo a rehearsal mark e `TextScript` (D2).
+- ADR-0017 resta proposto fino al nuovo giudizio. La fase 08 non è iniziata.
+- Prossimo: correzione di D1 e D2 e nuovo giudizio, o deroga; solo su richiesta esplicita.
