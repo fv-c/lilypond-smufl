@@ -208,7 +208,7 @@ non è ancora valutato.
 
 | Per il gate 07 e oltre | Fonte |
 |---|---|
-| sette gap con casi riproducibili; quelli di `legerLineExtension` e del passo di travature da quattro linee stanno nel C++ di LilyPond | 07.03, «Gap nativi» |
-| da decidere: dentro `\magnifyMusic` gambi e legature non seguono il font e i gambi risultano più spessi che fuori | 07.03, «G7» |
+| sei gap con casi riproducibili; quelli di `legerLineExtension` e del passo di travature da quattro linee stanno nel C++ di LilyPond | 07.03, «Gap nativi» |
+| corretto un difetto del 07.02: dentro `\magnifyMusic` gambi e legature ora seguono il font | 07.03, «`\magnifyMusic`» |
 | sei tipi di coppia oltre il criterio di sovrapposizione, tutti già a contatto con le dimensioni di LilyPond | 07.03, «Sovrapposizioni» |
 | larghezza dei sistemi fino a 0,99 % sul limite dell'1 % (Bravura, 2.27.6) | 07.03, «Spaziatura e impaginazione» |

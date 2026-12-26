@@ -3079,3 +3079,70 @@ rimisurato.
 
 Prossimo passo consentito: il gate della fase 07, solo su richiesta esplicita; nessun task successivo è stato
 eseguito.
+
+## 07.03: gambi e legature dentro `\magnifyMusic`, correzione (2026-12-26)
+
+Autorizzata dall'utente («Correggi i gambi», alla domanda «Correggo i gambi che dentro `\magnifyMusic`
+risultano più spessi che fuori?»). **Non autorizzati:** push, merge, PR, task successivi, gate di fase.
+
+- **Revisione:** branch `task/07.03-integrazione`; `fc498e0` (codice, test, contratti, ADR, immagini), poi il
+  commit di questa voce (roadmap, registro). Nessun push.
+- **Stato del 07.03: PASS**, invariato; la correzione chiude il punto (1) di «Da decidere» della voce
+  precedente. È una modifica al comportamento del 07.02. **La fase 07 non è PASS:** il gate non è stato
+  valutato.
+
+### Modifica
+
+`\magnifyMusic` riscrive `Stem.thickness` e, delle legature, `line-thickness` e `thickness` con il numero
+di LilyPond per `max(1, ingrandimento)`. L'adapter lo prendeva per un valore di qualcuno: sotto 1 restava il
+numero di LilyPond, contato nelle linee di rigo del font (gambi 0,169 contro 0,12 spazi fuori, con
+Bravura). Ora lo riconosce dalla misura delle teste dell'oggetto rispetto al rigo e applica il valore del
+font, moltiplicato quando il passo è ingrandito; il corpo ridotto delle notine non conta. Le travature restano
+quelle di LilyPond. Le undici
+proprietà sono marcate nella tabella (`magnifyMusic`), e un test le confronta con l'elenco di
+`music-functions-init.ly` delle due versioni.
+
+**Caso ambiguo:** il numero di LilyPond (per i gambi 1,3) scritto da chi usa l'adapter su teste di misura
+diversa dal rigo vale come quello del comando.
+
+### File
+
+| File | Contenuto |
+|---|---|
+| `adapter/ly/smufl/engraving.scm` | riconoscimento (`smufl::first-head`, `smufl::music-factor`) |
+| `adapter/ly/smufl/engraving-schema-1.scm`, `engraving.smufl.scm`, `smufl.ily` | campo `magnify-music`, dati rigenerati, commento d'uso |
+| `data/mapping/engraving-defaults.json`, `src/smufl_core/adapterengraving.py` | marcatura, limite, generatore |
+| `tests/test_engraving.py` | 2 test nuovi |
+| `tools/layout_check.py`, `tests/test_layout.py`, `corpus/layout/gaps/magnify-music.ly` | tolto il gap G7 (e il file) |
+| `contract/07.02-*`, `contract/07.03-*`, `adr/ADR-0017-*`, `ROADMAP.md`, questo registro | documentazione; immagine `07.03-magnifymusic.png` |
+
+### Comandi eseguiti sull'albero finale
+
+| Comando | Exit | Esito |
+|---|---|---|
+| il test di comportamento nuovo, prima della correzione | 1 | gambi 0,195 invece di 0,11 dentro il passo ridotto (font sintetico); poi, con due casi sulle notine aggiunti, rosso anche per la prima versione della correzione |
+| `python3 -m unittest tests.test_engraving` | 0 | 27 test OK |
+| `PYTHONPATH=src python3 -m unittest discover -s tests` | 0 | 598 test OK, nessuno saltato (429 s) |
+| la suite in una copia senza `.cache` | 0 | 598 test OK, 99 saltati |
+| `test_adapter`, `test_engraving`, `test_layout` con binari, in una copia con i soli binari, `SMUFL_REQUIRE_LILYPOND=1` | 0 | 56 test OK, 7 saltati (font non presenti) |
+| `python3 tools/layout_check.py check`; `gaps` | 0 / 0 | 6 combinazioni, 0 problemi; 6 gap × 2 versioni riprodotti |
+| `python3 tools/layout_check.py images --out docs/implementation/contract` | 0 | cambiano le tre immagini delle pagine |
+| `python3 tools/adapter_check.py bench --repeat 11` | 0 | adapter acceso +21,6 % (2.26.0), +21,8 % (2.27.6); soglia M7 25 % |
+| `engraving_check.py check`, `applied`; `baseline.py verify`, `verify --with-adapter` | 0 | 0 problemi |
+| `adapter_check.py check`, `anchor_check.py`, `collision_check.py`, `registration_check.py`, `output_check.py check`, `profile_cases.py check`, `profile_corpus.py check --lilypond` | 0 | 0 problemi |
+| `smufl_core engraving --check`, `mapping --check`, `verify`; `smufl_mapping.py check`, `smufl_coverage.py reports --check`, `ir_golden.py check`, `font_metrics.py report --check`, `lily_inventory.py check`, `corpus_requests.py check` | 0 | identici o 0 problemi |
+
+CI non eseguita (nessun push).
+
+### Effetto sulla partitura
+
+I contatti voluti `Beam`/`Stem` che si approfondiscono passano da 21 (fino a 0,039 spazi) a 17 (0,010), e
+`NoteHead`/`Stem` sparisce. Coppie dichiarate, spaziatura, impaginazione e opt-out invariati.
+
+### Rischi e lavoro residuo
+
+- La misura si legge dalla prima testa dell'oggetto: una legatura che comincia su una pausa la prende dalla
+  prima nota che ha, e una che va da note del passo a note fuori segue quelle da cui parte.
+- **Restano:** il gate della fase 07, non valutato.
+
+Prossimo passo consentito: il gate della fase 07, solo su richiesta esplicita.
