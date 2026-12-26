@@ -2983,3 +2983,16 @@ branch in `main` e fare il push di `main`). **Non autorizzati:** PR, 07.03, gate
 - **Revisione:** questa voce cambia solo il registro ed è un commit locale sul branch.
 
 Prossimo task: 07.03, solo su richiesta esplicita.
+
+## 07.02: integrazione in `main` (2026-12-26)
+
+Autorizzata dall'utente («Sì, merge e push», alla domanda su annotazione della CI, merge di
+`task/07.02-defaults` in `main` e push di `main`).
+
+- **Integrazione:** `main` (`bc98250`) antenato diretto: `git merge --ff-only` fino a `053507e`, poi il commit di
+  questa voce, che cambia solo Markdown, e `git push`. Il branch su `origin` resta a `d2c61f3`.
+- **CI:** verde sul branch a `d2c61f3` (voce precedente); da allora cambiano soli file Markdown. Gira di nuovo
+  sul push di `main`.
+- **Stato del 07.02:** PASS, invariato. La fase 07 resta aperta: mancano il 07.03 e il gate.
+
+Prossimo task: 07.03, solo su richiesta esplicita.
