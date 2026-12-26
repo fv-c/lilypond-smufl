@@ -3373,3 +3373,77 @@ Autorizzata dall'utente («Sì», alla domanda su integrare `task/08.01-glifi` i
 - **Stato:** GATE-07 PASS e 08.01 PASS, in `main`. La fase 08 resta aperta: mancano 08.02, 08.03 e il gate.
 
 Prossimo passo consentito: 08.02, solo su richiesta esplicita.
+
+## Fase 08 / Task 08.02 — Microtonalità e tecniche estese (2026-12-26)
+
+Chiesto dall'utente («esegui il prompt operativo 08.02»). Eseguito solo il 08.02. **Non autorizzati:**
+push, merge, PR, 08.03, gate di fase.
+
+- **Prerequisiti:** task 08.01 PASS e in `main` (`349ebb1`).
+- **Revisione:** branch `task/08.02-microtoni` da `349ebb1`; `8e41558` (implementazione, test, documenti),
+  poi il commit di questa voce. Nessun push.
+- **Stato del task: PASS.** La fase 08 non è PASS.
+- **Documento:** [08.02-microtoni](contract/08.02-microtoni.md), con la
+  [tabella di supporto per famiglia](contract/08.02-microtoni.md#supporto-per-famiglia).
+  [ADR-0019](adr/ADR-0019-microtoni-tecniche.md) proposta.
+
+### Criteri di accettazione
+
+| Criterio | Esito | Prova |
+|---|---|---|
+| Test semantici di pitch | PASS | MIDI identico byte per byte con font e tabella propria e senza; pitch bend attesi per 1/12 e 1/4; 2.26.0 e 2.27.6 |
+| Test grafici | PASS | glifo per glifo su tabelle di LilyPond e proprie; posizioni e distanze uguali a quelle di LilyPond su due misure di rigo; `--svg` |
+| Nessuna promessa di tuning o MIDI non verificato | PASS | dichiarato che il segno non cambia l'altezza e che l'esecuzione del pitch bend non è verificata |
+| Tabella di supporto per famiglia | PASS | nel documento del task |
+
+Del mandato: tabelle di LilyPond, frecce, tabelle proprie, cortesia, armature e cancellazioni, tecniche di
+archi, ottoni e percussioni; Ekmelily valutato sulla base dell'audit 01.02 e non riusato.
+
+### Difetti trovati e corretti
+
+| Difetto | Da | Correzione |
+|---|---|---|
+| con `arabic`, `persian`, `makam` e `turkish-makam` i segni contestuali restavano in Emmentaler | 05.01 | le quattro tabelle sono riconosciute |
+| le frecce in armatura restavano in Emmentaler | 05.01 | l'alterazione viene dalla tabella quando il segno ne ha una sola |
+| `\thumb` restava in Emmentaler | 05.01 | sostituito nella sola `Fingering` del pollice |
+| taglio addizionale non accorciato con un segno di tabella propria (in sviluppo) | 08.02 | `glyph-name` del segno di LilyPond che ne tiene il posto |
+
+### File
+
+| File | Contenuto |
+|---|---|
+| `adapter/ly/smufl/alterations.scm` | nuovo: tabelle e segni propri, letto solo se serve |
+| `adapter/ly/smufl/{adapter.scm,smufl.ily,glyphs.scm}` | tecniche, pollice, `\smuflScript`, `smufl-technique`, facet |
+| `examples/microtones.ly`, `tests/test_microtones.py` | nuovi |
+| `tests/test_adapter.py`, `.github/workflows/core.yml` | `alterations.scm` nel test senza `eval`; `LilyPondTest` nel job `lilypond` |
+| `contract/08.02-*`, `05.01`, ADR-0019 e indice, `ROADMAP.md`, questo registro | documentazione |
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `PYTHONPATH=src python3 -m unittest discover -s tests` | 0 | 634 test OK, nessuno saltato (482 s) |
+| `python3 tools/invariance_check.py --base 349ebb1` | 0 | 54 confronti, 0 diversi; 12 controlli, 0 ciechi |
+| `python3 tools/baseline.py verify`; `verify --with-adapter` | 0 / 0 | 24 output ciascuno, 0 problemi |
+| `python3 tools/output_check.py check` | 0 | 60 combinazioni, 0 problemi |
+| `adapter_check.py check`, `anchor_check.py`, `collision_check.py`, `registration_check.py`, `engraving_check.py check` e `applied`, `layout_check.py check` e `gaps`, `profile_cases.py check`, `profile_corpus.py check --lilypond` | 0 | 0 problemi, gap come registrati |
+| `smufl_core verify`, `mapping --check`, `engraving --check`, `glyphnames --check`; `smufl_mapping.py check`, `smufl_coverage.py reports --check`, `ir_golden.py check`, `font_metrics.py report --check`, `lily_inventory.py check`, `corpus_requests.py check` | 0 | identici o 0 problemi |
+| `adapter_check.py bench --repeat 7`, prima (`349ebb1`) e dopo, alternati, due giri | 0 | adapter acceso: prima +22,6…+22,8 %, dopo +23,1…+23,9 %; soglia M7 25 % |
+| prove con Bravura, non versionate: armature e cortesia delle quattro tabelle, nomi accettati in una tabella propria | 0 | come nella tabella di supporto |
+
+### Artefatti, ADR, rischi, lavoro residuo
+
+- **Artefatti:** [immagine dell'esempio](contract/08.02-microtoni.png).
+- **ADR:** 0019 proposta (tabella di LilyPond con `smufl.NOME`; segno, altezza e resa separati; tecnica
+  dichiarata).
+- **Rischi:** margine M7 sceso fra 1,1 e 1,9 punti; le tabelle proprie ripetono in Scheme la composizione
+  che LilyPond fa in C++, da ricontrollare a ogni nuova versione; le quattro tabelle copiate vanno
+  riallineate se LilyPond le cambia (in quel caso tornano in Emmentaler con avviso).
+- **Limiti noti:** `mirroredflat` del makam in armatura; `mirroredflat` senza glifo SMuFL; voci `smufl.`
+  senza `\smuflOn` o nel markup `\accidental`; taglio addizionale negli accordi (limite di LilyPond).
+- **Non verificato:** 2.24, altre piattaforme, LilyPond arm64, Python diverso dal 3.13, CI (nessun push);
+  tabelle proprie con Leland e Petaluma; come un lettore MIDI esegue il pitch bend; in CI l'esempio con
+  Bravura si salta.
+- **Restano:** merge in `main`, da autorizzare; 08.03 e il gate della fase 08.
+
+Prossimo task consentito: 08.03, solo su richiesta esplicita; non eseguito.
