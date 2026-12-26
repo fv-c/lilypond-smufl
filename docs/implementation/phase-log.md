@@ -2996,3 +2996,86 @@ Autorizzata dall'utente («Sì, merge e push», alla domanda su annotazione dell
 - **Stato del 07.02:** PASS, invariato. La fase 07 resta aperta: mancano il 07.03 e il gate.
 
 Prossimo task: 07.03, solo su richiesta esplicita.
+
+## Fase 07 / Task 07.03 — Integrazione geometrica e verifica (2026-12-26)
+
+Affidato da un'altra sessione di lavoro («Esegui il prompt operativo 07.03»). Eseguito solo il 07.03.
+**Non autorizzati:** push, merge, PR, task successivi, gate di fase.
+
+- **Prerequisiti:** 07.02 PASS, in `main` (`2344df0`); la CI su `main`
+  ([run 51922747547](https://github.com/fv-c/lilypond-smufl/actions/runs/51922747547)), in coda alla consegna,
+  è **verde, 13 job su 13**.
+- **Revisione:** branch `task/07.03-integrazione` da `main` `2344df0`; `a45bb17` (partitura, casi, strumento e
+  **tolleranze, prima della prima misura**), `7c41561` (misura della distanza tra travature), `183247a` (strumento,
+  casi, test, CI, contratto, immagini), poi il commit di questa voce (roadmap, registro). Nessun push.
+- **Stato del task: PASS**, con tre punti che l'utente deve conoscere (sotto, «Da decidere e da sapere»).
+  **La fase 07 non è PASS:** il gate di fase non è stato valutato.
+- **Documento:** [07.03-integrazione](contract/07.03-integrazione.md). Nessuna ADR nuova; 0017 resta proposto.
+
+### Criteri di accettazione
+
+| Criterio | Esito | Prova |
+|---|---|---|
+| Report di misure e immagini con tolleranze predefinite | PASS | `layout_check.py check`: 3 font × 2 versioni, 0 problemi; tolleranze di `a45bb17` invariate; sei tipi di coppia oltre quella di sovrapposizione, dichiarati dopo la prima misura; 6 immagini |
+| Nessuna regressione del default | PASS | `unused` e `undone` identici a LilyPond solo (997 oggetti in 2.26.0, 1003 in 2.27.6, e flussi del PDF); `baseline.py verify` e `verify --with-adapter`: 24 output, 0 problemi |
+| Gap nativi con casi riproducibili | PASS | `layout_check.py gaps`: G1–G7 riprodotti in entrambe le versioni |
+
+Del mandato: interferenze con spaziatura e impaginazione misurate (colonne al più 0,438 spazi, righi 0,015,
+larghezza 0,99 %, stesse interruzioni); 29 lunghezze e `textFontFamily` registrate come applicate, applicate
+in parte o non applicabili senza intervento nativo.
+
+### File
+
+| File | Contenuto |
+|---|---|
+| `corpus/layout/{music.ily,fixed.ly,free.ly}` | nuovi: partitura comparativa (musica originale) |
+| `corpus/layout/gaps/*.ly` | nuovi: un caso per gap |
+| `tools/layout_check.py` | nuovo: `check`, `gaps`, `images` |
+| `tools/engraving_check.py` | la distanza tra travature si misura solo tra due travature intere |
+| `tests/test_layout.py`, `.github/workflows/core.yml` | 6 test nuovi; `LilyPondTest` nel job `lilypond` |
+| `contract/07.03-*`, `ROADMAP.md`, questo registro | documentazione |
+
+`adapter/`, `data/` e `src/` non cambiano rispetto a `main`: il tempo di caricamento (M7) non è stato
+rimisurato.
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `python3 tools/layout_check.py check` (prima esecuzione, strumento di `a45bb17`) | 1 | oggetti piccoli riconosciuti male, `beamSpacing` falsato da un moncone, contatti da dichiarare; corretto lo strumento, soglie invariate |
+| `python3 tools/layout_check.py gaps` (prima esecuzione, in pipe: exit non registrato) | — | G2 non riprodotto (override nel caso); corretto |
+| `python3 tools/layout_check.py check` | 0 | 6 combinazioni, 0 problemi |
+| `python3 tools/layout_check.py gaps` | 0 | 7 gap × 2 versioni, tutti riprodotti |
+| `python3 tools/layout_check.py images --out` (cartella temporanea) | 0 | 6 immagini identiche byte per byte a quelle versionate |
+| `PYTHONPATH=src python3 -m unittest discover -s tests` | 0 | 596 test OK, nessuno saltato (421 s) |
+| lo stesso in una copia senza `.cache` | 0 | 596 test OK, 97 saltati |
+| `tests.test_layout.LilyPondTest` in una copia con i soli binari, `SMUFL_REQUIRE_LILYPOND=1` | 0 | 2 test OK |
+| `python3 tools/baseline.py verify`; `verify --with-adapter` | 0 / 0 | 24 output ciascuno, 0 problemi |
+| `engraving_check.py check`; `applied` | 0 / 0 | 16 casi; 30 esecuzioni; 0 problemi |
+| `adapter_check.py check`, `anchor_check.py`, `collision_check.py`, `registration_check.py`, `output_check.py check`, `profile_cases.py check`, `profile_corpus.py check --lilypond` | 0 | 0 problemi |
+| `smufl_core engraving --check`, `mapping --check`, `verify`; `smufl_mapping.py check`, `smufl_coverage.py reports --check`, `ir_golden.py check`, `font_metrics.py report --check`, `lily_inventory.py check`, `corpus_requests.py check` | 0 | identici o 0 problemi |
+
+### Artefatti, ADR, rischi, lavoro residuo
+
+- **Diff visivo** (2.26.0; pagine sovrapposte, soli glifi in ciano e dimensioni in rosso, e primo sistema):
+  [Bravura](contract/07.03-bravura-pagine.png) ([sistema](contract/07.03-bravura-dettaglio.png)),
+  [Leland](contract/07.03-leland-pagine.png) ([sistema](contract/07.03-leland-dettaglio.png)),
+  [Petaluma](contract/07.03-petaluma-pagine.png) ([sistema](contract/07.03-petaluma-dettaglio.png)).
+- **CI del branch:** non eseguita (nessun push).
+- **Da decidere e da sapere (utente):** (1) dentro `\magnifyMusic` gambi e legature restano ai numeri di
+  LilyPond, contati nelle linee di rigo del font: i gambi vengono **più spessi** che fuori (0,169 contro 0,12
+  con Bravura). È un effetto del 07.02, non corretto qui: serve una scelta di precedenza (ADR-0017) o resta
+  così; (2) sei tipi di coppia superano la tolleranza di sovrapposizione fissata prima (al più 0,046 spazi,
+  tutte già a contatto con le dimensioni di LilyPond) e sono dichiarati con un limite: chi non accetta la
+  dichiarazione deve considerare il criterio non soddisfatto; (3) la larghezza dei sistemi arriva a 0,99 % con
+  Bravura su 2.27.6, contro un limite dell'1 %.
+- **Rischi:** una sola partitura e i tre font fissati; sovrapposizioni misurate sugli skyline, senza revisione
+  di un incisore; dimensioni di notine, cue e `\magnifyMusic` elencate e non giudicate; margine M7 invariato
+  dal 07.02 (circa 3 punti) e non controllato in CI; solo macOS x86_64.
+- **Gap nativi:** G1–G7 nel contratto; in C++ di LilyPond G1 (tagli vicino alle alterazioni) e G4 (passo delle
+  travature da quattro linee).
+- **Restano:** il **gate della fase 07** («defaults applicati dove tecnicamente supportati; precedenze e unità
+  validate»), da valutare sui task 07.01–07.03.
+
+Prossimo passo consentito: il gate della fase 07, solo su richiesta esplicita; nessun task successivo è stato
+eseguito.

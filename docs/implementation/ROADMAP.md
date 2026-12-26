@@ -198,3 +198,17 @@ proposto). Fasi e gate invariati; la fase 07 è aperta.
 | gap nativo: `legerLineExtension` si applica solo se accorcia, perché LilyPond accorcia un taglio vicino a un'alterazione solo per la testa che la porta | 07.02, «Tagli addizionali» |
 | margine M7 di circa 3 punti: +22,0 % e +21,8 % contro 25 % | 07.02, «Costo» |
 | spaziatura, impaginazione e interferenze dei nuovi spessori non sono misurate | 07.02, «Limiti noti» |
+
+## Task 07.03 (2026-12-26)
+
+Le dimensioni di Bravura, Leland e Petaluma verificate su una partitura intera, con tolleranze fissate
+prima: nessuna coppia di oggetti separata si tocca, la spaziatura sta entro i limiti, senza opt-in non cambia
+nulla ([07.03-integrazione](contract/07.03-integrazione.md)). Fasi e gate invariati; il gate della fase 07
+non è ancora valutato.
+
+| Per il gate 07 e oltre | Fonte |
+|---|---|
+| sette gap con casi riproducibili; quelli di `legerLineExtension` e del passo di travature da quattro linee stanno nel C++ di LilyPond | 07.03, «Gap nativi» |
+| da decidere: dentro `\magnifyMusic` gambi e legature non seguono il font e i gambi risultano più spessi che fuori | 07.03, «G7» |
+| sei tipi di coppia oltre il criterio di sovrapposizione, tutti già a contatto con le dimensioni di LilyPond | 07.03, «Sovrapposizioni» |
+| larghezza dei sistemi fino a 0,99 % sul limite dell'1 % (Bravura, 2.27.6) | 07.03, «Spaziatura e impaginazione» |
