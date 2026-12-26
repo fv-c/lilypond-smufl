@@ -3146,3 +3146,23 @@ I contatti voluti `Beam`/`Stem` che si approfondiscono passano da 21 (fino a 0,0
 - **Restano:** il gate della fase 07, non valutato.
 
 Prossimo passo consentito: il gate della fase 07, solo su richiesta esplicita.
+
+## 07.03: push del branch ed esito della CI (2026-12-26)
+
+Autorizzato dall'utente («Fai il push», alla domanda sul push del branch per far girare la CI). **Non
+autorizzati:** merge, PR, gate di fase, task successivi.
+
+- **Push:** `task/07.03-integrazione` fino a `cc4731a`, ramo nuovo su `origin`. Sostituisce «nessun push» e «CI
+  non eseguita» delle voci precedenti del 07.03, che restano come registro.
+- **CI:** [run 51932750004](https://github.com/fv-c/lilypond-smufl/actions/runs/51932750004) su `cc4731a`,
+  **verde, 13 job su 13, al primo tentativo**.
+- **Job `lilypond`:** 73 test OK, 7 saltati (font fissati non in cache, in `tests.test_adapter`); superati anche
+  la partitura comparativa e i sei gap di `tests.test_layout.LilyPondTest` (font sintetico) e i due test nuovi su
+  `\magnifyMusic`; `baseline.py verify --with-adapter` 24 output, 0 problemi.
+- **Job `core`:** 598 test OK in tutte le 12 combinazioni; saltati 100 (Ubuntu e macOS) e 103 (Windows).
+- **Non coperto in CI:** `layout_check.py check` con Bravura, Leland e Petaluma, e il benchmark di M7, che
+  restano quelli locali; il controllo dei riferimenti ai sorgenti (`SourceTest`), che chiede `.cache/src`.
+- **Stato del 07.03:** PASS, invariato. La fase 07 non è PASS.
+- **Revisione:** questa voce cambia solo il registro ed è un commit locale sul branch.
+
+Prossimo passo consentito: il gate della fase 07, solo su richiesta esplicita.
