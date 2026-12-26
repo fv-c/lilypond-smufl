@@ -3268,3 +3268,73 @@ autorizzati:** push, merge, fase 08. Aggiorna la voce precedente. Rapporto:
 2.24, altre piattaforme, LilyPond arm64, revisione di un incisore, CI (nessun push).
 
 Prossimo task: nessuno autorizzato. Merge in `main`, push e fase 08 restano da autorizzare.
+
+## Fase 08 / Task 08.01 — API glifi diretti e varianti (2026-12-26)
+
+Chiesto dall'utente («esegui il prompt operativo 08.01»). Eseguito solo il 08.01. **Non autorizzati:**
+push, merge, PR, 08.02, 08.03, gate di fase.
+
+- **Prerequisiti:** fase 07 PASS (GATE-07, `5b54fe1`, branch `task/07-gate`, **non ancora in `main`**).
+- **Revisione:** branch `task/08.01-glifi` da `5b54fe1`; `ed1900f` (implementazione, test, documenti), poi il
+  commit di questa voce. Nessun push: il branch porta con sé i commit non integrati di GATE-07.
+- **Stato del task: PASS.** La fase 08 non è PASS.
+- **Documento:** [08.01-glifi](contract/08.01-glifi.md). [ADR-0018](adr/ADR-0018-glifi-diretti.md) proposta.
+
+### Criteri di accettazione
+
+| Criterio | Esito | Prova |
+|---|---|---|
+| Esempi `.ly` compilabili | PASS | [examples/glyphs.ly](../../examples/glyphs.ly) senza avvisi su 2.26.0 e 2.27.6, con PDF e MIDI (in locale) |
+| Diagnostica per nome ignoto | PASS | un messaggio per caso (ignoto, assente, dichiarato e non stampato, codepoint errato, variante non dichiarata); con `fallback error` la compilazione fallisce |
+| Test alternates e font fallback | PASS | varianti presenti, assenti e con base ignota nei tre ripieghi; liste di font, con il file di ogni glifo stampato |
+| Nessuna modifica implicita di pitch/MIDI | PASS | MIDI identico byte per byte con e senza i glifi, anche con `\smuflOn`, 2.26.0 e 2.27.6 |
+
+Del mandato: nome canonico, codepoint validato (`U+XXXX` in `U+E000`–`U+F8FF`), scelta del font, varianti e
+ripiego; il contratto dichiara che un glifo stampato non ha semantica; nove simboli specialistici sui tre
+font, presenti e assenti, confrontati con ciò che il core dice del font (in locale).
+
+### File
+
+| File | Contenuto |
+|---|---|
+| `adapter/ly/smufl/glyphs.scm`, `variants-schema-1.scm`, `glyphnames-schema-1.scm` | nuovi: ricerca, varianti, messaggi e schemi |
+| `adapter/ly/smufl/glyphnames.smufl.scm` | nuovo, **generato**: 2 932 nomi e codepoint standard, con attribuzione FSA |
+| `adapter/ly/smufl/{smufl.ily,adapter.scm,outlines.scm,profile.scm}` | comandi nuovi, ricerca oltre il profilo, contorni dei glifi propri, due radici del lettore |
+| `src/smufl_core/{variantsfile.py,namesfile.py}` | nuovi: generatori; comandi `variants` e `glyphnames` |
+| `src/smufl_core/{__main__.py,profile.py,outlinefile.py}` | comandi, radici, prova di un contorno |
+| `examples/glyphs.ly`, `tests/test_glyphs.py` | nuovi |
+| `tests/test_adapter.py`, `.github/workflows/core.yml` | `glyphs.scm` nel test senza `eval`; `LilyPondTest` nel job `lilypond` |
+| `contract/08.01-*`, `05.01`, `05.02`, ADR-0018 e indice, `ROADMAP.md`, questo registro | documentazione |
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `python3 -m smufl_core glyphnames`, poi `--check` | 0 | identico; 2 932 nomi, 91 336 byte, sha256 `d934247e…f45ac8462` |
+| `python3 -m smufl_core variants` sui tre font | 0 | Bravura 527 glifi propri, 0 assenti, 225 con varianti; Leland 46, 3, 30; Petaluma 151, 348, 199 |
+| `PYTHONPATH=src python3 -m unittest discover -s tests` (su `ed1900f`) | 0 | 622 test OK, nessuno saltato (455 s) |
+| lo stesso in una copia senza `.cache` | 0 | 622 test OK, 118 saltati |
+| `LilyPondTest` di glifi, adapter, contorni e profili in una copia con i soli binari, `SMUFL_REQUIRE_LILYPOND=1` | 0 | 55 test OK, 10 saltati (font non presenti) |
+| `python3 tools/invariance_check.py --base 5b54fe1` | 0 | 54 confronti, 0 diversi; 12 controlli, 0 ciechi |
+| `python3 tools/baseline.py verify`; `verify --with-adapter` | 0 / 0 | 24 output ciascuno, 0 problemi |
+| `python3 tools/output_check.py check` | 0 | 60 combinazioni, 0 problemi |
+| `adapter_check.py check`, `anchor_check.py`, `collision_check.py`, `registration_check.py`, `engraving_check.py check` e `applied`, `layout_check.py check` e `gaps`, `profile_cases.py check`, `profile_corpus.py check --lilypond` | 0 | 0 problemi |
+| `smufl_core verify`, `mapping --check`, `engraving --check`; `smufl_mapping.py check`, `smufl_coverage.py reports --check`, `ir_golden.py check`, `font_metrics.py report --check`, `lily_inventory.py check`, `corpus_requests.py check` | 0 | identici o 0 problemi |
+| `adapter_check.py bench --repeat 7`, prima (`5b54fe1`) e dopo, alternati, due giri | 0 | adapter acceso: prima +22,7…+23,7 %, dopo +22,6…+23,6 %; soglia M7 25 % |
+| tempo di lettura dei file nuovi (script non versionato, mediana di 9) | 0 | 13–71 ms per compilazione, solo se richiesti ([costi](contract/08.01-glifi.md#costi)) |
+
+### Artefatti, ADR, rischi, lavoro residuo
+
+- **Artefatti:** [immagine dell'esempio](contract/08.01-glifi.png); il file delle varianti lo scrive l'utente
+  dal proprio font, il repository non ne distribuisce.
+- **ADR:** 0018 proposta (file delle varianti separato dal profilo; elenco dei nomi standard; font scelto in
+  modo esplicito).
+- **Rischi:** margine M7 fra 1,4 e 2,4 punti, e il caricamento senza `\smuflOn` costa 10–20 ms in più; i
+  simboli della partitura non si sostituiscono con varianti; un nome di glifo proprio non è portabile fra
+  font; Petaluma 1.065 dichiara 499 glifi propri e ne stampa 151.
+- **Non verificato:** 2.24, altre piattaforme, LilyPond arm64, Python diverso dal 3.13, CI
+  (nessun push); in CI i test con i font fissati si saltano.
+- **Restano:** merge in `main` di GATE-07 e del 08.01, da autorizzare; 08.02 e 08.03, poi il gate della
+  fase 08.
+
+Prossimo task consentito: 08.02, solo su richiesta esplicita; non eseguito.
