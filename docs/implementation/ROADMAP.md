@@ -215,11 +215,12 @@ non è ancora valutato.
 
 ## GATE-07 (2026-12-26)
 
-**Fase 07 non chiusa: GATE-07 PARTIAL** (vedi `phase-log.md`, voce GATE-07; [gate-07](contract/gate-07.md)).
-Gate invariati.
+**Fase 07 chiusa: GATE-07 PASS** sul branch `task/07-gate`, non ancora in `main` (vedi `phase-log.md`, voci
+GATE-07; [gate-07](contract/gate-07.md)). Gate invariati.
 
 - Precedenze e unità validate: test, sonde in più, misura sui pixel, corpus essenziale.
-- Due lacune nell'applicazione: le distanze tra stanghette non arrivano ai tipi con segno, con parentesi o
-  annotati (D1), e lo spessore dei riquadri arriva solo a rehearsal mark e `TextScript` (D2).
-- ADR-0017 resta proposto fino al nuovo giudizio. La fase 08 non è iniziata.
-- Prossimo: correzione di D1 e D2 e nuovo giudizio, o deroga; solo su richiesta esplicita.
+- Prima esecuzione PARTIAL: le distanze tra stanghette non arrivavano ai tipi con segno, con parentesi o
+  annotati (D1), e lo spessore dei riquadri solo a rehearsal mark e `TextScript` (D2). Corretti su richiesta
+  dell'utente, insieme alla doppia linea sotto il segno (D3), emersa al nuovo giudizio.
+- ADR-0017 accettata. Margine sulla soglia M7 ridotto: fino a +24,0 % contro 25 %.
+- Prossimo: integrazione in `main`, poi fase 08; solo su richiesta esplicita.

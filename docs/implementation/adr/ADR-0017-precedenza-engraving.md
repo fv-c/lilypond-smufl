@@ -1,6 +1,6 @@
 # ADR-0017 — Precedenza e applicazione di `engravingDefaults`
 
-Stato: proposto (task 07.02, 2026-12-25; punto 2 esteso nel 07.03, 2026-12-26)
+Stato: accettato (GATE-07, 2026-12-26; proposta nel task 07.02, punto 2 esteso nel 07.03)
 
 ## Contesto e vincoli
 
@@ -58,6 +58,8 @@ Esperimenti su entrambe le versioni:
 6. `textFontFamily` non si applica.
 7. **I tagli addizionali non superano quelli di LilyPond** (scelta dell'utente, 2026-12-25, su
    raccomandazione): il font può accorciarli, non allungarli.
+8. **Stanghette.** Il tipo si riconosce dal nome senza ciò che segue `-`, che LilyPond non disegna.
+   `segno-kern` non dipende dal tipo (GATE-07).
 
 ## Impatto su API, compatibilità, sicurezza e licenze
 
@@ -68,11 +70,12 @@ Esperimenti su entrambe le versioni:
 - Sicurezza: i valori vengono dal profilo, già validato; qui sono solo numeri filtrati per intervallo.
   I dati generati si leggono con `smufl-profile:load`, senza `eval`.
 - Licenze: nessun dato nuovo di terzi.
-- Tempo: margine M7 sotto un punto (07.02, «Costo»).
+- Tempo: margine M7 tra 1 e 2,6 punti ([GATE-07](../contract/gate-07.md#tempo)).
 
 ## Test e criteri di revisione
 
 `tests/test_engraving.py` (`AdapterDataTest`, `AppliedTest`) e `tools/engraving_check.py applied`.
 Da rivedere se: una versione di LilyPond copia le definizioni nei contesti (cadrebbe la regola per
 identità: `AppliedTest` fallirebbe); il supporto nativo (fase 10) permette default di layout veri; il
-07.03 trova interferenze che rendono un valore del font inapplicabile.
+07.03 trova interferenze che rendono un valore del font inapplicabile; una versione aggiunge oggetti di
+testo o proprietà delle stanghette (due test lo segnalano).

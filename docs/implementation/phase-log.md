@@ -3233,3 +3233,38 @@ Prossimo passo consentito: il gate della fase 07, solo su richiesta esplicita.
 ### Prossimo task autorizzato
 
 Nessuno. Correzione di D1 e D2 con nuovo giudizio, o deroga, poi merge, push e fase 08: da autorizzare.
+
+## GATE-07 — Correzione e nuovo giudizio (2026-12-26)
+
+Autorizzato dall'utente («Sì», alla domanda «Correggo le due lacune e rigiudico il gate?»). **Non
+autorizzati:** push, merge, fase 08. Aggiorna la voce precedente. Rapporto:
+[gate-07](contract/gate-07.md#nuovo-giudizio).
+
+- **Stato: PASS.** Gate e tre task PASS. Nessuna deroga, soglie invariate. ADR-0017 accettata.
+- **Commit:** `32c5ce1` (D1, D2), `6cce2b0` (D3, emersa nel rifare le prove), poi quello di questa voce.
+  Nessun push.
+- **File:** `adapter/ly/smufl/engraving.scm`, `engraving-schema-1.scm`, `engraving.smufl.scm` (generato);
+  `data/mapping/engraving-defaults.json`; `tools/engraving_check.py`; `tests/test_engraving.py`;
+  `corpus/engraving/` (`music.ily`, `defaults.ly`, `magnified.ly`); contratti 07.01–07.03, ADR-0017 e indice,
+  rapporto, `ROADMAP.md`, registro.
+- **Decisioni:** i nomi delle stanghette si confrontano senza ciò che segue `-`; i riquadri vanno agli
+  oggetti delle istruzioni testuali, con gli esclusi elencati nei test; `segno-kern` prende
+  `barlineSeparation`. Le proprietà lasciate a LilyPond sono nel rapporto, «Censimento».
+- **Test nuovi, visti fallire prima:** ogni stanghetta definita da LilyPond; ogni `kern`, spessore o `gap`
+  letto da `bar-line.scm` in tabella; ogni oggetto che stampa testo deciso; riquadri nei dodici oggetti.
+
+| Comando (su `6cce2b0`) | Exit | Esito |
+|---|---|---|
+| `PYTHONPATH=src python3 -m unittest discover -s tests` | 0 | 602 test OK, nessuno saltato |
+| copia pulita senza `.cache`; soli binari con `SMUFL_REQUIRE_LILYPOND=1` | 0 / 0 | 602 OK, 103 saltati; 80 OK, 8 saltati |
+| `engraving_check.py check`; `applied` | 0 / 0 | 16 casi; 30 esecuzioni; 0 problemi |
+| `layout_check.py check`, `gaps`, `images` con confronto | 0 | 0 problemi; 6 gap × 2; 6 immagini identiche |
+| `baseline.py verify`; `verify --with-adapter` | 0 / 0 | 24 output ciascuno, 0 problemi |
+| gli altri controlli della voce precedente (adapter, anchor, collision, registration, output, profili, core, mapping, copertura, IR, metriche, inventario, richieste) | 0 | identici o 0 problemi |
+| `adapter_check.py bench --repeat 11`, alternato prima e dopo, due giri, più uno nella sequenza | 0 | adapter acceso: prima +21,4/+22,1 %, dopo +22,4/+24,0 %; soglia M7 25 % |
+| prove del gate non versionate: corpus essenziale (60 casi), pixel, precedenze, immagine delle stanghette; comando di riproduzione prima e dopo | 0 | come nel rapporto |
+
+**Rischi:** margine M7 tra 1 e 2,6 punti (O5 del rapporto). Contatto di O2 invariato. **Non verificato:**
+2.24, altre piattaforme, LilyPond arm64, revisione di un incisore, CI (nessun push).
+
+Prossimo task: nessuno autorizzato. Merge in `main`, push e fase 08 restano da autorizzare.
