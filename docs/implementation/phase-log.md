@@ -3338,3 +3338,24 @@ font, presenti e assenti, confrontati con ciò che il core dice del font (in loc
   fase 08.
 
 Prossimo task consentito: 08.02, solo su richiesta esplicita; non eseguito.
+
+## 08.01: push del branch ed esito della CI (2026-12-26)
+
+Autorizzato dall'utente («Sì», alla domanda sul push di `task/08.01-glifi`, con i commit di GATE-07, per la
+verifica della CI). **Non autorizzati:** merge, PR, 08.02, gate di fase.
+
+- **Push:** `task/08.01-glifi` fino a `27376f2`, ramo nuovo su `origin`. Sostituisce «nessun push» e «CI non
+  eseguita» delle voci di GATE-07 e del 08.01, che restano come registro.
+- **CI:** [run 51974444856](https://github.com/fv-c/lilypond-smufl/actions/runs/51974444856) su `27376f2`,
+  **verde, 13 job su 13, al primo tentativo**.
+- **Job `lilypond`:** 90 test OK, 9 saltati (font fissati non in cache: 7 in `tests.test_adapter`, 2 in
+  `tests.test_glyphs`); superati i test del 08.01 con i font sintetici; `baseline.py verify --with-adapter`
+  24 output, 0 problemi.
+- **Job `core`:** 622 test OK in tutte le 12 combinazioni, Python 3.10–3.14; saltati 118 (Ubuntu e macOS) e
+  121 (Windows).
+- **Non coperto in CI:** `examples/glyphs.ly` e i simboli specialistici con Bravura, Leland e Petaluma, e il
+  benchmark di M7, che restano quelli locali.
+- **Stato:** 08.01 PASS e GATE-07 PASS, invariati. La fase 08 non è PASS.
+- **Revisione:** questa voce cambia solo il registro ed è un commit locale sul branch.
+
+Prossimo passo consentito: il merge in `main` se autorizzato; 08.02 solo su richiesta esplicita.
