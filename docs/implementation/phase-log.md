@@ -3166,3 +3166,17 @@ autorizzati:** merge, PR, gate di fase, task successivi.
 - **Revisione:** questa voce cambia solo il registro ed è un commit locale sul branch.
 
 Prossimo passo consentito: il gate della fase 07, solo su richiesta esplicita.
+
+## 07.03: integrazione in `main` (2026-12-26)
+
+Autorizzata dall'utente («Integra in main», alla domanda su unire `task/07.03-integrazione` in `main` e fare il
+push di `main`, compreso il commit di registro). **Non autorizzati:** PR, gate di fase, task successivi.
+
+- **Integrazione:** `main` (`2344df0`) antenato diretto: avanzamento fast-forward fino al commit di questa voce,
+  senza cambiare branch (`git fetch . task/07.03-integrazione:main`), poi `git push origin main`. Il branch su
+  `origin` resta a `cc4731a`.
+- **CI:** verde sul branch a `cc4731a` (voce precedente); da allora cambiano soli file Markdown. Gira di nuovo
+  sul push di `main`.
+- **Stato del 07.03:** PASS, invariato. La fase 07 resta aperta: manca il gate.
+
+Prossimo passo consentito: il gate della fase 07, solo su richiesta esplicita.
