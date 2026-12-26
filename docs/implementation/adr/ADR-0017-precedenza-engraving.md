@@ -1,6 +1,6 @@
 # ADR-0017 — Precedenza e applicazione di `engravingDefaults`
 
-Stato: proposto (task 07.02, 2026-12-25)
+Stato: proposto (task 07.02, 2026-12-25; punto 2 esteso nel 07.03, 2026-12-26)
 
 ## Contesto e vincoli
 
@@ -21,7 +21,10 @@ Esperimenti su entrambe le versioni:
 - `\tweak` scrive nei dati mutabili del grob (`ly:grob-property-data`), distinti da
   `ly:grob-basic-properties`;
 - `\magnifyStaff` scrive nel contesto `d × fattore` (`d × max(1, fattore)` per lo spessore del rigo);
-  `\magnifyMusic` scrive valori propri;
+  `\magnifyMusic` scrive valori propri per lunghezze e travature, e `d × max(1, fattore)` per ciò che
+  non lascia rimpicciolire (`Stem.thickness`, `line-thickness` e `thickness` delle legature), dove `d`
+  è ciò che trova. Lasciato a LilyPond, quel numero veniva contato nelle linee di rigo del font: dentro
+  il passo i gambi risultavano più spessi che fuori (07.03);
 - `before-line-breaking` non è definita in nessuno dei grob interessati ed è letta per ogni grob dopo
   l'interpretazione della musica e prima del layout.
 
@@ -41,7 +44,13 @@ Esperimenti su entrambe le versioni:
 1. **Un solo aggancio per grob**, `before-line-breaking`, che scrive con `ly:grob-set-property!`: mai
    nel contesto, quindi i comandi `magnify` non incontrano nulla di nuovo.
 2. **Precedenza per identità**: il font sostituisce solo la definizione distribuita da LilyPond; il
-   fattore di `\magnifyStaff` è riconosciuto e conservato.
+   fattore di `\magnifyStaff` è riconosciuto e conservato. Lo stesso per `\magnifyMusic` sulle
+   proprietà che non riduce (scelta dell'utente, 2026-12-26): vale il font se la definizione è
+   `d × max(1, m)`, dove `m` è la misura delle teste dell'oggetto rispetto al rigo, diversa da 1 (tolto il
+   corpo che la definizione dà alle notine). Il
+   solo caso ambiguo è chi scrive proprio quel numero su teste di misura diversa dal rigo. Scartati:
+   riconoscere il numero ovunque (toglierebbe all'utente la scelta di 1,3 sulle note normali) e
+   ridefinire `\magnifyMusic`.
 3. **Intervalli nei dati**, non nel codice; fuori intervallo il valore si ignora con un avviso.
 4. **Dati generati** dalla tabella del 07.01 (`python3 -m smufl_core engraving`), con schema: una sola
    fonte per core, adapter e, in futuro, supporto nativo.

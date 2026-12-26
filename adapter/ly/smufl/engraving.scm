@@ -3,9 +3,11 @@
 ;;; A property takes the value of the font only where its definition is the one that
 ;;; LilyPond ships. Whatever anyone else wrote wins: \override before or after the font
 ;;; is switched on, \tweak, \once, a context definition, and what LilyPond itself sets
-;;; for grace notes, cue voices, ancient notation and \magnifyMusic. The one exception
-;;; is \magnifyStaff, which multiplies the definition: the factor is kept and the
-;;; value of the font takes the place of the definition that was multiplied.
+;;; for grace notes, cue voices, ancient notation and \magnifyMusic. There are two
+;;; exceptions, where a command writes the number of LilyPond multiplied: the factor is
+;;; kept and the value of the font takes the place of the number. \magnifyStaff does it
+;;; with what it scales; \magnifyMusic with what it does not let shrink (stems, slurs,
+;;; ties), where the number is told from someone's by the size of the note heads.
 ;;;
 ;;; The values are set on the grob, never in a context: \magnifyStaff and \magnifyMusic
 ;;; multiply what they find in the context, and fail on anything but a number (2.26.0).
@@ -14,7 +16,8 @@
 ;;;
 ;;; Loaded by smufl.ily after adapter.scm and units.scm. Internal: nothing public.
 
-;; grob -> ((PROPERTY CANDIDATE ...) ...), a CANDIDATE being #(KEY UNIT WHEN MAGNIFY),
+;; grob -> ((PROPERTY CANDIDATE ...) ...), a CANDIDATE being
+;; #(KEY UNIT WHEN MAGNIFY-STAFF MAGNIFY-MUSIC),
 ;; in the order in which the properties are to be set; #f until loaded
 (define smufl::engraving-targets #f)
 (define smufl::engraving-ranges (make-hash-table 41))  ; key -> (LOW . HIGH), staff spaces
@@ -41,8 +44,10 @@
                        (more (list-tail target 4))
                        (when (smufl::field 'when more))
                        (magnify (smufl::field 'magnify-staff more))
+                       (music (smufl::field 'magnify-music more))
                        (candidate (vector key (list-ref target 3)
-                                          (and when (map car when)) (and magnify (car magnify))))
+                                          (and when (map car when)) (and magnify (car magnify))
+                                          (and music (car music))))
                        (properties (hashq-ref grobs grob '()))
                        (known (or (assq-ref properties property) '())))
                   ;; a candidate for some bar lines only comes before those for all
@@ -115,6 +120,48 @@
      ((if basic (and shipped (eq? (cdr basic) (cdr shipped))) (not shipped)) 1)
      (magnify (smufl::multiplied grob property (if shipped (cdr shipped) 1) magnify))
      (else #f))))
+
+(define (smufl::first-head grob)
+  ;; A note head of the music that a stem, slur or tie was made for: of a spanner, at its
+  ;; beginning, whose context gave it its values. #f if there is none.
+  (define (first-of object)
+    (let ((found (if (ly:grob-array? object) (ly:grob-array->list object) '())))
+      (and (pair? found) (car found))))
+  (define (head-of column)
+    (first-of (ly:grob-object column 'note-heads #f)))
+  (case (grob::name grob)
+    ((Stem) (head-of grob))
+    ((Slur PhrasingSlur)
+     (let ((columns (ly:grob-object grob 'note-columns #f)))
+       (and (ly:grob-array? columns) (any head-of (ly:grob-array->list columns)))))
+    ((Tie)
+     (let ((head (ly:spanner-bound grob LEFT)))
+       (and (grob::has-interface head 'note-head-interface) head)))
+    ((RepeatTie LaissezVibrerTie)
+     (let ((head (ly:grob-object grob 'note-head #f)))
+       (and (ly:grob? head) head)))
+    (else #f)))
+
+(define (smufl::music-factor grob property)
+  ;; The factor by which \magnifyMusic multiplied the definition that LilyPond ships into
+  ;; the value of PROPERTY of GROB, or #f. It writes max(1, magnification) times what it
+  ;; finds, also where that factor is 1, and makes the notes of another size: the note
+  ;; heads say the magnification, over what the size of their definition (that of grace
+  ;; notes) and of their staff give. So the number of LilyPond on notes that neither the
+  ;; command nor \small and the like resized is someone's.
+  (let* ((basic (assq property (ly:grob-basic-properties grob)))
+         (shipped (assq property (or (assq-ref all-grob-descriptions (grob::name grob)) '())))
+         (head (and basic (number? (cdr basic))
+                    (eq? (ly:grob-property-data grob property) (cdr basic))
+                    (smufl::first-head grob))))
+    (and head
+         (let ((size (- (ly:grob-property head 'font-size 0)
+                        (or (assq-ref (ly:grob-basic-properties head) 'font-size) 0)
+                        (magnification->font-size (ly:staff-symbol-staff-space grob)))))
+           (and (> (abs size) 1e-6)
+                (let ((factor (max 1 (magstep size))))
+                  (and (< (abs (- (cdr basic) (* (if shipped (cdr shipped) 1) factor))) 1e-6)
+                       factor)))))))
 
 ;;; ------------------------------------------------------------------ values
 
@@ -195,13 +242,17 @@
                (value (hashq-ref values (vector-ref candidate 0) #f))
                (bars (vector-ref candidate 2)))
           (if (and value (or (not bars) (member (ly:grob-property grob 'glyph-name) bars)))
-              (let ((factor (smufl::own-factor grob property (vector-ref candidate 3))))
-                (if factor
+              (let* ((factor (smufl::own-factor grob property (vector-ref candidate 3)))
+                     (music (and (not factor) (vector-ref candidate 4)
+                                 (smufl::music-factor grob property))))
+                (if (or factor music)
                     (let ((unit (vector-ref candidate 1)))
                       ;; units counted in staff lines read those of the staff: set first
                       (if (memq unit '(staff-lines curve-middle beam-gap))
                           (let ((staff (ly:grob-object grob 'staff-symbol #f)))
                             (if (ly:grob? staff) (smufl::engrave staff))))
-                      (let ((new (smufl::engraving-value font grob unit value factor)))
+                      (let ((new (smufl::engraving-value font grob unit
+                                                         (if music (* value music) value)
+                                                         (or factor 1))))
                         (if new (ly:grob-set-property! grob property new))))))
               (loop (cdr rest)))))))

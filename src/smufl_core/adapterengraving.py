@@ -43,6 +43,8 @@ def _target(index, target):
         out.append([Symbol("when"), *([glyph] for glyph in target["when"])])
     if "magnifyStaff" in target:
         out.append([Symbol("magnify-staff"), Symbol(target["magnifyStaff"])])
+    if "magnifyMusic" in target:
+        out.append([Symbol("magnify-music"), Symbol(target["magnifyMusic"])])
     return out
 
 

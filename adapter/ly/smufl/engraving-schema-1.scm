@@ -6,8 +6,9 @@
 ; of SMuFL engravingDefaults: `range` are the values that are applied, in staff
 ; spaces; each target is a property of a grob and the unit of units.scm that
 ; gives its value. `when` limits a target to some bar lines; `magnify-staff` says
-; how \magnifyStaff scales the property. Targets of one property are tried in the
-; order of the file, those with `when` first.
+; how \magnifyStaff scales the property, and `magnify-music` how \magnifyMusic
+; writes it again where it does not let it shrink. Targets of one property are
+; tried in the order of the file, those with `when` first.
 
 (smufl-engraving-schema
  (format 1 0)
@@ -57,7 +58,8 @@
    (targets required (args) (rest entries target 8)))
   (target
    (when optional (args) (rest entries bar 16))
-   (magnify-staff optional (args (symbol-of scaled)))))
+   (magnify-staff optional (args (symbol-of scaled)))
+   (magnify-music optional (args (symbol-of scaled)))))
 
  (entries
   (parameter (key (symbol-of parameter)) (args) (rest fields parameter))

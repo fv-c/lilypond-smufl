@@ -135,6 +135,19 @@ class LilyPondTest(unittest.TestCase):
                         self.assertEqual((target["grob"], target["property"]) in multiplied,
                                          target.get("procedureFails") == function)
 
+    def test_magnify_music_marks_the_properties_it_does_not_shrink(self):
+        for version in tool.VERSIONS:
+            share = baseline.binary(version).parents[1] / "share" / "lilypond" / version
+            text = (share / "ly" / "music-functions-init.ly").read_text(encoding="utf-8")
+            body = re.search(r"\(define unshrinkable-props\n.*?\n\s*\)\)", text, re.S).group(0)
+            kept = set(re.findall(r"\(([A-Z]\w+) ([a-z-]+)\)", re.sub(r";.*", "", body)))
+            self.assertIn(("Stem", "thickness"), kept)
+            for key, target in targets():
+                with self.subTest(version=version, key=key, grob=target["grob"],
+                                  property=target["property"]):
+                    self.assertEqual(target.get("magnifyMusic"),
+                                     "grow" if (target["grob"], target["property"]) in kept else None)
+
     def test_what_each_version_does_with_a_procedure_there(self):
         plain = "#(lambda (g) {0})"
         transformer = "#(grob-transformer '{1} (lambda (g old) {0}))"
@@ -322,6 +335,41 @@ class AppliedTest(discovery.Base):
         context = r"\layout { \context { \Staff \override Stem.thickness = #3 } } { c''4 }"
         self.expect({"a context definition": (context, [round(3 * ONE["staffLineThickness"], 3)])},
                     head)
+
+    def test_magnify_music_keeps_the_values_of_the_font(self):
+        r"""\magnifyMusic writes again the numbers of LilyPond for stems, slurs and ties: under
+        1 as they are, over 1 multiplied. They are not someone's: counted in the staff lines
+        of the font they made the stems thicker inside than outside (task 07.03)."""
+        head = self.head(self.one)
+        stem, line = ONE["stemThickness"], ONE["staffLineThickness"]
+        music = r"{ c''4 \magnifyMusic %s { c''4 <c'' e''>4 } c''4 }"
+        user = r"\override Stem.thickness = #2.0 "
+        reduced = r"\new Staff \with { \magnifyStaff #2/3 } { c''4 \magnifyMusic #0.63 { c''4 } }"
+        self.expect({
+            "smaller": (music % "#0.63", [stem] * 4),
+            "larger": (music % "#1.5", [stem, round(1.5 * stem, 3), round(1.5 * stem, 3), stem]),
+            "grace inside": (r"{ \magnifyMusic #0.63 { \grace { d''8 } c''4 } }", [stem, stem]),
+            "grace inside, larger": (r"{ \magnifyMusic #1.5 { \grace { d''8 } c''4 } }",
+                                     [round(1.5 * stem, 3)] * 2),
+            # outside the command the small heads of grace notes say nothing of it
+            "number of LilyPond on a grace note": (
+                r"{ \grace { \override Stem.thickness = #1.3 d''8 } c''4 }", [round(1.3 * line, 3)] * 2),
+            "on a reduced staff": (reduced, [round(1.5 * stem, 3)] * 2),
+            "user before": (r"{ " + user + r"\magnifyMusic #0.63 { c''4 } }", [round(2 * line, 3)]),
+            "user inside": (r"{ \magnifyMusic #0.63 { " + user + r"c''4 } }", [round(2 * line, 3)]),
+            # the one value that cannot be told from that of the command: the number of
+            # LilyPond written on notes of another size than their staff
+            "number of LilyPond inside": (
+                r"{ \magnifyMusic #0.63 { \override Stem.thickness = #1.3 c''4 } }", [stem]),
+        }, head)
+
+        curves = (r"{ \magnifyMusic %s { c''4( d'') e''4\( f''\) g''4~ g'' a''4\repeatTie "
+                  r"b''4\laissezVibrer } }")
+        for key, count in (("slurEndpointThickness", 2), ("slurMidpointThickness", 2),
+                           ("tieEndpointThickness", 3), ("tieMidpointThickness", 3)):
+            self.expect({"smaller": (curves % "#0.63", [ONE[key]] * count),
+                         "larger": (curves % "#1.5", [round(1.5 * ONE[key], 3)] * count)},
+                        head, key)
 
     # ---------------------------------------------------------------- scope
 

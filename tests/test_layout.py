@@ -29,7 +29,6 @@ class ConsistencyTest(unittest.TestCase):
     def test_every_gap_has_its_case(self):
         names = [name for _ident, name, _what, _measure in tool.GAPS_FOUND]
         self.assertEqual(sorted(p.stem for p in tool.GAPS.glob("*.ly")), sorted(names))
-        self.assertLessEqual(tool.NEEDS_FONT, set(names))
 
     def test_the_document_lists_the_gaps_and_the_tolerances(self):
         text = DOCUMENT.read_text(encoding="utf-8")
@@ -62,13 +61,10 @@ class LilyPondTest(discovery.Base):
         return tool.Font("synthetic", file, profile_file, values)
 
     def test_every_gap_is_still_there(self):
-        font = self.font()
         for version in tool.VERSIONS:
             for ident, name, _what, measure in tool.GAPS_FOUND:
                 with self.subTest(version=version, gap=ident):
-                    run = tool.gap_run(version, name, self.tmp / version / name,
-                                       font if name in tool.NEEDS_FONT else None,
-                                       engraving_tests.MISSING)
+                    run = tool.compile_(version, tool.GAPS / f"{name}.ly", self.tmp / version / name)
                     there, detail = measure(run)
                     self.assertTrue(there, detail)
 

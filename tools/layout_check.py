@@ -22,7 +22,7 @@ The tolerances, fixed before the first measure:
 * ``font`` against ``glyphs``, so that only the sizes differ:
   - what is printed has the sizes that ``engraving_check.applied`` expects of the metadata
     (0.001 staff spaces), on the full and on the reduced staff; grace notes, cue voice and
-    ``\\magnifyMusic``, which LilyPond sizes for itself, are listed and not judged;
+    ``\\magnifyMusic``, which LilyPond partly sizes for itself, are listed and not judged;
   - two grobs that are not meant to touch (:data:`DESIGNED`) overlap no more than before, by
     more than 0.001 staff spaces;
   - what is apart inside a Beam, BarLine, SpanBar or LedgerLineSpanner stays apart;
@@ -651,29 +651,13 @@ def _gap_grace(run) -> tuple:
     return found == [0.5, 0.384, 0.5], f"beams of 0.5, grace, 0.5 asked: {found}"
 
 
-def _gap_magnify(run) -> tuple:
-    """Stems, slurs and ties inside \\magnifyMusic keep the numbers of LilyPond, counted in
-    the staff lines of the font."""
-    own = small(run)
-    stems = [(round(x1 - x0, 3), i in own) for i, g in enumerate(run.grobs) if g.name == "Stem"
-             for x0, x1, _y0, _y1 in g.of("box")]
-    normal = {w for w, inside in stems if not inside}
-    inside = {w for w, inside in stems if inside}
-    ends = [(round(engraving._curve_end(g)[0], 3), i in own) for i, g in enumerate(run.grobs)
-            if g.name in ("Slur", "Tie")]
-    curves = [sorted({w for w, is_inside in ends if is_inside == which}) for which in (False, True)]
-    return (len(normal) == 1 and len(inside) == 1 and max(inside) > max(normal) + TOLERANCE,
-            f"stems {sorted(normal)} outside, {sorted(inside)} inside; "
-            f"ends of slurs and ties {curves[0]} outside, {curves[1]} inside")
-
-
 def _gap_lines(run) -> tuple:
     found = sorted({round(v, 3) for g in run.grobs for v, _space in
                     engraving._each([g], ("StaffSymbol",), engraving._strokes)})
     return found == [0.1], f"staff lines {found}, 0.13 asked after the first note"
 
 
-GAPS_FOUND = (  # id, file, what it is about, measure; G7 alone needs the adapter and a font
+GAPS_FOUND = (  # id, file, what it is about, measure
     ("G1", "ledger-accidental", "legerLineExtension longer than LilyPond's", _gap_ledger),
     ("G2", "repeat-kern", "barlineSeparation, thinThickBarlineSeparation, "
                           "repeatBarlineDotSeparation in one bar line", _gap_kern),
@@ -681,28 +665,16 @@ GAPS_FOUND = (  # id, file, what it is about, measure; G7 alone needs the adapte
     ("G4", "four-beams", "beamSpacing with four beams or more", _gap_beams),
     ("G5", "grace-beam", "beamThickness on grace notes", _gap_grace),
     ("G6", "lines-mid-music", "staffLineThickness changed during a staff", _gap_lines),
-    ("G7", "magnify-music", "stemThickness inside \\magnifyMusic", _gap_magnify),
 )
-NEEDS_FONT = {"magnify-music"}
-
-
-def gap_run(version, name, out, font=None, allow=None) -> Run:
-    """The case ``name``; with ``font``, through the adapter."""
-    if font is None:
-        return compile_(version, GAPS / f"{name}.ly", out)
-    return compile_(version, GAPS / f"{name}.ly", out, variants(font)["font"],
-                    adapter.glyph_boxes(font.profile), allow)
 
 
 def gaps(keep=None, versions=VERSIONS) -> int:
     missing = 0
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(keep or tmp).resolve()
-        font = pinned("bravura", tmp)
         for version in versions:
             for ident, name, what, measure in GAPS_FOUND:
-                run = gap_run(version, name, base / version / name,
-                              font if name in NEEDS_FONT else None)
+                run = compile_(version, GAPS / f"{name}.ly", base / version / name)
                 there, detail = measure(run)
                 missing += not there
                 print(f"{version} {ident} {name}: {'as recorded' if there else 'NOT REPRODUCED'}; "
