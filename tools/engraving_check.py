@@ -240,6 +240,11 @@ def _beam_thickness(g) -> list:
 
 
 def _beam_gap(g) -> list:
+    # of two whole beams only: a beamlet of a slanted beam begins elsewhere, and the heights
+    # of the left ends of the two would give the slope with the gap
+    starts = [min(numbers[1::2]) for numbers in g.of("polygon")]       # blot, then x y ...
+    if len(starts) == 2 and abs(starts[0] - starts[1]) > 0.1:
+        return []
     ends = _beam_ends(g)
     return [b[0] - a[0] - a[1] for a, b in zip(ends, ends[1:])] if len(ends) == 2 else []
 
