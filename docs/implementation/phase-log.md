@@ -3601,3 +3601,66 @@ fare il push di `main`). **Non autorizzati:** PR, gate di fase.
 - **Stato:** 08.03 PASS, in `main`. La fase 08 resta aperta: manca il gate.
 
 Prossimo passo consentito: il gate della fase 08, solo su richiesta esplicita.
+
+## Fase 08 / GATE-08 — Gate di fase (2026-12-27)
+
+- **Origine:** gate richiesto dall'utente. **Non autorizzati:** push, merge, PR, fase 09.
+- **Revisione:** branch `task/08-gate` da `main` `ed4f92c` (uguale a `origin/main`, CI 52154737063 verde,
+  13 job su 13); i commit del gate toccano solo Markdown.
+- **Stato della fase 08: PARTIAL.** I comandi del progetto passano tutti; la geometria delle famiglie
+  `observed` ha difetti non dichiarati. Nessuna deroga, soglie e tolleranze invariate, nessun difetto corretto.
+- **Documento:** [gate-08](contract/gate-08.md). ADR-0018, 0019 e 0020 restano **proposte**.
+
+### Criteri
+
+| Criterio | Esito | Evidenza |
+|---|---|---|
+| Release candidate per il perimetro dichiarato | **PARTIAL** | D1: gambi mensurali sul lato della testa con Bravura e Leland |
+| Documentata | **PARTIAL** | D3: due limiti superati nel 05.01; D1 e D2 non scritti |
+| Validata su corpus essenziale | PASS | strumenti del progetto e verifica del gate 06 ripetuta |
+| Validata su corpus specialistico | **PARTIAL** | compila, 0 problemi di `specialist_check.py`; D1 e D2 alla misura del gate |
+| Nessuna conformità globale implicita | PASS | matrice e contratti |
+| 08.01 e 08.02 | PASS | suite, esempi, MIDI, diagnostica |
+| 08.03 | **PARTIAL** solo «limitazioni pubbliche» | D1 e D2 non sono nella matrice |
+
+### File
+
+`contract/gate-08.md` (nuovo), `ROADMAP.md`, questo registro. `adapter/`, `data/`, `src/`, `tools/`,
+`tests/`, `corpus/`, `examples/`, `baseline/` non modificati.
+
+### Comandi eseguiti (su `ed4f92c`, Python 3.13.0, `PYTHONPATH=src SMUFL_REQUIRE_LILYPOND=1`)
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `python3 -m unittest discover -s tests -v` | 0 | 654 test OK, nessuno saltato (531 s) |
+| `invariance_check.py --base 5b54fe1` (prima della fase 08) | 0 | 0 diversi |
+| `baseline.py verify`; `verify --with-adapter` | 0 / 0 | 0 problemi |
+| `output_check.py check`, `adapter_check.py check`, `anchor_check.py`, `collision_check.py`, `registration_check.py` | 0 | 0 problemi |
+| `engraving_check.py check` e `applied`, `layout_check.py check` e `gaps`, `profile_cases.py check`, `profile_corpus.py check --lilypond` | 0 | 0 problemi, gap come registrati |
+| `smufl_core verify`, `mapping --check`, `engraving --check`, `glyphnames --check` | 0 | identici |
+| `smufl_mapping.py check`, `smufl_coverage.py reports --check`, `catalog --check`, `cmaps --check` | 0 | identici |
+| `specialist_check.py check`; `matrix --check` | 0 / 0 | 9 file × 3 font × 2 versioni, 0 problemi; restano 29, 131, 73 glifi Emmentaler dichiarati |
+| `ir_golden.py check`, `font_metrics.py report --check`, `lily_inventory.py check`, `corpus_requests.py check` | 0 | 0 problemi |
+| `anchor_check`, `collision_check`, `registration_check` sui 10 file di `corpus/essential/` (comando del [gate 06](contract/gate-06.md)) | 0 | gambi a 0 nei 10 file; a 1 le collisioni di `05-time` e `06-flags-beams`, la registrazione di `02-rests`, `05-time` e `07-dots-scripts-dynamics`: le segnalazioni del gate 06, nessuna nuova |
+| collisioni e registrazione di `05-time` su una riga (`line-width = 400\mm`) | 0 / 0 | 0 problemi |
+| `collision_check` e `registration_check` sui 9 file specialistici | 1 su `noteheads.ly` e `percussion.ly` | non applicabili così come sono; gli altri 7 a 0 |
+| le stesse su copie ridotte dei due file | 1 (collisioni di `noteheads.ly`, Petaluma), 0 il resto | le code di D2 |
+| esempi come documentati, da `git archive`, 5 × 2 versioni | 0 | nessun avviso |
+| confronto MIDI (script del gate) | 0 | 38 confronti, 0 diversi |
+| catalogo dei tre font con `PYTHONHASHSEED` 0 e 4242 (`smufl_core catalog --otf`) | 0 | JSON e Markdown identici |
+| riproduzione di D1 e D2 ([gate-08](contract/gate-08.md#riproduzione-di-d1-e-d2)) | 0 | come nelle tabelle dei difetti |
+| `adapter_check.py bench --repeat 11`, due giri alternati all'adapter di `5b54fe1` (a batteria) | 0 | acceso +23,7 / +23,4 % (2.26.0), +23,2 / +23,5 % (2.27.6); fase 07: +22,2 / +23,2 e +23,3 / +23,0; caricato e non attivo 15,4–16,7 %; soglia 25 % |
+| `gc-times` sul brano del benchmark | 0 | con l'adapter 22 collection prima e dopo la fase 08 (senza: 24 su 2.26.0, 22 su 2.27.6) |
+
+### Rischi, non verificato, lavoro residuo
+
+- **Rischio:** margine di 1,3 punti sulla soglia M7, e il tempo sale a gradini con le collection di Guile.
+  Il corpus specialistico con i font veri non gira in CI.
+- **Non verificato:** 2.24, altre piattaforme, LilyPond arm64, Python diverso dal 3.13, revisione di un
+  incisore, intonazione all'ascolto, CI su questo branch; longa e massima con i font veri alla misura delle
+  collisioni.
+- **Restano:** correggere D1 e D3 e decidere D2 (dichiarare o correggere), poi rigiudicare il gate. Solo su
+  richiesta esplicita.
+
+Prossimo passo consentito: la correzione dei difetti e il nuovo giudizio del gate 08, su richiesta
+esplicita. La fase 09 non è consentita.

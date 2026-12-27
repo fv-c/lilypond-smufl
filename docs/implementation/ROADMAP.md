@@ -270,3 +270,16 @@ verificata su `corpus/specialist/`. Altezze, tempi e MIDI invariati. Fase 08 ape
 | margine sulla soglia M7: fino a +23,4 % e +23,7 % contro 25 %, con un gradino di circa 2,5 punti a 2 MB di distanza | 08.03, «Costo» |
 
 Prossimo: gate della fase 08, solo su richiesta esplicita.
+
+## GATE-08 (2026-12-27)
+
+**Fase 08 non chiusa: GATE-08 PARTIAL**, milestone M2 non raggiunta (vedi `phase-log.md`, voce GATE-08;
+[gate-08](contract/gate-08.md)). Gate invariati.
+
+- Suite e strumenti del progetto a exit 0 su `ed4f92c`; corpus essenziale PASS; 08.01 e 08.02 PASS.
+- D1: con Bravura e Leland i gambi delle teste mensurali stanno sul lato invece che al centro.
+- D2: altri limiti di geometria non dichiarati (teste «fa» di Petaluma, code su teste di stile).
+- D3: due limiti superati nel 05.01.
+- ADR-0018, 0019 e 0020 restano proposte.
+- Prossimo: correzioni e nuovo giudizio, solo su richiesta esplicita. La fase 09 resta non avviata e il suo
+  prerequisito (build da sorgente) resta aperto.
