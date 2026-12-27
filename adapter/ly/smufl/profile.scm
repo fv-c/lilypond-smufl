@@ -27,7 +27,13 @@
     (symbol-length . 64) (integer-digits . 9) (fraction-digits . 4)))
 
 (define (smufl-profile:fail code where)
-  (throw 'smufl-profile code where))
+  ;; A path of keys is kept as a list, innermost first, and joined only here: a valid
+  ;; file has thousands of places and none of them is named (M7, task 08.03).
+  (throw 'smufl-profile code (if (list? where) (smufl-profile:path where) where)))
+
+(define (smufl-profile:path keys)
+  (string-join (map (lambda (key) (if (symbol? key) (symbol->string key) key)) (reverse keys))
+               "/"))
 
 (define (smufl-profile:limit limits key)
   (cdr (assq key limits)))
@@ -236,9 +242,7 @@
 
 ;;; ------------------------------------------------------------------ validation
 
-(define (smufl-profile:join path key)
-  (let ((key (if (symbol? key) (symbol->string key) key)))
-    (if (string-null? path) key (string-append path "/" key))))
+(define (smufl-profile:join path key) (cons key path))
 
 (define (smufl-profile:in-pattern? text pattern)
   ;; 'length, 'chars or #t
@@ -365,7 +369,7 @@
     (if (not (= (cadr found) (vector-ref schema 0)))
         (smufl-profile:fail 'unknown-format "format"))
     (smufl-profile:record (cdr datum) (cdr (assq (vector-ref schema 7) (vector-ref schema 5)))
-                          schema "" (> (caddr found) (vector-ref schema 1)))
+                          schema '() (> (caddr found) (vector-ref schema 1)))
     #t))
 
 ;;; ------------------------------------------------------------------ public
