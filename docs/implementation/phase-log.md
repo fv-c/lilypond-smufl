@@ -3566,3 +3566,24 @@ dopo la correzione. Dopo quel giro sono cambiati solo numeri nei documenti e due
 - **Restano:** push del branch e merge in `main`, da autorizzare; il gate della fase 08.
 
 Prossimo task consentito: gate della fase 08, solo su richiesta esplicita; non eseguito.
+
+## 08.03: push del branch ed esito della CI (2026-12-27)
+
+Autorizzato dall'utente («sì», alla domanda sul push di `task/08.03-percussioni` per la verifica in CI).
+**Non autorizzati:** merge, PR, gate di fase.
+
+- **Push:** `task/08.03-percussioni` fino a `2a8c114`, ramo nuovo su `origin`. Sostituisce «nessun push» e
+  «CI non verificata» della voce del 08.03, che resta come registro.
+- **CI:** [run 52143601880](https://github.com/fv-c/lilypond-smufl/actions/runs/52143601880) su `2a8c114`,
+  **verde, 13 job su 13, al primo tentativo**.
+- **Job `lilypond`:** 108 test OK, 9 saltati (font fissati non in cache: 7 in `tests.test_adapter`, 2 in
+  `tests.test_glyphs`); superati i 7 test di `tests.test_specialist.LilyPondTest` con il font sintetico;
+  `baseline.py verify --with-adapter` 24 output, 0 problemi.
+- **Job `core`:** 654 test OK in tutte le 12 combinazioni, Python 3.10–3.14; saltati 139 (Ubuntu e macOS) e
+  142 (Windows).
+- **Non coperto in CI:** il corpus specialistico ed `examples/composites.ly` con i font veri, i controlli che
+  vogliono quei font (fra cui `layout_check.py`) e il benchmark di M7, che restano quelli locali.
+- **Stato:** 08.03 PASS, invariato. La fase 08 non è PASS.
+- **Revisione:** questa voce cambia solo il registro ed è un commit locale sul branch.
+
+Prossimo passo consentito: il merge in `main` se autorizzato; il gate della fase 08 solo su richiesta esplicita.
