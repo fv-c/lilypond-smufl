@@ -13,7 +13,9 @@ the profile and read by the adapter only when a score asks for one of them by na
 * ``missing``: the names that the metadata declare and the file cannot print, so that the
   adapter can tell them from an unknown name;
 * ``alternates``: for each glyph, the names of its alternates, as ``glyphsWithAlternates`` of
-  the metadata list them.
+  the metadata list them;
+* ``ligatures`` (format 1.1, task 08.03): each ligature of the metadata, with the names of its
+  components in order.
 
 Nothing here has a musical meaning: these glyphs are printed only when asked for by name.
 The schema is ``adapter/ly/smufl/variants-schema-1.scm``.
@@ -69,15 +71,20 @@ def variants_datum(entry, catalog):
         glyphs.append([Symbol(name), codepoint, *parts])
     alternates = [[Symbol(base), *([Symbol(a.name)] for a in m.alternates[base])]
                   for base in sorted(m.alternates) if reg.NAME.fullmatch(base)]
+    ligatures = [[Symbol(name), " ".join(m.ligatures[name].components)]
+                 for name in sorted(m.ligatures)
+                 if reg.NAME.fullmatch(name)
+                 and all(reg.NAME.fullmatch(c) for c in m.ligatures[name].components)]
     return [
         Symbol("smufl-variants"),
-        [Symbol("format"), 1, 0],
+        [Symbol("format"), 1, 1],
         [Symbol("generator"), profile.GENERATOR],
         [Symbol("font"), *([Symbol(k), font[k]] for k in ("sha256", "size", "units-per-em"))],
         [Symbol("metadata"), [Symbol("sha256"), metadata["sha256"]]],
         [Symbol("glyphs"), *glyphs],
         [Symbol("missing"), *missing],
         [Symbol("alternates"), *alternates],
+        [Symbol("ligatures"), *ligatures],
     ]
 
 
@@ -85,7 +92,7 @@ def dumps(datum) -> bytes:
     """Canonical text: one top-level field per line, one entry per line."""
     lines = [HEADER, "(" + str(datum[0])]
     for item in datum[1:]:
-        if item[0] in ("glyphs", "missing", "alternates") and len(item) > 1:
+        if item[0] in ("glyphs", "missing", "alternates", "ligatures") and len(item) > 1:
             lines.append(" (" + str(item[0]))
             lines.extend("  " + sexpr.write(entry) for entry in item[1:])
             lines[-1] += ")"

@@ -254,3 +254,19 @@ font, `\smuflScript` mette un segno qualsiasi. Altezze e MIDI invariati. Fase 08
 | nessuna promessa sull'intonazione all'ascolto: verificato solo il pitch bend scritto | 08.02, «MIDI e intonazione» |
 
 Prossimo: 08.03, solo su richiesta esplicita.
+
+## Task 08.03 (2026-12-27)
+
+Percussioni, segni di più glifi e catalogo ([08.03](contract/08.03-percussioni-compositi.md), ADR-0020
+proposta): arpeggi, trilli, linee di stile trillo, pedale, percento, parentesi, punte delle staffe, longa,
+massima e teste a forme usano il font; `\smuflLigature`; `smufl_core catalog`; matrice di supporto
+verificata su `corpus/specialist/`. Altezze, tempi e MIDI invariati. Fase 08 aperta; gate invariati.
+
+| Per il gate 08 | Fonte |
+|---|---|
+| graffa, basso figurato, diagrammi d'arpa e legature vaticane restano di LilyPond | 08.03, «Limiti» |
+| geometria «observed» per teste, percussioni, parentesi, intavolatura e notazione antica: nessuna misura | [matrice](contract/08.03-matrice.md) |
+| il corpus specialistico con i font veri non gira in CI (font non in cache) | 08.03, «Verifiche» |
+| margine sulla soglia M7: fino a +23,4 % e +23,7 % contro 25 %, con un gradino di circa 2,5 punti a 2 MB di distanza | 08.03, «Costo» |
+
+Prossimo: gate della fase 08, solo su richiesta esplicita.

@@ -6,12 +6,13 @@
 ; codepoints: those come from the profile of the font.
 ;
 ; An element with status geometric, unsupported or composite has no cases here:
-; the adapter leaves it to LilyPond. A case applies when every facet of `when`
+; the adapter leaves it to LilyPond, but for a composite of a note head and a stem,
+; which carries its `recipe` (format 1.1, task 08.03). A case applies when every facet of `when`
 ; has one of the listed values ("*": any). `loss` marks a declared substitute,
 ; `consumes` a glyph that covers its neighbours, `fit` one scaled to a height.
 
 (smufl-mapping-schema
- (format 1 0)
+ (format 1 1)
 
  (limits
   (bytes 262144) (depth 10) (nodes 32768) (list-length 1024)
@@ -25,6 +26,8 @@
  (enums
   (status exact contextual composite geometric fallback unsupported)
   (fit height)
+  (side left right)
+  (vertical up down)
   (facet
    direction duration style notation targetHeight staffLines alterationTable alteration
    role technique melodicDirection custosRegister followedBy repeatUnit))
@@ -38,7 +41,11 @@
    (elements required (args) (rest entries element 1000)))
   (element
    (status required (args (symbol-of status)))
-   (cases optional (args) (rest entries case 16)))
+   (cases optional (args) (rest entries case 16))
+   (recipe optional (args) (rest fields recipe)))
+  (recipe
+   (head required (args (symbol name)))
+   (stem required (args (symbol-of side) (symbol-of vertical))))
   (case
    (when optional (args) (rest entries facet 8))
    (scale optional (args (real 0 16)))

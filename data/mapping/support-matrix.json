@@ -1,0 +1,219 @@
+{
+  "kind": "lilypond-smufl-support-matrix",
+  "formatVersion": "1.0",
+  "note": "Declared by hand. tools/specialist_check.py compiles corpus/specialist and fails if LilyPond does not print what 'prints' says or keeps an Emmentaler glyph that 'limits' does not declare; 'matrix' writes docs/implementation/contract/08.03-matrice.md.",
+  "rows": [
+    {
+      "id": "common-notation",
+      "title": "Common notation (heads, rests, accidentals, clefs, time signatures, flags, dots, scripts, dynamics)",
+      "corpus": [],
+      "prints": ["noteheadBlack", "restQuarter", "accidentalSharp", "gClef", "timeSig4", "flag8thUp", "augmentationDot", "fermataAbove", "dynamicForte"],
+      "mapping": "partial",
+      "geometry": "checked",
+      "semantics": "lilypond",
+      "leftGrobs": ["CodaMark", "MultiMeasureRestNumber", "SegnoMark", "SystemStartBrace", "VoltaBracket", "OttavaBracket", "ClefModifier", "TupletNumber"],
+      "note": "Verified on corpus/essential by tools/adapter_check.py and by the checks of contracts 05.01 to 07.03. The grobs that keep Emmentaler there are its LEFT set."
+    },
+    {
+      "id": "head-styles",
+      "title": "Note head styles (diamond, cross, circle, slash, harmonic, mensural, petrucci, baroque)",
+      "corpus": ["noteheads.ly"],
+      "prints": ["noteheadDiamondBlack", "noteheadDiamondWhite", "noteheadDiamondHalf", "noteheadDiamondWhole", "noteheadCircleX", "noteheadXBlack", "noteheadXHalf", "noteheadXWhole", "noteheadSlashHorizontalEnds", "noteheadSlashWhiteHalf", "noteheadSlashWhiteWhole", "noteheadDoubleWholeSquare", "mensuralNoteheadMinimaWhite", "mensuralNoteheadSemiminimaWhite", "mensuralWhiteSemibrevis", "mensuralWhiteBrevis", "mensuralNoteheadSemibrevisBlack", "mensuralBlackBrevis"],
+      "mapping": "partial",
+      "geometry": "observed",
+      "semantics": "lilypond",
+      "limits": [
+        {"grob": "NoteHead", "emmentaler": ["noteheads.s0triangle", "noteheads.s1triangle", "noteheads.s2triangle"], "reason": "The triangles of SMuFL have another orientation and straight sides (fallback in the mapping)."},
+        {"grob": "NoteHead", "emmentaler": ["noteheads.s0harmonic"], "reason": "The breve of style harmonic-mixed has no case in the mapping."}
+      ]
+    },
+    {
+      "id": "shape-notes",
+      "title": "Shape notes (Aiken, Sacred Harp, Southern Harmony, Funk, Walker)",
+      "corpus": ["noteheads.ly"],
+      "prints": ["noteShapeArrowheadLeftWhite", "noteShapeDiamondBlack", "noteShapeDiamondWhite", "noteShapeIsoscelesTriangleBlack", "noteShapeIsoscelesTriangleWhite", "noteShapeKeystoneBlack", "noteShapeMoonBlack", "noteShapeMoonLeftBlack", "noteShapeMoonLeftWhite", "noteShapeMoonWhite", "noteShapeQuarterMoonBlack", "noteShapeRoundBlack", "noteShapeRoundWhite", "noteShapeSquareBlack", "noteShapeSquareWhite", "noteShapeTriangleLeftBlack", "noteShapeTriangleRightBlack", "noteShapeTriangleRightWhite", "noteShapeTriangleRoundBlack", "noteShapeTriangleRoundLeftBlack", "noteShapeTriangleRoundLeftWhite", "noteShapeTriangleRoundWhite", "noteShapeTriangleUpBlack", "noteShapeTriangleUpWhite"],
+      "mapping": "partial",
+      "geometry": "observed",
+      "semantics": "lilypond",
+      "limits": [
+        {"grob": "NoteHead", "emmentaler": ["noteheads.d1doWalker", "noteheads.d1reWalker", "noteheads.d2doWalker", "noteheads.u2doFunk", "noteheads.u2reFunk"], "reason": "SMuFL has no glyph of these shapes turned by the stem direction (fallback in the mapping)."}
+      ]
+    },
+    {
+      "id": "longa-maxima",
+      "title": "Longa and maxima",
+      "corpus": ["noteheads.ly"],
+      "prints": ["noteheadDoubleWhole", "mensuralBlackLonga", "mensuralBlackMaxima", "mensuralNoteheadLongaBlack", "mensuralNoteheadLongaBlackVoid", "mensuralNoteheadLongaWhite", "mensuralNoteheadMaximaBlack", "mensuralNoteheadMaximaBlackVoid", "mensuralNoteheadMaximaWhite", "mensuralWhiteLonga", "mensuralWhiteMaxima"],
+      "mapping": "full",
+      "geometry": "tested",
+      "semantics": "lilypond",
+      "note": "Where the font has no head with a stem, the head is composed with a stem of the thickness of the font, as long as the ink of LilyPond."
+    },
+    {
+      "id": "percussion-heads",
+      "title": "Percussion clef and heads of drum staves, ghost notes",
+      "corpus": ["percussion.ly"],
+      "prints": ["unpitchedPercussionClef1", "noteheadXBlack", "noteheadCircleX", "noteheadDiamondBlack", "accidentalParensLeft", "accidentalParensRight"],
+      "mapping": "partial",
+      "geometry": "observed",
+      "semantics": "lilypond",
+      "limits": [
+        {"grob": "NoteHead", "emmentaler": ["noteheads.s2triangle"], "reason": "The triangle of SMuFL has another orientation and straight sides (fallback in the mapping)."}
+      ]
+    },
+    {
+      "id": "percussion-signs",
+      "title": "Stopped, open and half-open signs",
+      "corpus": ["percussion.ly"],
+      "prints": ["pictOpen", "pictOpenRimShot", "stringsHarmonic"],
+      "mapping": "partial",
+      "geometry": "observed",
+      "semantics": "score",
+      "limits": [
+        {"grob": "Script", "emmentaler": ["scripts.open", "scripts.stopped"], "reason": "LilyPond does not say what they mean: \\tweak smufl-technique chooses the glyph."},
+        {"grob": "Script", "emmentaler": ["scripts.halfopen"], "reason": "The stroke of SMuFL is vertical (fallback in the mapping)."}
+      ]
+    },
+    {
+      "id": "arpeggio",
+      "title": "Arpeggios",
+      "corpus": ["lines.ly"],
+      "prints": ["wiggleArpeggiatoUp", "wiggleArpeggiatoDown", "wiggleArpeggiatoUpArrow", "wiggleArpeggiatoDownArrow"],
+      "mapping": "full",
+      "geometry": "tested",
+      "semantics": "lilypond",
+      "note": "Bracket and parenthesis arpeggios are drawn by LilyPond."
+    },
+    {
+      "id": "trill-lines",
+      "title": "Trills and lines of style trill (glissando, text spanner)",
+      "corpus": ["lines.ly"],
+      "prints": ["ornamentTrill", "wiggleTrill"],
+      "mapping": "full",
+      "geometry": "tested",
+      "semantics": "lilypond",
+      "note": "Zigzag, dashed and dotted lines are drawn by LilyPond."
+    },
+    {
+      "id": "percent-repeats",
+      "title": "Percent and double percent repeats",
+      "corpus": ["lines.ly"],
+      "prints": ["repeat1Bar", "repeat2Bars"],
+      "mapping": "full",
+      "geometry": "tested",
+      "semantics": "lilypond",
+      "note": "A score that changes the sizes of the sign keeps the drawing of LilyPond. Slashes of beat repeats and tremolos are drawn."
+    },
+    {
+      "id": "pedals",
+      "title": "Piano pedal marks",
+      "corpus": ["composites.ly"],
+      "prints": ["keyboardPedalPed", "keyboardPedalUp"],
+      "mapping": "full",
+      "geometry": "tested",
+      "semantics": "lilypond",
+      "note": "Sostenuto and una corda are words, in the text font; brackets are drawn."
+    },
+    {
+      "id": "system-delimiters",
+      "title": "System delimiters",
+      "corpus": ["composites.ly", "lines.ly"],
+      "prints": ["bracketTop", "bracketBottom"],
+      "mapping": "partial",
+      "geometry": "observed",
+      "semantics": "lilypond",
+      "limits": [
+        {"grob": "SystemStartBrace", "emmentaler": ["brace*"], "reason": "The brace of SMuFL is one glyph to stretch, with alternates for its sizes: not implemented."}
+      ]
+    },
+    {
+      "id": "parentheses",
+      "title": "Parentheses of notes and of the pitch of a trill",
+      "corpus": ["lines.ly", "percussion.ly"],
+      "prints": ["accidentalParensLeft", "accidentalParensRight"],
+      "mapping": "full",
+      "geometry": "observed",
+      "semantics": "lilypond"
+    },
+    {
+      "id": "tablature",
+      "title": "Tablature",
+      "corpus": ["tablature.ly"],
+      "prints": ["6stringTabClef", "noteheadDiamondWhite"],
+      "mapping": "partial",
+      "geometry": "observed",
+      "semantics": "lilypond",
+      "note": "TabStaff sets the stencil of its clef: \\smuflStaffUse in the TabStaff context. Fret numbers are text.",
+      "limits": [
+        {"grob": "StringNumber", "emmentaler": ["two"], "reason": "Digits of string numbers are text of LilyPond."}
+      ]
+    },
+    {
+      "id": "figured-bass",
+      "title": "Figured bass",
+      "corpus": ["figured-bass.ly"],
+      "prints": [],
+      "byName": ["figbass0", "figbass1", "figbass2", "figbass3", "figbass4", "figbass5", "figbass6", "figbass7", "figbass8", "figbass9", "figbassFlat", "figbassNatural", "figbassSharp", "figbassPlus"],
+      "mapping": "none",
+      "geometry": "lilypond",
+      "semantics": "none",
+      "limits": [
+        {"grob": "BassFigure", "emmentaler": ["accidentals.flat.figbass", "accidentals.sharp.figbass", "fattened.fixedwidth.five", "fattened.fixedwidth.four.alt", "fattened.fixedwidth.seven.alt", "fattened.fixedwidth.six", "fattened.fixedwidth.three", "fattened.fixedwidth.two", "plus"], "reason": "Figures are a markup of LilyPond, not replaced."}
+      ]
+    },
+    {
+      "id": "harp-pedals",
+      "title": "Harp pedal diagrams",
+      "corpus": ["harp-pedals.ly"],
+      "prints": [],
+      "byName": ["harpPedalRaised", "harpPedalCentered", "harpPedalLowered", "harpPedalDivider"],
+      "mapping": "none",
+      "geometry": "lilypond",
+      "semantics": "none",
+      "note": "LilyPond draws the diagram with lines and boxes: there is no Emmentaler glyph to replace."
+    },
+    {
+      "id": "vaticana",
+      "title": "Vaticana chant",
+      "corpus": ["ancient.ly"],
+      "prints": ["chantPunctum", "chantCclef"],
+      "mapping": "partial",
+      "geometry": "observed",
+      "semantics": "lilypond",
+      "limits": [
+        {"grob": "NoteHead", "emmentaler": ["noteheads.svaticana.lpes", "noteheads.svaticana.punctum", "noteheads.svaticana.upes"], "reason": "The ligature engraver sets the stencil of the heads inside \\[ \\] after the adapter."}
+      ]
+    },
+    {
+      "id": "mensural",
+      "title": "Mensural and Petrucci notation",
+      "corpus": ["ancient.ly"],
+      "prints": ["mensuralCclefPetrucciPosMiddle", "mensuralGclefPetrucci", "mensuralRestBrevis", "mensuralRestSemibrevis", "mensuralRestMinima", "mensuralRestSemiminima", "mensuralRestFusa", "mensuralProlation6", "mensuralWhiteLonga", "mensuralWhiteBrevis", "mensuralWhiteSemibrevis", "mensuralNoteheadMinimaWhite", "mensuralNoteheadSemiminimaWhite"],
+      "mapping": "partial",
+      "geometry": "observed",
+      "semantics": "lilypond",
+      "limits": [
+        {"grob": "Flag", "emmentaler": ["flags.mensurald03"], "reason": "SMuFL has no mensural flags (unsupported in the mapping)."}
+      ]
+    },
+    {
+      "id": "kievan",
+      "title": "Kievan notation",
+      "corpus": ["ancient.ly"],
+      "prints": ["kievanCClef", "kievanNoteWhole", "kievanNoteHalfStaffLine", "kievanNoteQuarterStemDown"],
+      "mapping": "full",
+      "geometry": "observed",
+      "semantics": "lilypond"
+    },
+    {
+      "id": "microtones",
+      "title": "Microtonal accidentals of the tables of LilyPond",
+      "corpus": ["microtones.ly"],
+      "prints": ["accidentalQuarterToneFlatStein", "accidentalQuarterToneSharpStein", "accidentalThreeQuarterTonesFlatZimmermann", "accidentalThreeQuarterTonesSharpStein"],
+      "mapping": "full",
+      "geometry": "tested",
+      "semantics": "lilypond",
+      "note": "Contract 08.02: tables of the user, signs by name and declared techniques."
+    }
+  ]
+}

@@ -77,8 +77,9 @@ def declared_gone(names):
     return {n: GONE[n] for n in names}
 
 
-def make_font(case, folder, family, cff, standard, own, alternates, gone=()):
-    """A font file, its metadata, its profile and its variants in ``folder``."""
+def make_font(case, folder, family, cff, standard, own, alternates, gone=(), ligatures=None):
+    """A font file, its metadata, its profile and its variants in ``folder``; ``ligatures`` is
+    name of a glyph of ``own`` -> names of its components."""
     registry = case.catalog().registry
     shapes = {**standard, **{name: box for name, (_code, box) in own.items()}}
     codes = {**{n: registry.glyphs[n].codepoint for n in standard},
@@ -97,7 +98,9 @@ def make_font(case, folder, family, cff, standard, own, alternates, gone=()):
         "optionalGlyphs": {n: {"codepoint": f"U+{code:04X}"} for n, code in declared.items()},
         "glyphsWithAlternates": {base: {"alternates": [{"name": n, "codepoint": f"U+{every[n]:04X}"}
                                                        for n in names]}
-                                 for base, names in alternates.items()}}).encode())
+                                 for base, names in alternates.items()},
+        **({"ligatures": {n: {"codepoint": f"U+{codes[n]:04X}", "componentGlyphs": list(parts)}
+                          for n, parts in ligatures.items()}} if ligatures else {})}).encode())
     entry = fc.FontCache(case.catalog()).load(font, meta)
     path = case.put(f"{folder}/font.smufl.scm", profile.generate(entry, case.catalog()))
     case.put(f"{folder}/font.variants.scm", variantsfile.generate(entry, case.catalog()))

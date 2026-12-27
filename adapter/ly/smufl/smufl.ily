@@ -9,9 +9,10 @@
 %% MIDI never change.
 %%   \smuflGlyph "U+E050"                        a glyph by its codepoint
 %%   \smuflAlternate "gClef" "gClefSmall"        an alternate that the font declares
+%%   \smuflLigature #'("gClef" "noteheadBlack")  the ligature of these, else side by side
 %%   \smuflWithFont \leland ...                   in this markup, this font
 %%   \smuflWithFont #(list leland bravura) ...   the first of these that has the glyph
-%% The glyphs that a font adds to SMuFL and its alternates are in a variants file next to
+%% The glyphs that a font adds to SMuFL, its alternates and ligatures are in a variants file next to
 %% the profile, bravura.variants.scm for bravura.smufl.scm, written once by
 %%   python3 -m smufl_core variants Bravura.otf --metadata bravura_metadata.json -o bravura.variants.scm
 %% and read only when a score asks for one of them.
@@ -91,9 +92,10 @@
 #(define smufl::outlines-loaded #f)     % outlines.scm, read with the svg backend only
 #(define smufl::glyphs-loaded #f)       % glyphs.scm, read for what the profile cannot answer
 #(define smufl::alterations-loaded #f)  % alterations.scm, read for microtonal tables only
+#(define smufl::composite-loaded #f)    % composite.scm, read for signs of several pieces
 #(define smufl::module (current-module))  % where the code goes, also while typesetting
 #(define smufl::compile-warnings 0)     % warning level of the compiler; a test raises it
-%% PARTS: what else to read, of glyphs and alterations
+%% PARTS: what else to read, of glyphs, alterations and composite
 #(define (smufl::load-code . parts)
    (define (forms file)
      (call-with-input-file (string-append smufl::directory "/" file)
@@ -123,7 +125,11 @@
    (if (and (memq 'alterations parts) (not smufl::alterations-loaded))
        (begin
          (compile-here (forms "alterations.scm"))
-         (set! smufl::alterations-loaded #t))))
+         (set! smufl::alterations-loaded #t)))
+   (if (and (memq 'composite parts) (not smufl::composite-loaded))
+       (begin
+         (compile-here (forms "composite.scm"))
+         (set! smufl::composite-loaded #t))))
 
 #(define (smufl::of-glyphs name)
    (smufl::load-code 'glyphs)
@@ -131,6 +137,10 @@
 
 #(define (smufl::of-alterations name)
    (smufl::load-code 'alterations)
+   (module-ref smufl::module name))
+
+#(define (smufl::of-composite name)
+   (smufl::load-code 'composite)
    (module-ref smufl::module name))
 
 smuflSet =
@@ -256,6 +266,22 @@ for the glyph @var{base}; the font is chosen as for @code{\\smuflGlyph}. Without
          ((smufl::of-glyphs 'smufl::markup-alternate) fonts layout base alternate font-size)
          (begin
            (ly:warning "smufl: \\smuflAlternate: no font for ~a" base)
+           empty-stencil))))
+
+#(define (smufl-components? x)
+   (and (list? x) (<= 2 (length x) 32) (every string? x)))
+
+#(define-markup-command (smuflLigature layout props components) (smufl-components?)
+   #:category music
+   #:properties ((font-size 0) (smufl-font #f))
+   "Print the ligature that the SMuFL font declares for the glyphs named in
+@var{components}, in this order; a font that declares none prints them side by side, each
+by its width. The font is chosen as for @code{\\smuflGlyph}."
+   (let ((fonts (smufl::chain layout smufl-font)))
+     (if (pair? fonts)
+         ((smufl::of-glyphs 'smufl::markup-ligature) fonts layout components font-size)
+         (begin
+           (ly:warning "smufl: \\smuflLigature: no font for ~a" (car components))
            empty-stencil))))
 
 %% The stencil of \smuflScript: the glyph, at the size of the script, of the first font of its

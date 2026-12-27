@@ -60,6 +60,7 @@ from . import (adapterengraving as ae, adaptermap as am, build as b, codepoints 
                fontcache as fc, fontmetrics as fm, fontview as fv, ir, manifest as mf, mapping as mp,
                metadata as md, namesfile as nf, outlinefile as of, profile as pf, query as q, resolver as rs, safejson,
                sexpr, units, variantsfile as vf)
+from . import catalogue as cat
 from .diagnostics import DataError, Diagnostic
 
 
@@ -289,6 +290,30 @@ def cmd_coverage(args):
     return 0
 
 
+def cmd_catalog(args):
+    if (args.font is None) == (args.metadata is None):
+        raise UsageError("give --font or --metadata, not both")
+    catalog = b.load_catalog(args.manifest)
+    mapping = mp.load(args.mapping, catalog.registry)
+    if args.font is not None:
+        font_ir = _fixture_ir(args, args.font, catalog)
+        snapshot = fv.load_cmaps().get(args.font) if args.otf is None else None
+    else:
+        font_ir, snapshot = b.font_ir_from_file(args.metadata, catalog), None
+    view = fv.view(font_ir, args.otf, snapshot, args.allow_version_mismatch)
+    document = cat.report(mapping, catalog.registry, font_ir, view)
+    for path, data in ((args.out, cat.dumps(document)),
+                       (args.markdown, cat.markdown(document).encode("utf-8"))):
+        if path:
+            b.write_atomic(path, data)
+            _written(path, data, 0)
+    counts = document["counts"]
+    print(f"{view.name} {view.version}: " + ", ".join(
+        f"{kind} {counts[kind]['profile'] + counts[kind]['variants']} printable, {counts[kind]['none']} not"
+        for kind in ("standard", "own")) + f"; {counts['mapped']} mapped")
+    return 0
+
+
 def _index(args):
     locations = [fd.Location(Path(d)) for d in args.font_dir]
     if args.system:
@@ -447,7 +472,7 @@ def cmd_mapping(args):
         return 0 if same else 1
     b.write_atomic(args.out, data)
     print(f"{args.out}: {len(data)} bytes, sha256 {hashlib.sha256(data).hexdigest()}, "
-          f"mapping format 1.0, {len(table.elements)} elements")
+          f"mapping format 1.1, {len(table.elements)} elements")
     return 0
 
 
@@ -469,7 +494,7 @@ def cmd_variants(args):
     data = vf.generate(entry, catalog)
     b.write_atomic(args.out, data)
     counts = {str(x[0]): len(x) - 1 for x in sexpr.read(data, vf.load_schema().limits)[1:]}
-    print(f"{args.out}: {len(data)} bytes, sha256 {hashlib.sha256(data).hexdigest()}, variants format 1.0, "
+    print(f"{args.out}: {len(data)} bytes, sha256 {hashlib.sha256(data).hexdigest()}, variants format 1.1, "
           f"{counts['glyphs']} glyphs, {counts['missing']} declared but not in the font file, "
           f"{counts['alternates']} glyphs with alternates, {entry.font_ir.metadata.font_name} "
           f"{entry.font_ir.metadata.font_version}")
@@ -534,7 +559,7 @@ def main(argv=None):
     p.add_argument("--font-ir")
     p.add_argument("--catalog")
     p.set_defaults(func=cmd_query)
-    for name, func in (("resolve", cmd_resolve), ("coverage", cmd_coverage)):
+    for name, func in (("resolve", cmd_resolve), ("coverage", cmd_coverage), ("catalog", cmd_catalog)):
         p = sub.add_parser(name)
         p.add_argument("--font", help="id of a versioned fixture")
         p.add_argument("--metadata", help="metadata file of any SMuFL font")
@@ -549,7 +574,7 @@ def main(argv=None):
             p.add_argument("element")
             p.add_argument("context", nargs="*")
         else:
-            p.add_argument("--out", help="JSON report")
+            p.add_argument("--out", help="JSON report" if name == "coverage" else "JSON catalogue")
             p.add_argument("--markdown", help="readable report")
     for name, func in (("fonts", cmd_fonts), ("locate", cmd_locate)):
         p = sub.add_parser(name)

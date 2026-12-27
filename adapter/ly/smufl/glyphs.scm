@@ -1,5 +1,6 @@
 ;;; Glyphs that the profile does not answer for (task 08.01): those that a font adds,
-;;; its alternates, a glyph asked by codepoint, and what is said when there is none.
+;;; its alternates and ligatures (task 08.03), a glyph asked by codepoint, and what is
+;;; said when there is none.
 ;;; Read by smufl.ily at the first request that the profile cannot answer, so that a
 ;;; score that asks only for standard glyphs of its font pays nothing for this.
 ;;;
@@ -56,10 +57,11 @@
 
 (define (smufl::variants-of font) (smufl::variants-file (vector-ref (vector-ref font 8) 0)))
 
-;; Variants of a font: #(OWN BY-CODE ALTERNATES MISSING)
+;; Variants of a font: #(OWN BY-CODE ALTERNATES MISSING LIGATURES)
 ;;   OWN: name -> glyph record, as those of the profile; BY-CODE: codepoint -> the same
 ;;   ALTERNATES: name of a glyph -> the names of its alternates
 ;;   MISSING: names that the metadata declare and the font file does not print
+;;   LIGATURES: ((name component ...) ...), names as text, in the order of the file
 (define (smufl::read-variants font)
   (define source (vector-ref font 8))
   (define file (smufl::variants-of font))
@@ -113,7 +115,9 @@
                          (smufl::field 'alternates fields))
                (for-each (lambda (e) (hashq-set! missing (car e) #t))
                          (smufl::field 'missing fields))
-               (vector own by-code alternates missing)))))))))
+               (vector own by-code alternates missing
+                       (map (lambda (e) (cons (symbol->string (car e)) (string-split (cadr e) #\space)))
+                            (or (smufl::field 'ligatures fields) '())))))))))))
 
 (define (smufl::variants font)
   ;; read at the first request, once for each font
@@ -231,3 +235,45 @@
                (begin (say "~a" reason) empty-stencil)
                (begin (say "~a; ~a is printed" reason base)
                       (smufl::markup-glyph fonts layout base size))))))))
+
+;;; ------------------------------------------------------------------ ligatures
+
+(define (smufl::markup-ligature fonts layout components size)
+  ;; \smuflLigature: the ligature of exactly COMPONENTS of the first of FONTS that declares
+  ;; one and prints it; else the components side by side, all from one font
+  (define em (* 4 (ly:output-def-lookup layout 'staff-space) (magstep size)))
+  (define (ligature font)
+    (let* ((variants (smufl::variants font))
+           (found (and variants
+                       (find (lambda (e) (equal? (cdr e) components)) (vector-ref variants 4)))))
+      (and found (smufl-glyph-stencil font layout (car found) size))))
+  (define (side-by-side font)
+    (let loop ((rest components) (x 0) (out empty-stencil))
+      (if (null? rest)
+          out
+          (let* ((glyph (and (smufl::usable? font) (smufl::lookup font (car rest))))
+                 (stencil (and glyph (smufl::draw font layout glyph em))))
+            (and stencil
+                 (loop (cdr rest)
+                       (+ x (* (/ em 4.0) (vector-ref glyph 1)))
+                       (ly:stencil-add out (ly:stencil-translate-axis stencil x X))))))))
+  (define (first-of print)
+    (let loop ((rest fonts))
+      (and (pair? rest) (or (print (car rest)) (loop (cdr rest))))))
+  (or (first-of ligature)
+      (let ((made (first-of side-by-side)))
+        (if (not made)
+            (let ((missing (find (lambda (c) (not (any (lambda (f) (smufl::lookup f c)) fonts)))
+                                 components)))
+              (if missing
+                  (smufl::no-glyph fonts missing "\\smuflLigature")
+                  (let ((text (format #f "smufl: \\smuflLigature: no one of ~a has all of ~a"
+                                      (smufl::families fonts) (string-join components ", "))))
+                    (if (eq? (smufl::fallback-of (car fonts)) 'error)
+                        (ly:error "~a" text)
+                        (ly:warning "~a" text))
+                    empty-stencil)))
+            (let ((why (smufl::without-variants fonts)))
+              (if (not (string=? why ""))
+                  (smufl::warn-once (list 'ligatures why) "\\smuflLigature: the components are printed~a" why))
+              made)))))

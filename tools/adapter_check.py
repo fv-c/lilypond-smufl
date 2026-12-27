@@ -45,9 +45,8 @@ UNKNOWN_MEANING = ("scripts.stopped", "scripts.open")
 WARNINGS = {f"smufl: {name}: the glyph depends on context that LilyPond does not give; Emmentaler is used"
             for name in UNKNOWN_MEANING}
 # Grobs of the corpus with Emmentaler glyphs that the adapter does not override yet.
-LEFT = {"Arpeggio", "CodaMark", "MultiMeasureRestNumber", "SegnoMark", "SustainPedal",
-        "SystemStartBrace", "SystemStartBracket", "VoltaBracket", "OttavaBracket", "ClefModifier",
-        "TupletNumber"}
+LEFT = {"CodaMark", "MultiMeasureRestNumber", "SegnoMark", "SystemStartBrace", "VoltaBracket",
+        "OttavaBracket", "ClefModifier", "TupletNumber"}
 
 PROBE = r"""
 #(define (adapter-probe-walk expr text)

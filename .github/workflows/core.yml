@@ -84,6 +84,8 @@ jobs:
       - name: Coverage reports and essential corpus (from versioned files, compared byte for byte)
         run: |
           python tools/smufl_coverage.py reports --check
+          python tools/smufl_coverage.py catalog --check
+          python tools/specialist_check.py matrix --check
           for font in bravura leland petaluma; do python tools/corpus_requests.py resolve "$font"; done
 
       - name: Offline build of the catalog IR
@@ -168,7 +170,8 @@ jobs:
             tests.test_engraving.AppliedTest \
             tests.test_layout.LilyPondTest \
             tests.test_glyphs.LilyPondTest \
-            tests.test_microtones.LilyPondTest
+            tests.test_microtones.LilyPondTest \
+            tests.test_specialist.LilyPondTest
 
       - name: Output of LilyPond unchanged with the adapter included and not switched on
         run: python tools/baseline.py verify --with-adapter

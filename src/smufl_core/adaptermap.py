@@ -6,9 +6,11 @@ adapter needs of it as ``adapter/ly/smufl/mapping.smufl.scm``, in the restricted
 ``profile.scm`` interpret as they do that of the profiles.
 
 Left out, on purpose: groups, references, metric classes (evidence, not data for printing)
-and recipes, which the adapter does not print yet; a composite element keeps its status, so
-that the adapter knows why it leaves it to LilyPond. A facet implied by the name of the
-element (``size`` of the ``_change`` clefs) is resolved here.
+and the recipes that the adapter does not compose; a composite element keeps its status, so
+that the adapter knows why it leaves it to LilyPond. The recipe written is that of a note head
+and its stem (task 08.03): the other signs of several pieces are composed by ``composite.scm``
+from the stencil of LilyPond. A facet implied by the name of the element (``size`` of the
+``_change`` clefs) is resolved here.
 """
 
 from __future__ import annotations
@@ -52,6 +54,19 @@ def _case(index, case, record):
     return out
 
 
+def _recipe(record):
+    """``(recipe (head NAME) (stem SIDE DIRECTION))`` for a head and a stem as long as the
+    glyph of LilyPond, else ``None``."""
+    parts = record.get("recipe") or ()
+    if len(parts) != 2 or "glyph" not in parts[0] or set(parts[0]) != {"glyph"}:
+        return None
+    stem = parts[1]
+    if stem.get("primitive") != "stem" or stem.get("length") != "element-bbox":
+        return None
+    return [Symbol("recipe"), [Symbol("head"), Symbol(parts[0]["glyph"])],
+            [Symbol("stem"), Symbol(stem["side"]), Symbol(stem["direction"])]]
+
+
 def datum(table: mp.Mapping):
     elements = []
     for record in sorted(table.elements, key=lambda r: r["name"]):
@@ -61,9 +76,12 @@ def datum(table: mp.Mapping):
         cases = [c for c in cases if c is not None]
         if cases:
             out.append([Symbol("cases"), *cases])
+        recipe = _recipe(record)
+        if recipe:
+            out.append(recipe)
         elements.append(out)
     return [Symbol("smufl-mapping"),
-            [Symbol("format"), 1, 0],
+            [Symbol("format"), 1, 1],
             [Symbol("smufl-version"), table.data["smuflVersion"]],
             [Symbol("generator"), profile.GENERATOR],
             [Symbol("source"), table.sha256],
