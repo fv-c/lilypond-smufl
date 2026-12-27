@@ -3482,3 +3482,87 @@ Autorizzata dall'utente («Sì», alla domanda su integrare `task/08.02-microton
 - **Stato:** 08.02 PASS, in `main`. La fase 08 resta aperta: mancano 08.03 e il gate.
 
 Prossimo passo consentito: 08.03, solo su richiesta esplicita.
+
+## Fase 08 / Task 08.03 — Percussioni, compositi e catalogo (2026-12-27)
+
+Chiesto dall'utente («esegui il prompt operativo 08.03»). Eseguito solo il 08.03. **Non autorizzati:**
+push, merge, PR, gate di fase.
+
+- **Prerequisiti:** task 08.02 PASS e in `main` (`0e4bfdd`).
+- **Revisione:** branch `task/08.03-percussioni` da `0e4bfdd`; `8ac9e8a` (percorsi del validatore del
+  profilo) e `c697e23` (implementazione, test, documenti), poi il commit di questa voce. Nessun push.
+- **Stato del task: PASS.** La fase 08 non è PASS.
+- **Documento:** [08.03-percussioni-compositi](contract/08.03-percussioni-compositi.md), con la
+  [matrice di supporto](contract/08.03-matrice.md) e i [cataloghi](contract/08.03-catalogo/).
+  [ADR-0020](adr/ADR-0020-compositi.md) proposta.
+
+### Criteri di accettazione
+
+| Criterio | Esito | Prova |
+|---|---|---|
+| Catalogo deterministico | PASS | `catalog --check`: cataloghi di Bravura, Leland e Petaluma identici byte per byte; nel test, stesso font e stessi byte |
+| Corpus specialistico compilabile | PASS | 9 file, tre font, 2.26.0 e 2.27.6, 0 problemi; restano 29, 131 e 73 glifi di Emmentaler contati per grob e nome, tutti dichiarati |
+| Regressioni core verdi | PASS | 654 test; invarianza con `0e4bfdd` 54 confronti, 0 diversi; 28 comandi a exit 0 |
+| Limitazioni pubbliche e riproducibili | PASS | limiti per grob e glifo nella matrice; il corpus fallisce se uno non si osserva più |
+
+Del mandato: teste speciali e a forme, segni di percussione, linee di più segmenti, composizioni (longa,
+massima) e legature per nome; comportamento dei glifi opzionali di un font; catalogo per font; matrice con
+accesso diretto, mapping, geometria e semantica in colonne separate.
+
+### Difetti trovati e corretti
+
+| Difetto | Da | Correzione |
+|---|---|---|
+| avviso di dipendenza ciclica con le code mensurali | 06.01 | la misura del gambo non chiede lo stencil di una coda mensurale |
+| con le punte SMuFL la staffa di un gruppo si spostava a sinistra: sistemi più larghi fino a 1,6 spazi, punte sul numero di battuta (in sviluppo, trovato da `layout_check.py`) | 08.03 | la staffa tiene il riquadro X di LilyPond; test nuovo, che senza la correzione fallisce |
+| adapter acceso oltre la soglia M7, +25,9 % e +26,2 % (in sviluppo) | 08.03 | percorsi del validatore del profilo composti solo per un errore; soglia invariata |
+| catalogo e file delle varianti contavano in modo diverso i glifi propri senza riquadro (in sviluppo) | 08.03 | stesso criterio |
+
+### File
+
+| File | Contenuto |
+|---|---|
+| `adapter/ly/smufl/composite.scm` | nuovo: segni di più glifi, linee di stile trillo, longa e massima; letto solo se serve |
+| `adapter/ly/smufl/{adapter.scm,glyphs.scm,smufl.ily}` | grob nuovi, parentesi, punte, `\smuflLigature`, facet |
+| `adapter/ly/smufl/{mapping-schema-1,mapping.smufl,variants-schema-1}.scm` | formati 1.1: ricette e legature |
+| `adapter/ly/smufl/profile.scm` | percorsi del validatore composti solo per un errore |
+| `src/smufl_core/{catalogue.py,__main__.py,adaptermap.py,variantsfile.py}` | comando `catalog`, ricette, legature |
+| `data/mapping/support-matrix.json`, `tools/specialist_check.py`, `corpus/specialist/` | nuovi |
+| `tools/{adapter_check.py,smufl_coverage.py}` | tre grob tolti dall'elenco dei non sostituiti; `catalog [--check]` |
+| `examples/composites.ly`, `tests/test_specialist.py` | nuovi |
+| `tests/{test_adapter,test_glyphs}.py`, `.github/workflows/core.yml` | `composite.scm` nel test senza `eval`; catalogo e matrice nel job `core`, `LilyPondTest` nel job `lilypond` |
+| `contract/08.03-*`, `05.01`, `08.01`, ADR-0020 e indice, `ROADMAP.md`, questo registro | documentazione |
+
+### Comandi eseguiti
+
+| Comando | Exit | Esito |
+|---|---|---|
+| `PYTHONPATH=src SMUFL_REQUIRE_LILYPOND=1 python3 -m unittest discover -s tests` | 0 | 654 test OK, nessuno saltato (522 s) |
+| `python3 tools/invariance_check.py --base 0e4bfdd` | 0 | 54 confronti, 0 diversi; 12 controlli, 0 ciechi |
+| `python3 tools/baseline.py verify`; `verify --with-adapter` | 0 / 0 | 24 output ciascuno, 0 problemi |
+| `python3 tools/output_check.py check` | 0 | 60 combinazioni, 0 problemi |
+| `adapter_check.py check`, `anchor_check.py`, `collision_check.py`, `registration_check.py`, `engraving_check.py check` e `applied`, `layout_check.py check` e `gaps`, `profile_cases.py check`, `profile_corpus.py check --lilypond` | 0 | 0 problemi, gap come registrati |
+| `smufl_core verify`, `mapping --check`, `engraving --check`, `glyphnames --check`; `smufl_mapping.py check`, `smufl_coverage.py reports --check` e `catalog --check`, `specialist_check.py check` e `matrix --check`, `ir_golden.py check`, `font_metrics.py report --check`, `lily_inventory.py check`, `corpus_requests.py check` | 0 | identici o 0 problemi |
+| `adapter_check.bench(7)` con l'adapter di `0e4bfdd` (copia da `git archive`) e con quello del task, due giri | 0 | adapter acceso: prima +23,1…+24,3 %, dopo +22,6…+23,7 %; soglia M7 25 % |
+| sull'albero committato: `unittest tests.test_specialist tests.test_glyphs tests.test_adapter`, `baseline.py verify --with-adapter`, `adapter_check.py check`, `specialist_check.py check` e `matrix --check`, `smufl_coverage.py catalog --check` | 0 | 83 test OK; 0 problemi |
+
+Un primo giro completo aveva `layout_check.py check` a exit 1 (la staffa, sopra); la tabella riporta il giro
+dopo la correzione. Dopo quel giro sono cambiati solo numeri nei documenti e due righe vuote in coda.
+
+### Artefatti, ADR, rischi, lavoro residuo
+
+- **Artefatti:** [immagine dell'esempio](contract/08.03-compositi.png), Bravura su 2.26.0.
+- **ADR:** 0020 proposta (si parte dallo stencil di LilyPond; un segno non è mai di due font; legature solo
+  per nome; matrice dichiarata a mano e verificata dal corpus).
+- **Rischi:** margine M7 di 1,3 punti nel caso peggiore dell'ultimo giro, con un gradino del garbage
+  collector di circa 2,5 punti a 2 MB di allocazione; `composite.scm` riconosce la composizione che LilyPond
+  fa in C++, da ricontrollare a ogni nuova versione (il corpus la segnala).
+- **Limiti noti:** graffa; basso figurato; diagrammi d'arpa; teste delle legature vaticane e code mensurali;
+  teste a triangolo, forme girate di Walker e Funk, `halfopen`; Leland senza teste a forme, Leland e
+  Petaluma quasi senza notazione antica.
+- **Non verificato:** 2.24, altre piattaforme, LilyPond arm64, Python diverso dal 3.13, CI (nessun push);
+  nessuna misura della geometria di teste, percussioni, parentesi, intavolatura e notazione antica (solo
+  osservata); in CI il corpus con i font veri e l'esempio si saltano.
+- **Restano:** push del branch e merge in `main`, da autorizzare; il gate della fase 08.
+
+Prossimo task consentito: gate della fase 08, solo su richiesta esplicita; non eseguito.
