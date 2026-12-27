@@ -3587,3 +3587,17 @@ Autorizzato dall'utente («sì», alla domanda sul push di `task/08.03-percussio
 - **Revisione:** questa voce cambia solo il registro ed è un commit locale sul branch.
 
 Prossimo passo consentito: il merge in `main` se autorizzato; il gate della fase 08 solo su richiesta esplicita.
+
+## 08.03: integrazione in `main` (2026-12-27)
+
+Autorizzata dall'utente («Sì, integra e push», alla domanda su integrare `task/08.03-percussioni` in `main` e
+fare il push di `main`). **Non autorizzati:** PR, gate di fase.
+
+- **Integrazione:** `main` (`0e4bfdd`) antenato diretto: avanzamento fast-forward fino al commit di questa voce,
+  senza cambiare branch (`git fetch . task/08.03-percussioni:main`), poi `git push origin main`. Entrano i commit
+  del 08.03. Il branch su `origin` resta a `2a8c114`.
+- **CI:** verde sul branch a `2a8c114` (voce precedente); da allora cambia il solo registro. Gira di nuovo sul
+  push di `main`.
+- **Stato:** 08.03 PASS, in `main`. La fase 08 resta aperta: manca il gate.
+
+Prossimo passo consentito: il gate della fase 08, solo su richiesta esplicita.
