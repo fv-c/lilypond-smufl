@@ -1,6 +1,6 @@
 # ADR-0013 — Anchor di gambi e code nell'adapter
 
-Stato: accettato (GATE-06, 2026-12-22). Proposto in 06.01.
+Stato: accettato (GATE-06, 2026-12-22). Proposto in 06.01. Emendato al GATE-08 (2026-12-28).
 
 ## Contesto e vincoli
 
@@ -44,6 +44,18 @@ Ripiego dichiarato quando l'anchor manca:
 
 Il taglio, con gli anchor, è centrato sul punto medio dei due: vale per ogni registrazione del
 glifo (in Petaluma quello per gambo in giù non ha l'origine dove la specifica la mette).
+
+## Eccezioni (GATE-08)
+
+Negli stili `mensural`, `neomensural`, `petrucci`, `blackpetrucci` e `semipetrucci` il gambo sta al
+centro della testa, e `stem-attachment` resta quello di LilyPond. `stemUpSE` e `stemDownNW` sono i
+lati di una testa: Bravura e Leland li mettono sul vertice del rombo, e applicati alla lettera
+spostavano il gambo di mezza testa (GATE-08, D1). La scelta segue lo stile, non il glifo: lo stesso
+rombo in stile `diamond` tiene il gambo di lato.
+
+Non è seguito nemmeno un anchor che porta il gambo sul lato opposto a quello di LilyPond: Petaluma
+dà specchiati quelli di `noteShapeTriangleLeftBlack`, e la coda di un gambo in su finiva sopra la
+testa (0,61 spazi oltre Emmentaler). È un controllo sul solo segno della coordinata x, senza dati per font.
 
 ## Impatto su API, compatibilità, sicurezza e licenze
 

@@ -397,9 +397,15 @@ NAME is a standard name, a name of a glyph that the font adds or a codepoint U+X
                     (or (number? (cdr entry)) (pair? (cdr entry)))))
              (loop (cdr alist))))))
 
+;; stemUpSE and stemDownNW are the sides of a head. The stem of a mensural head stands in
+;; its middle: there LilyPond's attachment stays, whatever the font gives (ADR-0013).
+(define smufl::middle-stems '(blackpetrucci mensural neomensural petrucci semipetrucci))
+
 (define (smufl::stem-attachment grob old)
   ;; The anchor in the units of the property: -1 and 1 are the edges of the head
-  (let* ((found (and (not (smufl::user-set? grob 'stem-attachment)) (smufl::record grob)))
+  (let* ((found (and (not (smufl::user-set? grob 'stem-attachment))
+                     (not (memq (ly:grob-property grob 'style #f) smufl::middle-stems))
+                     (smufl::record grob)))
          (stem (and found (ly:grob-object grob 'stem #f)))
          (anchor (and (ly:grob? stem)
                       (smufl::anchor (vector-ref found 0)
@@ -409,8 +415,13 @@ NAME is a standard name, a name of a glyph that the font adds or a codepoint U+X
     (define (relative value low high)
       (if (= low high) 0 (/ (- (* 2 value) low high) (- high low))))
     (if box
-        (cons (relative (car anchor) (list-ref box 0) (list-ref box 2))
-              (relative (cadr anchor) (list-ref box 1) (list-ref box 3)))
+        (let ((x (relative (car anchor) (list-ref box 0) (list-ref box 2))))
+          ;; An anchor on the other side of the head than LilyPond's stem is not followed:
+          ;; Petaluma mirrors those of noteShapeTriangleLeftBlack, and the flag of an up
+          ;; stem then covers the head (ADR-0013)
+          (if (and (pair? old) (< (* x (car old)) 0))
+              old
+              (cons x (relative (cadr anchor) (list-ref box 1) (list-ref box 3)))))
         old)))
 
 (define (smufl::flag-excess grob glyph old units)

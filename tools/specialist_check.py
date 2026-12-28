@@ -13,6 +13,7 @@ once without it, and fails if
 - a declared limit is not observed;
 - a warning that LilyPond does not give without the adapter is not one of the expected ones;
 - a glyph that a row says is printed is not, with Bravura.
+The stems that a row declares under ``movedStems`` are checked by ``tools/anchor_check.py``.
 
 ``matrix`` needs no .cache. ``check`` needs it (binaries, and the pinned fonts). Exit codes:
 0 ok, 1 problems, 3 not available.
@@ -73,6 +74,9 @@ def problems_of_the_matrix(matrix, registry) -> list:
         for file in row["corpus"]:
             if file not in files:
                 out.append(f"{name}: no file {file}")
+        for entry in row.get("movedStems", ()):
+            if not entry["styles"] or not entry["fonts"] or not set(entry["fonts"]) <= set(tool.FONTS):
+                out.append(f"{name}: movedStems wants head styles and pinned fonts")
         if row["mapping"] == "full" and row.get("limits"):
             out.append(f"{name}: mapping is full and it declares limits")
     for file in sorted(files - {f for row in matrix["rows"] for f in row["corpus"]}):
@@ -230,9 +234,14 @@ def document() -> bytes:
         for limit in row.get("limits", ()):
             names = ", ".join(f"`{n}`" for n in limit["emmentaler"])
             lines.append(f"- `{limit['grob']}` keeps Emmentaler for {names}. {limit['reason']}")
+        for entry in row.get("movedStems", ()):
+            styles = ", ".join(f"`{s}`" for s in entry["styles"])
+            names = " and ".join(tool.FONTS[f] for f in entry["fonts"])
+            lines.append(f"- With {names} the stem of the heads of style {styles} is not on the side where "
+                         f"LilyPond puts it. {entry['reason']}")
         if "leftGrobs" in row:
             lines.append("- Grobs that keep Emmentaler: " + ", ".join(f"`{g}`" for g in row["leftGrobs"]) + ".")
-        if row.get("limits") or "leftGrobs" in row:
+        if row.get("limits") or "movedStems" in row or "leftGrobs" in row:
             lines.append("")
     lines += ["## Glyphs of the fonts' own, alternates and ligatures", "",
               "Never chosen by the mapping: they are reached by name (`\\smuflGlyph`, `\\smuflAlternate`, "

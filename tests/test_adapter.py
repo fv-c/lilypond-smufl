@@ -139,6 +139,23 @@ class RegistrationRulesTest(unittest.TestCase):
         self.assertIsNone(registration.presence(kept, old, {"clefs.G"}))    # the font lacks it
 
 
+class StemSidesTest(unittest.TestCase):
+    """What tools/anchor_check.py makes of the side of its head on which a stem stands."""
+
+    def test_a_moved_stem_must_be_declared_and_a_declared_one_must_move(self):
+        plain = anchor.sides("SIDE\tmensural\t1\t0.5\nSIDE\tfa\t1\t0.95\nSIDE\t()\t-1\t0.05\n")
+        self.assertEqual(plain, [("mensural", 1, "middle"), ("fa", 1, "right"), ("()", -1, "left")])
+        got = [("mensural", 1, "right"), ("fa", 1, "left"), ("()", -1, "left")]
+        self.assertEqual(anchor.side_problems(got, plain, {"fa"}),
+                         ["mensural: stem up at the right, middle in Emmentaler, not declared"])
+        self.assertEqual(anchor.side_problems(plain, plain, {"fa"}), ["fa: declared as moved, and it is not"])
+        self.assertEqual(anchor.side_problems(got[:1], plain, set()), ["1 stems, 3 with Emmentaler"])
+
+    def test_the_matrix_declares_no_mensural_stem(self):
+        styles = {style for _font, style in anchor.declared_sides()}
+        self.assertFalse(styles & {"mensural", "neomensural", "petrucci", "semipetrucci", "blackpetrucci"})
+
+
 class SafetyTest(unittest.TestCase):
     def test_nothing_is_evaluated_written_or_run(self):
         for path in (ADAPTER / "adapter.scm", ADAPTER / "outlines.scm", ADAPTER / "units.scm",
@@ -321,6 +338,59 @@ class LilyPondTest(discovery.Base):
                     self.assertAlmostEqual(got, want, places=2, msg=version)
             # no anchor for the 16th flag: its origin at the end of the stem
             self.assertLessEqual(max(e for _, e in anchor.measure(stems[2], table)), anchor.TOLERANCE)
+
+    def test_mensural_stems_stay_in_the_middle_of_the_head(self):
+        # the anchors of SMuFL are the sides of a head, and a mensural stem stands in its
+        # middle (GATE-08, ADR-0013); the same glyphs in a diamond style keep the anchors
+        heads = ("noteheadDiamondHalf", "noteheadDiamondBlack", "mensuralNoteheadMinimaWhite",
+                 "mensuralNoteheadSemiminimaWhite", "mensuralNoteheadSemibrevisBlack")
+        font, path = self.make_font("Lozenges", "lozenges", {**SHAPES, **{n: (0, -0.5, 1, 0.5) for n in heads}},
+                                    anchors={n: {"stemUpSE": [1, 0], "stemDownNW": [0, 0]} for n in heads})
+        codes = {self.catalog().registry.glyphs[n].codepoint for n in heads}
+        notes = "f'2 f''2 f'4 f''4 "
+        styles = ("mensural", "neomensural", "petrucci", "semipetrucci", "blackpetrucci")
+        sources = {
+            "styles": r"\layout { \context { \Score \smuflOn } } { \cadenzaOn \autoBeamOff "
+                      + "".join(rf"\override NoteHead.style = #'{s} {notes}" for s in (*styles, "diamond")) + "}",
+            # the notation of the context chooses other glyphs for the same styles
+            "staves": r"\layout { \context { \Score \smuflOn } } << "
+                      + rf"\new MensuralStaff \new MensuralVoice {{ {notes}}} "
+                      + rf"\new PetrucciStaff \new PetrucciVoice {{ {notes}}} >>"}
+        for version in tool.VERSIONS:
+            for name, music in sources.items():
+                folder = self.tmp / version / name
+                folder.mkdir(parents=True)
+                (folder / "score.ly").write_text('\\version "2.26.0"\n' + music, encoding="utf-8")
+                run = anchor.compile_(version, folder / "score.ly", folder, font, path)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                stems = anchor.stems(run.stdout)
+                self.assertEqual(len(stems), 24 if name == "styles" else 8, (version, name))
+                for i, stem in enumerate(stems):
+                    head = stem.heads[0]
+                    self.assertIn(head.glyph.code, codes, (version, name, i))     # of the font
+                    at = ((stem.box.x0 + stem.box.x1) / 2 - head.x0) / (head.x1 - head.x0)
+                    if name == "styles" and i >= 20:      # diamond: the anchor, at a side
+                        side = stem.box.x1 if stem.direction > 0 else stem.box.x0
+                        self.assertAlmostEqual(side, head.x1 if stem.direction > 0 else head.x0,
+                                               delta=anchor.TOLERANCE, msg=(version, i))
+                    else:
+                        self.assertAlmostEqual(at, 0.5, places=2, msg=(version, name, i))
+
+    def test_an_anchor_on_the_other_side_of_the_head_is_not_followed(self):
+        # mirrored anchors, as noteShapeTriangleLeftBlack of Petaluma has them: the flag
+        # of an up stem at the left of its head would cover it (GATE-08)
+        font, path = self.make_font("Mirrored", "mirrored", anchors={
+            "noteheadBlack": {"stemUpSE": [0, 0], "stemDownNW": [1.5, 0]}})
+        music = r"\layout { \context { \Score \smuflOn } } { \cadenzaOn f'4 f''4 }"
+        for version in tool.VERSIONS:
+            folder = self.tmp / version
+            folder.mkdir()
+            (folder / "score.ly").write_text('\\version "2.26.0"\n' + music, encoding="utf-8")
+            run = anchor.compile_(version, folder / "score.ly", folder, font, path)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            up, down = anchor.stems(run.stdout)
+            self.assertAlmostEqual(up.box.x1, up.heads[0].x1, delta=anchor.TOLERANCE, msg=version)
+            self.assertAlmostEqual(down.box.x0, down.heads[0].x0, delta=anchor.TOLERANCE, msg=version)
 
     def test_the_user_keeps_stems_and_attachments(self):
         head = r"\layout { \context { \Score \smuflOn } } "

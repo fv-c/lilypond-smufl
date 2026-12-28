@@ -9,6 +9,10 @@ against the anchors of the metadata, within :data:`TOLERANCE` (contract 06.01, f
 the tests). The position of a flag glyph comes from its printed extents and the bbox of the
 profile, not from what the adapter computes. ``--keep`` also writes PNG images.
 
+It then compiles ``corpus/anchors/styles.ly``, every head style with stems, and fails if a
+stem stands on another side of its head than with Emmentaler (left, middle, right) and the
+support matrix does not declare it, or if a declared one does not (GATE-08).
+
 Needs .cache. Exit codes: 0 ok, 1 problems, 3 not available.
 """
 
@@ -25,10 +29,28 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tools"))
 
 import adapter_check  # noqa: E402
+import specialist_check  # noqa: E402
 from smufl_core import build as b, profile  # noqa: E402
 
 TOLERANCE = 0.001           # staff spaces
 CORPUS = ROOT / "corpus" / "anchors" / "anchors.ly"
+STYLES = ROOT / "corpus" / "anchors" / "styles.ly"
+
+# Each stem: the style of its head, its direction and where it stands on the head, 0 at
+# the left edge and 1 at the right one
+SIDE_PROBE = r"""
+#(define (side-probe stem)
+   (let ((heads (ly:grob-object stem 'note-heads #f)))       ; a rest has a stem without any
+     (if heads
+         (let* ((head (car (ly:grob-array->list heads)))
+                (system (ly:grob-system stem))
+                (s (ly:grob-extent stem system X))
+                (h (ly:grob-extent head system X)))
+           (format #t "SIDE\t~a\t~a\t~a\n" (ly:grob-property head 'style)
+                   (ly:grob-property stem 'direction)
+                   (exact->inexact (/ (- (/ (+ (car s) (cdr s)) 2) (car h)) (- (cdr h) (car h)))))))))
+\layout { \context { \Score \override Stem.after-line-breaking = #side-probe } }
+"""
 
 # One line for each stem: its box, then each head and the flag. A grob is
 # (x0 y0 x1 y1 (code em origin-x origin-y) ...), a group for each SMuFL glyph it prints:
@@ -215,10 +237,41 @@ def closer(stem: Stem, plain: Stem) -> float:
     return max(0.0, gap(plain) - gap(stem))
 
 
-def compile_(version, source, out, font=None, profile_file=None, args=()):
+def sides(stdout) -> list:
+    """``[(head style, direction, side)]`` of every stem."""
+    out = []
+    for line in stdout.splitlines():
+        if line.startswith("SIDE\t"):
+            _, style, direction, at = line.split("\t")
+            at = float(at)
+            out.append((style, int(direction), "left" if at < 0.25 else "right" if at > 0.75 else "middle"))
+    return out
+
+
+def declared_sides() -> set:
+    """``{(font id, head style)}`` whose stem the support matrix says is not where
+    LilyPond puts it."""
+    return {(font, style) for row in specialist_check.load()["rows"] for entry in row.get("movedStems", ())
+            for font in entry["fonts"] for style in entry["styles"]}
+
+
+def side_problems(got, plain, expected) -> list:
+    """What differs between the stems with a font and with Emmentaler, besides the head
+    styles ``expected`` to differ."""
+    if len(got) != len(plain):
+        return [f"{len(got)} stems, {len(plain)} with Emmentaler"]
+    moved = {}
+    for (style, direction, side), (_, _, alone) in zip(got, plain):
+        if side != alone:
+            moved[style] = f"stem {'up' if direction > 0 else 'down'} at the {side}, {alone} in Emmentaler"
+    return ([f"{style}: {what}, not declared" for style, what in sorted(moved.items()) if style not in expected]
+            + [f"{style}: declared as moved, and it is not" for style in sorted(set(expected) - set(moved))])
+
+
+def compile_(version, source, out, font=None, profile_file=None, args=(), probe=PROBE):
     """Compile with the probe: with the adapter and ``font``, or with LilyPond alone."""
-    text = (adapter_check.settings(font, profile_file, probe=False) + PROBE if font
-            else '\\version "2.26.0"\n' + PROBE)
+    text = (adapter_check.settings(font, profile_file, probe=False) + probe if font
+            else '\\version "2.26.0"\n' + probe)
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     file = out / "settings.ily"
@@ -264,6 +317,20 @@ def check(font_ids, keep=None, versions=adapter_check.VERSIONS) -> int:
                     if "warning" in line or "error" in line:
                         print("  " + line)
                 total += len(bad)
+                runs = [compile_(version, STYLES, out / "styles", font, path, probe=SIDE_PROBE),
+                        compile_(version, STYLES, out / "styles" / "emmentaler", probe=SIDE_PROBE)]
+                for run in runs:
+                    if run.returncode:
+                        print(run.stderr[-2000:])
+                        return 1
+                expected = {style for f, style in declared_sides() if f == font_id}
+                got, plain = (sides(run.stdout) for run in runs)
+                moved = side_problems(got, plain, expected)
+                print(f"{version} {font_id}: {len(got)} stems of head styles, "
+                      f"{len(expected)} styles declared as moved, {len(moved)} problems")
+                for text in moved:
+                    print(f"  {text}")
+                total += len(moved) + (not got)
     return 1 if total else 0
 
 

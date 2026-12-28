@@ -18,6 +18,7 @@
       "id": "head-styles",
       "title": "Note head styles (diamond, cross, circle, slash, harmonic, mensural, petrucci, baroque)",
       "corpus": ["noteheads.ly"],
+      "note": "With the stem down a flag can cross its own head further than in Emmentaler, by up to (staff spaces): Bravura `cross` 0.044; Leland `harmonic` 0.114, `slash` 0.060; Petaluma `xcircle` 0.089, `slash` 0.030. In the mensural and Petrucci styles the stem stays in the middle of the head, as LilyPond puts it. `tools/anchor_check.py` checks the side of the head on which each stem stands.",
       "prints": ["noteheadDiamondBlack", "noteheadDiamondWhite", "noteheadDiamondHalf", "noteheadDiamondWhole", "noteheadCircleX", "noteheadXBlack", "noteheadXHalf", "noteheadXWhole", "noteheadSlashHorizontalEnds", "noteheadSlashWhiteHalf", "noteheadSlashWhiteWhole", "noteheadDoubleWholeSquare", "mensuralNoteheadMinimaWhite", "mensuralNoteheadSemiminimaWhite", "mensuralWhiteSemibrevis", "mensuralWhiteBrevis", "mensuralNoteheadSemibrevisBlack", "mensuralBlackBrevis"],
       "mapping": "partial",
       "geometry": "observed",
@@ -31,12 +32,16 @@
       "id": "shape-notes",
       "title": "Shape notes (Aiken, Sacred Harp, Southern Harmony, Funk, Walker)",
       "corpus": ["noteheads.ly"],
+      "note": "With the stem down a flag can cross its own head further than in Emmentaler, by up to (staff spaces): Petaluma `sacredHarpHeads` and `southernHarmonyHeads` 0.044, `aikenHeads` and `aikenThinHeads` 0.007; Bravura `walkerHeads` 0.005, `funkHeads` 0.001. Petaluma gives the anchors of noteShapeTriangleLeftBlack mirrored: the adapter does not follow them and the stem stays where LilyPond puts it. `tools/anchor_check.py` checks the side of the head on which each stem stands.",
       "prints": ["noteShapeArrowheadLeftWhite", "noteShapeDiamondBlack", "noteShapeDiamondWhite", "noteShapeIsoscelesTriangleBlack", "noteShapeIsoscelesTriangleWhite", "noteShapeKeystoneBlack", "noteShapeMoonBlack", "noteShapeMoonLeftBlack", "noteShapeMoonLeftWhite", "noteShapeMoonWhite", "noteShapeQuarterMoonBlack", "noteShapeRoundBlack", "noteShapeRoundWhite", "noteShapeSquareBlack", "noteShapeSquareWhite", "noteShapeTriangleLeftBlack", "noteShapeTriangleRightBlack", "noteShapeTriangleRightWhite", "noteShapeTriangleRoundBlack", "noteShapeTriangleRoundLeftBlack", "noteShapeTriangleRoundLeftWhite", "noteShapeTriangleRoundWhite", "noteShapeTriangleUpBlack", "noteShapeTriangleUpWhite"],
       "mapping": "partial",
       "geometry": "observed",
       "semantics": "lilypond",
       "limits": [
         {"grob": "NoteHead", "emmentaler": ["noteheads.d1doWalker", "noteheads.d1reWalker", "noteheads.d2doWalker", "noteheads.u2doFunk", "noteheads.u2reFunk"], "reason": "SMuFL has no glyph of these shapes turned by the stem direction (fallback in the mapping)."}
+      ],
+      "movedStems": [
+        {"fonts": ["bravura", "petaluma"], "styles": ["doWalker"], "reason": "LilyPond puts the stem in the middle of the keystone, these fonts put it at the right side with their anchor."}
       ]
     },
     {

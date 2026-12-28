@@ -98,6 +98,13 @@ class MatrixTest(unittest.TestCase):
             "shape-notes: noSuchGlyph is not a glyph of SMuFL", "shape-notes: no file noSuch.ly",
             "shape-notes: mapping is full and it declares limits", "figured-bass.ly: in no row"])
 
+    def test_moved_stems_want_head_styles_and_pinned_fonts(self):
+        matrix = copy.deepcopy(self.matrix)
+        row = next(r for r in matrix["rows"] if r["id"] == "shape-notes")
+        row["movedStems"] = [{"fonts": ["noSuchFont"], "styles": ["fa"], "reason": "x"}]
+        self.assertEqual(check.problems_of_the_matrix(matrix, self.registry),
+                         ["shape-notes: movedStems wants head styles and pinned fonts"])
+
     @staticmethod
     def run_of(*printed, warnings=()):
         return tool.Run(0, printed, warnings, "")
