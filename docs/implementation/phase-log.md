@@ -3707,3 +3707,28 @@ Python 3.10 e 3.11 su questi commit, revisione di un incisore, intonazione all'a
 
 Prossimo passo: la scelta dell'utente su M7 (deroga, oppure ridurre il costo dell'adapter e rimisurare). La
 fase 09 non è consentita.
+
+## GATE-08 — Deroga sui tempi e chiusura (2026-12-28)
+
+L'utente ha concesso una **deroga sulla soglia M7** per il gate 08. L'approvazione è arrivata tramite la
+sessione che coordina il lavoro, con domanda e risposta testuali: «Vuoi che la sessione del gate registri una
+deroga sulla soglia M7, porti il gate a PASS WITH WAIVER e accetti le ADR 0018, 0019 e 0020?» — «Sì».
+
+- **Stato: PASS WITH WAIVER.** Sostituisce il PARTIAL delle voci precedenti, che restano come registro. Fase 08
+  chiusa e milestone M2 raggiunta con la deroga, sul branch `task/08-gate`, non ancora in `main`.
+- **Deroga:** M7 (overhead mediano ≤ 25 %) resta **non soddisfatta** su 2.27.6, mediana di dieci giri +25,25 %
+  (+23,50 % su 2.26.0); vale per questo giudizio ([deroga](contract/gate-08.md#deroga-sui-tempi)). Nessuna
+  soglia né criterio modificato. Motivo non indicato nell'approvazione.
+- **ADR:** 0018, 0019 e 0020 **accettate**.
+- **Revisione:** codice invariato dal commit «Cover drum staves»; questa voce cambia solo Markdown: rapporto,
+  ADR-0018–0020 e indice, `ROADMAP.md`, registro.
+- **Verifiche:** collegamenti relativi dei file toccati e `git diff --check` (exit 0). Le altre sono quelle della
+  voce precedente, su codice identico.
+- **Autorizzati:** i commit sul branch. **Non autorizzati:** push, merge, PR, fase 09.
+- **Rischi:** margine M7 nullo per le aggiunte future; lo stesso codice legge fra 23,3 e 26,5 % su 2.27.6 in
+  finestre diverse, per una causa non trovata. **Non verificato:** 2.24, altre piattaforme, LilyPond arm64,
+  Python 3.10 e 3.11, revisione di un incisore, intonazione all'ascolto, CI su questi commit.
+- **Restano:** osservazioni O1 e O3 del rapporto; integrazione in `main`.
+
+Prossimo passo: l'integrazione in `main`, da autorizzare. La fase 09 non è avviata; il suo prerequisito (build
+da sorgente) resta aperto.

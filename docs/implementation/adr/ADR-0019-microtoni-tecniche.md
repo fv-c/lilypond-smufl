@@ -1,6 +1,6 @@
 # ADR-0019 — Microtoni e tecniche estese
 
-Stato: proposto (task 08.02, 2026-12-26)
+Stato: accettato (GATE-08, 2026-12-28; proposta nel task 08.02, 2026-12-26)
 
 ## Contesto e vincoli
 

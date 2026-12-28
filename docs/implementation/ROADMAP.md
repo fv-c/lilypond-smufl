@@ -271,17 +271,19 @@ verificata su `corpus/specialist/`. Altezze, tempi e MIDI invariati. Fase 08 ape
 
 Prossimo: gate della fase 08, solo su richiesta esplicita.
 
-## GATE-08 (2026-12-27, nuovo giudizio 2026-12-28)
+## GATE-08 (2026-12-27, chiuso il 2026-12-28)
 
-**Fase 08 non chiusa: GATE-08 PARTIAL**, milestone M2 non raggiunta (vedi `phase-log.md`, voci GATE-08;
-[gate-08](contract/gate-08.md)). Gate invariati.
+**Fase 08 chiusa: GATE-08 PASS WITH WAIVER** (tempi), milestone M2 raggiunta con la deroga, sul branch
+`task/08-gate`, non ancora in `main` (vedi `phase-log.md`, voci GATE-08; [gate-08](contract/gate-08.md)). Gate
+invariati.
 
 - Prima esecuzione PARTIAL: gambi mensurali sul lato della testa (D1), altri limiti di geometria non
   dichiarati (D2), due limiti superati nel 05.01 (D3). Corretti su richiesta dell'utente; di D2 restano
   dichiarate le code su teste di stile.
-- Suite e strumenti del progetto a exit 0 su `ee6e8dc`; criteri della macro e task 08.01–08.03 soddisfatti.
-- **Resta la soglia M7** (≤ 25 %): su 2.27.6 la mediana di dieci giri è +25,25 %. La correzione non ne è la
-  causa.
-- ADR-0018, 0019 e 0020 restano proposte.
-- Prossimo: scelta dell'utente su M7 (deroga, o ridurre il costo dell'adapter e rimisurare). La fase 09 resta
-  non avviata e il suo prerequisito (build da sorgente) resta aperto.
+- Criteri della macro e task 08.01–08.03 soddisfatti.
+- **Deroga sulla soglia M7** (≤ 25 %, invariata): su 2.27.6 la mediana di dieci giri è +25,25 %. Il margine
+  per le aggiunte future è nullo ([deroga](contract/gate-08.md#deroga-sui-tempi)).
+- ADR-0018, 0019 e 0020 accettate.
+- M2: adapter release candidate per il perimetro dichiarato, senza conformità globale.
+- Prossimo: integrazione in `main`, da autorizzare. La fase 09 non è avviata e il suo prerequisito (build da
+  sorgente) resta aperto.

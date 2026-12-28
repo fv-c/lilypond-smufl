@@ -1,6 +1,6 @@
 # ADR-0018 — Accesso diretto ai glifi e varianti
 
-Stato: proposto (task 08.01, 2026-12-26)
+Stato: accettato (GATE-08, 2026-12-28; proposta nel task 08.01, 2026-12-26)
 
 ## Contesto e vincoli
 

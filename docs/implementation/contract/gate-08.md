@@ -2,19 +2,21 @@
 
 Stato: eseguito il 2026-12-27 sul branch `task/08-gate`, da `main` `ed4f92c` (uguale a `origin/main`;
 [run 52154737063](https://github.com/fv-c/lilypond-smufl/actions/runs/52154737063) verde, 13 job su 13);
-rigiudicato il 2026-12-28 dopo le correzioni. Criterio: [macro 08](../macro/08.md). Richiesto dall'utente.
+rigiudicato il 2026-12-28 dopo le correzioni e chiuso lo stesso giorno con una deroga. Criterio:
+[macro 08](../macro/08.md). Richiesto dall'utente.
 
-**Esito: PARTIAL, solo per i tempi.** I difetti della prima esecuzione sono corretti o dichiarati, e i criteri
+**Esito: PASS WITH WAIVER** (tempi). I difetti della prima esecuzione sono corretti o dichiarati, e i criteri
 della macro e dei tre task sono soddisfatti. La soglia M7 del [contratto](01.03-contratto.md#metriche)
-(overhead mediano ≤ 25 %) **non è soddisfatta** su 2.27.6: mediana di dieci giri +25,25 %
-([Tempo](#tempo)). La correzione non ne è la causa. Nessuna deroga, nessuna soglia cambiata. ADR-0018, 0019
-e 0020 restano proposte.
+(overhead mediano ≤ 25 %) **non è soddisfatta** su 2.27.6 (mediana di dieci giri +25,25 %) e l'utente l'ha
+derogata per questo giudizio ([sotto](#deroga-sui-tempi)). Criterio e soglia restano scritti. ADR-0018, 0019 e
+0020 accettate.
 
 Alla prima esecuzione l'esito era **PARTIAL**: i comandi del progetto passavano tutti, ma la geometria che
 nessuno aveva misurato aveva difetti non dichiarati, uno dei quali visibile come errore di notazione, e la
 documentazione d'uso si contraddiceva. Il gate li ha registrati senza toccare codice, dati, test o
 strumenti. L'utente ha poi chiesto di correggerli e di rigiudicare ([nuovo giudizio](#nuovo-giudizio)); nel
-farlo è emerso che [D2](#d2--altri-limiti-di-geometria-non-dichiarati) era più grave di quanto misurato.
+farlo è emerso che [D2](#d2--altri-limiti-di-geometria-non-dichiarati) era più grave di quanto misurato. Il
+nuovo giudizio era PARTIAL per i soli tempi; la deroga è venuta dopo.
 
 ## Esito per criterio
 
@@ -29,7 +31,7 @@ farlo è emerso che [D2](#d2--altri-limiti-di-geometria-non-dichiarati) era più
 | 08.02: test semantici e grafici, nessuna promessa di intonazione non verificata, tabella per famiglia | PASS | **PASS** |
 | 08.03: catalogo deterministico, corpus compilabile, regressioni core verdi | PASS | **PASS** |
 | 08.03: limitazioni pubbliche e riproducibili | PARTIAL: D1, D2 | **PASS** |
-| Contratto, soglia M7: overhead mediano ≤ 25 % | accettata: massimo +23,7 % | **non soddisfatta** su 2.27.6 |
+| Contratto, soglia M7: overhead mediano ≤ 25 % | accettata: massimo +23,7 % | **non soddisfatta** su 2.27.6, [derogata](#deroga-sui-tempi) |
 
 ## Difetti
 
@@ -139,8 +141,9 @@ Non bloccano il gate.
 
 ## ADR
 
-ADR-0018, 0019 e 0020 restano **proposte** finché il gate non passa, come alla prima esecuzione: non ci sono
-rilievi contro di esse. [ADR-0013](../adr/ADR-0013-anchor.md), già accettata, ha con la correzione due
+[ADR-0018](../adr/ADR-0018-glifi-diretti.md), [0019](../adr/ADR-0019-microtoni-tecniche.md) e
+[0020](../adr/ADR-0020-compositi.md) sono **accettate** con il gate: erano rimaste proposte finché non passava,
+senza rilievi contro di esse. [ADR-0013](../adr/ADR-0013-anchor.md), già accettata, ha con la correzione due
 eccezioni: il gambo delle teste mensurali resta al centro, e un anchor sul lato opposto della testa non è
 seguito.
 
@@ -210,7 +213,8 @@ EOF
 
 ## Nuovo giudizio
 
-**PARTIAL.** Correzioni chieste dall'utente il 2026-12-28, nei commit `e4fb0de` (D1, D2) e `ee6e8dc` (D3).
+**PARTIAL** per la soglia M7, poi chiuso con la [deroga](#deroga-sui-tempi). Correzioni chieste dall'utente il
+2026-12-28, nei commit `e4fb0de` (D1, D2) e `ee6e8dc` (D3).
 
 | # | Esito |
 |---|---|
@@ -293,13 +297,30 @@ repository, il 2026-12-28 (alimentazione di rete), in ordine di esecuzione:
   basso.
 - Adapter della fase 07, nelle finestre dei primi quattro giri: +22,2 – +23,5 % su 2.27.6.
 
-**Per chiudere il gate** serve una scelta dell'utente: una deroga sulla soglia per questo giudizio (come per i
-[tempi di SVG.02](svg.02-implementazione.md#deroga-sui-tempi): criterio e soglia restano scritti), oppure
-ridurre il costo dell'adapter, dove la parte maggiore è il caricamento (+16–17 % con l'adapter caricato e non
-attivo), e rimisurare.
+Tra una deroga sulla soglia e la riduzione del costo dell'adapter, dove la parte maggiore è il caricamento
+(+16–17 % con l'adapter caricato e non attivo), l'utente ha scelto la [deroga](#deroga-sui-tempi).
 
-**Restano** M7 e le osservazioni O1 e O3.
+**Restano** le osservazioni O1 e O3, e il margine nullo di M7.
 
 **Non verificato:** 2.24, altre piattaforme, LilyPond arm64, Python 3.10 e 3.11 su questi commit, revisione di
 un incisore, intonazione all'ascolto, CI su questi commit; longa e massima con i font veri alla misura delle
 collisioni.
+
+## Deroga sui tempi
+
+Approvata dall'utente il 2026-12-28. L'approvazione è arrivata tramite la sessione che coordina il lavoro, che
+ha riportato domanda e risposta testuali: «Vuoi che la sessione del gate registri una deroga sulla soglia M7,
+porti il gate a PASS WITH WAIVER e accetti le ADR 0018, 0019 e 0020?» — «Sì».
+
+| | |
+|---|---|
+| criterio | [contratto 01.03](01.03-contratto.md#metriche), M7: «overhead mediano ≤ 25 % sul corpus di benchmark» |
+| esito misurato | **non soddisfatto** su 2.27.6: mediana di dieci giri **+25,25 %**; soddisfatto su 2.26.0: +23,50 % ([Tempo](#tempo)) |
+| motivo della deroga | non indicato nell'approvazione |
+| portata | solo questo giudizio del gate 08 |
+
+Il criterio e le soglie restano scritti com'erano: la deroga non li cambia e non ne crea di nuovi.
+
+**Il margine per le aggiunte future è nullo.** L'adapter è sulla soglia: ogni aggiunta va rimisurata, e questa
+deroga non copre né un costo in più né un giudizio successivo. La causa dei due livelli di misura resta da
+trovare.

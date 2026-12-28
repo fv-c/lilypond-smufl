@@ -1,6 +1,6 @@
 # ADR-0020 — Segni di più glifi, catalogo e matrice di supporto
 
-Stato: proposto (task 08.03, 2026-12-27)
+Stato: accettato (GATE-08, 2026-12-28; proposta nel task 08.03, 2026-12-27)
 
 ## Contesto e vincoli
 
