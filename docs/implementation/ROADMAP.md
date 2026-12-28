@@ -271,15 +271,17 @@ verificata su `corpus/specialist/`. Altezze, tempi e MIDI invariati. Fase 08 ape
 
 Prossimo: gate della fase 08, solo su richiesta esplicita.
 
-## GATE-08 (2026-12-27)
+## GATE-08 (2026-12-27, nuovo giudizio 2026-12-28)
 
-**Fase 08 non chiusa: GATE-08 PARTIAL**, milestone M2 non raggiunta (vedi `phase-log.md`, voce GATE-08;
+**Fase 08 non chiusa: GATE-08 PARTIAL**, milestone M2 non raggiunta (vedi `phase-log.md`, voci GATE-08;
 [gate-08](contract/gate-08.md)). Gate invariati.
 
-- Suite e strumenti del progetto a exit 0 su `ed4f92c`; corpus essenziale PASS; 08.01 e 08.02 PASS.
-- D1: con Bravura e Leland i gambi delle teste mensurali stanno sul lato invece che al centro.
-- D2: altri limiti di geometria non dichiarati (teste «fa» di Petaluma, code su teste di stile).
-- D3: due limiti superati nel 05.01.
+- Prima esecuzione PARTIAL: gambi mensurali sul lato della testa (D1), altri limiti di geometria non
+  dichiarati (D2), due limiti superati nel 05.01 (D3). Corretti su richiesta dell'utente; di D2 restano
+  dichiarate le code su teste di stile.
+- Suite e strumenti del progetto a exit 0 su `ee6e8dc`; criteri della macro e task 08.01–08.03 soddisfatti.
+- **Resta la soglia M7** (≤ 25 %): su 2.27.6 la mediana di dieci giri è +25,25 %. La correzione non ne è la
+  causa.
 - ADR-0018, 0019 e 0020 restano proposte.
-- Prossimo: correzioni e nuovo giudizio, solo su richiesta esplicita. La fase 09 resta non avviata e il suo
-  prerequisito (build da sorgente) resta aperto.
+- Prossimo: scelta dell'utente su M7 (deroga, o ridurre il costo dell'adapter e rimisurare). La fase 09 resta
+  non avviata e il suo prerequisito (build da sorgente) resta aperto.

@@ -3664,3 +3664,46 @@ Prossimo passo consentito: il gate della fase 08, solo su richiesta esplicita.
 
 Prossimo passo consentito: la correzione dei difetti e il nuovo giudizio del gate 08, su richiesta
 esplicita. La fase 09 non è consentita.
+
+## GATE-08 — Correzione e nuovo giudizio (2026-12-28)
+
+Chiesto dall'utente («Correggi e rigiudica»). **Non autorizzati:** push, merge, PR, fase 09. Aggiorna la voce
+precedente. Rapporto: [gate-08](contract/gate-08.md#nuovo-giudizio).
+
+- **Stato della fase 08: PARTIAL**, solo per la soglia M7 sui tempi. D1 e D3 corretti; D2 corretto per le
+  teste «fa» di Petaluma e dichiarato nella matrice per le code. Criteri della macro e task 08.01–08.03
+  soddisfatti. Nessuna deroga, soglie invariate. ADR-0018, 0019 e 0020 restano **proposte**.
+- **Commit:** `e4fb0de` (D1, D2), `ee6e8dc` (D3), «Cover drum staves» (corpus dei gambi), poi quello di questa
+  voce. Nessun push.
+- **File:** `adapter/ly/smufl/adapter.scm`; `tests/test_adapter.py`, `tests/test_specialist.py`;
+  `tools/anchor_check.py`, `tools/specialist_check.py`; `corpus/anchors/styles.ly` (nuovo);
+  `data/mapping/support-matrix.json`; contratti 05.01, 06.01, 08.03-matrice; ADR-0013 e indice; rapporto,
+  `ROADMAP.md`, registro.
+- **Decisioni:** il gambo delle teste mensurali resta quello di LilyPond; un anchor sul lato opposto della
+  testa non è seguito (ADR-0013, eccezioni). Scostandosi dalla scelta annunciata (dichiarare D2), il «fa» di
+  Petaluma è stato corretto: col gambo in su la coda copriva la testa.
+- **Emerso nel rifare le prove:** D1 toccava anche il piatto cinese nei righi di percussioni, Petaluma
+  compreso; già corretto da `e4fb0de`, ora nel corpus dei gambi (visto fallire con l'adapter di `ed4f92c`).
+- **Test nuovi, visti fallire prima:** gambi mensurali al centro; anchor sul lato opposto non seguito.
+
+| Comando (su `ee6e8dc`) | Exit | Esito |
+|---|---|---|
+| `python3 -m unittest discover -s tests -v` (`SMUFL_REQUIRE_LILYPOND=1`) | 0 | 659 test OK, nessuno saltato (572 s) |
+| gli altri 28 comandi della voce precedente, compresi `invariance_check.py --base 5b54fe1` e `baseline.py verify` con e senza adapter | 0 | 0 problemi o identici; `anchor_check.py` confronta i gambi di stile (272 su `ee6e8dc`) |
+| su «Cover drum staves»: `anchor_check.py`, `test_attachment_points_of_the_real_fonts`, `StemSidesTest` | 0 | 276 gambi di stile per font e versione, 0 problemi |
+| lati dei gambi nelle 7 tabelle di stile dei tamburi (script non versionato) | 0 | 432 per font e versione: dopo la correzione nessuna differenza da Emmentaler |
+| catalogo dei tre font con `PYTHONHASHSEED` 0 e 4242; 9 file specialistici in PNG, confrontati con la prima esecuzione | 0 | identici; cambiano solo i gambi corretti |
+| job della CI rifatti qui: copia senza `.cache`, `unittest` con Python 3.12 e 3.14; soli binari, `SMUFL_REQUIRE_LILYPOND=1`; `baseline.py verify --with-adapter` | 0 | 659 OK, 141 saltati; 110 OK, 9 saltati; 0 problemi |
+| prove del gate ripetute: corpus essenziale e specialistico, esempi 5 × 2, diagnostica, riproduzione di D1 e D2 | come nella voce precedente | stesse segnalazioni, nessuna nuova; D1 e «fa» a posto |
+| confronto MIDI (script del gate) | 0 | 38 confronti, 0 diversi; il primo lancio è uscito a 1 perché mancava la cartella di destinazione |
+| `adapter_check.py bench --repeat 11`, dieci giri nel repository | 0 | adapter acceso, mediana +23,50 % (2.26.0) e **+25,25 %** (2.27.6); soglia 25 % |
+| lo stesso, alternato prima/dopo la correzione, tre giri | 0 | 2.27.6: prima +23,9 %, dopo +23,3 % (mediane) |
+| `gc-times` sul brano del benchmark, `ed4f92c` e `ee6e8dc` | 0 | 22 collection in entrambi, su entrambe le versioni |
+
+**Rischi:** M7 senza margine: lo stesso codice legge su 2.27.6 fra 23,3 e 26,5 % in finestre diverse, per una
+causa non trovata; la CI non misura i tempi. **Non verificato:** 2.24, altre piattaforme, LilyPond arm64,
+Python 3.10 e 3.11 su questi commit, revisione di un incisore, intonazione all'ascolto, CI su questi commit
+(nessun push).
+
+Prossimo passo: la scelta dell'utente su M7 (deroga, oppure ridurre il costo dell'adapter e rimisurare). La
+fase 09 non è consentita.

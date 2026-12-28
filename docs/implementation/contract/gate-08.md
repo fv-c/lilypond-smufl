@@ -1,29 +1,39 @@
 # GATE-08 — Gate di fase
 
 Stato: eseguito il 2026-12-27 sul branch `task/08-gate`, da `main` `ed4f92c` (uguale a `origin/main`;
-[run 52154737063](https://github.com/fv-c/lilypond-smufl/actions/runs/52154737063) verde, 13 job su 13).
-Criterio: [macro 08](../macro/08.md). Richiesto dall'utente.
+[run 52154737063](https://github.com/fv-c/lilypond-smufl/actions/runs/52154737063) verde, 13 job su 13);
+rigiudicato il 2026-12-28 dopo le correzioni. Criterio: [macro 08](../macro/08.md). Richiesto dall'utente.
 
-**Esito: PARTIAL.** I comandi del progetto passano tutti; la geometria che nessuno aveva misurato ha
-difetti non dichiarati, uno dei quali visibile come errore di notazione ([D1](#d1--gambi-mensurali-sul-lato-della-testa)),
-e la documentazione d'uso si contraddice ([D3](#d3--limiti-superati-nel-0501)). Nessuna deroga, nessuna
-soglia cambiata. Il gate registra i difetti senza toccare codice, dati, test o strumenti.
+**Esito: PARTIAL, solo per i tempi.** I difetti della prima esecuzione sono corretti o dichiarati, e i criteri
+della macro e dei tre task sono soddisfatti. La soglia M7 del [contratto](01.03-contratto.md#metriche)
+(overhead mediano ≤ 25 %) **non è soddisfatta** su 2.27.6: mediana di dieci giri +25,25 %
+([Tempo](#tempo)). La correzione non ne è la causa. Nessuna deroga, nessuna soglia cambiata. ADR-0018, 0019
+e 0020 restano proposte.
+
+Alla prima esecuzione l'esito era **PARTIAL**: i comandi del progetto passavano tutti, ma la geometria che
+nessuno aveva misurato aveva difetti non dichiarati, uno dei quali visibile come errore di notazione, e la
+documentazione d'uso si contraddiceva. Il gate li ha registrati senza toccare codice, dati, test o
+strumenti. L'utente ha poi chiesto di correggerli e di rigiudicare ([nuovo giudizio](#nuovo-giudizio)); nel
+farlo è emerso che [D2](#d2--altri-limiti-di-geometria-non-dichiarati) era più grave di quanto misurato.
 
 ## Esito per criterio
 
-| Criterio | Esito |
-|---|---|
-| Gate: adapter release candidate per il perimetro dichiarato | **PARTIAL**: D1 dentro il perimetro dichiarato |
-| Gate: documentata | **PARTIAL**: D3, e limiti non scritti (D1, D2) |
-| Gate: validata sul corpus essenziale | **PASS** |
-| Gate: validata sul corpus specialistico | **PARTIAL**: compila e rispetta la matrice; la geometria «observed» non era misurata e ha D1 e D2 |
-| Gate: nessuna conformità globale implicita | **PASS**: matrice e contratti la escludono, nessuna affermazione contraria trovata |
-| 08.01: esempi compilabili, diagnostica per nome ignoto, alternates e ripiego, nessun effetto su pitch e MIDI | **PASS** |
-| 08.02: test semantici e grafici, nessuna promessa di intonazione non verificata, tabella per famiglia | **PASS** |
-| 08.03: catalogo deterministico, corpus compilabile, regressioni core verdi | **PASS** |
-| 08.03: limitazioni pubbliche e riproducibili | **PARTIAL**: D1 e D2 mancano dalla matrice |
+| Criterio | Prima esecuzione | Nuovo giudizio |
+|---|---|---|
+| Gate: adapter release candidate per il perimetro dichiarato | PARTIAL: D1 | **PASS** |
+| Gate: documentata | PARTIAL: D3, limiti non scritti | **PASS** |
+| Gate: validata sul corpus essenziale | PASS | **PASS** |
+| Gate: validata sul corpus specialistico | PARTIAL: D1, D2 | **PASS**: il lato dei gambi è ora misurato, il resto è dichiarato |
+| Gate: nessuna conformità globale implicita | PASS | **PASS**: matrice e contratti la escludono |
+| 08.01: esempi compilabili, diagnostica per nome ignoto, alternates e ripiego, nessun effetto su pitch e MIDI | PASS | **PASS** |
+| 08.02: test semantici e grafici, nessuna promessa di intonazione non verificata, tabella per famiglia | PASS | **PASS** |
+| 08.03: catalogo deterministico, corpus compilabile, regressioni core verdi | PASS | **PASS** |
+| 08.03: limitazioni pubbliche e riproducibili | PARTIAL: D1, D2 | **PASS** |
+| Contratto, soglia M7: overhead mediano ≤ 25 % | accettata: massimo +23,7 % | **non soddisfatta** su 2.27.6 |
 
 ## Difetti
+
+Sono della prima esecuzione, su `ed4f92c`, e sono descritti com'erano allora.
 
 ### D1 — Gambi mensurali sul lato della testa
 
@@ -80,6 +90,8 @@ comportamento di prima del 08.03, e il punto che li segue dice il contrario:
 
 ## Limiti noti, giudicati
 
+Alla prima esecuzione; i valori nuovi sono nel [nuovo giudizio](#nuovo-giudizio).
+
 | Limite | Giudizio |
 |---|---|
 | il corpus specialistico con i font veri non gira in CI | **accettato**: rieseguito qui su `ed4f92c`, 9 file × 3 font × 2 versioni, 0 problemi; la CI copre i font sintetici. Un verde della CI non dice nulla sui tre font: è materia del 11.03 |
@@ -88,7 +100,7 @@ comportamento di prima del 08.03, e il punto che li segue dice il contrario:
 
 ## Prove del gate
 
-Oltre ai comandi del progetto.
+Oltre ai comandi del progetto; della prima esecuzione.
 
 - **Esempi come documentati:** copia pulita da `git archive`, comandi delle intestazioni (`profile`,
   `variants`, `lilypond`), i 5 esempi su 2.26.0 e 2.27.6: exit 0, nessun avviso.
@@ -121,15 +133,16 @@ Non bloccano il gate.
   perimetro dichiarato è diviso fra [05.01](05.01-adapter.md), [05.03](05.03-output.md) e la
   [matrice](08.03-matrice.md). La guida utente è il task 12.02: non è contata qui.
 - **O2.** Il gambo del «do» di Walker (`keystone`) passa dal centro al lato con Bravura e Petaluma: segue
-  gli anchor dei font.
+  gli anchor dei font. Al nuovo giudizio è dichiarato nella matrice.
 - **O3.** La fase 08 chiude in parte i gap G2, G6 e G8 del [gate 06](gate-06.md), ripetuti in
   [06.01](06.01-anchor.md) e [06.03](06.03-registrazione.md): l'elenco va aggiornato prima della fase 10.
 
 ## ADR
 
-ADR-0018, 0019 e 0020 restano **proposte**, come è successo all'ADR-0017 finché il gate 07 non è passato. Il
-gate non ha rilievi contro di esse. D1 tocca l'[ADR-0013](../adr/ADR-0013-anchor.md), accettata: la regola
-degli anchor chiede un'eccezione per le teste mensurali.
+ADR-0018, 0019 e 0020 restano **proposte** finché il gate non passa, come alla prima esecuzione: non ci sono
+rilievi contro di esse. [ADR-0013](../adr/ADR-0013-anchor.md), già accettata, ha con la correzione due
+eccezioni: il gambo delle teste mensurali resta al centro, e un anchor sul lato opposto della testa non è
+seguito.
 
 ## Verifiche
 
@@ -144,7 +157,9 @@ incisore, CI su questo branch; l'intonazione all'ascolto.
 ## Riproduzione di D1 e D2
 
 Dalla radice, con `.cache` (binari e font). Ogni voce `stile:duration-log:direzione:posizione` è un gambo
-sulla sua testa; le ultime righe sono le code oltre Emmentaler.
+sulla sua testa; le ultime righe sono le code oltre Emmentaler. I difetti si vedono su `ed4f92c`. Dopo le
+correzioni, sullo stesso script: gambi mensurali a 0,50, «fa» di Petaluma a 0,96, nessuna coda oltre
+Emmentaler sulle teste mensurali, le altre come nella matrice.
 
 ```bash
 python3 - <<'EOF'
@@ -192,3 +207,99 @@ for style in ("cross", "xcircle", "slash", "harmonic", "mensural", "neomensural"
             print(style, run, "exit", code, line.split(" by ")[-1])
 EOF
 ```
+
+## Nuovo giudizio
+
+**PARTIAL.** Correzioni chieste dall'utente il 2026-12-28, nei commit `e4fb0de` (D1, D2) e `ee6e8dc` (D3).
+
+| # | Esito |
+|---|---|
+| D1 | **corretto**: negli stili mensurali il gambo resta al centro, come in LilyPond (anche `blackpetrucci`, che LilyPond centra) |
+| D2, teste «fa» di Petaluma | **corretto**: un anchor sul lato opposto a quello di LilyPond non è seguito |
+| D2, code nella propria testa | **dichiarato** nella [matrice](08.03-matrice.md) e accettato: col gambo in giù, al massimo 0,114 spazi oltre Emmentaler |
+| D3 | **corretto**: tolte le due frasi superate dal 05.01 |
+
+La prima esecuzione aveva sottovalutato D2: aveva misurato le code solo col gambo in giù. Col gambo in su,
+sulle teste «fa» di Petaluma, la coda finiva **sopra la testa** (0,61 spazi oltre Emmentaler): per questo
+quella parte è corretta e non dichiarata. Le code delle teste mensurali di Leland (0,059–0,079) spariscono
+con D1. Ogni test nuovo è stato visto fallire prima della correzione.
+
+Anche D1 era descritto in modo incompleto. Nei righi di percussioni la testa `mensural` del piatto cinese
+(`cymch`) è disegnata con il rombo nero, che ha gli anchor anche in Petaluma: lì il gambo andava sul lato con
+tutti e tre i font. La stessa correzione lo rimette al centro. Il rigo è ora nel corpus dei gambi (commit
+successivo, «Cover drum staves»; con l'adapter di `ed4f92c` il controllo fallisce anche con Petaluma). Le 7
+tabelle di stile dei tamburi, 432 gambi per font e versione, non hanno più differenze di lato da Emmentaler
+(confronto non versionato).
+
+### Gambi, ora misurati
+
+`anchor_check.py` confronta con Emmentaler il lato del gambo in tutti gli stili di testa con gambo
+([corpus/anchors/styles.ly](../../../corpus/anchors/styles.ly): 276 gambi per font e versione), e fallisce se
+una differenza non è dichiarata o se una dichiarata non c'è. Resta diverso solo il «do» di Walker con
+Bravura e Petaluma.
+
+### Code, rimisurate
+
+Tutti gli stili di testa, comprese le teste a forme, nelle due direzioni. Oltre Emmentaler, in spazi,
+uguali sulle due versioni; tutte col gambo in giù, nessuna col gambo in su:
+
+| Font | Stili |
+|---|---|
+| Bravura | `cross` 0,044; `walkerHeads` 0,005; `funkHeads` 0,001 |
+| Leland | `harmonic` 0,114; `slash` 0,060 |
+| Petaluma | `xcircle` 0,089; `sacredHarpHeads` e `southernHarmonyHeads` 0,044; `slash` 0,030; `aikenHeads` e `aikenThinHeads` 0,007 |
+
+### Verifiche sul commit `ee6e8dc`
+
+La sequenza della prima esecuzione, ripetuta per intero. Il rigo di percussioni del corpus dei gambi è
+aggiunto dopo: su quel commit sono rifatti `anchor_check.py` e i test che lo usano (exit 0).
+
+- Suite: 659 test OK, nessuno saltato. Gli altri 28 comandi del progetto a exit 0, compresi l'invarianza contro
+  `5b54fe1` (prima della fase 08) e `baseline.py verify` con e senza adapter.
+- Comandi dei due job della CI, eseguiti qui su copie pulite: senza `.cache`, Python 3.12 e 3.14, 659 OK e
+  141 saltati; con i soli binari, Python 3.12, 110 OK e 9 saltati, e baseline con l'adapter a 0.
+- Prove del gate: corpus essenziale e specialistico con le stesse righe della prima esecuzione, salvo il
+  nuovo controllo dei gambi (0 problemi); MIDI, 38 confronti identici; 5 esempi × 2 versioni senza avvisi;
+  diagnostica dei nomi con gli stessi messaggi; catalogo dei tre font identico fra due semi di hash.
+- Controllo visivo: i 9 file del corpus specialistico, con e senza adapter, confrontati pixel per pixel con le
+  immagini della prima esecuzione. Senza adapter, identiche. Con l'adapter cambiano solo `ancient`,
+  `noteheads` e `percussion`, nei gambi: le teste mensurali di nuovo al centro, il «fa» di Petaluma col gambo
+  in su a destra.
+
+### Tempo
+
+`adapter_check.py bench --repeat 11`, adapter acceso contro assente. Tutti i giri sul codice corretto, nel
+repository, il 2026-12-28 (alimentazione di rete), in ordine di esecuzione:
+
+| Versione | Dieci giri | Mediana | Soglia |
+|---|---|---|---|
+| 2.26.0 | 23,1 · 22,5 · 23,5 · 23,7 · 22,5 · 23,5 · 21,8 · 24,0 · 24,0 · 23,6 | +23,50 % | 25 % |
+| 2.27.6 | 25,0 · 25,6 · 25,9 · 24,8 · 25,6 · 25,5 · 26,5 · 23,3 · 23,6 · 23,3 | **+25,25 %** | 25 % |
+
+- **La mediana dipende da quali giri si contano.** Appena dopo i primi due, un processo di macOS
+  (`mediaanalysisd`) occupava un core. Si contano tutti: senza quei due la mediana è +25,15 %, senza i primi
+  quattro è +24,55 %, cioè sotto la soglia. La regola «tutti i giri sul codice corretto» è stata fissata dopo
+  i primi quattro; sui primi sette la mediana era +25,6 %. Gli ultimi tre, fatti dopo per cercare la causa,
+  l'hanno abbassata senza portarla sotto.
+- **La correzione non costa, per quanto misurato.** Alternati nella stessa finestra, tre giri ciascuno su
+  2.27.6: prima della correzione (`ed4f92c`) +23,7 / +24,2 / +23,9 %, dopo +23,3 / +23,6 / +23,3 %. Misura
+  appaiata (21 ripetizioni): differenza +3,4 ms su 2.26.0 e −0,5 ms su 2.27.6. Collection di Guile: 22, prima e
+  dopo, anche contate dal collector (`GC_PRINT_STATS`).
+- **Due livelli non spiegati.** Lo stesso codice su 2.27.6 legge 23,3–23,6 % in alcune finestre e 24,8–26,5 %
+  in altre, circa 40 ms di differenza. In una misura appaiata, fatta nel livello basso, lo stesso adapter letto
+  dal repository o da una copia non differisce (−0,9 ms). L'adapter di prima della correzione non è mai stato
+  misurato in una finestra alta.
+- **La prima esecuzione** aveva accettato il margine con un massimo di +23,7 %: erano due giri, nel livello
+  basso.
+- Adapter della fase 07, nelle finestre dei primi quattro giri: +22,2 – +23,5 % su 2.27.6.
+
+**Per chiudere il gate** serve una scelta dell'utente: una deroga sulla soglia per questo giudizio (come per i
+[tempi di SVG.02](svg.02-implementazione.md#deroga-sui-tempi): criterio e soglia restano scritti), oppure
+ridurre il costo dell'adapter, dove la parte maggiore è il caricamento (+16–17 % con l'adapter caricato e non
+attivo), e rimisurare.
+
+**Restano** M7 e le osservazioni O1 e O3.
+
+**Non verificato:** 2.24, altre piattaforme, LilyPond arm64, Python 3.10 e 3.11 su questi commit, revisione di
+un incisore, intonazione all'ascolto, CI su questi commit; longa e massima con i font veri alla misura delle
+collisioni.
