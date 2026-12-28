@@ -37,3 +37,7 @@ scale = { c'2 d'2 e'2 f'2 g'2 a'2 b'2 c'4 d'4 e'4 f'4 g'4 a'4 b'4 }
 % the notation of the context chooses other glyphs for the same styles
 \new MensuralStaff \new MensuralVoice { \both { f'2 f'4 } }
 \new PetrucciStaff \new PetrucciVoice { \both { f'2 f'4 } }
+
+% and so do drum styles: the `mensural` head of the Chinese cymbal is a black diamond,
+% with anchors also in a font that has none for the heads of a Staff
+\new DrumStaff \drummode { \both { cymch2 cymch4 } }
