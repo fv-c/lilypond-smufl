@@ -286,3 +286,9 @@ Prossimo: gate della fase 08, solo su richiesta esplicita.
 - M2: adapter release candidate per il perimetro dichiarato, senza conformità globale.
 - Integrata in `main` con la CI verde ([run 52474907450](https://github.com/fv-c/lilypond-smufl/actions/runs/52474907450), 13 job su 13).
 - Prossimo: la fase 09 non è avviata e il suo prerequisito (build da sorgente) resta aperto.
+
+## Prerequisito della fase 09 (2026-12-29)
+
+**La build di LilyPond da sorgente è disponibile** per 2.26.0 e 2.27.6 su macOS arm64
+([09.00](contract/09.00-build-da-sorgente.md)). Supera la nota «bloccata» di 01.01 e dei gate precedenti.
+La fase 09 non è avviata; gate invariati.

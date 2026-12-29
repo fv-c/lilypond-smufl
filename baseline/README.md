@@ -51,7 +51,11 @@ visivo e vale solo per stessa versione, piattaforma e font di sistema.
 Solo annotate (né compilate né provate): `stable/2.26` `a637a269`,
 v2.24.4 `b7908403`, `master` `f71b0132`.
 
-## Build da sorgente: NON verificata
+## Build da sorgente: NON verificata dal task 01.01
+
+**Aggiornamento 2026-12-29:** la build è poi riuscita con `tools/source_build.py`, con GNU make e
+FontForge privati (`source-build-pins.json`): vedi
+[09.00](../docs/implementation/contract/09.00-build-da-sorgente.md). Quanto segue è il registro del 01.01.
 
 Comandi ufficiali (Contributor's Guide; `release/binaries/README.md`):
 

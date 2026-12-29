@@ -3755,3 +3755,26 @@ Autorizzata dall'utente («sì, portalo in main», alla domanda «Porto il gate 
 - **Stato:** GATE-08 PASS WITH WAIVER, in `main`. Fase 08 chiusa, M2 raggiunta con la deroga.
 
 La fase 09 non è avviata; richiede prima la build di LilyPond da sorgente.
+
+## Task 09.00 — Build di LilyPond da sorgente (2026-12-29)
+
+Prerequisito della fase 09 (GATE-01). **La fase 09 non è avviata.** Revisione iniziale `159558d`; lavoro sul
+branch `claude/fervent-solomon-f3cdd5`, non pubblicato e non in `main`.
+
+- **Stato del task:** PASS. Regressioni di upstream: tutti i gruppi tranne `lilypond-book` (manca `texinfo`).
+- **Autorizzazione:** download di GNU make 4.4.1 e FontForge 20251009 e compilazione in `.cache/`
+  («Sì, scarica»). **Non autorizzati:** installazioni di sistema, push, merge, PR, contatti upstream.
+- **File:** creati `tools/source_build.py`, `tests/test_source_build.py`, `baseline/source-build-pins.json`,
+  `docs/implementation/contract/09.00-build-da-sorgente.md`; modificati `baseline/README.md`, `ROADMAP.md` e
+  questo registro. Non toccati: codice di LilyPond, `adapter/`, `baseline/output/`, manifest.
+- **Ambiente:** macOS 14.8.9 arm64, nativo; librerie di Homebrew e TeX Live 2024 già presenti.
+- **Comandi ed exit code:** tabella in [09.00](contract/09.00-build-da-sorgente.md). Build delle due versioni
+  exit 0; smoke test 14/14 ciascuna; regressioni 9 gruppi su 10 (2.26.0) e 11 su 12 (2.27.6).
+- **Test del repository:** `python3 -m unittest discover -s tests` exit 0, 663 test, 140 saltati (binari e
+  font fissati non in cache nel worktree).
+- **Difetti corretti:** `configure` senza `gettext` dava un binario che non apriva file con nomi non ASCII;
+  lo smoke test cercava un riferimento inesistente.
+- **ADR:** nessuna nuova. ADR-0005 resta provvisoria: la condizione 1 della sua decisione (build e
+  regressioni in locale) va valutata alla fase 09.
+- **Rischi:** librerie non fissate; font di testo assenti dall'installazione; provata solo su questa macchina.
+- **Prossimo task autorizzato:** nessuno in automatico; la fase 09 solo su richiesta esplicita.
