@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "note": "Build tools that the source build adds to the host. SHA-256 values match the ones published by Homebrew (both) and by the GitHub release (FontForge).",
+  "tools": {
+    "make": {
+      "version": "4.4.1",
+      "url": "https://ftp.gnu.org/gnu/make/make-4.4.1.tar.lz",
+      "size": 1305648,
+      "sha256": "8814ba072182b605d156d7589c19a43b89fc58ea479b9355146160946f8cf6e9",
+      "license": "GPL-3.0-or-later"
+    },
+    "fontforge": {
+      "version": "20251009",
+      "url": "https://github.com/fontforge/fontforge/releases/download/20251009/fontforge-20251009.tar.xz",
+      "size": 14032824,
+      "sha256": "69046500185a5581b58139dfad30c0b3d8128f00ebbfddc31f2fcf877e329e52",
+      "license": "GPL-3.0-or-later; most files revised BSD"
+    }
+  }
+}
