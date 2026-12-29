@@ -3797,3 +3797,25 @@ main su GitHub?»). **Non autorizzati:** PR, fase 09, `texinfo`.
   senza cambiare branch (`git fetch . claude/fervent-solomon-f3cdd5:main`), poi `git push origin main`. Il branch
   `task/09.00-build-sorgente` su `origin` resta a `5bbc341`.
 - **Stato:** task 09.00 PASS, in `main`. La fase 09 non è avviata.
+
+## Correzione: `--allow-version-mismatch` in `profile`, `variants` e `outlines` (2026-12-29)
+
+Fuori dalle fasi numerate. **La fase 09 non è avviata.** Revisione iniziale `df6b358`; lavoro sul branch
+`task/allow-version-mismatch`, non pubblicato e non in `main`.
+
+- **Stato:** PASS in locale.
+- **Difetto:** con l'opzione il comando stampava l'avviso e poi falliva con `font-version-mismatch`, exit 1.
+  `FontCache.load` accettava la versione diversa, ma `Entry.view()`, da cui passano i tre comandi
+  (`profile.profile_datum`), la ricontrollava senza l'opzione.
+- **Correzione:** `Entry.view()` accetta ciò che `load()` ha accettato. Senza l'opzione i tre comandi rifiutano
+  come prima.
+- **File:** `src/smufl_core/fontcache.py`, `tests/test_font_cache.py`, `tests/test_profile.py` e questo registro.
+- **Comandi ed esito:** `python3 -m unittest tests.test_profile.GeneratorTest tests.test_font_cache`, 52 test:
+  prima della correzione 3 failure e 1 errore, attesi; dopo, OK. `python3 -m unittest discover -s tests`: 665
+  test OK, nessuno saltato.
+- **Prova su un font reale:** Golden Age installato (font 1.005, metadata 1.4): `profile`, `variants` e
+  `outlines` exit 0 con l'opzione; LilyPond 2.26.0 `--png` e `--svg` exit 0; il profilo dichiara
+  `(versions different)`.
+- **Rischi:** con metadata di un'altra versione box e ancore possono non corrispondere al font senza segni
+  visibili; l'avviso resta.
+- **Non verificato:** Golden Age con LilyPond 2.27.6; CI (nessun push).
