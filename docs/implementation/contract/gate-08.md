@@ -3,7 +3,8 @@
 Stato: eseguito il 2026-12-27 sul branch `task/08-gate`, da `main` `ed4f92c` (uguale a `origin/main`;
 [run 52154737063](https://github.com/fv-c/lilypond-smufl/actions/runs/52154737063) verde, 13 job su 13);
 rigiudicato il 2026-12-28 dopo le correzioni e chiuso lo stesso giorno con una deroga. Criterio:
-[macro 08](../macro/08.md). Richiesto dall'utente.
+[macro 08](../macro/08.md). Richiesto dall'utente. Integrato in `main` il 2026-12-29, dopo il gate, con la
+CI verde ([run 52474907450](https://github.com/fv-c/lilypond-smufl/actions/runs/52474907450), 13 job su 13; [registro](../phase-log.md)).
 
 **Esito: PASS WITH WAIVER** (tempi). I difetti della prima esecuzione sono corretti o dichiarati, e i criteri
 della macro e dei tre task sono soddisfatti. La soglia M7 del [contratto](01.03-contratto.md#metriche)

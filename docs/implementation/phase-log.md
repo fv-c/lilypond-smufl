@@ -3732,3 +3732,26 @@ deroga sulla soglia M7, porti il gate a PASS WITH WAIVER e accetti le ADR 0018, 
 
 Prossimo passo: l'integrazione in `main`, da autorizzare. La fase 09 non è avviata; il suo prerequisito (build
 da sorgente) resta aperto.
+
+## GATE-08: CI e integrazione in `main` (2026-12-29)
+
+Autorizzata dall'utente («sì, portalo in main», alla domanda «Porto il gate 08 in main, se la CI è verde?»).
+**Non autorizzati:** PR, fase 09.
+
+- **Push:** `task/08-gate` fino a `0d4a517`, ramo nuovo su `origin`. Sostituisce «nessun push» e «CI su questi
+  commit non verificata» delle voci del GATE-08, che restano come registro.
+- **CI:** [run 52474907450](https://github.com/fv-c/lilypond-smufl/actions/runs/52474907450) su `0d4a517`,
+  **verde, 13 job su 13, al primo tentativo**.
+- **Job `lilypond`:** 110 test OK, 9 saltati (font fissati non in cache: 7 in `tests.test_adapter`, 2 in
+  `tests.test_glyphs`), passati i due test nuovi sui gambi; `baseline.py verify --with-adapter` 24 output, 0
+  problemi.
+- **Job `core`:** 659 test OK in tutte le 12 combinazioni, Python 3.10–3.14 (quindi anche 3.10 e 3.11, non
+  provati in locale); saltati 141 (Ubuntu e macOS) e 144 (Windows).
+- **Non coperto in CI:** corpus specialistico, `anchor_check.py` con i font veri (e quindi il lato dei gambi) e
+  il benchmark di M7, che restano quelli locali.
+- **Integrazione:** `main` (`ed4f92c`) antenato diretto: avanzamento fast-forward fino al commit di questa voce,
+  senza cambiare branch (`git fetch . task/08-gate:main`), poi `git push origin main`. Il branch su `origin`
+  resta a `0d4a517`.
+- **Stato:** GATE-08 PASS WITH WAIVER, in `main`. Fase 08 chiusa, M2 raggiunta con la deroga.
+
+La fase 09 non è avviata; richiede prima la build di LilyPond da sorgente.

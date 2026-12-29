@@ -273,9 +273,8 @@ Prossimo: gate della fase 08, solo su richiesta esplicita.
 
 ## GATE-08 (2026-12-27, chiuso il 2026-12-28)
 
-**Fase 08 chiusa: GATE-08 PASS WITH WAIVER** (tempi), milestone M2 raggiunta con la deroga, sul branch
-`task/08-gate`, non ancora in `main` (vedi `phase-log.md`, voci GATE-08; [gate-08](contract/gate-08.md)). Gate
-invariati.
+**Fase 08 chiusa: GATE-08 PASS WITH WAIVER** (tempi), milestone M2 raggiunta con la deroga, in `main` dal
+2026-12-29 (vedi `phase-log.md`, voci GATE-08; [gate-08](contract/gate-08.md)). Gate invariati.
 
 - Prima esecuzione PARTIAL: gambi mensurali sul lato della testa (D1), altri limiti di geometria non
   dichiarati (D2), due limiti superati nel 05.01 (D3). Corretti su richiesta dell'utente; di D2 restano
@@ -285,5 +284,5 @@ invariati.
   per le aggiunte future è nullo ([deroga](contract/gate-08.md#deroga-sui-tempi)).
 - ADR-0018, 0019 e 0020 accettate.
 - M2: adapter release candidate per il perimetro dichiarato, senza conformità globale.
-- Prossimo: integrazione in `main`, da autorizzare. La fase 09 non è avviata e il suo prerequisito (build da
-  sorgente) resta aperto.
+- Integrata in `main` con la CI verde ([run 52474907450](https://github.com/fv-c/lilypond-smufl/actions/runs/52474907450), 13 job su 13).
+- Prossimo: la fase 09 non è avviata e il suo prerequisito (build da sorgente) resta aperto.
