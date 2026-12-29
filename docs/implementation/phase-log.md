@@ -3819,3 +3819,20 @@ Fuori dalle fasi numerate. **La fase 09 non è avviata.** Revisione iniziale `df
 - **Rischi:** con metadata di un'altra versione box e ancore possono non corrispondere al font senza segni
   visibili; l'avviso resta.
 - **Non verificato:** Golden Age con LilyPond 2.27.6; CI (nessun push).
+
+## Correzione di `--allow-version-mismatch`: CI e integrazione in `main` (2026-12-29)
+
+Autorizzata dall'utente («sì, pubblica il branch» e «sì, porta la correzione in main e pubblica»). **Non
+autorizzati:** PR, fase 09.
+
+- **Push:** `task/allow-version-mismatch` fino a `cadcabd`, su `origin`. Sostituisce «non pubblicato e non in
+  `main`» e «CI (nessun push)» della voce della correzione, che resta come registro.
+- **CI:** [run 52600912525](https://github.com/fv-c/lilypond-smufl/actions/runs/52600912525) su `cadcabd`,
+  **verde, 13 job su 13, al primo tentativo**.
+- **Job `core`:** 665 test OK in tutte le 12 combinazioni, Python 3.10–3.14; saltati 141 (Ubuntu e macOS) e 144
+  (Windows).
+- **Job `lilypond`:** 110 test OK, 9 saltati; `baseline.py verify --with-adapter` 24 output, 0 problemi.
+- **Integrazione:** `main` (`df6b358`) antenato diretto: avanzamento fast-forward fino al commit di questa voce
+  (`git merge --ff-only task/allow-version-mismatch`), poi `git push origin main`. Il branch
+  `task/allow-version-mismatch` su `origin` resta a `cadcabd`.
+- **Stato:** correzione PASS, in `main`. La fase 09 non è avviata.
