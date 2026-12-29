@@ -291,4 +291,6 @@ Prossimo: gate della fase 08, solo su richiesta esplicita.
 
 **La build di LilyPond da sorgente è disponibile** per 2.26.0 e 2.27.6 su macOS arm64
 ([09.00](contract/09.00-build-da-sorgente.md)). Supera la nota «bloccata» di 01.01 e dei gate precedenti.
+In `main` dal 2026-12-29 con la CI verde
+([run 52547986923](https://github.com/fv-c/lilypond-smufl/actions/runs/52547986923), 13 job su 13).
 La fase 09 non è avviata; gate invariati.

@@ -3778,3 +3778,22 @@ branch `claude/fervent-solomon-f3cdd5`, non pubblicato e non in `main`.
   regressioni in locale) va valutata alla fase 09.
 - **Rischi:** librerie non fissate; font di testo assenti dall'installazione; provata solo su questa macchina.
 - **Prossimo task autorizzato:** nessuno in automatico; la fase 09 solo su richiesta esplicita.
+
+## Task 09.00: CI e integrazione in `main` (2026-12-29)
+
+Autorizzata dall'utente («Sì, procedi», alla domanda «Pubblico il branch per la CI e, se è verde, porto i commit in
+main su GitHub?»). **Non autorizzati:** PR, fase 09, `texinfo`.
+
+- **Push:** `claude/fervent-solomon-f3cdd5` fino a `5bbc341`, come ramo nuovo `task/09.00-build-sorgente` su
+  `origin`. Sostituisce «non pubblicato e non in `main`» della voce del task, che resta come registro.
+- **CI:** [run 52547986923](https://github.com/fv-c/lilypond-smufl/actions/runs/52547986923) su `5bbc341`,
+  **verde, 13 job su 13, al primo tentativo**.
+- **Job `core`:** 664 test OK in tutte le 12 combinazioni, Python 3.10–3.14; saltati 141 (Ubuntu e macOS) e 144
+  (Windows). I 5 test di `tests.test_source_build` passano in tutte e 12.
+- **Job `lilypond`:** 110 test OK, 9 saltati; `baseline.py verify --with-adapter` 24 output, 0 problemi.
+- **Non coperto in CI:** la build da sorgente, lo smoke test e le regressioni di upstream, che restano quelli
+  locali.
+- **Integrazione:** `main` (`159558d`) antenato diretto: avanzamento fast-forward fino al commit di questa voce,
+  senza cambiare branch (`git fetch . claude/fervent-solomon-f3cdd5:main`), poi `git push origin main`. Il branch
+  `task/09.00-build-sorgente` su `origin` resta a `5bbc341`.
+- **Stato:** task 09.00 PASS, in `main`. La fase 09 non è avviata.
