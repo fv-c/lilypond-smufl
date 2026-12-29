@@ -3770,7 +3770,7 @@ branch `claude/fervent-solomon-f3cdd5`, non pubblicato e non in `main`.
 - **Ambiente:** macOS 14.8.9 arm64, nativo; librerie di Homebrew e TeX Live 2024 già presenti.
 - **Comandi ed exit code:** tabella in [09.00](contract/09.00-build-da-sorgente.md). Build delle due versioni
   exit 0; smoke test 14/14 ciascuna; regressioni 9 gruppi su 10 (2.26.0) e 11 su 12 (2.27.6).
-- **Test del repository:** `python3 -m unittest discover -s tests` exit 0, 663 test, 140 saltati (binari e
+- **Test del repository:** `python3 -m unittest discover -s tests` exit 0, 664 test, 140 saltati (binari e
   font fissati non in cache nel worktree).
 - **Difetti corretti:** `configure` senza `gettext` dava un binario che non apriva file con nomi non ASCII;
   lo smoke test cercava un riferimento inesistente.
