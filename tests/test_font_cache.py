@@ -200,6 +200,7 @@ class InvalidationTest(Base):
         entry = cache.load(font, data, allow_version_mismatch=True)
         self.assertEqual((entry.versions, [d.code for d in entry.diagnostics]),
                          ("different", ["font-version-mismatch"]))
+        self.assertEqual(entry.view().evidence, "metadata+cmap")     # what was accepted stays accepted
         self.assertEqual(self.counts(cache, "metadata"), (1, 2))
 
     def test_another_catalog_is_another_key(self):

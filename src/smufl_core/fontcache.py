@@ -125,6 +125,7 @@ class Entry:
         if self.font_ir is None:
             raise DataError([Diagnostic(ERROR, "metadata-not-found", self.file.source, "",
                                         "a font without metadata has no SMuFL coverage")])
+        kw.setdefault("allow_version_mismatch", self.versions == "different")   # accepted by load()
         return fontview.view(self.font_ir, self.file, **kw)
 
 

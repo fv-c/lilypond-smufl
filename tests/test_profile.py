@@ -264,6 +264,28 @@ class GeneratorTest(discovery.Base):
         self.assertEqual(run("profile-check", str(corpus.CORPUS / "read-eval.scm")).returncode, 1)
         self.assertEqual(run("profile", str(entry.file.source), "-o", str(out)).returncode, 2)
 
+    def test_command_line_with_metadata_of_another_version(self):
+        shape = metrics_test.rectangle(0, -125, 295, 125)
+        font = self.put("Alpha.otf", metrics_test.font([shape, shape], [500, 295, 295]))
+        meta = self.put("alpha.json", discovery.metadata(version=2.0))
+        out = self.tmp / "alpha.out.scm"
+        run = lambda *a: subprocess.run([sys.executable, "-m", "smufl_core", *a], capture_output=True,
+                                        text=True, env={**os.environ, "PYTHONPATH": str(ROOT / "src")})
+        for command in ("profile", "variants", "outlines"):
+            with self.subTest(command):
+                args = (command, str(font), "--metadata", str(meta), "-o", str(out))
+                refused = run(*args)
+                self.assertEqual(refused.returncode, 1, refused.stderr)
+                self.assertIn("[font-version-mismatch]", refused.stderr)
+                self.assertFalse(out.exists())
+                accepted = run(*args, "--allow-version-mismatch")
+                self.assertEqual(accepted.returncode, 0, accepted.stderr)
+                self.assertIn("[font-version-mismatch]", accepted.stderr)      # still said, as a warning
+                if command == "profile":
+                    self.assertIn(b"(versions different)", out.read_bytes())
+                    self.assertIsNone(profile.check(out.read_bytes(), SCHEMA))
+                out.unlink()
+
     def test_pinned_fonts(self):
         if not all((PINNED / f"{f}.otf").is_file() for f in FONTS):
             self.skipTest("pinned fonts not in .cache")
