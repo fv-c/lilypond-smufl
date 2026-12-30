@@ -3836,3 +3836,32 @@ autorizzati:** PR, fase 09.
   (`git merge --ff-only task/allow-version-mismatch`), poi `git push origin main`. Il branch
   `task/allow-version-mismatch` su `origin` resta a `cadcabd`.
 - **Stato:** correzione PASS, in `main`. La fase 09 non è avviata.
+
+## Correzione: parentesi di `\parenthesize` e dell'altezza di un trillo (2026-12-30)
+
+Fuori dalle fasi numerate. **La fase 09 non è avviata.** Revisione iniziale `c3f3bcf`; lavoro sul branch
+`task/parentesi-origine`, non pubblicato e non in `main`.
+
+- **Stato:** PASS in locale.
+- **Difetto:** segnalato dall'utente su un `\pitchedTrill` con Bravura. La parentesi sinistra era spostata a
+  destra di tutta la sua larghezza: con un trillo il suo riquadro entrava in quello del bemolle (−0,06 spazi,
+  contro 0,30 di Emmentaler), con `\parenthesize` in quello della testa (−0,08 contro 0,20).
+  `parentheses-interface::print` di LilyPond posiziona ogni parentesi contando che il glifo abbia l'origine sul
+  lato rivolto al contenuto; quelli di SMuFL l'hanno a sinistra. Misurato con Bravura, Leland, Petaluma ed
+  Ekmelos su 2.26.0 e 2.27.6.
+- **Correzione:** `smufl::facing`: dopo la sostituzione il lato rivolto al contenuto resta dove lo ha
+  Emmentaler.
+- **Controllo:** `collision_check` non guardava queste parentesi. Ora confronta con Emmentaler la distanza di
+  ciascuna da ciò che racchiude e le include nelle sovrapposizioni; il corpus ha una sezione `parentheses`,
+  `test_adapter` un caso col font sintetico.
+- **File:** `adapter/ly/smufl/adapter.scm`, `tools/collision_check.py`, `corpus/collisions/collisions.ly`,
+  `tests/test_adapter.py`, contratti [06.02](contract/06.02-collisioni.md) e
+  [08.03](contract/08.03-percussioni-compositi.md) e questo registro.
+- **Comandi ed esito:** prima della correzione `python3 tools/collision_check.py` exit 1 con problemi sui tre
+  font e il nuovo test 2 failure, attesi. Dopo: `collision_check.py` exit 0; `python3 -m unittest discover -s
+  tests`: 666 test OK, nessuno saltato; `python3 tools/baseline.py verify --with-adapter`: 24 output, 0
+  problemi.
+- **Rischi:** con Leland il taglio addizionale raggiunge di 0,028 spazi le parentesi di `\parenthesize`
+  (a destra già prima, 0,026). Dichiarato in `collision_check.KNOWN`.
+- **Non verificato:** font SMuFL diversi dai quattro; Ekmelos solo nelle distanze, non nel controllo delle
+  collisioni; CI (nessun push).
