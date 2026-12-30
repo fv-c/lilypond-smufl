@@ -904,6 +904,17 @@ NAME is a standard name, a name of a glyph that the font adds or a codepoint U+X
        (and new (ly:stencil-translate new (cadr expr)))))
     (else #f)))
 
+(define (smufl::facing font grob old side)
+  ;; LilyPond puts each parenthesis at one end of what it encloses, by the side of the glyph
+  ;; that faces it (SIDE, car or cdr of its X extent). The origin of a SMuFL glyph is
+  ;; elsewhere, so that side stays where it is in Emmentaler
+  (let* ((new (smufl::rewrite font grob old))
+         (from (ly:stencil-extent old X))
+         (to (ly:stencil-extent new X)))
+    (if (or (eq? new old) (interval-empty? from) (interval-empty? to))
+        new
+        (ly:stencil-translate-axis new (- (side from) (side to)) X))))
+
 (define (smufl::overrides)
   ;; ((GROB PROPERTY VALUE) ...): the value LilyPond or the user had set is transformed
   (append
@@ -929,7 +940,8 @@ NAME is a standard name, a name of a glyph that the font adds or a codepoint U+X
                   (lambda (grob old)
                     (let ((font (and (list? old) (every ly:stencil? old) (smufl::font-of grob))))
                       (if font
-                          (map (lambda (part) (smufl::rewrite font grob part)) old)
+                          (map (lambda (part side) (smufl::facing font grob part side))
+                               old (list cdr car))     ; the left one, then the right one
                           old))))))
         smufl::parentheses)
    (list (list 'Fingering 'stencil

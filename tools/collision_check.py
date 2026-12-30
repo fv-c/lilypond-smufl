@@ -11,7 +11,9 @@ LilyPond takes from the outlines of the glyphs:
   does in Emmentaler. Two noteheads are not compared (it is the design of the font), and
   a ledger line must go through its notehead as it does in Emmentaler;
 * the clearance between the glyphs of one grob (parentheses, naturals, key signatures),
-  which must be that of Emmentaler.
+  which must be that of Emmentaler;
+* the clearance of the parentheses of ``\\parenthesize`` and of the pitch of a trill from
+  what they enclose, between boxes as LilyPond places them: that of Emmentaler too.
 
 Both within :data:`TOLERANCE` (contract 06.02, fixed before the adapter was changed).
 ``--keep`` also writes PNG images.
@@ -37,15 +39,20 @@ CORPUS = ROOT / "corpus" / "collisions" / "collisions.ly"
 # grobs whose glyphs LilyPond places side by side from the outlines of the glyphs
 COMPOSED = ("Accidental", "AccidentalCautionary", "AccidentalSuggestion", "KeySignature",
             "KeyCancellation")
+# grobs that LilyPond puts round other grobs by their boxes, one glyph at each end
+PARENTHESES = ("Parentheses", "TrillPitchParentheses")
 # a ledger line goes through its notehead: this overlap must be there, however deep
 EXPECTED = {"LedgerLineSpanner", "NoteHead"}
 # Declared overlaps that the adapter does not remove, {(font, grobs): bound}: the curl of
-# the 16th flag of Leland, stem down, reaches into its own notehead (contract 06.02).
-KNOWN = {("leland", frozenset({"NoteHead", "Flag"})): 0.029}
+# the 16th flag of Leland, stem down, reaches into its own notehead (contract 06.02); a ledger
+# line, as long as in Emmentaler, reaches the parentheses of Leland round a note, which are
+# narrower and so have their middle closer to the head at the same padding.
+KNOWN = {("leland", frozenset({"NoteHead", "Flag"})): 0.029,
+         ("leland", frozenset({"LedgerLineSpanner", "Parentheses"})): 0.028}
 
 # A part is one glyph of a stencil (the whole stencil for ledger lines), at its place in the
 # system. PAIR: two parts that overlap. GAP: the clearance of a part of a composed grob from
-# the parts on its left.
+# the parts on its left. ENCLOSE: the clearances of two parentheses from what is inside.
 PROBE = r"""
 #(define (collision-parts expr x y)
    (cond
@@ -67,11 +74,33 @@ PROBE = r"""
 #(define (collision-overlap a b)
    (min (collision-distance a b 3) (collision-distance b a 3)
         (collision-distance a b 4) (collision-distance b a 4)))
+#(define (collision-friends g)
+   (append-map (lambda (s)
+                 (let ((f (ly:grob-object g s)))
+                   (cond ((ly:grob? f) (list f))
+                         ((ly:grob-array? f) (ly:grob-array->list f))
+                         (else '()))))
+               (ly:grob-property g 'parenthesis-friends '())))
+#(define (collision-enclosed line system g gi)
+   (let ((stencils (and (memq (grob::name g) '(Parentheses TrillPitchParentheses))
+                        (ly:grob-property g 'stencils #f))))
+     (if (pair? stencils)
+         (let* ((elements (ly:grob-array->list (ly:grob-object g 'elements)))
+                (inside (fold (lambda (e box) (interval-union box (ly:grob-extent e system X)))
+                              empty-interval
+                              (append elements (append-map collision-friends elements))))
+                (outside (ly:grob-extent g system X))
+                (width (lambda (s) (interval-length (ly:stencil-extent s X)))))
+           (format #t "ENCLOSE\t~a\t~a\t~a\t~a\t~a\n" line gi (grob::name g)
+                   (- (car inside) (car outside) (width (car stencils)))
+                   (- (cdr outside) (width (cadr stencils)) (cdr inside)))))))
 #(define (collision-grob system g gi)
    ;; the parts of one grob, from the left
    (let ((s (and (memq (grob::name g)
                        '(NoteHead Accidental AccidentalCautionary AccidentalSuggestion
-                         KeySignature KeyCancellation Dots Script Rest Flag LedgerLineSpanner))
+                         KeySignature KeyCancellation Dots Script Rest Flag LedgerLineSpanner
+                         Parentheses TrillPitchParentheses TrillPitchHead
+                         TrillPitchAccidental))
                  (ly:grob-property g 'stencil #f))))
      (if (ly:stencil? s)
          (let* ((x (ly:grob-relative-coordinate g system X))
@@ -109,7 +138,9 @@ PROBE = r"""
                      (vector-ref (car rest) 1) (vector-ref (car rest) 2))
              (collision-gap line (car rest) before)
              (for-each (lambda (b) (collision-pair line (car rest) b)) (cdr rest))
-             (loop (cdr rest) (cons (car rest) before)))))))
+             (loop (cdr rest) (cons (car rest) before)))))
+     (for-each (lambda (g gi) (collision-enclosed line system g gi))
+               grobs (iota (length grobs) 1))))
 #(define (collision-probe layout pages)
    (let ((systems (filter ly:grob?
                           (map (lambda (l) (ly:prob-property l 'system-grob #f))
@@ -121,7 +152,7 @@ PROBE = r"""
 
 def measures(stdout) -> tuple:
     """``(overlaps, gaps, parts)``: {pair of parts: overlap}, {part: clearance on its
-    left}, every part."""
+    left, or of one side of a pair of parentheses}, every part."""
     overlaps, gaps, parts = {}, {}, set()
     for line in stdout.splitlines():
         kind, *f = line.split("\t")
@@ -132,6 +163,9 @@ def measures(stdout) -> tuple:
             overlaps[key] = float(f[7])
         elif kind == "GAP" and f[2] in COMPOSED:
             gaps[f[0], int(f[1]), f[2], int(f[3])] = float(f[4])
+        elif kind == "ENCLOSE":
+            for side, gap in enumerate(f[3:], 1):       # 1 left, 2 right
+                gaps[f[0], int(f[1]), f[2], side] = float(gap)
     return overlaps, gaps, parts
 
 

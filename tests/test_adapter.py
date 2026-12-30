@@ -449,6 +449,23 @@ class LilyPondTest(discovery.Base):
                 for part, gap in got[1].items():
                     self.assertAlmostEqual(gap, plain[1][part], delta=collision.TOLERANCE, msg=part)
 
+    def test_parentheses_keep_the_clearances_of_emmentaler(self):
+        # round notes, a rest, a chord and the pitch of a trill, on two sizes of staff. The
+        # origins of the synthetic parentheses are not those of Emmentaler: the ink of the
+        # left one ends before its origin, that of the right one starts after it
+        music = r"""music = { c''4 \parenthesize c'' \parenthesize g' \parenthesize r
+          <\parenthesize e' g'>2 \pitchedTrill c'2\startTrillSpan des' c''1\stopTrillSpan }
+        \score { \new Staff \music }
+        \score { \new Staff \with { \magnifyStaff #5/7 } \music }"""
+        for version, (got, plain) in self.collisions(music).items():
+            with self.subTest(version=version):
+                sides = [part for part in plain[1] if part[2] in collision.PARENTHESES]
+                # five pairs of parentheses on each of the two staves, two sides each
+                self.assertEqual(len(sides), 20)
+                for part in sides:
+                    self.assertAlmostEqual(got[1][part], plain[1][part],
+                                           delta=collision.TOLERANCE, msg=part)
+
     def test_shifts_of_composed_glyphs(self):
         # boxes (x0 x1 y0 y1), as Emmentaler and as the font would draw them
         music = r"""#(define (box b) (make-filled-box-stencil (cons (car b) (cadr b)) (cons (caddr b) (cadddr b))))

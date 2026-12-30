@@ -1,6 +1,7 @@
 \version "2.26.0"
 % Collisions of the glyphs of the SMuFL adapter (task 06.02): stacked and parenthesized
-% accidentals, key signatures, dots, articulations, flags, ledger lines, scales.
+% accidentals, key signatures, dots, articulations, flags, ledger lines, scales,
+% parentheses round notes, rests and the pitch of a trill.
 \paper { indent = 0  ragged-right = ##t }
 
 chordAccidentals = { <cis' dis' eis' fis'>4 <ces'' des'' ees''>4 <cisis'' eses'' gis''>4
@@ -18,8 +19,12 @@ ledgers = { c,4 cis, des, eis, | cis'''4 des''' <cisis''' eses'''>2 |
   <a, ais'>4 <b cis>4 <c''' dis'''>2 | }
 small = { \tiny <cis''? eis''?>4 \normalsize \new CueVoice { des''?4 cis'' } r4 |
   \grace { cis''16 } des''4 \acciaccatura fis''8 ges''4 r2 | }
+parentheses = { c''4 \parenthesize c'' \parenthesize g' \parenthesize r |
+  <\parenthesize e' g'>2 \parenthesize cis''4 \parenthesize a''-. |
+  \pitchedTrill c'4\startTrillSpan des' c''\stopTrillSpan \pitchedTrill c''2\startTrillSpan dis'' |
+  c''1\stopTrillSpan | }
 
 music = { \new Staff { \time 4/4 \chordAccidentals \break \composed \break \keys \break
-  \dots \break \scripts \break \ledgers \break \small } }
+  \dots \break \scripts \break \ledgers \break \small \break \parentheses } }
 \score { \music }
-\score { \new Staff \with { \magnifyStaff #5/7 } { \time 4/4 \composed \break \keys \break \dots } }
+\score { \new Staff \with { \magnifyStaff #5/7 } { \time 4/4 \composed \break \keys \break \dots \break \parentheses } }
