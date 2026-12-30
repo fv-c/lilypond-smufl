@@ -3865,3 +3865,22 @@ Fuori dalle fasi numerate. **La fase 09 non è avviata.** Revisione iniziale `c3
   (a destra già prima, 0,026). Dichiarato in `collision_check.KNOWN`.
 - **Non verificato:** font SMuFL diversi dai quattro; Ekmelos solo nelle distanze, non nel controllo delle
   collisioni; CI (nessun push).
+
+## Correzione delle parentesi: CI e integrazione in `main` (2026-12-30)
+
+Autorizzata dall'utente («pubblica» e «Sì, se è verde»). **Non autorizzati:** PR, fase 09.
+
+- **Push:** `task/parentesi-origine` fino a `3513002`, su `origin`. Sostituisce «non pubblicato e non in `main`»
+  e «CI (nessun push)» della voce della correzione, che resta come registro.
+- **CI:** [run 52788789785](https://github.com/fv-c/lilypond-smufl/actions/runs/52788789785) su `3513002`,
+  **verde, 13 job su 13, al primo tentativo**.
+- **Job `core`:** 666 test OK in tutte le 12 combinazioni, Python 3.10–3.14; saltati 142 (Ubuntu e macOS) e 145
+  (Windows).
+- **Job `lilypond`:** 111 test OK, 9 saltati, con il nuovo test sul font sintetico eseguito e OK;
+  `baseline.py verify --with-adapter` 24 output, 0 problemi.
+- **Non verificato in CI:** `test_collisions_of_the_real_fonts` è saltato, perché i font non sono in `.cache`:
+  Bravura, Leland e Petaluma sono stati controllati solo in locale.
+- **Integrazione:** `main` (`c3f3bcf`) antenato diretto: avanzamento fast-forward fino al commit di questa voce
+  (`git merge --ff-only task/parentesi-origine`), poi `git push origin main`. Il branch
+  `task/parentesi-origine` su `origin` resta a `3513002`.
+- **Stato:** correzione PASS, in `main`. La fase 09 non è avviata.
